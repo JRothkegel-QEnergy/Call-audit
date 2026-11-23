@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   // Reactivarlo cuando la sesión y los datos vengan del backend y se rendericen en el servidor.
   // El indicador de desarrollo tapa la sidebar y la barra de acciones fija; los errores igual se muestran.
   devIndicators: false,
+  experimental: {
+    agentUpgrade: "security",
+  },
   turbopack: {
     rules: {
       "*.css": {
