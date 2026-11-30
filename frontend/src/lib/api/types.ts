@@ -301,6 +301,8 @@ export interface CaseDetail extends CaseSummary {
   externalItemVerdicts: { criterionId: number; verdict: ExternalVerdict }[] | null;
   /** Comentario libre del cliente, ya enmascarado. Solo para supervisor. */
   externalComment: string | null;
+  /** «Observacion Calidad» de la planilla: lo que anotó el revisor de la corredora. Solo supervisor y admin. */
+  externalQualityObservation: string | null;
 }
 
 export interface MyReviewRow {

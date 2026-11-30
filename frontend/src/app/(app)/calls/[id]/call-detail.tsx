@@ -24,7 +24,7 @@ import {
   pendingUncertain,
 } from "@/components/call/work";
 import { useNavCounts } from "@/components/shell/nav-counts";
-import { CallVerdictBadge, SourceBadge, StatusBadge } from "@/components/ui/badges";
+import { CallVerdictBadge, StatusBadge } from "@/components/ui/badges";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { ErrorState, LoadingState } from "@/components/ui/states";
@@ -40,6 +40,7 @@ import { useSession } from "@/lib/session";
 import { AnalysisBanner } from "@/components/admin/quality-banner";
 import { RenunciationReasonsButton } from "@/components/call/renunciation-reasons";
 import { TypificationLine } from "@/components/call/typification";
+import { QualityObservation } from "@/components/call/quality-observation";
 import { useAsync } from "@/lib/use-async";
 import { caseStatusLabel } from "@/lib/verdicts";
 
@@ -427,19 +428,16 @@ function CallWorkspace({
         />
       )}
 
-      {/* Veredicto del cliente: solo llega al supervisor (D-24) y solo si vino en la metadata (D-25). */}
-      {seesClient && data.externalQualityVerdict && (
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
-          <span className="text-muted-foreground">Planilla:</span>
-          <CallVerdictBadge verdict={data.externalQualityVerdict} />
-          <SourceBadge source="client" />
-          {data.externalComment && (
-            <details className="ml-1">
-              <summary className="cursor-pointer text-accent-foreground">Comentario en la planilla</summary>
-              <p className="m-0 mt-1 max-w-[720px] rounded-md border border-border bg-card px-2.5 py-1.5">«{data.externalComment}»</p>
-            </details>
-          )}
-        </div>
+      {/* Observación de calidad (Cambio 23): veredicto, observación y comentario de la planilla, solo para el
+          supervisor y el admin (D-24). Arriba del aviso de los hallazgos de Qubyt. */}
+      {seesClient && (
+        <QualityObservation
+          verdict={data.externalQualityVerdict}
+          observation={data.externalQualityObservation}
+          comment={data.externalComment}
+          durationMs={audioUnavailable ? null : data.durationMs}
+          onSeek={setCurrentMs}
+        />
       )}
 
       <div className="banner my-2.5" role="note">

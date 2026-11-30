@@ -278,3 +278,18 @@ Pedido de Johannes (2026-11-24), recibido vía coordinador en 13 puntos; se regi
 - **URL:** `?nombre_revisor=` guarda la clave del evaluador tal como viene en los datos, no el nombre formateado.
 - **Dónde se aplica:** en el cliente, si la bandeja carga todas sus filas; si está paginada, en el servidor.
 - **Quitar filtros:** lo incluye.
+
+## AE27 · Observación de calidad en la vista de llamada del calibrador (2026-11-30)
+
+Reusa el Cambio 23 de `docs/ux/call-audit/23-observacion-calidad.md` (aprobado por Johannes), con estos ajustes para esta pantalla:
+
+- **Ubicación:** dentro de la `<section className="card">` de cabecera, justo después de la fila «Qubyt: … · Veredicto Revisor: … · Revisor: …» y antes de «Comentario del revisor», que se mantiene igual. Así la observación queda pegada al veredicto que explica.
+- **Contenido:** título visible «Observación de calidad», texto entre «» y minutos clicables (`setCurrentMs`, sin dar play). Sin veredicto ni `SourceBadge`, porque la fila de arriba ya los muestra.
+- **Estilo:** `.client-note` (fondo `--blue-100`, borde `--blue-200`, borde izquierdo 3px `--blue-600`); `margin-block: 4px`; sin sombra, para que no parezca una tarjeta flotando dentro de otra.
+- **Vacío / «0» / sin columna:** no hay tarjeta ni texto de vacío (a diferencia de «El revisor no dejó comentario.», que se mantiene).
+- **Texto largo:** se corta a 4 líneas con «Ver observación completa» / «Ver menos».
+- **Minuto fuera de la duración o audio no disponible:** se muestra como texto normal.
+- **Vocabulario:** en esta pantalla se dice «revisor», no «evaluador». Los textos visibles de la tarjeta no nombran a la persona.
+- **Atajos:** no aplica (AE10 los deshabilitó); se mantiene el teclado nativo (Tab/Enter sobre los botones de minuto).
+- **Quién la ve:** quien ya ve «Veredicto Revisor» en esta vista (calibrador y admin).
+
