@@ -317,7 +317,8 @@ export interface CaseComparison {
   listSegment: CallList;
   listCriterion: number | null;
   aiVerdict: Verdict3;
-  reviewer: { verdict: "compliant" | "non_compliant"; comment: string | null; evaluator: string | null };
+  /** observation: «Observacion Calidad» de la planilla (Cambio 23, AE27); null si no vino. */
+  reviewer: { verdict: "compliant" | "non_compliant"; comment: string | null; evaluator: string | null; observation?: string | null };
   findingsAvailable: boolean;
   verification: CallVerification;
   /** Criterios en acuerdo marcados «los dos se equivocaron» (20, Y4 A). */

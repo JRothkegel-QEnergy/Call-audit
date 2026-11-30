@@ -548,6 +548,8 @@ def case_comparison(
             "verdict": result["external"],
             "comment": case.external_comment,
             "evaluator": meta.get("external_evaluator"),
+            # «Observacion Calidad» de la planilla (Cambio 23): lo que anotó el evaluador.
+            "observation": meta.get("quality_observation"),
         },
         "findingsAvailable": "findings" in result,
         "verification": row_status(row, records),

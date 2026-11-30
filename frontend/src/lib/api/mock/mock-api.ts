@@ -169,6 +169,7 @@ function forRole<T extends CaseSummary>(c: T): T {
   const out = { ...c, externalQualityVerdict: null } as T & Partial<CaseDetail>;
   if ("externalComment" in out) {
     out.externalComment = null;
+    out.externalQualityObservation = null;
     out.externalItemVerdicts = null;
   }
   return out;
@@ -275,6 +276,7 @@ function synthCase(caseId: string): CaseDetail {
     externalQualityVerdict: null,
     externalItemVerdicts: null,
     externalComment: null,
+    externalQualityObservation: null,
   };
 }
 

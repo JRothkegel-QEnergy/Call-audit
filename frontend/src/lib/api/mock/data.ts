@@ -350,7 +350,7 @@ interface CaseSeed {
   sampleCompliant?: boolean;
   lockedBy?: { id: string; name: string };
   findings: Finding[];
-  external?: { verdict: ExternalVerdict; comment?: string };
+  external?: { verdict: ExternalVerdict; comment?: string; observation?: string };
 }
 
 const F = (
@@ -398,8 +398,8 @@ const TEMPLATES = {
 };
 
 const SEEDS: CaseSeed[] = [
-  { id: "c-0412", callId: "LL-1015-0412", callDate: "2026-10-15T09:14:00", agentId: "ag-104", products: ["desempleo"], template: "desempleo", queuedMinutesAgo: 32, findings: FINDINGS_DESEMPLEO, external: { verdict: "compliant", comment: "Ejecutivo gestiona correctamente la renuncia." } },
-  { id: "c-0431", callId: "LL-1015-0431", callDate: "2026-10-15T09:20:00", agentId: "ag-101", products: ["hogar"], template: "hogar", queuedMinutesAgo: 26, findings: FINDINGS_HOGAR, external: { verdict: "non_compliant", comment: "Espera excesiva sin retomar." } },
+  { id: "c-0412", callId: "LL-1015-0412", callDate: "2026-10-15T09:14:00", agentId: "ag-104", products: ["desempleo"], template: "desempleo", queuedMinutesAgo: 32, findings: FINDINGS_DESEMPLEO, external: { verdict: "compliant", comment: "Ejecutivo gestiona correctamente la renuncia.", observation: "VSR" } },
+  { id: "c-0431", callId: "LL-1015-0431", callDate: "2026-10-15T09:20:00", agentId: "ag-101", products: ["hogar"], template: "hogar", queuedMinutesAgo: 26, findings: FINDINGS_HOGAR, external: { verdict: "non_compliant", comment: "Espera excesiva sin retomar.", observation: "0:40 hasta 1:55 deja en espera sin retomar  2:30 to no indica medio de pago en protocolo de cierre" } },
   { id: "c-0445", callId: "LL-1015-0445", callDate: "2026-10-15T09:28:00", agentId: "ag-105", products: ["proteccion"], template: "proteccion", queuedMinutesAgo: 22, findings: FINDINGS_PROTECCION },
   { id: "c-0477", callId: "LL-1015-0477", callDate: "2026-10-15T09:41:00", agentId: "ag-102", products: ["proteccion"], template: "proteccion", queuedMinutesAgo: 5, findings: FINDINGS_PROTECCION.slice(1), lockedBy: { id: "u-aud-2", name: "Luis Muñoz" } },
   { id: "c-0502", callId: "LL-1015-0502", callDate: "2026-10-15T09:55:00", agentId: "ag-103", products: ["desempleo"], template: "desempleo", queuedMinutesAgo: 3, findings: FINDINGS_DESEMPLEO.slice(1) },
@@ -507,7 +507,7 @@ interface CaseOpts {
   status: CaseDetail["status"];
   lockedBy?: { id: string; name: string } | null;
   sampleCompliant?: boolean;
-  external?: { verdict: ExternalVerdict; comment?: string; items?: { criterionId: number; verdict: ExternalVerdict }[] };
+  external?: { verdict: ExternalVerdict; comment?: string; observation?: string; items?: { criterionId: number; verdict: ExternalVerdict }[] };
   index: number;
 }
 
@@ -544,6 +544,7 @@ export function makeCase(o: CaseOpts): CaseDetail {
     notes: [],
     externalItemVerdicts: o.external?.items ?? null,
     externalComment: o.external?.comment ?? null,
+    externalQualityObservation: o.external?.observation ?? null,
   };
 }
 
