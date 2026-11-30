@@ -4,8 +4,8 @@ import type {
   AgentStats,
   Alert,
   AlertStatus,
-  AuditorAccount,
-  AuditorStats,
+  EvaluatorAccount,
+  EvaluatorStats,
   CaseDetail,
   CaseSummary,
   CorrectionReason,
@@ -51,7 +51,7 @@ export interface ApiClient {
   // Pauta
   getRubric(): Promise<Rubric>;
 
-  // Auditor
+  // Evaluador
   listQueue(filters?: QueueFilters): Promise<{ rows: CaseSummary[]; total: number; reviewedToday: number }>;
   listAgents(query?: string): Promise<Agent[]>;
   takeNextCase(filters?: QueueFilters): Promise<string | null>;
@@ -78,7 +78,7 @@ export interface ApiClient {
   listPendingApprovals(): Promise<PendingApproval[]>;
   approveReviews(caseIds: string[], opts: { batch: boolean }): Promise<void>;
   undoApprovals(caseIds: string[]): Promise<void>;
-  reopenCase(caseId: string, input: { auditorId: string; comment: string }): Promise<void>;
+  reopenCase(caseId: string, input: { evaluatorId: string; comment: string }): Promise<void>;
   overrideReview(
     caseId: string,
     input: { items: { criterionId: number; verdict: "compliant" | "non_compliant" }[]; reason: OverrideReason; comment: string },
@@ -88,11 +88,11 @@ export interface ApiClient {
   saveFeedback(input: Omit<Feedback, "id" | "createdAt" | "supervisorName">): Promise<void>;
   listCriterionStats(): Promise<CriterionStats[]>;
   getCriterionHeatmap(): Promise<{ agents: Agent[]; rows: { criterionId: number; counts: number[] }[] }>;
-  listAuditorStats(): Promise<AuditorStats[]>;
-  listAuditorAccounts(): Promise<AuditorAccount[]>;
-  /** Auditores activos (para reabrir un caso). */
-  listActiveAuditors(): Promise<{ id: string; name: string }[]>;
-  inviteAuditor(input: { name: string; email: string; loginMethod: LoginMethod }): Promise<void>;
+  listEvaluatorStats(): Promise<EvaluatorStats[]>;
+  listEvaluatorAccounts(): Promise<EvaluatorAccount[]>;
+  /** Evaluadores activos (para reabrir un caso). */
+  listActiveEvaluators(): Promise<{ id: string; name: string }[]>;
+  inviteEvaluator(input: { name: string; email: string; loginMethod: LoginMethod }): Promise<void>;
   setAccountStatus(accountId: string, status: "active" | "deactivated"): Promise<void>;
   exportFiltered(input: { format: "csv" | "xlsx"; includePii: boolean; piiReason?: string }): Promise<void>;
 

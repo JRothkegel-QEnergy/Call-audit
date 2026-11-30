@@ -11,7 +11,7 @@ import { int, pct, shortDate, shortDateTime } from "@/lib/format";
 import { useAsync } from "@/lib/use-async";
 
 type Tab = "operation" | "quality" | "cost";
-const REF_LABEL = { client: "auditoría del cliente", app_auditors: "auditores de la app" } as const;
+const REF_LABEL = { client: "auditoría del cliente", app_evaluators: "evaluadores de la app" } as const;
 
 const usd = (v: number, d = 2) => `${v.toFixed(d).replace(".", ",")} USD`;
 const ms = (v: number) => `${(v / 1000).toFixed(1).replace(".", ",")} s`;

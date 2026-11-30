@@ -19,7 +19,7 @@ import { useRubric } from "@/lib/rubric";
 import { useAsync } from "@/lib/use-async";
 
 type Tab = "diff" | "test" | "history" | "edit";
-const REF_LABEL = { client: "Auditoría del cliente", app_auditors: "Auditores de la app" } as const;
+const REF_LABEL = { client: "Auditoría del cliente", app_evaluators: "Evaluadores de la app" } as const;
 
 export function PromptVersionView({ version }: { version: string }) {
   const router = useRouter();
@@ -210,7 +210,7 @@ function TestTab({ detail, active }: { detail: PromptVersionDetail; active: Prom
     return (
       <div className="card" aria-busy="true" role="status">
         <b>Probando contra la referencia…</b>
-        <p className="help mb-0">Se corre sobre el conjunto de calibración: llamadas con veredicto del cliente y revisiones cerradas de los auditores de la app.</p>
+        <p className="help mb-0">Se corre sobre el conjunto de calibración: llamadas con veredicto del cliente y revisiones cerradas de los evaluadores de la app.</p>
         <div className="skel" style={{ width: "60%" }} />
       </div>
     );
@@ -250,7 +250,7 @@ function TestTab({ detail, active }: { detail: PromptVersionDetail; active: Prom
         </thead>
         <tbody>
           {cmp("Coincidencia con el cliente", (e) => refOf(e, "client")?.matchRate, (n) => pct(n, 0), true)}
-          {cmp("Coincidencia con los auditores de la app", (e) => refOf(e, "app_auditors")?.matchRate, (n) => pct(n, 0), true)}
+          {cmp("Coincidencia con los evaluadores de la app", (e) => refOf(e, "app_evaluators")?.matchRate, (n) => pct(n, 0), true)}
           {cmp("Dudosas", (e) => refOf(e, "client")?.uncertainRate, (n) => pct(n, 0), false)}
           {cmp("Solo la IA detectó", (e) => refOf(e, "client")?.aiOnlyFail, String, false)}
           {cmp("Omitidos por la IA", (e) => refOf(e, "client")?.aiMissedFail, String, false)}

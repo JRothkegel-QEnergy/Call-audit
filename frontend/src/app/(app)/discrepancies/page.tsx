@@ -120,7 +120,7 @@ export default function DiscrepanciesPage() {
                       <th>Ejecutivo</th>
                       <th>IA</th>
                       <th>Cliente</th>
-                      <th>Auditor de la app</th>
+                      <th>Evaluador de la app</th>
                       <th>Motivos de la IA que incumplen</th>
                       {branch === "ai_only_fail" && <th>Clasificación</th>}
                       <th>Notas</th>
@@ -148,7 +148,7 @@ export default function DiscrepanciesPage() {
                         <td>
                           <CallVerdictBadge verdict={r.clientVerdict} />
                         </td>
-                        <td>{r.appAuditorVerdict ? <CallVerdictBadge verdict={r.appAuditorVerdict} /> : "—"}</td>
+                        <td>{r.appEvaluatorVerdict ? <CallVerdictBadge verdict={r.appEvaluatorVerdict} /> : "—"}</td>
                         <td className="whitespace-normal">
                           {r.aiFailCriteria.length
                             ? r.aiFailCriteria.map((c) => (

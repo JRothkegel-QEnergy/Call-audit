@@ -91,8 +91,8 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
     if (role === "supervisor") return data.status === "awaiting_approval" ? "supervisor" : "readonly";
     const lockedByOther = data.lockedBy && data.lockedBy.id !== user!.id;
     if (lockedByOther) return "readonly";
-    if (["pending", "in_review", "reopened"].includes(data.status)) return "auditor";
-    if (data.status === "awaiting_approval" && data.review?.auditorId === user!.id) return "auditor";
+    if (["pending", "in_review", "reopened"].includes(data.status)) return "evaluator";
+    if (data.status === "awaiting_approval" && data.review?.evaluatorId === user!.id) return "evaluator";
     return "readonly";
   }, [role, data, user]);
 
@@ -100,8 +100,8 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
 
   // ---- Estado de la revisión ----
   const [work, setWork] = useState<Record<number, ItemWork>>(() => {
-    // Si el auditor edita una revisión ya enviada, se precarga lo que decidió.
-    if (mode !== "auditor" || !data.review) return {};
+    // Si el evaluador edita una revisión ya enviada, se precarga lo que decidió.
+    if (mode !== "evaluator" || !data.review) return {};
     return Object.fromEntries(
       data.review.items
         .filter((i) => i.action === "confirmed" || i.action === "corrected")
@@ -145,11 +145,11 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
 
   // Supervisor: modo edición de la decisión (C-08)
   const [editing, setEditing] = useState(false);
-  const auditorVerdicts = useMemo(
+  const evaluatorVerdicts = useMemo(
     () => Object.fromEntries((data.review?.items ?? []).map((i) => [i.criterionId, i.verdict === "non_compliant" ? "non_compliant" : "compliant"])) as Record<number, "compliant" | "non_compliant">,
     [data.review],
   );
-  const [supEdit, setSupEdit] = useState<Record<number, "compliant" | "non_compliant">>(auditorVerdicts);
+  const [supEdit, setSupEdit] = useState<Record<number, "compliant" | "non_compliant">>(evaluatorVerdicts);
 
   // Reloj simulado del audio (la demo no tiene archivo de audio).
   useEffect(() => {
@@ -192,7 +192,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
   }, [firstFocus]);
 
   // ---- Derivados ----
-  const pending = mode === "auditor" ? pendingUncertain(data.findings, work) : 0;
+  const pending = mode === "evaluator" ? pendingUncertain(data.findings, work) : 0;
   const resultVerdict: CallVerdict = useMemo(() => {
     const all = rubric.blocks.flatMap((b) => b.criterionIds).map((cid) => finalVerdictOf(findingFor(data.findings, cid), work[cid], added));
     if (all.includes("non_compliant")) return "non_compliant";
@@ -205,7 +205,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
   const markers = data.findings.filter((f) => f.verdict !== "compliant" && f.verdict !== "not_applicable");
   const back = BACK[from ?? ""] ?? (role === "qubico_admin" ? BACK.discrepancies : role === "supervisor" ? BACK.reviews : BACK.queue);
 
-  // ---- Acciones del auditor ----
+  // ---- Acciones del evaluador ----
   const goNext = async (message: string) => {
     try {
       const next = await api.takeNextCase();
@@ -224,7 +224,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
   };
 
   const save = async () => {
-    if (pending || saving || mode !== "auditor") return;
+    if (pending || saving || mode !== "evaluator") return;
     setSaving(true);
     try {
       await api.submitReview(data.id, {
@@ -300,17 +300,17 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
         setCurrentMs((ms) => Math.max(0, ms - 5000));
       } else if (key === "ArrowRight") {
         setCurrentMs((ms) => Math.min(s.data.durationMs, ms + 5000));
-      } else if (s.mode === "auditor" && key === "c" && single && s.focusId != null) {
+      } else if (s.mode === "evaluator" && key === "c" && single && s.focusId != null) {
         if (findingFor(s.data.findings, s.focusId).verdict !== "uncertain") choose(s.focusId, "confirm");
-      } else if (s.mode === "auditor" && key === "x" && single && s.focusId != null) {
+      } else if (s.mode === "evaluator" && key === "x" && single && s.focusId != null) {
         // C-03: lleva el foco al control de veredicto sin preseleccionar.
         document.querySelector<HTMLButtonElement>(`#seg-${s.focusId} button:not([data-choice="confirm"])`)?.focus();
       } else if (key === "n" && single && s.focusId != null) {
         e.preventDefault();
         setNoteOpenFor(s.focusId);
-      } else if (s.mode === "auditor" && key === "e" && single) {
+      } else if (s.mode === "evaluator" && key === "e" && single) {
         setDialog("escalate");
-      } else if (s.mode === "auditor" && key === "Enter" && e.target === document.body && !s.pending) {
+      } else if (s.mode === "evaluator" && key === "Enter" && e.target === document.body && !s.pending) {
         void save();
       }
     };
@@ -323,7 +323,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
   // ---- Render ----
   const statusText = caseStatusLabel(data.status, role, {
     lockedByMe: data.lockedBy?.id === user!.id,
-    lockedByName: data.lockedBy?.name ?? data.review?.auditorName,
+    lockedByName: data.lockedBy?.name ?? data.review?.evaluatorName,
   });
 
   return (
@@ -340,7 +340,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
         <span className="text-[13px] text-muted-foreground">Decisión del motor</span>
         <CallVerdictBadge verdict={data.engineVerdict} />
         <StatusBadge tone={mode === "supervisor" ? "blue" : "neutral"} locked={mode === "readonly" && data.status === "in_review"}>
-          {mode === "supervisor" && data.review ? `Por aprobar · ${data.review.auditorName}` : statusText}
+          {mode === "supervisor" && data.review ? `Por aprobar · ${data.review.evaluatorName}` : statusText}
         </StatusBadge>
         <Button variant="ghost" className="ml-auto xl:hidden" onClick={() => setSheetDrawer(true)}>
           <PanelRight size={14} aria-hidden />
@@ -380,7 +380,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
         </div>
       )}
 
-      {mode === "readonly" && role === "auditor" && data.lockedBy && data.lockedBy.id !== user!.id && (
+      {mode === "readonly" && role === "evaluator" && data.lockedBy && data.lockedBy.id !== user!.id && (
         <div className="banner mb-2.5" role="status" style={{ borderLeftColor: "var(--amber-600)" }}>
           <span>
             <b>Lo está revisando {data.lockedBy.name}.</b> Lo ves en solo lectura.
@@ -414,7 +414,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
           currentMs={currentMs}
           evidence={focusEvidence}
           badTurns={badTurns}
-          readOnly={mode !== "auditor"}
+          readOnly={mode !== "evaluator"}
           onSeek={setCurrentMs}
           onMarkBad={(idx) => {
             setBadTurns((b) => (b.includes(idx) ? b : [...b, idx]));
@@ -430,7 +430,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
           focusId={focusId}
           currentMs={currentMs}
           onlyActionable={onlyActionable}
-          auditorItems={mode !== "auditor" ? data.review?.items : undefined}
+          evaluatorItems={mode !== "evaluator" ? data.review?.items : undefined}
           externalItemVerdicts={seesClient ? data.externalItemVerdicts : null}
           notes={notes}
           currentUserId={user!.id}
@@ -518,7 +518,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
       </section>
 
       {/* Barra de acciones fija abajo */}
-      {mode === "auditor" && (
+      {mode === "evaluator" && (
         <div className="sticky bottom-3 z-[6] mt-3 flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 shadow-md">
           <span className="flex flex-1 flex-wrap items-center gap-2.5" aria-live="polite">
             Veredicto resultante <CallVerdictBadge verdict={resultVerdict} />
@@ -544,7 +544,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
       {mode === "supervisor" && data.review && (
         <div className="sticky bottom-3 z-[6] mt-3 flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 shadow-md">
           <span className="flex flex-1 flex-wrap items-center gap-2.5">
-            Revisión de {data.review.auditorName} · {durationText(data.review.reviewSeconds)} · Veredicto del auditor <CallVerdictBadge verdict={data.review.finalVerdict} />
+            Revisión de {data.review.evaluatorName} · {durationText(data.review.reviewSeconds)} · Veredicto del evaluador <CallVerdictBadge verdict={data.review.finalVerdict} />
             {editing && <StatusBadge tone="ink">Editando la decisión</StatusBadge>}
           </span>
           {editing ? (
@@ -552,7 +552,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
               <Button
                 onClick={() => {
                   setEditing(false);
-                  setSupEdit(auditorVerdicts);
+                  setSupEdit(evaluatorVerdicts);
                 }}
               >
                 Cancelar
@@ -603,12 +603,12 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
         <ReopenDialog
           open={dialog === "reopen"}
           onOpenChange={(o) => setDialog(o ? "reopen" : null)}
-          reviewerId={data.review.auditorId}
-          onConfirm={async (auditorId, comment) => {
-            await api.reopenCase(data.id, { auditorId, comment });
+          reviewerId={data.review.evaluatorId}
+          onConfirm={async (evaluatorId, comment) => {
+            await api.reopenCase(data.id, { evaluatorId, comment });
             setDialog(null);
             refresh();
-            toast("Caso reabierto. Le avisamos al auditor.");
+            toast("Caso reabierto. Le avisamos al evaluador.");
             router.push("/reviews");
           }}
         />
@@ -624,7 +624,7 @@ function CallWorkspace({ rubric, data, from, startAtMs }: { rubric: Rubric; data
           });
           setDialog(null);
           refresh();
-          toast("Decisión cambiada. Se conserva la del auditor.");
+          toast("Decisión cambiada. Se conserva la del evaluador.");
           router.push("/reviews");
         }}
       />

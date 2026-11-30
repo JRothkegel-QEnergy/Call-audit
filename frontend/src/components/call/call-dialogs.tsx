@@ -89,10 +89,10 @@ export function ReopenDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
   reviewerId: string;
-  onConfirm: (auditorId: string, comment: string) => Promise<void>;
+  onConfirm: (evaluatorId: string, comment: string) => Promise<void>;
 }) {
-  const [auditorId, setAuditorId] = useState(reviewerId);
-  const auditors = useAsync(() => api.listActiveAuditors(), []);
+  const [evaluatorId, setEvaluatorId] = useState(reviewerId);
+  const evaluators = useAsync(() => api.listActiveEvaluators(), []);
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -107,10 +107,10 @@ export function ReopenDialog({
             variant="primary"
             loading={busy}
             onClick={async () => {
-              if (!comment.trim()) return setError("Escribe un comentario para el auditor.");
+              if (!comment.trim()) return setError("Escribe un comentario para el evaluador.");
               setBusy(true);
               try {
-                await onConfirm(auditorId, comment.trim());
+                await onConfirm(evaluatorId, comment.trim());
               } finally {
                 setBusy(false);
               }
@@ -124,8 +124,8 @@ export function ReopenDialog({
     >
       <label className="field">
         Devolver a
-        <select autoFocus className="control" value={auditorId} onChange={(e) => setAuditorId(e.target.value)}>
-          {(auditors.data ?? []).map((a) => (
+        <select autoFocus className="control" value={evaluatorId} onChange={(e) => setEvaluatorId(e.target.value)}>
+          {(evaluators.data ?? []).map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
               {a.id === reviewerId ? " (quien revisó)" : ""}
@@ -133,9 +133,9 @@ export function ReopenDialog({
           ))}
         </select>
       </label>
-      <span className="help">Solo se muestran auditores activos.</span>
+      <span className="help">Solo se muestran evaluadores activos.</span>
       <label className="field">
-        Comentario para el auditor (obligatorio)
+        Comentario para el evaluador (obligatorio)
         <textarea
           className="control"
           rows={3}
@@ -166,7 +166,7 @@ export function OverrideDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Guardar cambio de decisión"
-      description={<p className="m-0">La decisión del auditor se conserva junto a la tuya.</p>}
+      description={<p className="m-0">La decisión del evaluador se conserva junto a la tuya.</p>}
       footer={
         <>
           <Button

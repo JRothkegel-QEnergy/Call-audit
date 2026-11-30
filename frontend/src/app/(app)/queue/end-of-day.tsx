@@ -10,7 +10,7 @@ import { durationText } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { useAsync } from "@/lib/use-async";
 
-/** Estado vacío de la cola del auditor (HU-AUD-04, O-17). */
+/** Estado vacío de la cola del evaluador (HU-AUD-04, O-17). */
 export function EndOfDay() {
   const router = useRouter();
   const { logout } = useSession();

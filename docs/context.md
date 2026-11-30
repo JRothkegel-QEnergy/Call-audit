@@ -25,7 +25,7 @@ Hoy un equipo de personas escucha las llamadas a mano y solo alcanza a auditar u
    - **Capa 3 · Modelo rápido (opcional):** Jev (TypeSafe AI) como segunda opinión, o un clasificador propio (SetFit/BETO/XLM-R) entrenado con las correcciones humanas.
    - **Capa N · Extras (opcional):** sentimiento, silencios, menciones de reclamo o Sernac.
 5. **Motor de decisión:** **sin IA**, código determinístico. Combina las capas según la rúbrica y umbrales por protocolo, y entrega **cumple / no cumple / dudosa**. También compara la tipificación del ejecutivo con lo que pasó en la grabación.
-6. **Revisión humana y dashboard:** cola del auditor, vista del supervisor, alertas críticas y exportación.
+6. **Revisión humana y dashboard:** cola del evaluador, vista del supervisor, alertas críticas y exportación.
 
 ## Principios de diseño
 
@@ -81,7 +81,7 @@ Hoy un equipo de personas escucha las llamadas a mano y solo alcanza a auditar u
 
 ## Usuarios y flujos principales
 
-- **Auditor:** cola de casos ordenada por gravedad → detalle de llamada (audio, transcripción con marcas, checklist con evidencia) → confirmar o corregir con un motivo cerrado → siguiente caso, con atajos de teclado.
+- **Evaluador:** cola de casos ordenada por gravedad → detalle de llamada (audio, transcripción con marcas, checklist con evidencia) → confirmar o corregir con un motivo cerrado → siguiente caso, con atajos de teclado.
 - **Supervisor:** dashboard diario → vista por agente → llamada → registro de feedback. Atiende alertas de incumplimientos críticos ya confirmados.
 - **Administrador de calidad:** edita la rúbrica → la prueba en lote contra el golden set → publica una nueva versión.
 - **Operación Qubico:** lotes y errores, monitoreo de drift y costo, y trazabilidad.

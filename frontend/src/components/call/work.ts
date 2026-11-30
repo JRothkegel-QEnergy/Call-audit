@@ -1,6 +1,6 @@
 import type { CorrectionReason, Finding, ItemReview, Rubric, Verdict } from "@/lib/api/types";
 
-/** Decisión en curso del auditor sobre un motivo (antes de guardar). */
+/** Decisión en curso del evaluador sobre un motivo (antes de guardar). */
 export interface ItemWork {
   choice: "confirm" | "compliant" | "non_compliant";
   /** true cuando la decisión quedó resuelta (confirmada, o corregida con motivo). */
@@ -15,7 +15,7 @@ export interface AddedFinding {
   comment: string;
 }
 
-export type DetailMode = "auditor" | "supervisor" | "readonly";
+export type DetailMode = "evaluator" | "supervisor" | "readonly";
 
 export const NO_FINDING: Omit<Finding, "criterionId"> = {
   verdict: "compliant",
@@ -28,7 +28,7 @@ export function findingFor(findings: Finding[], criterionId: number): Finding {
   return findings.find((f) => f.criterionId === criterionId) ?? { criterionId, ...NO_FINDING };
 }
 
-/** El motivo pide acción del auditor: la IA lo marcó Incumple o Dudoso (O-02, D-18). */
+/** El motivo pide acción del evaluador: la IA lo marcó Incumple o Dudoso (O-02, D-18). */
 export function isActionable(f: Finding) {
   return f.verdict === "non_compliant" || f.verdict === "uncertain";
 }

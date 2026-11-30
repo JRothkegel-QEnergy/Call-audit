@@ -205,21 +205,21 @@ const QUEUE=[
  ["15 oct · 09:41","LL-1015-0477","Diego Paz","Protección Global","du",0,1,"14:12","5 min",true],
  ["15 oct · 09:55","LL-1015-0502","Lucía Rojas","Desempleo Consumo","du",0,2,"06:30","3 min"],
  ["15 oct · 10:02","LL-1015-0519","Tomás Ibarra","Sale Seguro","s",0,0,"09:58","1 min"]];
-const REV_OK=Array.from({length:12},(_,i)=>["LL-1014-0"+(300+i*7),["Auditora Ana P.","Auditor Luis M.","Auditora Sofía R."][i%3],"14 oct · "+(9+i%8)+":"+(10+i*3%50),i%4?"Cumple":"No cumple",(1+i%3)+" min "+(10+i*5%40)+" s"]);
-const REV_FLAG=[["LL-1014-0288","Auditor Luis M.","Corrigió a la IA","Evidencia mal interpretada","4 min 02 s"],["LL-1014-0291","Auditora Ana P.","Revisión rápida (menos de 60 s)","—","0 min 41 s"],["LL-1014-0299","Auditora Sofía R.","Contradijo en un crítico","Error de transcripción","5 min 30 s"]];
+const REV_OK=Array.from({length:12},(_,i)=>["LL-1014-0"+(300+i*7),["Evaluadora Ana P.","Evaluador Luis M.","Evaluadora Sofía R."][i%3],"14 oct · "+(9+i%8)+":"+(10+i*3%50),i%4?"Cumple":"No cumple",(1+i%3)+" min "+(10+i*5%40)+" s"]);
+const REV_FLAG=[["LL-1014-0288","Evaluador Luis M.","Corrigió a la IA","Evidencia mal interpretada","4 min 02 s"],["LL-1014-0291","Evaluadora Ana P.","Revisión rápida (menos de 60 s)","—","0 min 41 s"],["LL-1014-0299","Evaluadora Sofía R.","Contradijo en un crítico","Error de transcripción","5 min 30 s"]];
 /* ---------- Estado ---------- */
-const S={screen:"login",state:"normal",ann:true,role:"auditor",collapsed:false,
+const S={screen:"login",state:"normal",ann:true,role:"evaluador",collapsed:false,
  focus:28,cur:465,playing:false,work:{},corrOpen:null,addOpen:false,fichaOpen:true,openBlocks:{},
- alerts:[{id:1,tipo:"Escalamiento",st:"Nueva",call:"LL-1015-0388",txt:"Duda de criterio · Motivo 3 · 04:12",by:"Auditora Ana P."},{id:2,tipo:"Crítico confirmado",st:"Nueva",call:"LL-1015-0412",txt:"Motivo 28 · Niega devolución de primas · 07:50",by:"Auditor Luis M."},{id:3,tipo:"Escalamiento",st:"Gestionada",call:"LL-1014-0201",txt:"Audio inaudible · 02:05",by:"Auditora Sofía R."}],
- revTab:"ok",sel:new Set(),approved:new Set(),accounts:[["Auditora Ana P.","ana.p@empresa-ejemplo.cl","Activo","SSO"],["Auditor Luis M.","luis.m@empresa-ejemplo.cl","Activo","Correo y contraseña"],["Auditora Sofía R.","sofia.r@empresa-ejemplo.cl","Invitado","SSO"],["Auditor Pablo T.","pablo.t@empresa-ejemplo.cl","Desactivado","SSO"]],
+ alerts:[{id:1,tipo:"Escalamiento",st:"Nueva",call:"LL-1015-0388",txt:"Duda de criterio · Motivo 3 · 04:12",by:"Evaluadora Ana P."},{id:2,tipo:"Crítico confirmado",st:"Nueva",call:"LL-1015-0412",txt:"Motivo 28 · Niega devolución de primas · 07:50",by:"Evaluador Luis M."},{id:3,tipo:"Escalamiento",st:"Gestionada",call:"LL-1014-0201",txt:"Audio inaudible · 02:05",by:"Evaluadora Sofía R."}],
+ revTab:"ok",sel:new Set(),approved:new Set(),accounts:[["Evaluadora Ana P.","ana.p@empresa-ejemplo.cl","Activo","SSO"],["Evaluador Luis M.","luis.m@empresa-ejemplo.cl","Activo","Correo y contraseña"],["Evaluadora Sofía R.","sofia.r@empresa-ejemplo.cl","Invitado","SSO"],["Evaluador Pablo T.","pablo.t@empresa-ejemplo.cl","Desactivado","SSO"]],
  ejFilter:null,dialog:null,drawer:null,toast:null,saved:0};
 const SCREENS={
  login:["Ingreso","—"],
- "a/queue":["Auditor · Cola de casos","auditor"],"a/call":["Auditor · Detalle de llamada","auditor"],"a/end":["Auditor · Fin de jornada","auditor"],"a/my":["Auditor · Mis revisiones","auditor"],
+ "a/queue":["Evaluador · Cola de casos","evaluador"],"a/call":["Evaluador · Detalle de llamada","evaluador"],"a/end":["Evaluador · Fin de jornada","evaluador"],"a/my":["Evaluador · Mis revisiones","evaluador"],
  "s/home":["Supervisor · Inicio","supervisor"],"s/alerts":["Supervisor · Alertas","supervisor"],"s/reviews":["Supervisor · Revisiones por aprobar","supervisor"],"s/call":["Supervisor · Detalle (modo supervisor)","supervisor"],
- "s/agents":["Supervisor · Ejecutivos","supervisor"],"s/agent":["Supervisor · Ficha del ejecutivo","supervisor"],"s/criteria":["Supervisor · Motivos","supervisor"],"s/auditors":["Supervisor · Auditores (desempeño)","supervisor"],"s/accounts":["Supervisor · Auditores (cuentas)","supervisor"],"s/queue":["Supervisor · Cola completa (lectura)","supervisor"]};
-const NAV={auditor:[["Cola","a/queue",()=>QUEUE.length],["Mis revisiones","a/my",()=>1]],
- supervisor:[["Inicio","s/home"],["Alertas","s/alerts",()=>S.alerts.filter(a=>a.st==="Nueva").length],["Revisiones","s/reviews",()=>REV_OK.length+REV_FLAG.length-S.approved.size],["Ejecutivos","s/agents"],["Motivos","s/criteria"],["Auditores","s/auditors"],["Cola","s/queue"]]};
+ "s/agents":["Supervisor · Ejecutivos","supervisor"],"s/agent":["Supervisor · Ficha del ejecutivo","supervisor"],"s/criteria":["Supervisor · Motivos","supervisor"],"s/evaluadores":["Supervisor · Evaluadores (desempeño)","supervisor"],"s/accounts":["Supervisor · Evaluadores (cuentas)","supervisor"],"s/queue":["Supervisor · Cola completa (lectura)","supervisor"]};
+const NAV={evaluador:[["Cola","a/queue",()=>QUEUE.length],["Mis revisiones","a/my",()=>1]],
+ supervisor:[["Inicio","s/home"],["Alertas","s/alerts",()=>S.alerts.filter(a=>a.st==="Nueva").length],["Revisiones","s/reviews",()=>REV_OK.length+REV_FLAG.length-S.approved.size],["Ejecutivos","s/agents"],["Motivos","s/criteria"],["Evaluadores","s/evaluadores"],["Cola","s/queue"]]};
 let NOTES=[];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -251,7 +251,7 @@ function render(){
   const f=document.querySelector("[data-autofocus]");if(f)f.focus();
 }
 function vSide(role){
-  const items=NAV[role].map(([l,k,c])=>{const on=S.screen===k||(k==="a/queue"&&["a/call","a/end"].includes(S.screen))||(k==="s/agents"&&S.screen==="s/agent")||(k==="s/auditors"&&S.screen==="s/accounts");const n=c?c():0;
+  const items=NAV[role].map(([l,k,c])=>{const on=S.screen===k||(k==="a/queue"&&["a/call","a/end"].includes(S.screen))||(k==="s/agents"&&S.screen==="s/agent")||(k==="s/evaluadores"&&S.screen==="s/accounts");const n=c?c():0;
     return `<button class="nav-i ${on?"on":""}" data-go="${k}" ${on?'aria-current="page"':""}><span class="ico" aria-hidden="true"></span><span class="lbl">${l}</span>${n?`<span class="badge" aria-label="${n} pendientes">${n}</span>`:""}</button>`;}).join("");
   return `<nav class="side" aria-label="Navegación principal">
    <div class="brand"><span class="logo" aria-hidden="true">Q</span><span class="brand-t"><b>Qubico</b><small>Auditoría de llamadas</small></span></div>
@@ -259,7 +259,7 @@ function vSide(role){
    ${items}
    <div class="user"><button class="nav-i" data-act="toggleSide"><span class="ico"></span><span class="lbl">${S.collapsed?"Expandir":"Colapsar"} menú</span></button>
    <button class="nav-i" data-dlg="shortcuts"><span class="ico"></span><span class="lbl">Atajos de teclado</span></button>
-   <button class="nav-i" data-go="login"><span class="ico"></span><span class="user-t">${role==="auditor"?"Auditora Ana P. · Auditor":"Supervisor Jorge L. · Supervisor"}<br><small class="help">Cerrar sesión</small></span></button></div>
+   <button class="nav-i" data-go="login"><span class="ico"></span><span class="user-t">${role==="evaluador"?"Evaluadora Ana P. · Evaluador":"Supervisor Jorge L. · Supervisor"}<br><small class="help">Cerrar sesión</small></span></button></div>
   </nav>`;
 }
 function stateBlock(kind){
@@ -274,7 +274,7 @@ function vMain(){
     case "a/end":return vEnd();case "a/my":return vMy();
     case "s/home":return vHome();case "s/alerts":return vAlerts();case "s/reviews":return vReviews();
     case "s/agents":return vAgents();case "s/agent":return vAgent();case "s/criteria":return vCriteria();
-    case "s/auditors":return vAuditors();case "s/accounts":return vAccounts();}
+    case "s/evaluadores":return vEvaluators();case "s/accounts":return vAccounts();}
   return "";
 }
 function vLogin(){
@@ -288,7 +288,7 @@ function vLogin(){
   <div class="field"><label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password"></div>
   ${A("Se permite pegar y usar el gestor de contraseñas; sin CAPTCHA cognitivo.","WCAG 3.3.8")}
   ${S.state==="error"?`<div class="err" role="alert">El correo o la contraseña no son correctos.</div>${A("Mismo mensaje para correo inexistente o clave errónea.","L-11")}`:""}
-  <div style="display:flex;gap:8px"><button class="btn" data-go="a/queue">Ingresar como auditora</button><button class="btn" data-go="s/home">Ingresar como supervisor</button></div>
+  <div style="display:flex;gap:8px"><button class="btn" data-go="a/queue">Ingresar como evaluadora</button><button class="btn" data-go="s/home">Ingresar como supervisor</button></div>
   ${A("Dos botones solo para el prototipo: el rol real viene de la cuenta (sin selector de rol).","D-05 · L-11")}
   <a href="#" data-act="noop">¿Olvidaste tu contraseña?</a>
   <div class="help">Sin auto-registro: las cuentas las crea tu supervisor o Qubico. ${A("Sin enlace 'Crear cuenta'.","D-12 · L-17")}</div>
@@ -302,7 +302,7 @@ function vQueue(ro){
   if(st)body=st;
   else if(S.state==="empty"||!rows.length){body=S.ejFilter?`<div class="empty"><h2>Terminaste los casos pendientes de ${esc(S.ejFilter)}.</h2><div style="display:flex;gap:8px"><button class="btn pri" data-act="clearEj">Ver toda la cola</button><button class="btn">Mantener filtro</button></div></div>${A("Aviso al agotar el filtro de ejecutivo: evita que el filtro 'se pegue'.","F-03")}`
     :`<div class="empty"><h2>No hay casos con estos filtros.</h2><button class="btn" data-act="clearEj">Limpiar filtros</button></div>`;}
-  else body=`<table><thead><tr><th aria-sort="none">Fecha</th><th>Llamada</th><th>Ejecutivo</th><th>Seguros</th><th aria-sort="descending">Decisión del motor ↓</th><th>No cumple</th><th>Dudosos</th><th>Duración</th><th>En cola</th>${ro?"<th>Auditor</th>":""}</tr></thead><tbody>
+  else body=`<table><thead><tr><th aria-sort="none">Fecha</th><th>Llamada</th><th>Ejecutivo</th><th>Seguros</th><th aria-sort="descending">Decisión del motor ↓</th><th>No cumple</th><th>Dudosos</th><th>Duración</th><th>En cola</th>${ro?"<th>Evaluador</th>":""}</tr></thead><tbody>
    ${rows.map(r=>`<tr data-go="${ro?"s/call":"a/call"}" tabindex="0"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]==="s"?'<span class="tag s">Muestra cumple</span>':vtag(r[4]==="nc"?"non_compliant":"uncertain")}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}${r[9]?' · <span class="tag s">🔒 En revisión por Luis M.</span>':""}</td>${ro?"<td>"+(r[9]?"Luis M.":"—")+"</td>":""}</tr>`).join("")}
    </tbody></table>${A("Orden por defecto: gravedad y luego antigüedad; columnas ordenables con aria-sort.","HU-AUD-01")}${A("Candado + texto para casos bloqueados (no solo color).","O-10 · P-13")}${A("Sin PII del cliente en la lista; el nombre del ejecutivo sí (decisión del usuario).","D-07 · L-03")}`;
   return `<div class="ph"><div><h1>${ro?"Cola completa":"Cola de casos"}</h1><p>Ordenada por gravedad y luego por antigüedad.${ro?" Solo lectura.":""}</p></div>
@@ -323,7 +323,7 @@ function vCall(sup){
   const head=`<div class="d-head"><button class="btn ghost" data-go="${sup?"s/reviews":"a/queue"}">← Volver a ${sup?"Revisiones":"Cola"}</button>
    <h1>Llamada ${CALL.id}</h1><span class="help">${CALL.fecha} · ${esc(CALL.ej)} · ${CALL.seguros.join(", ")}</span>
    <span>Decisión del motor: ${vtag("non_compliant")}</span><span class="help">Regla aplicada: ${CALL.rule}</span>
-   <span class="tag s">${sup?"Por aprobar · Auditora Ana P.":"En revisión por ti"}</span></div>
+   <span class="tag s">${sup?"Por aprobar · Evaluadora Ana P.":"En revisión por ti"}</span></div>
    <div class="banner" role="note">Hallazgos generados por IA, pendientes de revisión humana. No constituyen una sanción.</div>${A("Banner fijo, no se puede cerrar.","L-07 · L-15")}`;
   const audioErr=S.state==="empty";
   const pct=S.cur/CALL.dur*100;
@@ -348,7 +348,7 @@ function vCall(sup){
     return `<div class="blk"><button aria-expanded="${open}" data-blk="${k}">${open?"▾":"▸"} ${name} <small>· ${nc} no cumple · ${du} dudosos</small></button>${open?ns.map(n=>vItem(n,sup)).join(""):""}</div>`}).join("");
   const ck=`<section class="col" aria-label="Pauta de calidad"><div class="col-h"><b>Pauta de calidad</b><span class="help">${ac.length} hallazgos piden acción · 33 motivos</span></div>
    ${A("Solo se abren los bloques con hallazgos que piden acción; los 'cumple' quedan como aceptados sin cambios al guardar.","O-02 · D-18")}
-   ${sup?A("Modo supervisor: por ítem se ve IA → Auditor y el motivo de la corrección (vista de diferencias).","O-09 · HU-SUP-06"):""}
+   ${sup?A("Modo supervisor: por ítem se ve IA → Evaluador y el motivo de la corrección (vista de diferencias).","O-09 · HU-SUP-06"):""}
    ${blocks}
    ${sup?"":`<div style="padding:10px"><button class="btn" data-act="addOpen">+ Agregar hallazgo que la IA no detectó</button>${S.addOpen?`<div class="inline-f"><label>Motivo<select data-autofocus>${Object.keys(MOTIVOS).map(n=>`<option>Motivo ${n} · ${MOTIVOS[n]}</option>`).join("")}</select></label><label>Minuto <input value="${mmss(S.cur)}"></label><span class="help">Se registra en el minuto actual del audio (${mmss(S.cur)}). Puedes cambiarlo.</span><label>Comentario<textarea rows="2"></textarea></label><div class="row" style="display:flex;gap:8px"><button class="btn pri" data-act="addSave">Agregar hallazgo</button><button class="btn" data-act="addOpen">Cancelar</button></div></div>${A("Falso negativo: toma el minuto actual (no se pide de nuevo).","HU-AUD-03 · WCAG 3.3.7")}`:""}</div>`}</section>`;
   const rel=FICHA_REL[S.focus];
@@ -361,7 +361,7 @@ function vCall(sup){
    ${A("Ficha contextual: se destaca la sección relevante para el motivo en foco (ej. 28 → Devolución). El mapeo motivo → sección es configuración.","D-02 · O-03 · H-32")}${A("N° de seguro y póliza enmascarados; medio de pago traducido a texto.","L-20")}</section>`
    :`<button class="col btn" style="min-height:420px;writing-mode:vertical-rl" data-act="ficha">Ficha del seguro</button>`;
   const pend=pendingCount(),rv=resultV();
-  const bar=sup?`<div class="actbar"><span class="grow">Revisión de Auditora Ana P. · 4 min 12 s · Veredicto del auditor: ${vtag("non_compliant")}</span><button class="btn" data-dlg="reopen">Reabrir</button><button class="btn" data-dlg="override">Cambiar decisión</button><button class="btn pri" data-act="supApprove">Aprobar y cerrar</button></div>${A("Barra de acciones del supervisor; la decisión original del auditor siempre se conserva.","HU-SUP-07 · L-23")}`
+  const bar=sup?`<div class="actbar"><span class="grow">Revisión de Evaluadora Ana P. · 4 min 12 s · Veredicto del evaluador: ${vtag("non_compliant")}</span><button class="btn" data-dlg="reopen">Reabrir</button><button class="btn" data-dlg="override">Cambiar decisión</button><button class="btn pri" data-act="supApprove">Aprobar y cerrar</button></div>${A("Barra de acciones del supervisor; la decisión original del evaluador siempre se conserva.","HU-SUP-07 · L-23")}`
    :`<div class="actbar"><span class="grow" aria-live="polite">Veredicto resultante: ${vtag(rv)} · ${pend?`Te queda${pend>1?"n":""} ${pend} hallazgo${pend>1?"s":""} dudoso${pend>1?"s":""} por resolver.`:"Todo listo para guardar."}</span>
      <button class="btn" data-dlg="escalate">Escalar<span class="kbd">E</span></button><button class="btn pri" data-act="save" ${pend?"disabled aria-disabled=\"true\"":""}>Guardar y siguiente<span class="kbd">↵</span></button></div>
      ${A("Guardar deshabilitado mientras haya dudosos; el texto explica por qué. Veredicto en vivo anunciado por aria-live.","HU-AUD-03 · WCAG 4.1.3")}${A("Atajos: Espacio, ←/→, J/K, C, X, E, Enter, ?. Desactivables en Preferencias.","HU-AUD-04 · WCAG 2.1.4")}`;
@@ -378,7 +378,7 @@ function vItem(n,sup){
   h+=f.v==="uncertain"?evid+com:com+evid;
   if(f.v==="uncertain"&&foc)h+=A("Dudosa: primero la evidencia, el comentario de la IA plegado (evita anclar).","O-06 · H-16");
   if(f.unval&&foc)h+=A("Cita no validada contra la transcripción → aviso explícito.","Regla 4");
-  if(sup){h+=`<div class="diffc">IA: ${VL[f.v][1]} → Auditor: ${n==3?"Cumple · Motivo: Criterio ambiguo en la pauta":VL[f.v][1]+" (confirmó)"}</div>`;return h+"</div>";}
+  if(sup){h+=`<div class="diffc">IA: ${VL[f.v][1]} → Evaluador: ${n==3?"Cumple · Motivo: Criterio ambiguo en la pauta":VL[f.v][1]+" (confirmó)"}</div>`;return h+"</div>";}
   const opts=(f.v!=="uncertain"?[["confirm","Confirmar"]]:[]).concat([["compliant","Cumple"],["non_compliant","No cumple"],["not_applicable","No aplica"]].filter(o=>o[0]!==f.v));
   h+=`<div class="seg" role="group" aria-label="Decisión sobre el motivo ${n}">${opts.map(([k,l])=>`<button aria-pressed="${w.choice===k}" data-choose="${n}:${k}">${l}${k==="confirm"?'<span class="kbd">C</span>':""}</button>`).join("")}</div>`;
   if(S.corrOpen==n){h+=`<div class="inline-f"><label>Motivo de la corrección<select data-autofocus id="cr${n}"><option value="">Elige un motivo…</option><option>Evidencia mal interpretada</option><option>Error de transcripción</option><option>Criterio ambiguo en la pauta</option><option>Evidencia fuera del fragmento</option><option>No aplica al seguro o a la gestión</option><option>La IA no detectó el incumplimiento</option><option>Otro</option></select></label><label>Comentario (obligatorio si eliges «Otro»)<textarea rows="2"></textarea></label><div style="display:flex;gap:8px"><button class="btn pri" data-corrok="${n}">Guardar corrección</button><button class="btn" data-act="corrCancel">Cancelar</button></div></div>${A("Corrección en un paso, en línea (sin modal); comentario obligatorio solo con 'Otro'.","O-04 · #21")}`;}
@@ -418,7 +418,7 @@ function vHome(){
 function vAlerts(){
   const st=stateBlock("las alertas");
   const list=S.alerts.filter(a=>S.state!=="empty");
-  return `<div class="ph"><div><h1>Alertas</h1><p>Casos escalados por auditores e incumplimientos críticos confirmados.</p></div></div>
+  return `<div class="ph"><div><h1>Alertas</h1><p>Casos escalados por evaluadores e incumplimientos críticos confirmados.</p></div></div>
   <div class="tabs" role="tablist"><button role="tab" aria-selected="true">Nuevas (${S.alerts.filter(a=>a.st==="Nueva").length})</button><button role="tab" aria-selected="false">Vistas</button><button role="tab" aria-selected="false">Gestionadas</button></div>
   ${st||(!list.length?`<div class="empty"><h2>No hay alertas nuevas.</h2></div>`:list.map(a=>`<div class="card" style="margin-bottom:8px;display:flex;gap:10px;align-items:center"><span class="tag ${a.tipo==="Escalamiento"?"du":"nc"}">${a.tipo}</span><div style="flex:1"><b>${a.call}</b> · ${a.txt}<div class="help">${a.by} · ${a.st}</div>${a.tipo==="Escalamiento"?`<div class="quote">«No sé si el primer argumento cuenta como objeción.»</div>`:""}</div>
    <button class="btn" data-go="s/call">Abrir en el minuto</button>${a.st!=="Gestionada"?`<button class="btn" data-gest="${a.id}">Marcar como gestionada</button>`:""}</div>`).join("")+A("Bandeja única; abrir lleva al hallazgo y minuto anclados. Al decidir un escalamiento, la alerta pasa sola a 'gestionada'.","O-13 · O-07 · F-05"))}`;}
@@ -430,15 +430,15 @@ function vReviews(){
   if(st)body=st;else if(S.state==="empty")body=`<div class="empty"><h2>Estás al día.</h2><p>No hay revisiones por aprobar.</p></div>`;
   else if(S.revTab==="ok")body=`<p class="help">Coinciden con la IA, no tienen correcciones ni escalamientos, y su tiempo de revisión es normal.</p>
    <div class="filters"><button class="btn" data-act="selAll">Seleccionar las primeras 50</button><span>${S.sel.size} seleccionadas · máximo 50 por lote</span><button class="btn pri" data-dlg="batch" ${S.sel.size?"":"disabled"}>Aprobar seleccionadas</button></div>
-   <table><thead><tr><th><span class="sr">Seleccionar</span></th><th>Llamada</th><th>Auditor</th><th>Fecha</th><th>Decisión</th><th>Tiempo</th></tr></thead><tbody>${ok.map(r=>`<tr><td><input type="checkbox" aria-label="Seleccionar ${r[0]}" data-sel="${r[0]}" ${S.sel.has(r[0])?"checked":""}></td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table>
+   <table><thead><tr><th><span class="sr">Seleccionar</span></th><th>Llamada</th><th>Evaluador</th><th>Fecha</th><th>Decisión</th><th>Tiempo</th></tr></thead><tbody>${ok.map(r=>`<tr><td><input type="checkbox" aria-label="Seleccionar ${r[0]}" data-sel="${r[0]}" ${S.sel.has(r[0])?"checked":""}></td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table>
    ${A("Carril 'Sin señales': aprobación en lote con tope de 50, resumen previo y Deshacer.","D-15 · D-19 · O-08 · L-25")}`;
-  else body=`<table><thead><tr><th>Llamada</th><th>Auditor</th><th>Señal</th><th>Motivo de corrección</th><th>Tiempo</th></tr></thead><tbody>${REV_FLAG.map(r=>`<tr data-go="s/call"><td>${r[0]}</td><td>${r[1]}</td><td><span class="tag du">${r[2]}</span></td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table>
+  else body=`<table><thead><tr><th>Llamada</th><th>Evaluador</th><th>Señal</th><th>Motivo de corrección</th><th>Tiempo</th></tr></thead><tbody>${REV_FLAG.map(r=>`<tr data-go="s/call"><td>${r[0]}</td><td>${r[1]}</td><td><span class="tag du">${r[2]}</span></td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table>
    ${A("Carril 'Con señales': siempre uno a uno, con vista de diferencias.","O-08 · O-09 · H-37")}`;
   return `<div class="ph"><div><h1>Revisiones por aprobar</h1><p>Aprueba, reabre o cambia las revisiones antes de que cuenten en los indicadores.</p></div><div class="acts"><button class="btn" data-dlg="export">Exportar</button></div></div>
-  <div class="filters"><select aria-label="Auditor"><option>Auditor: todos</option></select><select aria-label="Fechas"><option>Ayer y hoy</option></select><select aria-label="Motivo"><option>Motivo: todos</option></select></div>${tabs}${body}`;}
+  <div class="filters"><select aria-label="Evaluador"><option>Evaluador: todos</option></select><select aria-label="Fechas"><option>Ayer y hoy</option></select><select aria-label="Motivo"><option>Motivo: todos</option></select></div>${tabs}${body}`;}
 function vAgents(){
   const st=stateBlock("los ejecutivos");
-  return `<div class="ph"><div><h1>Ejecutivos</h1><p>Solo cuentan los hallazgos confirmados por un auditor.</p></div><div class="acts"><button class="btn" data-dlg="export">Exportar</button></div></div>
+  return `<div class="ph"><div><h1>Ejecutivos</h1><p>Solo cuentan los hallazgos confirmados por un evaluador.</p></div><div class="acts"><button class="btn" data-dlg="export">Exportar</button></div></div>
   <div class="filters"><input placeholder="Buscar ejecutivo" aria-label="Buscar ejecutivo"><span class="help">Las búsquedas por ejecutivo quedan registradas.</span></div>
   ${st||`<table><thead><tr><th>Ejecutivo</th><th>Auditadas</th><th>Cumplimiento final</th><th>Top 3 motivos incumplidos</th><th>Tendencia</th><th>Seguimiento pendiente</th></tr></thead><tbody>
   ${[["Camila Vera",212,"82 %","28 · 13 · 3","↗ +2 pts",1],["Diego Paz",198,"79 %","13 · 15 · 29","→",3],["Lucía Rojas",205,"88 %","3 · 32","↗ +1 pt",0],["Rubén Soto",190,"74 %","28 · 3 · 13","↘ −3 pts",2],["Tomás Ibarra",201,"81 %","15 · 28","→",0]].map(r=>`<tr data-go="s/agent"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join("")}</tbody></table>
@@ -454,13 +454,13 @@ function vCriteria(){return `<div class="ph"><div><h1>Motivos</h1><p>Incumplimie
   <table><thead><tr><th>Motivo</th><th>Bloque</th><th>Incumplimientos</th><th>% de llamadas</th><th>vs. periodo anterior</th></tr></thead><tbody>${[[28,"B",61,"4,1 %","+0,6 pts"],[13,"A",48,"3,2 %","−0,2 pts"],[3,"C",40,"2,7 %","+0,1 pts"],[15,"A",22,"1,5 %","="]].map(r=>`<tr><td>Motivo ${r[0]} · ${MOTIVOS[r[0]]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table>
   <h2 style="font-size:16px">Motivo × ejecutivo</h2><table class="hm"><thead><tr><th>Motivo</th>${["Camila V.","Diego P.","Lucía R.","Rubén S.","Tomás I."].map(e=>`<th>${e}</th>`).join("")}</tr></thead><tbody>${[[28,[3,1,0,6,2]],[13,[1,5,2,2,1]],[3,[2,0,4,3,0]]].map(([m,vs])=>`<tr><td>Motivo ${m}</td>${vs.map(v=>`<td style="background:rgba(0,0,0,${v/12})">${v}</td>`).join("")}</tr>`).join("")}</tbody></table>
   ${A("Heatmap con el número en cada celda; un solo tono.","WCAG 1.4.1 · HU-SUP-02")}`;}
-function vAuditors(){return `<div class="ph"><div><h1>Auditores</h1><p>Comparado con la media del equipo.</p></div></div>
+function vEvaluators(){return `<div class="ph"><div><h1>Evaluadores</h1><p>Comparado con la media del equipo.</p></div></div>
   <div class="tabs" role="tablist"><button role="tab" aria-selected="true">Desempeño</button><button role="tab" aria-selected="false" data-go="s/accounts">Cuentas</button></div>
-  <table><thead><tr><th>Auditor</th><th>Casos por día</th><th>Tiempo medio</th><th>Corrige a la IA</th><th>Reabiertos o cambiados</th><th>Escalamientos</th></tr></thead><tbody>
-  <tr><td>Auditora Ana P.</td><td>58</td><td>3 min 40 s</td><td>14 %</td><td>3 %</td><td>2 %</td></tr><tr><td>Auditor Luis M.</td><td>71</td><td>2 min 05 s ▲ bajo la media</td><td>6 %</td><td>9 %</td><td>1 %</td></tr><tr><td>Auditora Sofía R.</td><td>52</td><td>4 min 10 s</td><td>17 %</td><td>2 %</td><td>4 %</td></tr></tbody></table>
-  ${A("Desviaciones marcadas con símbolo + texto; sin ranking ni lenguaje evaluativo. Los auditores deben conocer qué se mide.","HU-SUP-08 · L-22")}`;}
-function vAccounts(){return `<div class="ph"><div><h1>Auditores</h1><p>Solo puedes crear cuentas de auditor. Las de supervisor las crea Qubico.</p></div><div class="acts"><button class="btn pri" data-dlg="invite">Invitar auditor</button></div></div>
-  <div class="tabs" role="tablist"><button role="tab" aria-selected="false" data-go="s/auditors">Desempeño</button><button role="tab" aria-selected="true">Cuentas</button></div>
+  <table><thead><tr><th>Evaluador</th><th>Casos por día</th><th>Tiempo medio</th><th>Corrige a la IA</th><th>Reabiertos o cambiados</th><th>Escalamientos</th></tr></thead><tbody>
+  <tr><td>Evaluadora Ana P.</td><td>58</td><td>3 min 40 s</td><td>14 %</td><td>3 %</td><td>2 %</td></tr><tr><td>Evaluador Luis M.</td><td>71</td><td>2 min 05 s ▲ bajo la media</td><td>6 %</td><td>9 %</td><td>1 %</td></tr><tr><td>Evaluadora Sofía R.</td><td>52</td><td>4 min 10 s</td><td>17 %</td><td>2 %</td><td>4 %</td></tr></tbody></table>
+  ${A("Desviaciones marcadas con símbolo + texto; sin ranking ni lenguaje evaluativo. Los evaluadores deben conocer qué se mide.","HU-SUP-08 · L-22")}`;}
+function vAccounts(){return `<div class="ph"><div><h1>Evaluadores</h1><p>Solo puedes crear cuentas de evaluador. Las de supervisor las crea Qubico.</p></div><div class="acts"><button class="btn pri" data-dlg="invite">Invitar evaluador</button></div></div>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="false" data-go="s/evaluadores">Desempeño</button><button role="tab" aria-selected="true">Cuentas</button></div>
   <table><thead><tr><th>Nombre</th><th>Correo</th><th>Estado</th><th>Forma de ingreso</th><th>Acción</th></tr></thead><tbody>${S.accounts.map((a,i)=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td><span class="tag ${a[2]==="Activo"?"ok":a[2]==="Invitado"?"du":"na"}">${a[2]}</span></td><td>${a[3]}</td><td>${a[2]==="Desactivado"?`<button class="btn ghost" data-react="${i}">Reactivar cuenta</button>`:a[2]==="Invitado"?`<button class="btn ghost">Reenviar invitación</button>`:`<button class="btn ghost" data-deact="${i}">Desactivar</button>`}</td></tr>`).join("")}</tbody></table>
   ${A("No existe 'Borrar': desactivar conserva la trazabilidad; queda registro de quién lo hizo.","D-12 · L-17 · F-08")}`;}
 /* ---------- Capas: diálogos, drawer, toast ---------- */
@@ -468,10 +468,10 @@ function dlg(title,body,acts){return `<div class="back" data-act="closeDlg"><div
 function vLayer(){
   let h="";const d=S.dialog;
   if(d==="escalate")h=dlg("Escalar al supervisor",`<p>El caso sale de tu cola y llega a la bandeja del supervisor. Verás su respuesta en Mis revisiones.</p><p class="help">Sobre: Motivo ${S.focus} · ${mmss(S.cur)}</p><label>Motivo<select data-autofocus><option>Duda de criterio</option><option>Posible incumplimiento crítico</option><option>Audio inaudible</option><option>Otro</option></select></label><label>¿Qué necesitas que revise el supervisor?<textarea rows="3"></textarea></label>`,`<button class="btn pri" data-act="escOk">Escalar caso</button><button class="btn" data-act="closeDlg">Cancelar</button>`);
-  if(d==="batch"){const n=S.sel.size;h=dlg(`¿Aprobar ${n} revisiones?`,`<p>${n} casos de ${Math.min(3,n)} auditores · del 14 oct al 14 oct · ${[...S.sel].filter((x,i)=>i%4===0).length} No cumple · ${n-[...S.sel].filter((x,i)=>i%4===0).length} Cumple</p><p><b>Quedarán marcadas como aprobadas en lote con tu nombre.</b></p>`,`<button class="btn pri" data-act="batchOk" data-autofocus>Aprobar ${n} revisiones</button><button class="btn" data-act="closeDlg">Cancelar</button>`);}
-  if(d==="reopen")h=dlg("Reabrir caso",`<label>Devolver a<select data-autofocus><option>Auditora Ana P. (quien revisó)</option><option>Auditor Luis M.</option></select></label><p class="help">Solo se muestran auditores activos.</p><label>Comentario para el auditor (obligatorio)<textarea rows="3"></textarea></label>`,`<button class="btn pri" data-act="reopenOk">Reabrir caso</button><button class="btn" data-act="closeDlg">Cancelar</button>`);
-  if(d==="override")h=dlg("Cambiar decisión",`<p>Cambia los ítems en el checklist. Motivo del cambio (obligatorio). La decisión del auditor se conserva.</p><label>Motivo del cambio<select data-autofocus><option>Criterio mal aplicado</option><option>Evidencia mal interpretada</option><option>Otro</option></select></label><textarea rows="2" aria-label="Comentario"></textarea>`,`<button class="btn pri" data-act="overOk">Guardar cambio y cerrar</button><button class="btn" data-act="closeDlg">Cancelar</button>`);
-  if(d==="invite")h=dlg("Invitar auditor",`<label>Nombre<input data-autofocus></label><label>Correo corporativo<input type="email"></label><fieldset style="border:1px solid var(--line);border-radius:6px"><legend>Forma de ingreso</legend><label><input type="radio" name="m" checked> Cuenta de la empresa (SSO)</label><br><label><input type="radio" name="m"> Correo y contraseña</label></fieldset><p class="help">Rol: auditor. Solo Qubico crea supervisores.</p>`,`<button class="btn pri" data-act="inviteOk">Invitar auditor</button><button class="btn" data-act="closeDlg">Cancelar</button>`);
+  if(d==="batch"){const n=S.sel.size;h=dlg(`¿Aprobar ${n} revisiones?`,`<p>${n} casos de ${Math.min(3,n)} evaluadores · del 14 oct al 14 oct · ${[...S.sel].filter((x,i)=>i%4===0).length} No cumple · ${n-[...S.sel].filter((x,i)=>i%4===0).length} Cumple</p><p><b>Quedarán marcadas como aprobadas en lote con tu nombre.</b></p>`,`<button class="btn pri" data-act="batchOk" data-autofocus>Aprobar ${n} revisiones</button><button class="btn" data-act="closeDlg">Cancelar</button>`);}
+  if(d==="reopen")h=dlg("Reabrir caso",`<label>Devolver a<select data-autofocus><option>Evaluadora Ana P. (quien revisó)</option><option>Evaluador Luis M.</option></select></label><p class="help">Solo se muestran evaluadores activos.</p><label>Comentario para el evaluador (obligatorio)<textarea rows="3"></textarea></label>`,`<button class="btn pri" data-act="reopenOk">Reabrir caso</button><button class="btn" data-act="closeDlg">Cancelar</button>`);
+  if(d==="override")h=dlg("Cambiar decisión",`<p>Cambia los ítems en el checklist. Motivo del cambio (obligatorio). La decisión del evaluador se conserva.</p><label>Motivo del cambio<select data-autofocus><option>Criterio mal aplicado</option><option>Evidencia mal interpretada</option><option>Otro</option></select></label><textarea rows="2" aria-label="Comentario"></textarea>`,`<button class="btn pri" data-act="overOk">Guardar cambio y cerrar</button><button class="btn" data-act="closeDlg">Cancelar</button>`);
+  if(d==="invite")h=dlg("Invitar evaluador",`<label>Nombre<input data-autofocus></label><label>Correo corporativo<input type="email"></label><fieldset style="border:1px solid var(--line);border-radius:6px"><legend>Forma de ingreso</legend><label><input type="radio" name="m" checked> Cuenta de la empresa (SSO)</label><br><label><input type="radio" name="m"> Correo y contraseña</label></fieldset><p class="help">Rol: evaluador. Solo Qubico crea supervisores.</p>`,`<button class="btn pri" data-act="inviteOk">Invitar evaluador</button><button class="btn" data-act="closeDlg">Cancelar</button>`);
   if(d&&d.startsWith("deact:")){const a=S.accounts[+d.split(":")[1]];h=dlg(`¿Desactivar la cuenta de ${a[0]}?`,`<p>No podrá ingresar. Sus revisiones se conservan y sus casos en revisión vuelven a la cola.</p>`,`<button class="btn pri" data-act="deactOk" data-i="${d.split(":")[1]}" data-autofocus>Desactivar cuenta</button><button class="btn" data-act="closeDlg">Cancelar</button>`);}
   if(d==="export")h=dlg("Exportar lo filtrado",`<p class="help">1.240 llamadas · filtros de la vista actual</p><fieldset style="border:1px solid var(--line);border-radius:6px"><legend>Formato</legend><label><input type="radio" name="f" checked> CSV</label> <label><input type="radio" name="f"> Excel</label></fieldset><label><input type="checkbox" data-act="piiToggle"> Incluir datos personales</label><p class="help">Requiere permiso. Debes indicar el motivo y quedará en el registro de accesos.</p>`,`<button class="btn pri" data-act="exportOk" data-autofocus>Exportar 1.240 llamadas</button><button class="btn" data-act="closeDlg">Cancelar</button>`);
   if(d==="shortcuts")h=dlg("Atajos de teclado",`<table><tbody>${[["Espacio","Reproducir o pausar"],["← →","Retroceder o avanzar 5 s"],["J K","Hallazgo anterior o siguiente"],["C","Confirmar"],["X","Corregir"],["E","Escalar"],["Enter","Guardar y siguiente"],["?","Esta ayuda"],["Ctrl+K","Comandos"]].map(r=>`<tr><td><span class="kbd">${r[0]}</span></td><td>${r[1]}</td></tr>`).join("")}</tbody></table><p class="help">Los atajos no funcionan mientras escribes en un campo.</p><label><input type="checkbox" checked> Usar atajos de una sola tecla</label>`,`<button class="btn pri" data-act="closeDlg" data-autofocus>Cerrar</button>`);
@@ -518,10 +518,10 @@ document.addEventListener("click",e=>{
   if(a==="selAll"){REV_OK.filter(r=>!S.approved.has(r[0])).slice(0,50).forEach(r=>S.sel.add(r[0]));render();}
   if(a==="batchOk"){S.lastBatch=[...S.sel];S.lastBatch.forEach(x=>S.approved.add(x));const n=S.sel.size;S.sel.clear();S.dialog=null;toast(n+" revisiones aprobadas.",true);}
   if(a==="undo"){(S.lastBatch||[]).forEach(x=>S.approved.delete(x));S.toast=null;toast("Aprobación deshecha.");}
-  if(a==="reopenOk"){S.dialog=null;go("s/reviews");toast("Caso reabierto. Le avisamos al auditor.");}
-  if(a==="overOk"){S.dialog=null;go("s/reviews");toast("Decisión cambiada. Se conserva la del auditor.");}
+  if(a==="reopenOk"){S.dialog=null;go("s/reviews");toast("Caso reabierto. Le avisamos al evaluador.");}
+  if(a==="overOk"){S.dialog=null;go("s/reviews");toast("Decisión cambiada. Se conserva la del evaluador.");}
   if(a==="supApprove"){go("s/reviews");toast("Revisión aprobada y cerrada.");}
-  if(a==="inviteOk"){S.dialog=null;S.accounts.push(["Auditor nuevo","nuevo@empresa-ejemplo.cl","Invitado","SSO"]);toast("Enviamos la invitación a nuevo@empresa-ejemplo.cl.");}
+  if(a==="inviteOk"){S.dialog=null;S.accounts.push(["Evaluador nuevo","nuevo@empresa-ejemplo.cl","Invitado","SSO"]);toast("Enviamos la invitación a nuevo@empresa-ejemplo.cl.");}
   if(a==="deactOk"){S.accounts[+t.dataset.i][2]="Desactivado";S.dialog=null;toast("Cuenta desactivada.");}
   if(a==="exportOk"){S.dialog=null;toast("Estamos preparando el archivo. Te avisaremos cuando esté listo.");}
   if(a==="fb"){S.drawer="fb";render();}

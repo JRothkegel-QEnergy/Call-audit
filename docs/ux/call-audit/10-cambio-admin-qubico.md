@@ -46,7 +46,7 @@
 | # | Decisión | Reemplaza o ajusta |
 |---|---|---|
 | C10-1 | Rol nuevo **Administrador Qubico** (`qubico_admin`): cuentas de todos los roles, versiones del prompt, estadísticas de operación y de la IA, calibración (Discrepancias + panel del modelo) y registro de actividad | — |
-| C10-2 | **El admin crea supervisores (y otros admins) desde la app.** El supervisor sigue creando solo auditores | D-12, H-27 (alta de supervisores por script → ahora en la app). El **primer** admin se crea por script (bootstrap) **[SUPUESTO, H-59]** |
+| C10-2 | **El admin crea supervisores (y otros admins) desde la app.** El supervisor sigue creando solo evaluadores | D-12, H-27 (alta de supervisores por script → ahora en la app). El **primer** admin se crea por script (bootstrap) **[SUPUESTO, H-59]** |
 | C10-3 | **El admin absorbe la calibración de Qubico:** Discrepancias, clasificación, panel del modelo y notas. El supervisor conserva Discrepancias (D-23 sigue para el cliente) | D-23 |
 | C10-4 | **"Actualizar el prompt" = publicar una versión nueva e inmutable y activarla**, nunca editar en caliente: versión semántica obligatoria, changelog, diferencias contra la vigente, prueba contra la referencia, activación explícita con confirmación y volver a una versión anterior | 09 §2.1 ("no se edita desde la app"): se permite **publicar y activar versiones**, no editar. **Requiere ADR** (pregunta 1) |
 | C10-5 | **Mínimo privilegio:** el admin **no** ve dashboards de ejecutivos ni registra feedback, no aprueba revisiones y no ve PII sin enmascarar (salvo el flujo de L-04, con motivo y log). Quien de Qubico necesite funciones de supervisor usa además una cuenta de supervisor **[SUPUESTO, H-60]** | — |
@@ -57,19 +57,19 @@
 
 ## 2. Rol y permisos
 
-| Capacidad | Auditor | Supervisor | **Admin Qubico** |
+| Capacidad | Evaluador | Supervisor | **Admin Qubico** |
 |---|:-:|:-:|:-:|
 | Revisar casos (Cola, detalle, guardar) | ✓ | — | — |
 | Aprobar, reabrir o cambiar revisiones | — | ✓ | — |
 | Inicio, Alertas, Ejecutivos, Motivos, feedback | — | ✓ | — (L-06) |
-| Desempeño de auditores | — | ✓ | — (L-22) |
+| Desempeño de evaluadores | — | ✓ | — (L-22) |
 | Discrepancias y clasificación | — | ✓ | ✓ |
 | Panel "Prompt y respuesta del modelo" | con `view_model_io` | ✓ | ✓ |
 | Detalle de llamada | edición | modo supervisor | **solo lectura** + notas |
-| Crear cuentas de auditor | — | ✓ (de su empresa) | ✓ |
+| Crear cuentas de evaluador | — | ✓ (de su empresa) | ✓ |
 | Crear cuentas de supervisor y de admin | — | — | ✓ |
 | Dar o quitar `view_model_io` | — | — | ✓ |
-| Desactivar o reactivar cuentas, reenviar invitación, restablecer MFA | — | auditores | todas (salvo la propia) |
+| Desactivar o reactivar cuentas, reenviar invitación, restablecer MFA | — | evaluadores | todas (salvo la propia) |
 | Versiones del prompt: publicar, probar, activar, volver atrás | — | ver la vigente (en el panel) | ✓ |
 | Estadísticas de operación y de la IA | — | — | ✓ |
 | Registro de actividad | — | — | ✓ |
@@ -86,8 +86,8 @@
 
 | Rol | Navegación (en orden) |
 |---|---|
-| Auditor | Cola · Mis revisiones *(sin cambios)* |
-| Supervisor | Inicio · Alertas · Revisiones · Ejecutivos · Motivos · Auditores · Cola · Discrepancias *(sin cambios)* |
+| Evaluador | Cola · Mis revisiones *(sin cambios)* |
+| Supervisor | Inicio · Alertas · Revisiones · Ejecutivos · Motivos · Evaluadores · Cola · Discrepancias *(sin cambios)* |
 | **Admin Qubico** | **Estadísticas** · **Prompt** · **Cuentas** · Discrepancias · **Registro de actividad** |
 
 | Ruta | Vista |
@@ -116,11 +116,11 @@
   - Filtros por rol y estado, y búsqueda por nombre o correo.
   - La búsqueda de cuentas **no** se registra como búsqueda de ejecutivo, pero sí queda en el registro de actividad si se abre el detalle.
 - **"Invitar persona"** (diálogo):
-  - nombre, correo corporativo, **rol** (Auditor / Supervisor / Administrador Qubico) y forma de ingreso;
-  - el permiso "Ver prompt y respuesta del modelo" aparece solo para Auditor;
+  - nombre, correo corporativo, **rol** (Evaluador / Supervisor / Administrador Qubico) y forma de ingreso;
+  - el permiso "Ver prompt y respuesta del modelo" aparece solo para Evaluador;
   - si el rol es Administrador, aviso: "Tendrá acceso a cuentas, prompt y estadísticas. Requiere MFA." y re-autenticación.
 - **Acciones por fila:**
-  - Reenviar invitación · Desactivar / Reactivar · Restablecer MFA · Cambiar permiso "Ver prompt" (solo auditores).
+  - Reenviar invitación · Desactivar / Reactivar · Restablecer MFA · Cambiar permiso "Ver prompt" (solo evaluadores).
   - **Cambiar de rol no se permite** (se desactiva y se invita de nuevo), así cada cuenta conserva un rol trazable **[SUPUESTO, H-63]**.
 - Cada acción queda en el **Registro de actividad** (L-17, L-24).
 
@@ -141,8 +141,8 @@
 **Detalle de una versión** (`/admin/prompts/[version]`)
 - **Pestaña "Diferencias":** comparación lado a lado o unificada contra la vigente (o contra cualquier otra), con plegado de lo que no cambió.
 - **Pestaña "Prueba":**
-  - "Probar contra la referencia" corre la versión sobre el **conjunto de calibración**: llamadas con veredicto del cliente y/o revisiones cerradas de los auditores de la app.
-  - Muestra el progreso y luego las métricas **lado a lado con la vigente**, siempre con su referencia y su *n*: coincidencia con el cliente, coincidencia con los auditores de la app, % de Dudosas, Solo la IA detectó, Omitidos por la IA, citas no validadas, costo por llamada y latencia.
+  - "Probar contra la referencia" corre la versión sobre el **conjunto de calibración**: llamadas con veredicto del cliente y/o revisiones cerradas de los evaluadores de la app.
+  - Muestra el progreso y luego las métricas **lado a lado con la vigente**, siempre con su referencia y su *n*: coincidencia con el cliente, coincidencia con los evaluadores de la app, % de Dudosas, Solo la IA detectó, Omitidos por la IA, citas no validadas, costo por llamada y latencia.
   - Más un desglose por motivo, para ver dónde mejora o empeora.
 - **Pestaña "Historial":** quién la creó, probó, activó y retiró, y cuándo.
 - **Activar:** solo en versiones "Probadas".
@@ -155,12 +155,12 @@
 
 ### 4.3 Estadísticas (`/admin/stats`)
 
-Sin métricas por persona (auditores, ejecutivos o auditores del cliente), para no chocar con L-06, L-22 y L-31. No duplica el Inicio del supervisor: aquí se mide **el sistema**, no la calidad de las llamadas.
+Sin métricas por persona (evaluadores, ejecutivos o evaluadores del cliente), para no chocar con L-06, L-22 y L-31. No duplica el Inicio del supervisor: aquí se mide **el sistema**, no la calidad de las llamadas.
 
 | Pestaña | Métricas | Visual |
 |---|---|---|
 | **Operación** | Llamadas y minutos procesados por día y por lote · tiempo desde la llegada del lote hasta el resultado (meta < 24 h) · lotes con error y tipo (ingesta, ASR, modelo, salida inválida) · llamadas en cola de revisión humana y su antigüedad · casos revisados por día (total del equipo, no por persona) | KPI + línea diaria + tabla de lotes con error |
-| **Calidad de la IA** | Por versión de prompt y por modelo: coincidencia con el cliente · coincidencia con los auditores de la app · % de Dudosas · % de citas no validadas · distribución Cumple / No cumple / Dudosa (alerta de drift si se mueve más de `TBD` puntos) · metas FP ≤ 5 % y FN ≤ 20 % cuando la referencia lo permita | Tabla por versión + línea por versión en el tiempo; toda métrica con su referencia y su *n* |
+| **Calidad de la IA** | Por versión de prompt y por modelo: coincidencia con el cliente · coincidencia con los evaluadores de la app · % de Dudosas · % de citas no validadas · distribución Cumple / No cumple / Dudosa (alerta de drift si se mueve más de `TBD` puntos) · metas FP ≤ 5 % y FN ≤ 20 % cuando la referencia lo permita | Tabla por versión + línea por versión en el tiempo; toda métrica con su referencia y su *n* |
 | **Costo** | Costo total y por llamada por modelo y versión · tokens de entrada y salida · latencia media y p95 | KPI + barras por modelo. Los costos salen de lo **registrado por cada corrida**, nunca de precios escritos en el front (CLAUDE.md) |
 
 - **Filtros:** rango de fechas, modelo, versión de prompt y lote.
@@ -205,7 +205,7 @@ Sin métricas por persona (auditores, ejecutivos o auditores del cliente), para 
 | Versión · error | La versión debe ser mayor que la vigente (v{x}). |
 | Changelog | Qué cambió · Por qué |
 | Probar | Probar contra la referencia |
-| Referencia | Referencia: auditoría del cliente · {n} llamadas · Auditores de la app · {m} casos |
+| Referencia | Referencia: auditoría del cliente · {n} llamadas · Evaluadores de la app · {m} casos |
 | Activar · título | ¿Activar el prompt v{nueva}? |
 | Activar · cuerpo | Reemplaza a v{vigente} para los lotes que lleguen desde ahora. Las llamadas ya procesadas no cambian. |
 | Activar · empeora | Esta versión baja la coincidencia con el cliente de {a} a {b}. |
@@ -225,11 +225,11 @@ Sin métricas por persona (auditores, ejecutivos o auditores del cliente), para 
 
 | Tipo | Cambio |
 |---|---|
-| `Role` | `"auditor" \| "supervisor" \| "qubico_admin"` |
+| `Role` | `"evaluador" \| "supervisor" \| "qubico_admin"` |
 | `User` | Suma `clientId`, `mfaEnabled` y `lastLoginAt` |
-| `AuditorAccount` → `UserAccount` | Generalizar a `{ id, name, email, role, status, loginMethod, mfa: "active" \| "pending", permissions, lastLoginAt, createdBy, createdAt }`. El supervisor sigue viendo solo `role = auditor` |
+| `EvaluatorAccount` → `UserAccount` | Generalizar a `{ id, name, email, role, status, loginMethod, mfa: "active" \| "pending", permissions, lastLoginAt, createdBy, createdAt }`. El supervisor sigue viendo solo `role = evaluador` |
 | `PromptVersion` | `{ version (semver), status: "draft" \| "testing" \| "tested" \| "active" \| "retired", model, changelog, rationale?, createdBy, createdAt, activatedBy?, activatedAt?, activationReason?, retiredAt? }` |
-| `PromptEvaluation` | `{ version, startedAt, finishedAt?, status, references: { kind: "client" \| "app_auditors", n, matchRate, uncertainRate, aiOnlyFail, aiMissedFail, unvalidatedQuoteRate }[], costPerCallUsd, latencyMsP50, latencyMsP95, byCriterion: {...}[] }` |
+| `PromptEvaluation` | `{ version, startedAt, finishedAt?, status, references: { kind: "client" \| "app_evaluators", n, matchRate, uncertainRate, aiOnlyFail, aiMissedFail, unvalidatedQuoteRate }[], costPerCallUsd, latencyMsP50, latencyMsP95, byCriterion: {...}[] }` |
 | `PromptDiff` | Texto unificado o por secciones |
 | `AdminStats` | `{ operation: {...}, aiQuality: {...por versión y modelo}, cost: {...} }`, todo con referencia y *n* |
 | `ActivityLogEntry` | `{ at, actorId, actorName, actorRole, action, target, details }` |

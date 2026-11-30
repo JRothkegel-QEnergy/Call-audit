@@ -8,7 +8,7 @@
  */
 
 /** `qubico_admin`: Administrador Qubico (Cambio 10). */
-export type Role = "auditor" | "supervisor" | "qubico_admin";
+export type Role = "evaluator" | "supervisor" | "qubico_admin";
 
 /** Veredicto del contrato de capas. `not_applicable` se muestra como "Cumple" (D-20, H-48). */
 export type Verdict = "compliant" | "non_compliant" | "uncertain" | "not_applicable";
@@ -123,21 +123,21 @@ export type EscalationReason = (typeof ESCALATION_REASONS)[number];
 export const OVERRIDE_REASONS = ["Criterio mal aplicado", "Evidencia mal interpretada", "Otro"] as const;
 export type OverrideReason = (typeof OVERRIDE_REASONS)[number];
 
-/** Decisión del auditor sobre un motivo. */
+/** Decisión del evaluador sobre un motivo. */
 export interface ItemReview {
   criterionId: number;
   action: ReviewAction;
   verdict: Verdict;
   correctionReason?: CorrectionReason;
   comment?: string;
-  /** Solo para `added`: minuto donde el auditor detectó el hallazgo. */
+  /** Solo para `added`: minuto donde el evaluador detectó el hallazgo. */
   atMs?: number;
 }
 
 export interface Review {
   caseId: string;
-  auditorId: string;
-  auditorName: string;
+  evaluatorId: string;
+  evaluatorName: string;
   items: ItemReview[];
   /** Turnos marcados como mal transcritos. */
   badTranscriptTurns: number[];
@@ -215,9 +215,9 @@ export interface CaseSummary {
   queuedAt: string;
   status: CaseStatus;
   lockedBy: { id: string; name: string } | null;
-  assignedAuditorId: string | null;
+  assignedEvaluatorId: string | null;
   hasCritical: boolean;
-  /** Veredicto del cliente a nivel de llamada (D-25). Opcional; el backend no lo envía al rol auditor (D-24, H-58). */
+  /** Veredicto del cliente a nivel de llamada (D-25). Opcional; el backend no lo envía al rol evaluador (D-24, H-58). */
   externalQualityVerdict: ExternalVerdict | null;
 }
 
@@ -270,8 +270,8 @@ export type ReviewFlag = "corrected_ai" | "contradicted_critical" | "fast_review
 export interface PendingApproval {
   caseId: string;
   callId: string;
-  auditorId: string;
-  auditorName: string;
+  evaluatorId: string;
+  evaluatorName: string;
   submittedAt: string;
   finalVerdict: CallVerdict;
   reviewSeconds: number;
@@ -336,8 +336,8 @@ export interface CriterionStats {
   deltaPts: number;
 }
 
-export interface AuditorStats {
-  auditorId: string;
+export interface EvaluatorStats {
+  evaluatorId: string;
   name: string;
   casesPerDay: number;
   avgReviewSeconds: number;
@@ -350,7 +350,7 @@ export type AccountStatus = "invited" | "active" | "deactivated";
 /** Solo correo y contraseña en el MVP; el SSO queda fuera por ahora (D-28). Se deja el tipo para reincorporarlo. */
 export type LoginMethod = "password";
 
-export interface AuditorAccount {
+export interface EvaluatorAccount {
   id: string;
   name: string;
   email: string;
@@ -369,7 +369,7 @@ export interface DiscrepancyRow {
   agentName: string;
   aiVerdict: CallVerdict;
   clientVerdict: ExternalVerdict;
-  appAuditorVerdict: CallVerdict | null;
+  appEvaluatorVerdict: CallVerdict | null;
   branch: DiscrepancyBranch;
   /** Motivos que la IA marcó Incumple. */
   aiFailCriteria: number[];
@@ -381,7 +381,7 @@ export interface DiscrepancyRow {
 
 // ---------- Administrador Qubico (Cambio 10) ----------
 
-/** Cuenta de cualquier rol, vista por el admin. El supervisor sigue viendo solo auditores (AuditorAccount). */
+/** Cuenta de cualquier rol, vista por el admin. El supervisor sigue viendo solo evaluadores (EvaluatorAccount). */
 export interface UserAccount {
   id: string;
   name: string;
@@ -420,7 +420,7 @@ export interface PromptVersion {
 }
 
 export interface PromptReferenceMetrics {
-  kind: "client" | "app_auditors";
+  kind: "client" | "app_evaluators";
   n: number;
   matchRate: number;
   uncertainRate: number;
@@ -463,7 +463,7 @@ export interface AdminStats {
   aiQuality: {
     promptVersion: string;
     model: string;
-    reference: "client" | "app_auditors";
+    reference: "client" | "app_evaluators";
     n: number;
     matchRate: number;
     uncertainRate: number;

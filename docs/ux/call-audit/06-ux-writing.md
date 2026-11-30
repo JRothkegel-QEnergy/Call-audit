@@ -29,7 +29,7 @@
 | Error | Qué pasó + qué hacer; sin culpar; sin códigos técnicos a la vista | "No pudimos cargar el audio. Puedes revisar con la transcripción o escalar el caso." |
 | Acción con consecuencia | Explícito sobre lo que pasará | "Vas a aprobar 50 revisiones. Quedarán marcadas como aprobadas en lote con tu nombre." |
 | Legal y privacidad | Llano, concreto, sin jerga; enlaza al texto completo | "Guardamos un registro de las búsquedas por ejecutivo." |
-| Sobre personas evaluadas (ejecutivos, auditores) | Neutro y descriptivo; se habla de hallazgos, no de culpas | "3 hallazgos confirmados en el motivo 28" (no "3 faltas") |
+| Sobre personas evaluadas (ejecutivos, evaluadores) | Neutro y descriptivo; se habla de hallazgos, no de culpas | "3 hallazgos confirmados en el motivo 28" (no "3 faltas") |
 
 ---
 
@@ -37,7 +37,7 @@
 
 ### 2.1 Botones y acciones
 
-- **Verbo en infinitivo + objeto cuando hace falta:** "Tomar siguiente", "Escalar caso", "Aprobar 50 revisiones", "Invitar auditor", "Desactivar cuenta".
+- **Verbo en infinitivo + objeto cuando hace falta:** "Tomar siguiente", "Escalar caso", "Aprobar 50 revisiones", "Invitar evaluador", "Desactivar cuenta".
 - **El botón principal de un diálogo repite la acción del título.** Nunca "Aceptar" ni "Sí" a secas.
 - **Cancelar siempre se llama "Cancelar".** No se usa "No, gracias" ni ninguna fórmula de confirmshaming.
 - **Etiqueta y atajo separados**: "Guardar y siguiente" + la pista `↵` como elemento aparte. El atajo no forma parte del nombre accesible.
@@ -142,7 +142,7 @@
 | Fin de jornada · cuerpo | Revisaste {n} casos hoy: {c} sin correcciones y {k} con correcciones. Tu tiempo de revisión fue de {t} para {d} de audio. |
 | Fin de jornada · acciones | Ver mis revisiones · Cerrar sesión |
 
-### 3.3 Detalle de llamada · auditor (F-01)
+### 3.3 Detalle de llamada · evaluador (F-01)
 
 | Elemento | Texto |
 |---|---|
@@ -221,12 +221,12 @@
 | Elemento | Texto |
 |---|---|
 | Título | Alertas |
-| Subtítulo | Casos escalados por auditores e incumplimientos críticos confirmados. |
+| Subtítulo | Casos escalados por evaluadores e incumplimientos críticos confirmados. |
 | Tipos | Escalamiento · Crítico confirmado |
 | Estados | Nueva · Vista · Gestionada |
 | Acciones | Aprobar y cerrar · Reabrir · Cambiar decisión · Marcar como gestionada |
-| Reabrir · diálogo | Reabrir caso · Devolver a: {auditor} · Comentario para el auditor · Botones: Cancelar · Reabrir caso |
-| Cambiar · motivo | Motivo del cambio (obligatorio). La decisión del auditor se conserva. |
+| Reabrir · diálogo | Reabrir caso · Devolver a: {evaluador} · Comentario para el evaluador · Botones: Cancelar · Reabrir caso |
+| Cambiar · motivo | Motivo del cambio (obligatorio). La decisión del evaluador se conserva. |
 | Gestionar | Comentario de gestión (opcional) |
 | Vacío | No hay alertas nuevas. |
 
@@ -242,12 +242,12 @@
 | Selección | {n} seleccionadas · máximo 50 por lote |
 | Botón | Aprobar seleccionadas |
 | Diálogo · título | ¿Aprobar {n} revisiones? |
-| Diálogo · resumen | {n} casos de {k} auditores · del {fecha} al {fecha} · {a} No cumple · {b} Cumple |
+| Diálogo · resumen | {n} casos de {k} evaluadores · del {fecha} al {fecha} · {a} No cumple · {b} Cumple |
 | Diálogo · aviso | Quedarán marcadas como aprobadas en lote con tu nombre. |
 | Diálogo · botones | Cancelar · Aprobar {n} revisiones |
 | Cambió un caso | {n} casos cambiaron mientras armabas el lote y los quitamos. |
 | Toast | {n} revisiones aprobadas. · Deshacer |
-| Vista de diferencias | IA → Auditor · Motivo de la corrección |
+| Vista de diferencias | IA → Evaluador · Motivo de la corrección |
 | Vacío | Estás al día. No hay revisiones por aprobar. |
 
 ### 3.9 Supervisor · Ejecutivos y feedback (F-07)
@@ -255,7 +255,7 @@
 | Elemento | Texto |
 |---|---|
 | Título | Ejecutivos |
-| Subtítulo | Solo cuentan los hallazgos confirmados por un auditor. |
+| Subtítulo | Solo cuentan los hallazgos confirmados por un evaluador. |
 | Ayuda del buscador | Las búsquedas por ejecutivo quedan registradas. |
 | Sección aparte | Según IA · aún sin revisión humana (no cuentan en los indicadores) |
 | Seguimiento | Pendiente · Con feedback · Gestionada |
@@ -267,14 +267,14 @@
 | Confirmación | Feedback guardado. Las llamadas asociadas quedaron «Con feedback». |
 | Vacío del historial | Todavía no hay feedback registrado. |
 
-### 3.10 Supervisor · Cuentas de auditores (F-08)
+### 3.10 Supervisor · Cuentas de evaluadores (F-08)
 
 | Elemento | Texto |
 |---|---|
 | Pestaña | Cuentas |
-| Botón | Invitar auditor |
+| Botón | Invitar evaluador |
 | Campos | Nombre · Correo corporativo · Forma de ingreso: Cuenta de la empresa (SSO) / Correo y contraseña |
-| Ayuda | Solo puedes crear cuentas de auditor. Las de supervisor las crea Qubico. |
+| Ayuda | Solo puedes crear cuentas de evaluador. Las de supervisor las crea Qubico. |
 | Error | Ya existe una cuenta con este correo. |
 | Confirmación | Enviamos la invitación a {correo}. |
 | Estados | Invitado · Activo · Desactivado |
@@ -313,7 +313,7 @@
 
 > No reemplazan el texto legal completo, que debe validar un abogado (L-27). Cada resumen enlaza a su texto completo.
 
-### 4.1 Aviso de privacidad para usuarios (auditores y supervisores) · L-24
+### 4.1 Aviso de privacidad para usuarios (evaluadores y supervisores) · L-24
 
 > **Cómo tratamos tus datos en Call Audit**
 > - **Qué datos:** tu nombre, correo, rol y tu actividad en la app (qué casos revisas, tus decisiones, tiempos de revisión y un registro de accesos que incluye las búsquedas por ejecutivo).
@@ -406,6 +406,6 @@ El glosario aprobado en `03-arquitectura-informacion.md` §4.2 es la fuente úni
 ## 8. Ajuste 2026-10-23 · Sin SSO en el MVP (D-28)
 
 - **Login:** se eliminan "Ingresar con la cuenta de tu empresa" y el separador "o ingresa con tu correo". Quedan Correo · Contraseña · **Ingresar** (botón primario) · ¿Olvidaste tu contraseña?
-- **Invitar auditor / Invitar persona:** se elimina "Forma de ingreso". La invitación siempre pide crear una contraseña: "Te invitaron a Call Audit. Crea tu contraseña para activar tu cuenta."
+- **Invitar evaluador / Invitar persona:** se elimina "Forma de ingreso". La invitación siempre pide crear una contraseña: "Te invitaron a Call Audit. Crea tu contraseña para activar tu cuenta."
 - **Tablas de cuentas:** se elimina la columna "Forma de ingreso".
 - **Glosario:** "Cuenta de la empresa" (`auth_method = sso`) queda en desuso hasta que vuelva el SSO.

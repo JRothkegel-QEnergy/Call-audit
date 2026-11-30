@@ -43,7 +43,7 @@ rubrics/         rúbricas versionadas por protocolo (YAML)
 prompts/         prompts versionados de las capas LLM
 golden_set/      solo metadatos y scripts; los datos reales viven fuera del repo
 tests/           pytest
-frontend/        Next.js (cola del auditor, dashboard del supervisor)
+frontend/        Next.js (cola del evaluador, dashboard del supervisor)
 docs/            contexto, ADRs, preguntas abiertas al cliente, prompt de ejemplo de capa 2
 ```
 

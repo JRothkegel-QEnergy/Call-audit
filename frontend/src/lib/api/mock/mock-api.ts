@@ -21,7 +21,7 @@ import type {
   UserAccount,
 } from "../types";
 import { ADMIN_STATS, PROMPTS, type PromptRecord, USER_ACCOUNTS, evaluation } from "./admin-data";
-import { AGENTS, AUDITORS, RUBRIC, USERS, buildCalibrationCases, buildCases } from "./data";
+import { AGENTS, EVALUATORS, RUBRIC, USERS, buildCalibrationCases, buildCases } from "./data";
 
 /**
  * Backend simulado en el navegador. Mantiene el estado en memoria y lo guarda en
@@ -78,17 +78,17 @@ function initialState(): State {
     ...Array.from({ length: 12 }, (_, i): PendingApproval => ({
       caseId: `c-r${300 + i * 7}`,
       callId: `LL-1014-0${300 + i * 7}`,
-      auditorId: AUDITORS[i % 3].id,
-      auditorName: AUDITORS[i % 3].name,
+      evaluatorId: EVALUATORS[i % 3].id,
+      evaluatorName: EVALUATORS[i % 3].name,
       submittedAt: `2026-10-14T${String(9 + (i % 8)).padStart(2, "0")}:${String((10 + i * 3) % 60).padStart(2, "0")}:00`,
       finalVerdict: i % 4 ? "compliant" : "non_compliant",
       reviewSeconds: 70 + ((i * 53) % 220),
       flags: [],
       correctionReasons: [],
     })),
-    { caseId: "c-r288", callId: "LL-1014-0288", auditorId: "u-aud-2", auditorName: "Luis Muñoz", submittedAt: "2026-10-14T15:02:00", finalVerdict: "compliant", reviewSeconds: 242, flags: ["corrected_ai"], correctionReasons: ["Evidencia mal interpretada"] },
-    { caseId: "c-r291", callId: "LL-1014-0291", auditorId: "u-aud-1", auditorName: "Ana Pérez", submittedAt: "2026-10-14T15:20:00", finalVerdict: "non_compliant", reviewSeconds: 41, flags: ["fast_review"], correctionReasons: [] },
-    { caseId: "c-r299", callId: "LL-1014-0299", auditorId: "u-aud-3", auditorName: "Sofía Reyes", submittedAt: "2026-10-14T16:05:00", finalVerdict: "compliant", reviewSeconds: 330, flags: ["contradicted_critical", "corrected_ai"], correctionReasons: ["Error de transcripción"] },
+    { caseId: "c-r288", callId: "LL-1014-0288", evaluatorId: "u-aud-2", evaluatorName: "Luis Muñoz", submittedAt: "2026-10-14T15:02:00", finalVerdict: "compliant", reviewSeconds: 242, flags: ["corrected_ai"], correctionReasons: ["Evidencia mal interpretada"] },
+    { caseId: "c-r291", callId: "LL-1014-0291", evaluatorId: "u-aud-1", evaluatorName: "Ana Pérez", submittedAt: "2026-10-14T15:20:00", finalVerdict: "non_compliant", reviewSeconds: 41, flags: ["fast_review"], correctionReasons: [] },
+    { caseId: "c-r299", callId: "LL-1014-0299", evaluatorId: "u-aud-3", evaluatorName: "Sofía Reyes", submittedAt: "2026-10-14T16:05:00", finalVerdict: "compliant", reviewSeconds: 330, flags: ["contradicted_critical", "corrected_ai"], correctionReasons: ["Error de transcripción"] },
   ];
   return {
     user: null,
@@ -115,7 +115,7 @@ function initialState(): State {
     reviewSecondsToday: 6480,
     audioSecondsToday: 19800,
     activity: [
-      { id: "act-1", at: "2026-10-20T15:00:00", actorId: "u-sup-1", actorName: "Jorge Lagos", actorRole: "supervisor", action: "account_invited", target: "sofia.reyes@empresa-ejemplo.cl", details: "Rol: auditor" },
+      { id: "act-1", at: "2026-10-20T15:00:00", actorId: "u-sup-1", actorName: "Jorge Lagos", actorRole: "supervisor", action: "account_invited", target: "sofia.reyes@empresa-ejemplo.cl", details: "Rol: evaluador" },
       { id: "act-2", at: "2026-10-13T09:00:00", actorId: "u-adm-1", actorName: "Admin Qubico (demo)", actorRole: "qubico_admin", action: "prompt_activated", target: "Prompt v2.7.0", details: "Sube la coincidencia con el cliente de 64 % a 70 %." },
     ],
     prompts: structuredClone(PROMPTS),
@@ -258,7 +258,7 @@ function summary(c: CaseDetail): CaseSummary {
     queuedAt: c.queuedAt,
     status: c.status,
     lockedBy: c.lockedBy,
-    assignedAuditorId: c.assignedAuditorId,
+    assignedEvaluatorId: c.assignedEvaluatorId,
     hasCritical: c.hasCritical,
     externalQualityVerdict: c.externalQualityVerdict,
   };
@@ -318,8 +318,8 @@ function synthCase(caseId: string): CaseDetail {
   });
   const review: Review = {
     caseId,
-    auditorId: approval?.auditorId ?? "u-aud-1",
-    auditorName: approval?.auditorName ?? "Ana Pérez",
+    evaluatorId: approval?.evaluatorId ?? "u-aud-1",
+    evaluatorName: approval?.evaluatorName ?? "Ana Pérez",
     items,
     badTranscriptTurns: [],
     finalVerdict: approval?.finalVerdict ?? finalVerdictOf(base, items),
@@ -355,7 +355,7 @@ export const mockApi: ApiClient = {
     delay(() => {
       const st = load();
       const email = "demoRole" in input ? "" : input.email.toLowerCase();
-      const role = "demoRole" in input ? input.demoRole : email.includes("admin") ? "qubico_admin" : email.includes("sup") ? "supervisor" : "auditor";
+      const role = "demoRole" in input ? input.demoRole : email.includes("admin") ? "qubico_admin" : email.includes("sup") ? "supervisor" : "evaluator";
       st.user = USERS[role];
       return st.user;
     }, 400),
@@ -401,7 +401,7 @@ export const mockApi: ApiClient = {
         c = synthCase(caseId);
         st.cases.push(c);
       }
-      if (st.user?.role === "auditor" && inQueue(c) && !c.lockedBy) {
+      if (st.user?.role === "evaluator" && inQueue(c) && !c.lockedBy) {
         c.status = "in_review";
         c.lockedBy = { id: st.user.id, name: st.user.name };
       }
@@ -413,7 +413,7 @@ export const mockApi: ApiClient = {
       const c = findCase(caseId);
       if (!c || !st.user) throw new Error("not_found");
       const finalVerdict = finalVerdictOf(c, input.items);
-      c.review = { caseId, auditorId: st.user.id, auditorName: st.user.name, items: input.items, badTranscriptTurns: input.badTranscriptTurns, finalVerdict, reviewSeconds: input.reviewSeconds, submittedAt: new Date().toISOString() };
+      c.review = { caseId, evaluatorId: st.user.id, evaluatorName: st.user.name, items: input.items, badTranscriptTurns: input.badTranscriptTurns, finalVerdict, reviewSeconds: input.reviewSeconds, submittedAt: new Date().toISOString() };
       c.status = "awaiting_approval";
       c.lockedBy = null;
       const corrected = input.items.filter((i) => i.action === "corrected");
@@ -421,7 +421,7 @@ export const mockApi: ApiClient = {
       if (corrected.length) flags.push("corrected_ai");
       if (corrected.some((i) => RUBRIC.criteria[i.criterionId]?.critical)) flags.push("contradicted_critical");
       if (input.reviewSeconds < FAST_REVIEW_SECONDS) flags.push("fast_review");
-      st.approvals.push({ caseId, callId: c.callId, auditorId: st.user.id, auditorName: st.user.name, submittedAt: c.review.submittedAt, finalVerdict, reviewSeconds: input.reviewSeconds, flags, correctionReasons: corrected.flatMap((i) => (i.correctionReason ? [i.correctionReason] : [])) });
+      st.approvals.push({ caseId, callId: c.callId, evaluatorId: st.user.id, evaluatorName: st.user.name, submittedAt: c.review.submittedAt, finalVerdict, reviewSeconds: input.reviewSeconds, flags, correctionReasons: corrected.flatMap((i) => (i.correctionReason ? [i.correctionReason] : [])) });
       const critical = input.items.find((i) => i.verdict === "non_compliant" && RUBRIC.criteria[i.criterionId]?.critical && i.action === "confirmed");
       if (critical) {
         const f = c.findings.find((x) => x.criterionId === critical.criterionId);
@@ -548,7 +548,7 @@ export const mockApi: ApiClient = {
       const c = findCase(caseId);
       if (c) {
         c.status = "reopened";
-        c.assignedAuditorId = input.auditorId;
+        c.assignedEvaluatorId = input.evaluatorId;
       }
       const mine = st.myReviews.find((m) => m.caseId === caseId);
       if (mine) {
@@ -621,29 +621,29 @@ export const mockApi: ApiClient = {
         { criterionId: 3, counts: [2, 0, 4, 3, 0] },
       ],
     })),
-  listAuditorStats: () =>
+  listEvaluatorStats: () =>
     delay(() => [
-      { auditorId: "u-aud-1", name: "Ana Pérez", casesPerDay: 58, avgReviewSeconds: 220, correctsAiPct: 14, reopenedOrChangedPct: 3, escalationsPct: 2 },
-      { auditorId: "u-aud-2", name: "Luis Muñoz", casesPerDay: 71, avgReviewSeconds: 125, correctsAiPct: 6, reopenedOrChangedPct: 9, escalationsPct: 1 },
-      { auditorId: "u-aud-3", name: "Sofía Reyes", casesPerDay: 52, avgReviewSeconds: 250, correctsAiPct: 17, reopenedOrChangedPct: 2, escalationsPct: 4 },
+      { evaluatorId: "u-aud-1", name: "Ana Pérez", casesPerDay: 58, avgReviewSeconds: 220, correctsAiPct: 14, reopenedOrChangedPct: 3, escalationsPct: 2 },
+      { evaluatorId: "u-aud-2", name: "Luis Muñoz", casesPerDay: 71, avgReviewSeconds: 125, correctsAiPct: 6, reopenedOrChangedPct: 9, escalationsPct: 1 },
+      { evaluatorId: "u-aud-3", name: "Sofía Reyes", casesPerDay: 52, avgReviewSeconds: 250, correctsAiPct: 17, reopenedOrChangedPct: 2, escalationsPct: 4 },
     ]),
-  listAuditorAccounts: () =>
+  listEvaluatorAccounts: () =>
     delay(() =>
       load()
-        .accounts.filter((a) => a.role === "auditor")
+        .accounts.filter((a) => a.role === "evaluator")
         .map((a) => ({ id: a.id, name: a.name, email: a.email, status: a.status, loginMethod: a.loginMethod })),
     ),
-  listActiveAuditors: () => delay(() => load().accounts.filter((a) => a.status === "active").map((a) => ({ id: a.id, name: a.name })), 100),
-  inviteAuditor: (input) =>
+  listActiveEvaluators: () => delay(() => load().accounts.filter((a) => a.status === "active").map((a) => ({ id: a.id, name: a.name })), 100),
+  inviteEvaluator: (input) =>
     delay(() => {
       const st = load();
       if (st.accounts.some((a) => a.email.toLowerCase() === input.email.toLowerCase())) throw new Error("duplicate_email");
-      st.accounts.push({ id: `u-aud-${Date.now()}`, name: input.name, email: input.email, role: "auditor", status: "invited", loginMethod: input.loginMethod, mfa: "pending", permissions: [], lastLoginAt: null, createdBy: st.user?.name ?? "?", createdAt: new Date().toISOString() });
-      log("account_invited", input.email, "Rol: auditor");
+      st.accounts.push({ id: `u-aud-${Date.now()}`, name: input.name, email: input.email, role: "evaluator", status: "invited", loginMethod: input.loginMethod, mfa: "pending", permissions: [], lastLoginAt: null, createdBy: st.user?.name ?? "?", createdAt: new Date().toISOString() });
+      log("account_invited", input.email, "Rol: evaluador");
     }),
   setAccountStatus: (accountId, status) =>
     delay(() => {
-      const a = load().accounts.find((x) => x.id === accountId && x.role === "auditor");
+      const a = load().accounts.find((x) => x.id === accountId && x.role === "evaluator");
       if (a) log(status === "active" ? "account_reactivated" : "account_deactivated", a.email);
       if (a) a.status = status;
     }),
@@ -668,7 +668,7 @@ export const mockApi: ApiClient = {
             agentName: c.agent.name,
             aiVerdict: ai,
             clientVerdict: c.externalQualityVerdict!,
-            appAuditorVerdict: c.review?.finalVerdict ?? null,
+            appEvaluatorVerdict: c.review?.finalVerdict ?? null,
             branch: branchOf(ai, c.externalQualityVerdict!),
             aiFailCriteria: c.findings.filter((f) => f.verdict === "non_compliant").map((f) => f.criterionId),
             classification: d?.classification ?? null,
@@ -711,7 +711,7 @@ export const mockApi: ApiClient = {
       const st = load();
       if (input.role === "qubico_admin") consumeReauth(input.reauthToken);
       if (st.accounts.some((a) => a.email.toLowerCase() === input.email.toLowerCase())) throw new Error("duplicate_email");
-      st.accounts.push({ id: `u-${Date.now()}`, name: input.name, email: input.email, role: input.role, status: "invited", loginMethod: input.loginMethod, mfa: "pending", permissions: input.role === "auditor" ? input.permissions : [], lastLoginAt: null, createdBy: st.user!.name, createdAt: new Date().toISOString() });
+      st.accounts.push({ id: `u-${Date.now()}`, name: input.name, email: input.email, role: input.role, status: "invited", loginMethod: input.loginMethod, mfa: "pending", permissions: input.role === "evaluator" ? input.permissions : [], lastLoginAt: null, createdBy: st.user!.name, createdAt: new Date().toISOString() });
       log("account_invited", input.email, `Rol: ${input.role}`);
     }),
   setUserStatus: (accountId, status, reauthToken) =>
@@ -731,7 +731,7 @@ export const mockApi: ApiClient = {
   setAccountPermissions: (accountId, permissions) =>
     delay(() => {
       requireAdmin();
-      const a = load().accounts.find((x) => x.id === accountId && x.role === "auditor");
+      const a = load().accounts.find((x) => x.id === accountId && x.role === "evaluator");
       if (!a) throw new Error("not_found");
       a.permissions = permissions;
       log("permission_changed", a.email, permissions.includes("view_model_io") ? "Ver prompt: sí" : "Ver prompt: no");

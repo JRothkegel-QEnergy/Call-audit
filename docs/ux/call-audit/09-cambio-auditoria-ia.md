@@ -3,7 +3,7 @@
 > Revisión rápida sobre el diseño aprobado (fases 0–8 cerradas). Fecha: 2026-10-19.
 > **Origen:**
 > - weekly del 2026-10-19 (Johannes, Jean Paul, Agustín; notas de Gemini tratadas como datos);
-> - aclaración de Johannes: el veredicto del auditor del cliente (`ESTADO_CALIDAD`) viene en la metadata **a veces**: sí en la calibración inicial, no en la operación;
+> - aclaración de Johannes: el veredicto del evaluador del cliente (`ESTADO_CALIDAD`) viene en la metadata **a veces**: sí en la calibración inicial, no en la operación;
 > - propuesta del coordinador (puntos 1–7).
 >
 > **Alcance de la revisión:** trazabilidad, patrones y navegación, WCAG 2.2 AA, microcopy y glosario, dark patterns y Registro Legal.
@@ -18,18 +18,18 @@
 
 | # | Decisión | Efecto |
 |---|---|---|
-| D-22 | **Vero y el equipo externo del cliente entran con rol Auditor**, con el permiso `view_model_io` (ven el panel "Prompt y respuesta del modelo"). Revisan casos de la cola y **no ven Discrepancias** | §2.1 y §2.2 quedan como sigue |
-| D-23 | **No se crea el rol "Calidad de la IA" en el MVP** **[SUPUESTO del diseñador, H-57]**. Discrepancias, la clasificación "La IA acertó / se equivocó" y el seguimiento "Por presentar" quedan en el rol **Supervisor**. El equipo de Qubico que calibra usa cuentas de supervisor | `Role` sigue siendo `auditor \| supervisor`. Si más adelante se necesita alguien que clasifique sin ver dashboards de ejecutivos, se agrega `ai_quality` tal como estaba en §2.1 |
-| D-24 | **El auditor nunca ve el veredicto ni el comentario del cliente**, ni antes ni después de guardar. Reemplaza la "revisión a ciegas" de §3.4 | Los externos son auditores del cliente, quizás los mismos que hicieron la auditoría original. Verlo después de guardar los invitaría a editar su revisión para calzar (se puede editar hasta la aprobación, H-39) y mostraría discrepancias con su propio trabajo (L-31). Solo lo ve el supervisor |
+| D-22 | **Vero y el equipo externo del cliente entran con rol Evaluador**, con el permiso `view_model_io` (ven el panel "Prompt y respuesta del modelo"). Revisan casos de la cola y **no ven Discrepancias** | §2.1 y §2.2 quedan como sigue |
+| D-23 | **No se crea el rol "Calidad de la IA" en el MVP** **[SUPUESTO del diseñador, H-57]**. Discrepancias, la clasificación "La IA acertó / se equivocó" y el seguimiento "Por presentar" quedan en el rol **Supervisor**. El equipo de Qubico que calibra usa cuentas de supervisor | `Role` sigue siendo `evaluador \| supervisor`. Si más adelante se necesita alguien que clasifique sin ver dashboards de ejecutivos, se agrega `ai_quality` tal como estaba en §2.1 |
+| D-24 | **El evaluador nunca ve el veredicto ni el comentario del cliente**, ni antes ni después de guardar. Reemplaza la "revisión a ciegas" de §3.4 | Los externos son evaluadores del cliente, quizás los mismos que hicieron la auditoría original. Verlo después de guardar los invitaría a editar su revisión para calzar (se puede editar hasta la aprobación, H-39) y mostraría discrepancias con su propio trabajo (L-31). Solo lo ve el supervisor |
 | D-25 | **El veredicto del cliente es opcional en tres niveles, y el backend lo pasa si viene:** (a) no viene; (b) solo por llamada (`ESTADO_CALIDAD` APROBADA / RECHAZADA, como hoy); (c) por llamada y por motivo (a futuro). Además, un **comentario libre del cliente** opcional (columna COMENTARIO; hoy en ~39 de 100 llamadas) | El front soporta los tres niveles sin cambios de diseño (ver abajo) |
 
 ### Qué muestra el front según el nivel (D-25)
 
-| Nivel de datos | Discrepancias (supervisor) | Detalle (supervisor) | Detalle (auditor) |
+| Nivel de datos | Discrepancias (supervisor) | Detalle (supervisor) | Detalle (evaluador) |
 |---|---|---|---|
 | (a) Sin veredicto del cliente | La llamada no entra; si no hay ninguna, estado vacío | Nada del cliente | Nada |
 | (b) Solo por llamada | Entra a su rama según el veredicto de la llamada | Encabezado "Cliente: {Cumple / No cumple} · Auditoría del cliente" + comentario del cliente, si viene, en un bloque plegable "Comentario del cliente" | Nada |
-| (c) Llamada + motivo | Igual que (b); además, una columna "Motivos donde difieren" | Lo de (b) + por ítem, en la vista de diferencias: IA → Auditor → **Cliente**. En los motivos sin dato del cliente: "—" | Nada |
+| (c) Llamada + motivo | Igual que (b); además, una columna "Motivos donde difieren" | Lo de (b) + por ítem, en la vista de diferencias: IA → Evaluador → **Cliente**. En los motivos sin dato del cliente: "—" | Nada |
 
 - **Mapeo de la planilla:** APROBADA → `compliant` (Cumple) · RECHAZADA → `non_compliant` (No cumple). Cualquier otro valor se trata como "sin veredicto" y se registra como advertencia de ingesta; no se muestra un valor inventado.
 - **Comentario del cliente:**
@@ -42,7 +42,7 @@
 - `CaseSummary.externalQualityVerdict: CallVerdict | null`: nivel llamada. Solo `compliant` o `non_compliant` (el cliente no tiene "Dudosa").
 - `CaseDetail.externalItemVerdicts: { criterionId: string; verdict: "compliant" | "non_compliant" }[] | null`: nivel motivo, a futuro. `null` = no vino.
 - `CaseDetail.externalComment: string | null`: comentario del cliente, ya enmascarado.
-- Solo el rol `supervisor` recibe estos tres campos. **[SUPUESTO técnico: el backend los omite en las respuestas al rol auditor, no solo el front]** (H-58).
+- Solo el rol `supervisor` recibe estos tres campos. **[SUPUESTO técnico: el backend los omite en las respuestas al rol evaluador, no solo el front]** (H-58).
 - `User.permissions: ("view_model_io")[]`: Qubico lo activa por cuenta; para Vero y el equipo externo, activado.
 - Lo demás de §7 se mantiene (`Note`, `ModelRun`, `DiscrepancyBranch`, `DiscrepancyClassification`). **Sin** `"ai_quality"` en `Role`.
 
@@ -50,8 +50,8 @@
 
 | Rol | Navegación |
 |---|---|
-| Auditor (incluye Vero y el equipo externo) | Cola · Mis revisiones *(sin cambios)*. En el detalle: botón "Modelo X · Prompt vY" si tiene `view_model_io`; notas por caso y por motivo |
-| Supervisor | Inicio · Alertas · Revisiones · Ejecutivos · Motivos · Auditores · Cola · **Discrepancias** |
+| Evaluador (incluye Vero y el equipo externo) | Cola · Mis revisiones *(sin cambios)*. En el detalle: botón "Modelo X · Prompt vY" si tiene `view_model_io`; notas por caso y por motivo |
+| Supervisor | Inicio · Alertas · Revisiones · Ejecutivos · Motivos · Evaluadores · Cola · **Discrepancias** |
 
 ### Microcopy que cambia
 
@@ -66,7 +66,7 @@
 
 | # | Propuesta | Veredicto | Ajuste del diseñador |
 |---|---|---|---|
-| 1 | Veredicto externo opcional + vista de discrepancias con el árbol de Jean Paul | **Aprobada con cambios** | Sección propia **Discrepancias** con rol y permisos definidos (§2). El auditor **no ve** el veredicto del cliente antes de guardar (revisión a ciegas, §3.4). Ramas con nombres del glosario, no "aprobado/rechazado" (§4) |
+| 1 | Veredicto externo opcional + vista de discrepancias con el árbol de Jean Paul | **Aprobada con cambios** | Sección propia **Discrepancias** con rol y permisos definidos (§2). El evaluador **no ve** el veredicto del cliente antes de guardar (revisión a ciegas, §3.4). Ramas con nombres del glosario, no "aprobado/rechazado" (§4) |
 | 2 | Notas libres por motivo y por caso | **Aprobada** | Aviso de no escribir PII, autor y fecha, visibles para quienes ven el caso, y se exportan (§3.3, L-30) |
 | 3 | Panel "Prompt y respuesta del modelo" | **Aprobada, fusionada con la 5** | Reemplaza el diálogo "Capas y motor". Se muestra **siempre la versión anonimizada** que salió al modelo. Acceso por permiso (§3.2, L-29) |
 | 4 | Conectar datos reales + enmascarado de PII + accesos para externos | **Aprobada con condición** | **No se muestran transcripciones reales a nadie sin enmascarar** (O-16 sigue). Cuentas de externos solo por alta de Qubico (L-28) |
@@ -87,7 +87,7 @@ Era el "admin de calidad", fuera del MVP. Entra **acotado** a la calibración y 
 | Puede | No puede |
 |---|---|
 | Ver Discrepancias y clasificar la rama "Solo la IA detectó" (la IA acertó / la IA se equivocó) | Ver dashboards de ejecutivos, registrar feedback ni gestionar cuentas (sigue siendo del supervisor) |
-| Ver el panel Prompt y respuesta del modelo | Aprobar, reabrir ni cambiar revisiones de auditores (sigue siendo del supervisor) |
+| Ver el panel Prompt y respuesta del modelo | Aprobar, reabrir ni cambiar revisiones de evaluadores (sigue siendo del supervisor) |
 | Agregar notas por caso y por motivo | Exportar con PII |
 | Exportar discrepancias clasificadas (sin PII) | Editar o publicar el prompt desde la app (se versiona en el repo, regla 2) |
 | Ver el historial de versiones del prompt (después) | — |
@@ -95,14 +95,14 @@ Era el "admin de calidad", fuera del MVP. Entra **acotado** a la calibración y 
 - **Quién lo tiene:** Qubico (Johannes, Agustín) y las personas del cliente que Qubico autorice (ver la pregunta 1).
 - **Cómo se asigna:** solo Qubico crea cuentas con este rol, igual que los supervisores (D-12).
 - **Supervisor:** recibe también Discrepancias y el panel de prompt (es un superconjunto).
-- **Auditor:** no ve Discrepancias. El panel de prompt queda **desactivado por defecto**, y Qubico puede activarlo por cuenta (permiso `view_model_io`).
+- **Evaluador:** no ve Discrepancias. El panel de prompt queda **desactivado por defecto**, y Qubico puede activarlo por cuenta (permiso `view_model_io`).
 
 ### 2.2 Navegación y rutas (adición a `03` §3–4)
 
 | Rol | Navegación (en orden) |
 |---|---|
-| Auditor | Cola · Mis revisiones *(sin cambios)* |
-| Supervisor | Inicio · Alertas · Revisiones · Ejecutivos · Motivos · Auditores · Cola · **Discrepancias** |
+| Evaluador | Cola · Mis revisiones *(sin cambios)* |
+| Supervisor | Inicio · Alertas · Revisiones · Ejecutivos · Motivos · Evaluadores · Cola · **Discrepancias** |
 | Calidad de la IA | **Discrepancias** · Cola (solo lectura) |
 
 | Ruta | Vista | Roles |
@@ -127,7 +127,7 @@ Era el "admin de calidad", fuera del MVP. Entra **acotado** a la calibración y 
   - **Omitidos por la IA** {n};
   - **IA dudosa** {n}. La IA dijo Dudosa; es la cuarta rama, que el árbol original no tenía.
 - **Pestañas por rama**, en este orden: Solo la IA detectó · Omitidos por la IA · IA dudosa · Coinciden.
-- **Tabla:** Llamada · Fecha · Ejecutivo · IA · Cliente · Auditor de la app (si existe) · Motivos de la IA que incumplen · Clasificación · Notas (ícono + n).
+- **Tabla:** Llamada · Fecha · Ejecutivo · IA · Cliente · Evaluador de la app (si existe) · Motivos de la IA que incumplen · Clasificación · Notas (ícono + n).
 - **Clasificación** (solo en "Solo la IA detectó"): control segmentado en la fila y en el detalle.
   - Opciones: **La IA acertó** / **La IA se equivocó** / Sin clasificar.
   - Al elegir, se piden los **motivos involucrados** (multiselección entre los que la IA marcó Incumple) y una **nota opcional**. Si se eligió "La IA se equivocó", la nota es obligatoria: es el insumo para ajustar el prompt.
@@ -159,11 +159,11 @@ Era el "admin de calidad", fuera del MVP. Entra **acotado** a la calibración y 
 - **Ayuda del campo:** "No escribas RUT, nombres ni datos de salud del cliente." **[SUPUESTO técnico]** Si el texto parece contener un RUT (patrón), se muestra un aviso antes de guardar (no bloquea) (L-30).
 - No se notifica a nadie en el MVP.
 
-### 3.4 Veredicto del cliente en el detalle · *el auditor no lo ve nunca (D-24, §0)*
+### 3.4 Veredicto del cliente en el detalle · *el evaluador no lo ve nunca (D-24, §0)*
 
 - **Fila del encabezado:** "Cliente: No cumple · Auditoría del cliente", con `SourceBadge` nuevo `client`: contorno sólido neutro con ícono de edificio.
-- **Columna de diferencias por ítem**, solo si el cliente trae el veredicto **por motivo** (pregunta 2): IA → Auditor → Cliente. Si solo viene por llamada, se muestra solo en el encabezado.
-- **Auditor: revisión a ciegas.** El auditor **no ve** el veredicto del cliente mientras revisa; lo ve en "Mis revisiones" después de guardar. **Razón:** evitar que copie al cliente (sesgo de anclaje, H-16), lo que además invalidaría la medición de IA vs auditor de la app.
+- **Columna de diferencias por ítem**, solo si el cliente trae el veredicto **por motivo** (pregunta 2): IA → Evaluador → Cliente. Si solo viene por llamada, se muestra solo en el encabezado.
+- **Evaluador: revisión a ciegas.** El evaluador **no ve** el veredicto del cliente mientras revisa; lo ve en "Mis revisiones" después de guardar. **Razón:** evitar que copie al cliente (sesgo de anclaje, H-16), lo que además invalidaría la medición de IA vs evaluador de la app.
 - **Supervisor y Calidad de la IA** lo ven siempre.
 
 ### 3.5 Tipificación (después)
@@ -185,8 +185,8 @@ Era el "admin de calidad", fuera del MVP. Entra **acotado** a la calibración y 
 
 | Término UI | Definición | Código | Evitar |
 |---|---|---|---|
-| **Veredicto del cliente** | `ESTADO_CALIDAD` del auditor del cliente, cuando viene en la metadata | `externalQualityVerdict: CallVerdict \| null` | "estado de calidad", "aprobado / rechazado" |
-| **Auditoría del cliente** | Fuente de ese veredicto (`SourceBadge`) | `source = client` | "auditor externo" en la UI |
+| **Veredicto del cliente** | `ESTADO_CALIDAD` del evaluador del cliente, cuando viene en la metadata | `externalQualityVerdict: CallVerdict \| null` | "estado de calidad", "aprobado / rechazado" |
+| **Auditoría del cliente** | Fuente de ese veredicto (`SourceBadge`) | `source = client` | "evaluador externo" en la UI |
 | **Coinciden** | IA y cliente dan el mismo veredicto de llamada | `branch = match` | — |
 | **Solo la IA detectó** | IA: No cumple · Cliente: Cumple (prioritaria) | `branch = ai_only_fail` | "falso positivo" (no se sabe hasta clasificar) |
 | **Omitidos por la IA** | IA: Cumple · Cliente: No cumple | `branch = ai_missed_fail` | "falso negativo" (ídem) |
@@ -198,7 +198,7 @@ Era el "admin de calidad", fuera del MVP. Entra **acotado** a la calibración y 
 | **Prompt y respuesta del modelo** | Panel con la entrada y la salida cruda del modelo | `model_io` | "capas" |
 | **Calidad de la IA** | Rol nuevo (§2.1) | `ai_quality` | "admin" |
 
-**Referencia de las métricas:** toda métrica de acuerdo lleva "Referencia: auditoría del cliente" o "Referencia: auditores de la app", con su *n*.
+**Referencia de las métricas:** toda métrica de acuerdo lleva "Referencia: auditoría del cliente" o "Referencia: evaluadores de la app", con su *n*.
 
 ---
 
@@ -255,5 +255,5 @@ Era el "admin de calidad", fuera del MVP. Entra **acotado** a la calibración y 
 - **H-52:** el panel del modelo reemplaza "Capas y motor" aunque el backend vuelva a tener varias capas; en ese caso, cada capa sería una corrida más en la pestaña Resumen.
 - **H-53:** la clasificación "La IA acertó / se equivocó" se hace por llamada, con los motivos involucrados como multiselección.
 - **H-54:** "Por presentar / Presentado" basta para la revisión uno a uno con la contraparte; el resultado va en notas.
-- **H-55:** el auditor revisa a ciegas respecto del veredicto del cliente.
+- **H-55:** el evaluador revisa a ciegas respecto del veredicto del cliente.
 - **H-56:** el aviso de RUT en las notas es una heurística que no bloquea.

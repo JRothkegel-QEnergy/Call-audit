@@ -29,8 +29,8 @@ interface Props {
   focusId: number | null;
   currentMs: number;
   onlyActionable: boolean;
-  /** Revisión del auditor (modo supervisor): para la vista de diferencias IA → Auditor. */
-  auditorItems?: ItemReview[];
+  /** Revisión del evaluador (modo supervisor): para la vista de diferencias IA → Evaluador. */
+  evaluatorItems?: ItemReview[];
   supervisorEdit?: Record<number, "compliant" | "non_compliant">;
   editing?: boolean;
   onOnlyActionable: (v: boolean) => void;
@@ -119,7 +119,7 @@ export function RubricChecklist(props: Props) {
         );
       })}
 
-      {mode === "auditor" && <AddFinding rubric={rubric} currentMs={props.currentMs} onAdd={props.onAdd} />}
+      {mode === "evaluator" && <AddFinding rubric={rubric} currentMs={props.currentMs} onAdd={props.onAdd} />}
     </section>
   );
 }
@@ -209,7 +209,7 @@ function FindingItem(props: Props & { criterionId: number }) {
   // Cumple sin foco: resumen corto, sin acción (D-18).
   if (!needs && !focused) {
     return wrap(
-      mode === "auditor" ? (
+      mode === "evaluator" ? (
         <div className="mb-1 mt-1.5 text-xs text-muted-foreground">
           La IA propone: Cumple ·{" "}
           <span title="Si no lo cambias, queda como aceptado sin cambios al guardar.">aceptado sin cambios al guardar</span> ·{" "}
@@ -272,7 +272,7 @@ function FindingItem(props: Props & { criterionId: number }) {
   );
 
   if (mode === "supervisor" || mode === "readonly") {
-    const ai = props.auditorItems?.find((i) => i.criterionId === id);
+    const ai = props.evaluatorItems?.find((i) => i.criterionId === id);
     const client = props.externalItemVerdicts ? props.externalItemVerdicts.find((x) => x.criterionId === id) : undefined;
     return wrap(
       <>
@@ -282,7 +282,7 @@ function FindingItem(props: Props & { criterionId: number }) {
             IA: {ITEM_VERDICT[f.verdict].label}
             {ai && (
               <>
-                {" "}→ Auditor:{" "}
+                {" "}→ Evaluador:{" "}
                 {ai.action === "corrected"
                   ? `${ITEM_VERDICT[ai.verdict].label} · ${ai.correctionReason ?? "corrigió"}`
                   : ai.action === "confirmed"
@@ -322,7 +322,7 @@ function FindingItem(props: Props & { criterionId: number }) {
     );
   }
 
-  // Modo auditor
+  // Modo evaluador
   if (w?.done) {
     return wrap(
       <>

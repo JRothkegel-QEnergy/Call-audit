@@ -9,17 +9,17 @@ export const CLIENT = { id: "becs", name: "BancoEstado Corredores de Seguros" };
 export const USER_ACCOUNTS: UserAccount[] = [
   { id: "u-adm-1", name: "Admin Qubico (demo)", email: "admin@qubico-ejemplo.cl", role: "qubico_admin", status: "active", loginMethod: "password", mfa: "active", permissions: [], lastLoginAt: "2026-10-22T08:10:00", createdBy: "Script inicial", createdAt: "2026-10-01T09:00:00" },
   { id: "u-sup-1", name: "Jorge Lagos", email: "jorge.lagos@empresa-ejemplo.cl", role: "supervisor", status: "active", loginMethod: "password", mfa: "active", permissions: [], lastLoginAt: "2026-10-21T17:40:00", createdBy: "Admin Qubico (demo)", createdAt: "2026-10-02T10:00:00" },
-  { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "auditor", status: "active", loginMethod: "password", mfa: "active", permissions: ["view_model_io"], lastLoginAt: "2026-10-22T08:30:00", createdBy: "Jorge Lagos", createdAt: "2026-10-03T09:00:00" },
-  { id: "u-aud-2", name: "Luis Muñoz", email: "luis.munoz@empresa-ejemplo.cl", role: "auditor", status: "active", loginMethod: "password", mfa: "pending", permissions: [], lastLoginAt: "2026-10-21T12:05:00", createdBy: "Jorge Lagos", createdAt: "2026-10-03T09:05:00" },
-  { id: "u-aud-3", name: "Sofía Reyes", email: "sofia.reyes@empresa-ejemplo.cl", role: "auditor", status: "invited", loginMethod: "password", mfa: "pending", permissions: [], lastLoginAt: null, createdBy: "Jorge Lagos", createdAt: "2026-10-20T15:00:00" },
-  { id: "u-aud-4", name: "Pablo Torres", email: "pablo.torres@empresa-ejemplo.cl", role: "auditor", status: "deactivated", loginMethod: "password", mfa: "active", permissions: [], lastLoginAt: "2026-10-10T11:00:00", createdBy: "Jorge Lagos", createdAt: "2026-10-03T09:10:00" },
+  { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "evaluator", status: "active", loginMethod: "password", mfa: "active", permissions: ["view_model_io"], lastLoginAt: "2026-10-22T08:30:00", createdBy: "Jorge Lagos", createdAt: "2026-10-03T09:00:00" },
+  { id: "u-aud-2", name: "Luis Muñoz", email: "luis.munoz@empresa-ejemplo.cl", role: "evaluator", status: "active", loginMethod: "password", mfa: "pending", permissions: [], lastLoginAt: "2026-10-21T12:05:00", createdBy: "Jorge Lagos", createdAt: "2026-10-03T09:05:00" },
+  { id: "u-aud-3", name: "Sofía Reyes", email: "sofia.reyes@empresa-ejemplo.cl", role: "evaluator", status: "invited", loginMethod: "password", mfa: "pending", permissions: [], lastLoginAt: null, createdBy: "Jorge Lagos", createdAt: "2026-10-20T15:00:00" },
+  { id: "u-aud-4", name: "Pablo Torres", email: "pablo.torres@empresa-ejemplo.cl", role: "evaluator", status: "deactivated", loginMethod: "password", mfa: "active", permissions: [], lastLoginAt: "2026-10-10T11:00:00", createdBy: "Jorge Lagos", createdAt: "2026-10-03T09:10:00" },
 ];
 
 const BASE_SECTIONS: PromptSection[] = [
   {
     title: "System",
     text: [
-      "Eres un auditor de calidad de llamadas de retención de seguros.",
+      "Eres un evaluador de calidad de llamadas de retención de seguros.",
       "Evalúas la transcripción contra la pauta de 33 motivos de no calidad.",
       "Respondes solo con JSON válido según el esquema.",
       "Cada hallazgo lleva una cita literal de la transcripción con su minuto.",
@@ -54,7 +54,7 @@ export function evaluation(version: string, match: number, extra = 0): PromptEva
     finishedAt: "2026-10-18T10:20:00",
     references: [
       { kind: "client", n: 100, matchRate: match, uncertainRate: 6 - extra, aiOnlyFail: 21 - extra * 3, aiMissedFail: 9, unvalidatedQuoteRate: 3.1 },
-      { kind: "app_auditors", n: 42, matchRate: match + 8, uncertainRate: 5, aiOnlyFail: 6, aiMissedFail: 3, unvalidatedQuoteRate: 2.4 },
+      { kind: "app_evaluators", n: 42, matchRate: match + 8, uncertainRate: 5, aiOnlyFail: 6, aiMissedFail: 3, unvalidatedQuoteRate: 2.4 },
     ],
     costPerCallUsd: 0.0041 + extra * 0.0002,
     latencyMsP50: 1700 + extra * 50,
@@ -150,7 +150,7 @@ export const ADMIN_STATS: AdminStats = {
     { promptVersion: "2.6.0", model: "Gemini (demo)", reference: "client", n: 100, matchRate: 64, uncertainRate: 6, unvalidatedQuoteRate: 3.4, distribution: { compliant: 58, non_compliant: 34, uncertain: 8 } },
     { promptVersion: "2.7.0", model: "Gemini (demo)", reference: "client", n: 100, matchRate: 70, uncertainRate: 5, unvalidatedQuoteRate: 3.1, distribution: { compliant: 61, non_compliant: 32, uncertain: 7 } },
     { promptVersion: "2.7.0", model: "Sonnet (demo)", reference: "client", n: 100, matchRate: 68, uncertainRate: 4, unvalidatedQuoteRate: 2.2, distribution: { compliant: 59, non_compliant: 35, uncertain: 6 } },
-    { promptVersion: "2.7.0", model: "Gemini (demo)", reference: "app_auditors", n: 42, matchRate: 78, uncertainRate: 5, unvalidatedQuoteRate: 2.4, distribution: { compliant: 60, non_compliant: 33, uncertain: 7 } },
+    { promptVersion: "2.7.0", model: "Gemini (demo)", reference: "app_evaluators", n: 42, matchRate: 78, uncertainRate: 5, unvalidatedQuoteRate: 2.4, distribution: { compliant: 60, non_compliant: 33, uncertain: 7 } },
   ],
   cost: [
     { model: "Gemini (demo)", promptVersion: "2.7.0", calls: 6200, totalUsd: 25.4, perCallUsd: 0.0041, tokensIn: 41_000_000, tokensOut: 6_100_000, latencyMsAvg: 1750, latencyMsP95: 3280 },

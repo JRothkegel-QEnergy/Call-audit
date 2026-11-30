@@ -102,13 +102,13 @@ export const RUBRIC: Rubric = {
 const CLIENT_FIELDS = { clientId: "becs", clientName: "BancoEstado Corredores de Seguros", mfaEnabled: true, lastLoginAt: null };
 
 export const USERS: Record<User["role"], User> = {
-  // La auditora de la demo tiene `view_model_io`, como Vero y el equipo externo (D-22).
-  auditor: { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "auditor", permissions: ["view_model_io"], ...CLIENT_FIELDS },
+  // La evaluadora de la demo tiene `view_model_io`, como Vero y el equipo externo (D-22).
+  evaluator: { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "evaluator", permissions: ["view_model_io"], ...CLIENT_FIELDS },
   supervisor: { id: "u-sup-1", name: "Jorge Lagos", email: "jorge.lagos@empresa-ejemplo.cl", role: "supervisor", permissions: [], ...CLIENT_FIELDS },
   qubico_admin: { id: "u-adm-1", name: "Admin Qubico (demo)", email: "admin@qubico-ejemplo.cl", role: "qubico_admin", permissions: [], ...CLIENT_FIELDS },
 };
 
-export const AUDITORS = [
+export const EVALUATORS = [
   { id: "u-aud-1", name: "Ana Pérez" },
   { id: "u-aud-2", name: "Luis Muñoz" },
   { id: "u-aud-3", name: "Sofía Reyes" },
@@ -393,7 +393,7 @@ function modelRun(id: string, callId: string, agent: Agent, sheets: ProductSheet
     promptSections: [
       {
         title: "System",
-        text: "Eres un auditor de calidad de llamadas de retención de seguros. Evalúas la transcripción contra la pauta de 33 motivos de no calidad. Respondes solo con JSON válido según el esquema. Cada hallazgo lleva una cita literal de la transcripción con su minuto. (Texto sintético de la demo.)",
+        text: "Eres un evaluador de calidad de llamadas de retención de seguros. Evalúas la transcripción contra la pauta de 33 motivos de no calidad. Respondes solo con JSON válido según el esquema. Cada hallazgo lleva una cita literal de la transcripción con su minuto. (Texto sintético de la demo.)",
       },
       {
         title: "Reglas de revisión",
@@ -463,7 +463,7 @@ export function makeCase(o: CaseOpts): CaseDetail {
     queuedAt: o.queuedAt,
     status: o.status,
     lockedBy: o.lockedBy ?? null,
-    assignedAuditorId: null,
+    assignedEvaluatorId: null,
     hasCritical: o.findings.some((f) => f.verdict === "non_compliant" && RUBRIC.criteria[f.criterionId].critical),
     externalQualityVerdict: o.external?.verdict ?? null,
     audioUrl: null,

@@ -127,7 +127,7 @@ export default function AdminAccountsPage() {
                         </td>
                         <td>{a.mfa === "active" ? "Activo" : "Pendiente"}</td>
                         <td>
-                          {a.role === "auditor" ? (
+                          {a.role === "evaluator" ? (
                             <input
                               type="checkbox"
                               aria-label={`Ver prompt y respuesta del modelo: ${a.name}`}
@@ -242,7 +242,7 @@ export default function AdminAccountsPage() {
 function InviteDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: (email: string) => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Role>("auditor");
+  const [role, setRole] = useState<Role>("evaluator");
   const [viewPrompt, setViewPrompt] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -251,11 +251,11 @@ function InviteDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenCha
   const submit = async (token?: string) => {
     setBusy(true);
     try {
-      await api.inviteUser({ name: name.trim(), email: email.trim(), role, loginMethod: "password", permissions: role === "auditor" && viewPrompt ? ["view_model_io"] : [], reauthToken: token });
+      await api.inviteUser({ name: name.trim(), email: email.trim(), role, loginMethod: "password", permissions: role === "evaluator" && viewPrompt ? ["view_model_io"] : [], reauthToken: token });
       const sent = email.trim();
       setName("");
       setEmail("");
-      setRole("auditor");
+      setRole("evaluator");
       setViewPrompt(false);
       setError(null);
       onDone(sent);
@@ -301,13 +301,13 @@ function InviteDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenCha
         </label>
         <fieldset className="m-0 rounded-md border border-border px-3 py-2">
           <legend className="px-1 text-[13px] font-medium">Rol</legend>
-          {(["auditor", "supervisor", "qubico_admin"] as Role[]).map((r) => (
+          {(["evaluator", "supervisor", "qubico_admin"] as Role[]).map((r) => (
             <label key={r} className="flex items-center gap-2">
               <input type="radio" name="role" checked={role === r} onChange={() => setRole(r)} /> {ROLE_LABEL[r]}
             </label>
           ))}
         </fieldset>
-        {role === "auditor" && (
+        {role === "evaluator" && (
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={viewPrompt} onChange={(e) => setViewPrompt(e.target.checked)} /> Ver prompt y respuesta del modelo
           </label>

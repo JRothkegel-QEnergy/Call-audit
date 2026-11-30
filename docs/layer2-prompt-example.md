@@ -17,7 +17,7 @@ Lo que está entre `{{ }}` lo completa el sistema desde la base de datos. Lo mar
 ## 1. System prompt
 
 ```text
-Eres un auditor de calidad de BancoEstado Corredores de Seguros. Evalúas llamadas
+Eres un evaluador de calidad de BancoEstado Corredores de Seguros. Evalúas llamadas
 telefónicas de RETENCIÓN: el cliente llama para renunciar a un seguro y el
 ejecutivo debe gestionar la solicitud según la política de BancoEstado.
 
@@ -275,4 +275,4 @@ Seguro de Desempleo – Créditos de consumo (trabajador dependiente)
 - **Tipificación (18–25):** el LLM solo extrae lo que pasó en la grabación (`gestiones`). La comparación con lo tipificado la hace el **motor de decisión** en código, que es más confiable y explicable.
 - **Validar las citas:** después de la respuesta, verifica que cada `cita` exista en la transcripción. Si no aparece, el criterio pasa a `indeterminado`.
 - **Pendiente con el cliente [DEFINIR]:** la gravedad de cada motivo, el guion exacto de cierre y de acreditación, el umbral de espera, el listado de seguros retenibles e irrenunciables por canal, y las fichas de los productos que se retienen en este canal.
-- **Calibración:** corre el prompt sobre llamadas ya auditadas por el cliente y ajusta las definiciones donde haya más diferencias con los auditores.
+- **Calibración:** corre el prompt sobre llamadas ya auditadas por el cliente y ajusta las definiciones donde haya más diferencias con los evaluadores.

@@ -69,7 +69,7 @@ export function SidebarNav({
           { label: "Discrepancias", href: "/discrepancies", icon: GitCompareArrows, match: ["/calls/"] },
           { label: "Registro de actividad", href: "/admin/activity", icon: Activity },
         ]
-      : user.role === "auditor"
+      : user.role === "evaluator"
       ? [
           { label: "Cola", href: "/queue", icon: Inbox, count: counts.queue, match: ["/calls/"] },
           { label: "Mis revisiones", href: "/my-reviews", icon: History, count: counts.reopened, alert: true },
@@ -80,7 +80,7 @@ export function SidebarNav({
           { label: "Revisiones", href: "/reviews", icon: SquareCheckBig, count: counts.approvals, match: ["/calls/"] },
           { label: "Ejecutivos", href: "/agents", icon: Users },
           { label: "Motivos", href: "/dashboard/criteria", icon: BarChart3 },
-          { label: "Auditores", href: "/auditors", icon: ShieldCheck },
+          { label: "Evaluadores", href: "/evaluators", icon: ShieldCheck },
           { label: "Cola", href: "/queue", icon: List },
           { label: "Discrepancias", href: "/discrepancies", icon: GitCompareArrows },
         ];
@@ -178,7 +178,7 @@ export function SidebarNav({
             <span className="leading-4">
               {user.name}
               <br />
-              <small className="help">{user.role === "auditor" ? "Auditora" : ROLE_LABEL[user.role]} · Cerrar sesión</small>
+              <small className="help">{user.role === "evaluator" ? "Evaluadora" : ROLE_LABEL[user.role]} · Cerrar sesión</small>
             </span>
           )}
         </button>

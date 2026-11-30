@@ -15,8 +15,8 @@ import { SidebarNav } from "./sidebar-nav";
  */
 const COMMON = ["/calls/", "/settings"];
 const ALLOWED: Record<Role, string[]> = {
-  auditor: ["/queue", "/my-reviews", ...COMMON],
-  supervisor: ["/dashboard", "/alerts", "/reviews", "/agents", "/auditors", "/discrepancies", "/queue", ...COMMON],
+  evaluator: ["/queue", "/my-reviews", ...COMMON],
+  supervisor: ["/dashboard", "/alerts", "/reviews", "/agents", "/evaluators", "/discrepancies", "/queue", ...COMMON],
   qubico_admin: ["/admin", "/discrepancies", ...COMMON],
 };
 
@@ -31,7 +31,7 @@ export function homeFor(role: Role) {
 }
 
 export const ROLE_LABEL: Record<Role, string> = {
-  auditor: "Auditor",
+  evaluator: "Evaluador",
   supervisor: "Supervisor",
   qubico_admin: "Administrador Qubico",
 };
