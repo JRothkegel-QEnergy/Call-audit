@@ -38,7 +38,7 @@
 | 3 | **Gráfico A** · Mosaico por llamada | Mosaico + 4 totales de grupo + leyenda de 5 partes con línea de apoyo + "Ver como tabla" + pie de costo |
 | 4 | **Gráfico B** · Detalle por motivo | n = 220 × 33; línea de verde; barra del desacuerdo al 100 %; 3 rótulos; nota del azul |
 | 5 | **Gráfico C** · Evolución del loop | Una fila por vuelta con barra + 6 columnas numéricas; selector Por llamada / Por motivo |
-| 6 | Tabla de métricas | 8 filas (coincide, FP, FN, sin decisión, auditores de la app, citas, costo, p95) × meta + vigente + esta, con badges y deltas |
+| 6 | Tabla de métricas | 8 filas (coincide, FP, FN, sin decisión, evaluadores de la app, citas, costo, p95) × meta + vigente + esta, con badges y deltas |
 | 7 | Errores por motivo | Hasta 33 filas × 6 columnas (marcados, FP y FN por versión) |
 
 En total: 3 gráficos, 2 tablas grandes, 3 leyendas/ayudas largas y del orden de 150 números visibles, todo expandido.
@@ -67,7 +67,7 @@ En total: 3 gráficos, 2 tablas grandes, 3 leyendas/ayudas largas y del orden de
   (`externalFails`), error si lo hubo y, en las pruebas recientes, `findings` con comentario y citas por motivo.
 - El segmento de cada llamada y de cada llamada × motivo se calcula igual que hoy (`agreement.compute`), sin IA.
 - El azul: patrones del análisis de atribución con `cause` y `explanation`, por (motivo, llamada).
-- Comentario del revisor: `Case.external_comment`, por llamada (no por motivo).
+- Comentario del evaluador: `Case.external_comment`, por llamada (no por motivo).
 - Falta: un endpoint que devuelva la lista de casos de una prueba con su segmento, y el detalle del caso con la evidencia
   de esa versión. Es trabajo de backend sin costo de IA.
 
@@ -75,7 +75,7 @@ En total: 3 gráficos, 2 tablas grandes, 3 leyendas/ayudas largas y del orden de
 
 - **O-04:** que el jefe entienda en 5 s si la versión cumple las metas y cuánto le falta (P-04, P-05).
 - **O-05:** de entrada, solo lo necesario para decidir; el resto, a un clic (P-06).
-- **O-06:** desde cada segmento del mosaico, llegar en ≤ 2 clics a la lista de llamadas y en ≤ 3 al caso con IA vs. revisor,
+- **O-06:** desde cada segmento del mosaico, llegar en ≤ 2 clics a la lista de llamadas y en ≤ 3 al caso con IA vs. evaluador,
   motivo y evidencia de **esa versión** (P-07, P-08).
 - Medida de éxito (cualitativa, sin test formal): el jefe responde sin ayuda "¿cumple?", "¿qué tan lejos?" y "dame un
   ejemplo de rechazo no detectado y por qué".
@@ -102,7 +102,7 @@ En total: 3 gráficos, 2 tablas grandes, 3 leyendas/ayudas largas y del orden de
 
 > "Lo otro, en analisis de discrepancia confunde un poco el lenguaje de lo que sale en los graficos. Casos en desacuerdo vs
 > motivos, intentemos unificar el lenguaje. Aparte aqui en ningun lado se ve ese grafico que veiamos denantes sobre el acuerdo
-> con el revisor, entones confunde. Luego la pestaña estadisticas, la parte operación no dice mucho, la parte calidad de la IA
+> con el evaluador, entones confunde. Luego la pestaña estadisticas, la parte operación no dice mucho, la parte calidad de la IA
 > es mucha información y confunde, aparte que no muestra el mismo grafico y la corrida que muestra es de la v2.10 de gemini,
 > deberia mostrar solo la ultima y si yo quiero puedo agregar otras corridas. Pero deberia partir siempre de la ultima."
 
@@ -123,7 +123,7 @@ En total: 3 gráficos, 2 tablas grandes, 3 leyendas/ayudas largas y del orden de
 | P-09 | **"Caso" se cuenta en tres bases.** 179 = desacuerdos de hoy; 204 = desacuerdos cuando se corrió el análisis (foto anterior); 143 = desacuerdos de las propuestas por decidir. Ninguna tarjeta dice cuál es cuál. | Tarjetas 1-3 |
 | P-10 | **Motivos 22 vs. 23.** 22 = motivos con desacuerdo hoy; 23 = motivos analizados en la foto. | Tarjeta 1 y barra |
 | P-11 | **"Caso" significa otra cosa que en el resto de la app.** Aquí es llamada × motivo; en la cola, en el detalle (`Case`) y en el mosaico la unidad es la llamada. "179 casos" se lee como 179 llamadas. | "Cómo leer este análisis" |
-| P-12 | **No está el mosaico.** No hay ancla visual común con Prueba; las cifras no se relacionan con "Acuerdo con el revisor". | Resumen |
+| P-12 | **No está el mosaico.** No hay ancla visual común con Prueba; las cifras no se relacionan con "Acuerdo con el evaluador (planilla)". | Resumen |
 | P-13 | **Mezcla avance del trabajo (propuestas, seguimiento) con calidad de la IA** en la misma fila de tarjetas. | Tarjetas 3-4 |
 
 ### 5.3 Estadísticas (`/admin/stats`)
@@ -137,7 +137,7 @@ error; en cola de revisión; casos revisados por día), un gráfico de procesada
 
 | ID | Problema | Evidencia |
 |---|---|---|
-| P-14 | **Operación no responde una pregunta de decisión.** Lotes con error y avance del worker ya están en **Procesamiento** (`/admin/processing`); la mediana suele estar vacía; "revisados por día" es del equipo de auditores, no de la IA. | `stats/page.tsx`, `processing/page.tsx` |
+| P-14 | **Operación no responde una pregunta de decisión.** Lotes con error y avance del worker ya están en **Procesamiento** (`/admin/processing`); la mediana suele estar vacía; "revisados por día" es del equipo de evaluadores, no de la IA. | `stats/page.tsx`, `processing/page.tsx` |
 
 **Calidad de la IA, de arriba abajo:** corridas seleccionadas + "Agregar corrida" (hasta 6) → titular → "¿Qué corrida calza
 mejor con la planilla?" (ranking con 4 métricas: Calce equilibrado, Detección, Falsas alarmas, Coincidencia) → "¿Acierta el
@@ -165,9 +165,9 @@ veredicto de la llamada?" (una matriz por corrida) → "¿En qué motivos se equ
 |---|---|---|
 | **Llamada** | Una grabación con su planilla. Unidad del mosaico, de la cola y del detalle. | "220 llamadas" |
 | **Motivo** | Uno de los 33 criterios de la pauta. | "en 22 motivos" |
-| **Desacuerdo** | Un motivo de una llamada en que la IA y el revisor no marcan lo mismo (hoy "caso" en Discrepancias). Una llamada puede tener varios. | "179 desacuerdos en N llamadas" |
-| **Llamada en desacuerdo** | Llamada cuyo veredicto final (Cumple / No cumple) es distinto al del revisor: rojo, amarillo o azul en el mosaico. | "32 llamadas en desacuerdo" |
-| **Caso** | Sale de las métricas; en la app sigue siendo la llamada en la cola del auditor. | — |
+| **Desacuerdo** | Un motivo de una llamada en que la IA y el evaluador no marcan lo mismo (hoy "caso" en Discrepancias). Una llamada puede tener varios. | "179 desacuerdos en N llamadas" |
+| **Llamada en desacuerdo** | Llamada cuyo veredicto final (Cumple / No cumple) es distinto al del evaluador: rojo, amarillo o azul en el mosaico. | "32 llamadas en desacuerdo" |
+| **Caso** | Sale de las métricas; en la app sigue siendo la llamada en la cola del evaluador. | — |
 | **Corrida** | Resultado de un prompt + modelo sobre un conjunto de llamadas. "Prueba de vX" = corrida sobre validación. | — |
 
 Regla: **toda cifra dice su base**. Por A3 el universo es uno solo: las 220 llamadas de validación; el desglose llamada →
@@ -175,7 +175,7 @@ motivo se explica una vez (220 llamadas × 33 motivos = 7.260 marcas). Una cifra
 
 ## 7. Objetivos y supuestos nuevos
 
-- **O-07:** el mismo mosaico "Acuerdo con el revisor" como ancla en Prueba, Discrepancias y Calidad de la IA (P-12, P-16).
+- **O-07:** el mismo mosaico "Acuerdo con el evaluador (planilla)" como ancla en Prueba, Discrepancias y Calidad de la IA (P-12, P-16).
 - **O-08:** un solo glosario y la base de cada cifra visible (P-09, P-10, P-11).
 - **O-09:** Calidad de la IA parte de la última corrida o prueba; las demás se agregan (P-15).
 - **O-10:** Estadísticas solo con lo que sirve para decidir (P-14, P-18).
@@ -188,7 +188,7 @@ motivo se explica una vez (220 llamadas × 33 motivos = 7.260 marcas). Una cifra
 
 | # | Acuerdo | Efecto en el diseño |
 |---|---|---|
-| A1 | Clic en una cifra (ej. el 27 %) abre las llamadas y compara IA vs. revisor, para verificar a mano. **Prioridad n.º 1**: validar el 27 % de "Posible error de planilla" y demostrarlo al gerente con casos. El jefe preguntó qué tan seguros estamos de ese 27 %. | El drill-down deja de ser solo lectura: hay que **registrar el veredicto humano por desacuerdo y sumarlo** ("de 59 revisadas, 41 confirmadas"). Hoy el 27 % es juicio de una IA no calibrada (H-05). |
+| A1 | Clic en una cifra (ej. el 27 %) abre las llamadas y compara IA vs. evaluador, para verificar a mano. **Prioridad n.º 1**: validar el 27 % de "Posible error de planilla" y demostrarlo al gerente con casos. El jefe preguntó qué tan seguros estamos de ese 27 %. | El drill-down deja de ser solo lectura: hay que **registrar el veredicto humano por desacuerdo y sumarlo** ("de 59 revisadas, 41 confirmadas"). Hoy el 27 % es juicio de una IA no calibrada (H-05). |
 | A2 | Una estructura de análisis única, de lo general a lo específico, igual para cualquier muestra; "radiografía completa y consistente" de una misma muestra hasta la causa raíz. | El mismo esqueleto en todas las pantallas (O-07, O-08). Se evalúa una sola pantalla de análisis (Q7). |
 | A3 | El análisis de discrepancias corre sobre las 220 de validación, no sobre las 1.000. | **Resuelve la antigua Q3**: el universo de todas las cifras son las 220. Discrepancias deja de medir la vigente sobre todas las llamadas (P-09, P-10, P-17). |
 | A4 | Revisión manual caso por caso en vez de un loop que aplica todas las reglas solo. Riesgo: saturar el prompt y tapar falta de datos con parches (ej. gestión no tipificada: SAP trae una fila por grabación). | La verificación necesita una salida "falta información" distinta de "error de la IA". La evolución "del loop" pasa a "entre versiones". |
@@ -217,7 +217,7 @@ motivo se explica una vez (220 llamadas × 33 motivos = 7.260 marcas). Una cifra
 | R-14 | Toda cifra de las pantallas de calidad se puede clicar y abre la lista de llamadas que la componen. | A1 |
 | R-15 | Por cada desacuerdo, una persona registra quién tenía razón (con "falta información" como salida propia) y una nota opcional. | A1, A4 |
 | R-16 | La verificación se suma y se muestra junto a la cifra de la IA ("27 % posible · 41 de 59 revisadas confirmadas"), con su avance. | A1 |
-| R-17 | La vista del caso muestra, para la versión elegida: IA vs. revisor por motivo, criterio, cita, comentario de la planilla, audio y transcripción. | A1, A6, P-08 |
+| R-17 | La vista del caso muestra, para la versión elegida: IA vs. evaluador por motivo, criterio, cita, comentario de la planilla, audio y transcripción. | A1, A6, P-08 |
 | R-18 | Universo único: las 220 de validación; el n y la base de cada cifra visibles. | A2, A3 |
 
 ## 9. Decisiones (consolidadas) · **aprobadas el 2026-11-12**

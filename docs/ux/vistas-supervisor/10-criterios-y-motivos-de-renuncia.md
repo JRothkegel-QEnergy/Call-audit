@@ -2,11 +2,11 @@
 
 Fecha: 2026-11-19 · Estado: **fases 3 a 6 de la iteración aprobadas (2026-11-19, D-42 a D-47)**. Johannes: "Sí, apruebo todas" (IT-Q15 a IT-Q19 = A). Implementa el coordinador desde este documento.
 
-**Decisiones vigentes:** D-42 alcance: toda la app, incluidas las exportaciones · D-43 "razón" para las acciones · D-44 el modal no muestra el motivo según el auditor · D-45 "Regla de aplicación" · D-46 vistas agregadas sin datos nuevos de la foto · D-47 la lista se lee del prompt vigente (§5.6). Donde este documento dice "según IT-Qn", rige la opción A.
+**Decisiones vigentes:** D-42 alcance: toda la app, incluidas las exportaciones · D-43 "razón" para las acciones · D-44 el modal no muestra el motivo según el evaluador · D-45 "Regla de aplicación" · D-46 vistas agregadas sin datos nuevos de la foto · D-47 la lista se lee del prompt vigente (§5.6). Donde este documento dice "según IT-Qn", rige la opción A.
 
 Pedido de Johannes, textual: "Quiero que todo lo que dice motivo en realidad diga criterios o criterios. Los motivos son los motivos de renuncia. Siempre que salga el criterio 18, deberiamos poder revisar en un modal los motivos de renuncia."
 
-Es una iteración de alcance **transversal**. El glosario es común a toda la app (`docs/ux/call-audit/06-ux-writing.md` §5 y §2.8, D-25) y el criterio 18 aparece en la cola del auditor, el detalle de llamada, el admin y Calidad del servicio. Se registra aquí porque la pidió Johannes en este hilo, pero al aprobarla se aplica también al glosario de `call-audit`.
+Es una iteración de alcance **transversal**. El glosario es común a toda la app (`docs/ux/call-audit/06-ux-writing.md` §5 y §2.8, D-25) y el criterio 18 aparece en la cola del evaluador, el detalle de llamada, el admin y Calidad del servicio. Se registra aquí porque la pidió Johannes en este hilo, pero al aprobarla se aplica también al glosario de `call-audit`.
 
 ## 1. Qué se reabre
 
@@ -30,7 +30,7 @@ Es una iteración de alcance **transversal**. El glosario es común a toda la ap
 | Cantidad de la lista | `docs/context.md` y la pregunta #29 dicen **27**; la lista del prompt tiene **28** entradas: 27 + "No informado" | **TBD** (pregunta #30 a la corredora) |
 | Motivo de renuncia que tipificó el ejecutivo (+ gestión tipificada) | `Typification.reason` / `outcome` (`frontend/src/lib/api/types.ts`), desde la metadata del lote; componente `TypificationLine` | Existe en el detalle de llamada; **no** en la foto de Calidad del servicio |
 | Motivos de renuncia que sugiere la IA, con la frase del cliente y si la cita se validó | `Finding.suggestedReasons` (criterio 18, solo si incumple, prompt ≥ 2.8; ≥ 3 desde v2.10); componente `SuggestedReasons` | Existe en el detalle de llamada; **no** en la foto |
-| Motivo de renuncia que el auditor considera correcto | — | **No existe**: el auditor confirma o corrige el veredicto del 18, pero no registra cuál era el motivo correcto |
+| Motivo de renuncia que el evaluador considera correcto | — | **No existe**: el evaluador confirma o corrige el veredicto del 18, pero no registra cuál era el motivo correcto |
 | Una llamada con varios seguros | El prompt pide sugerencias "en la gestión de ese seguro"; `Typification` trae un solo motivo por llamada | **TBD**: cómo se muestra si hay varias gestiones con motivos distintos |
 
 ## 3. Terminología
@@ -44,7 +44,7 @@ Es una iteración de alcance **transversal**. El glosario es común a toda la ap
 | c) Razón de una acción | "Motivo de corrección", "Elige un motivo…", motivo del escalamiento, "Motivo del cambio", "Indica el motivo para incluir datos personales" | IT-Q16 |
 | d) "Criterio" ya usado con otro sentido | "Criterio del prompt" (lector del prompt: la regla de aplicación de cada punto), "Prompt o criterio" (Calidad de la IA), "Criterio ambiguo en la pauta", "Duda de criterio", "Criterio mal aplicado", "distinto criterio" | Con el cambio, "criterio" significaría dos cosas en la misma pantalla. IT-Q18 |
 
-Escala: unas 500 apariciones de "motivo"/"Motivo" en ~50 archivos de `frontend/src` (incluye comentarios y mocks), concentradas en admin (discrepancias, prompts, Calidad de la IA), Calidad del servicio, el checklist del auditor y el detalle de llamada.
+Escala: unas 500 apariciones de "motivo"/"Motivo" en ~50 archivos de `frontend/src` (incluye comentarios y mocks), concentradas en admin (discrepancias, prompts, Calidad de la IA), Calidad del servicio, el checklist del evaluador y el detalle de llamada.
 
 ### 3.2 Glosario propuesto (reemplaza las entradas de `call-audit/06-ux-writing.md` §5 y §2.8)
 
@@ -84,9 +84,9 @@ Los nombres oficiales de cada criterio **no cambian** aunque contengan la palabr
 
 | Superficie | Ejemplos | Cambia con IT-Q15 = A |
 |---|---|---|
-| Cola y detalle del auditor | Checklist (`rubric-checklist.tsx`), atajos, diálogos, filtros | Sí |
+| Cola y detalle del evaluador | Checklist (`rubric-checklist.tsx`), atajos, diálogos, filtros | Sí |
 | Detalle de llamada / revisión del admin | `call-detail.tsx`, `case-review.tsx`, ficha de producto | Sí |
-| Calidad del servicio | Pestaña "Criterios" (solo Qubico, D-41), Ejecutivos, Auditores, fichas, lista de llamadas, gráficos de `09b` | Sí |
+| Calidad del servicio | Pestaña "Criterios" (solo Qubico, D-41), Ejecutivos, Evaluadores, fichas, lista de llamadas, gráficos de `09b` | Sí |
 | Admin | Discrepancias (resumen, patrones, seguimiento), Calidad de la IA, versiones del prompt, `/dashboard/criteria` | Sí |
 | Exportaciones (CSV/Excel) | Encabezados de columna | Según IT-Q15 |
 | Prompt, rúbrica, nombres oficiales | `prompt.yaml`, `rubrics/` | No |
@@ -96,15 +96,15 @@ Los nombres oficiales de cada criterio **no cambian** aunque contengan la palabr
 
 ### 5.1 Qué muestra, según el contexto
 
-**Variante "llamada"** (hay una llamada concreta: checklist del auditor, detalle de llamada, revisión del admin, fila de la lista de llamadas de Calidad del servicio si IT-Q19 lo habilita):
+**Variante "llamada"** (hay una llamada concreta: checklist del evaluador, detalle de llamada, revisión del admin, fila de la lista de llamadas de Calidad del servicio si IT-Q19 lo habilita):
 
-1. Encabezado: "Criterio 18 · Tipifica motivo de renuncia incorrecto" + veredicto de la IA en el chip existente (Cumple / No cumple / Dudoso) y, si existe, el del auditor.
+1. Encabezado: "Criterio 18 · Tipifica motivo de renuncia incorrecto" + veredicto de la IA en el chip existente (Cumple / No cumple / Dudoso) y, si existe, el del evaluador.
 2. **Tipificó el ejecutivo**: gestión y motivo de renuncia (`Typification`, mismo texto que `TypificationLine`; "no informado" en gris si falta).
 3. **Sugiere la IA** (solo si el 18 incumple y hay `suggestedReasons`): lista ordenada del más al menos adecuado, cada uno con la frase del cliente y el aviso existente si la cita no se validó (`QuoteWarning`). Si el 18 cumple: "La IA considera que el motivo tipificado calza con lo que dijo el cliente."
 4. **Lista completa** (plegada por defecto en esta variante): los motivos de renuncia en el orden oficial, con el tipificado marcado "Tipificado" y los sugeridos marcados "Sugerido · 1.º / 2.º / 3.º" (texto, no solo color).
 5. Pie: "Cómo se evalúa" (regla del 18 en lenguaje claro, §5.4) y la versión del prompt de la que sale.
 
-Lo que **no** muestra (no existe el dato): el motivo que el auditor considera correcto (IT-Q17).
+Lo que **no** muestra (no existe el dato): el motivo que el evaluador considera correcto (IT-Q17).
 
 **Variante "agregada"** (no hay una llamada: pestaña y ficha del criterio 18, columna 18 de los mapas de calor A-2 y E-2, filas del 18 en FA-2/FA-3/FE-2/FE-3, `/dashboard/criteria`, discrepancias, lector del prompt):
 
@@ -119,7 +119,7 @@ Regla: **cada vez que aparece el criterio 18 con su nombre o número**, junto a 
 
 | Lugar | Forma del disparador |
 |---|---|
-| Fila del 18 en el checklist del auditor y en la revisión del admin | Botón de texto con ícono `ListChecks` 14 px: "Motivos de renuncia", al lado de la tipificación ya visible. La caja inline de `SuggestedReasons` se queda (el auditor la usa al revisar); el modal agrega la lista completa |
+| Fila del 18 en el checklist del evaluador y en la revisión del admin | Botón de texto con ícono `ListChecks` 14 px: "Motivos de renuncia", al lado de la tipificación ya visible. La caja inline de `SuggestedReasons` se queda (el evaluador la usa al revisar); el modal agrega la lista completa |
 | Detalle de llamada (cabecera con `TypificationLine`) | Mismo botón junto a la línea de tipificación |
 | Tablas y listas con "Criterio 18 · …" (Criterios, fichas, discrepancias, lector del prompt) | Botón ícono `ListChecks` 24 × 24 px después del nombre, con nombre accesible |
 | Encabezados compactos de mapas de calor (A-2, E-2, `/dashboard/criteria`) | El número "18" del encabezado pasa a ser botón (subrayado punteado + `cursor: pointer`, objetivo 28 × 28 px). No se agrega ícono: no cabe |
@@ -183,7 +183,7 @@ Solo lectura: el modal no tiene acciones aparte de cerrar y plegar o desplegar l
 | Variante llamada | Usa lo que ya trae el detalle de llamada: `typification`, `findings[criterionId=18].verdict` y `.suggestedReasons`. Sin cambios de contrato | Existe |
 | Variante llamada desde `/analysis/calls` | No se hace (D-46): la fila abre la llamada, y ahí está la variante llamada | Descartado por ahora |
 | Bloque "En esta foto" | No se hace (D-46) | Descartado por ahora |
-| Motivo según el auditor | Requiere un campo en la revisión del auditor | Fuera de alcance (D-44); mejora aparte en el proceso `call-audit` |
+| Motivo según el evaluador | Requiere un campo en la revisión del evaluador | Fuera de alcance (D-44); mejora aparte en el proceso `call-audit` |
 
 ## 6. Supuestos y riesgos
 

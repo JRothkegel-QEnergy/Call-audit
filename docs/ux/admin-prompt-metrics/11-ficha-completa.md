@@ -1,12 +1,12 @@
 # 11 · Ficha completa del seguro (pedido 2026-11-13)
 
-Tipo: ajuste acotado a una pantalla ya aprobada e implementada (`07-ficha-en-caso.md`, C1-C4; y el detalle de llamada del auditor, que usa el mismo componente). Un solo gate (K1-K6). Sin código de UI hasta aprobar.
+Tipo: ajuste acotado a una pantalla ya aprobada e implementada (`07-ficha-en-caso.md`, C1-C4; y el detalle de llamada del evaluador, que usa el mismo componente). Un solo gate (K1-K6). Sin código de UI hasta aprobar.
 
 ## 1. Pedido
 
 Johannes: "Para este caso, viendo la ficha del seguro, no veo en ningún lado que cubra examen preventivo de ningún tipo, en caso de que no se muestre toda la información de la ficha ahí a la izquierda debería haber un botón que diga ver más y aparezca un modal con el detalle total."
 
-Caso: «SEGURO COBERTURA ONCOLOGICA Y MUERTE ACCIDENTAL» (SONAP), motivo 6 «No maneja información del producto o coberturas». La IA dice que la ejecutiva afirmó que el examen preventivo de colon es colonoscopía, y que la ficha estipula «sangre oculta en deposiciones». El revisor no encuentra ese dato en la ficha, así que no puede verificar a la IA.
+Caso: «SEGURO COBERTURA ONCOLOGICA Y MUERTE ACCIDENTAL» (SONAP), motivo 6 «No maneja información del producto o coberturas». La IA dice que la ejecutiva afirmó que el examen preventivo de colon es colonoscopía, y que la ficha estipula «sangre oculta en deposiciones». El evaluador no encuentra ese dato en la ficha, así que no puede verificar a la IA.
 
 Pantallas: `/admin/prompts/[version]/calls/[caseId]` (`case-review.tsx`) y `calls/[id]` (`call-detail.tsx`). Componente: `components/call/product-sheet.tsx`.
 
@@ -20,7 +20,7 @@ Pantallas: `/admin/prompts/[version]/calls/[caseId]` (`case-review.tsx`) y `call
 | Resaltado | Motivos 2, 4 y 6 apuntan a `coverages` en la pauta; solo resalta «Coberturas» |
 | Componentes UI | `Dialog` (Radix, Esc y clic afuera cierran, `width` configurable, exige `footer`) y `Sheet` lateral. Los atajos 1-4, J/K, N ya se bloquean con un `role=dialog` abierto |
 
-Problema de fondo (P-K1): **la IA ve una ficha más completa que el revisor**. Cualquier motivo de producto (2, 4, 6) puede citar datos que el revisor no tiene en pantalla.
+Problema de fondo (P-K1): **la IA ve una ficha más completa que el evaluador**. Cualquier motivo de producto (2, 4, 6) puede citar datos que el evaluador no tiene en pantalla.
 
 ## 3. Propuesta
 
@@ -39,7 +39,7 @@ Problema de fondo (P-K1): **la IA ve una ficha más completa que el revisor**. C
 - `Dialog` ancho (`width` 880; a ancho de teléfono ocupa la pantalla menos 16 px por lado). Título: «{nombre del seguro}»; descripción: «{aseguradora} · Ficha v{N}» y el aviso de versión más nueva si aplica (mismo texto que la columna). Footer: «Cerrar».
 - Si la llamada tiene varios seguros, pestañas «Seguro 1 · …» arriba; abre en la pestaña activa de la columna.
 - **Índice** de secciones (enlaces ancla) en una columna izquierda angosta desde `md`; bajo `md`, una fila de chips que se desplaza horizontalmente dentro del modal.
-- Todas las secciones **desplegadas** (no acordeones): así el revisor lee de corrido y el buscar del navegador (Ctrl+F) encuentra el texto.
+- Todas las secciones **desplegadas** (no acordeones): así el evaluador lee de corrido y el buscar del navegador (Ctrl+F) encuentra el texto.
 - Orden (secciones vacías ocultas):
 
 | # | Sección | Campos | Formato |
@@ -59,7 +59,7 @@ Problema de fondo (P-K1): **la IA ve una ficha más completa que el revisor**. C
 
 ### 3.4 Trazabilidad
 
-P-K1 (revisor sin el dato que cita la IA) → R-14..R-18 (verificar el 27 % con evidencia), O-04 (revisar caso a caso). Aplica igual al auditor (D-41: la ficha sin enmascarar).
+P-K1 (evaluador sin el dato que cita la IA) → R-14..R-18 (verificar el 27 % con evidencia), O-04 (revisar caso a caso). Aplica igual al evaluador (D-41: la ficha sin enmascarar).
 
 ## 4. Revisión rápida
 
@@ -69,7 +69,7 @@ P-K1 (revisor sin el dato que cita la IA) → R-14..R-18 (verificar el 27 % con 
 | Accesibilidad | Foco atrapado y devuelto (Radix); botón solo icono con `aria-label`; tablas con `<th scope>`; scroll horizontal de Primas accesible por teclado (`tabindex=0` + `aria-label`); resaltado con insignia de texto, no solo color; objetivos táctiles >= 24 px |
 | Microcopy | Nuevos: «Ver ficha completa», «Asistencias», «Fono de asistencias», «Ficha completa» no se usa como título (va el nombre del seguro). Rótulos de campos = `LABELS` del catálogo. Glosario sin cambios |
 | Densidad | La columna crece con «Asistencias» (8 ítems en SONAP); por eso va plegada salvo con motivos de coberturas |
-| Coherencia | Columna y modal salen del mismo `detail`; lo que ve el revisor es lo que vio la IA (misma versión) |
+| Coherencia | Columna y modal salen del mismo `detail`; lo que ve el evaluador es lo que vio la IA (misma versión) |
 
 ## 5. Supuestos
 

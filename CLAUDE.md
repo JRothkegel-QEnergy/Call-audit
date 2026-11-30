@@ -8,8 +8,8 @@ Contexto completo del negocio y del dominio: @docs/context.md
 
 1. **Cliente** (`customer`): la persona que llama; tiene un seguro y el ejecutivo intenta retenerlo. No usa la app.
 2. **Ejecutivo** (`agent`): atiende la llamada y es a quien se evalúa. No usa la app.
-3. **Auditor** (rol `auditor`): audita los audios entre ejecutivo y cliente.
-4. **Supervisor** (rol `supervisor`): revisa las llamadas ya auditadas por el auditor.
+3. **Evaluador** (rol `evaluator`): audita los audios entre ejecutivo y cliente.
+4. **Supervisor** (rol `supervisor`): revisa las llamadas ya auditadas por el evaluador.
 5. **Admin** (rol `qubico_admin`): persona de Qubico con poderes sobre la aplicación.
 
 "Cliente" nunca es la empresa: a BancoEstado Corredores de Seguros se le dice "la corredora". Detalle en `docs/context.md` § Actores.
@@ -53,7 +53,7 @@ rubrics/         rúbricas versionadas por protocolo (YAML)
 prompts/         prompts versionados de las capas LLM
 golden_set/      solo metadatos y scripts; los datos reales viven fuera del repo
 tests/           pytest
-frontend/        Next.js (cola del auditor, dashboard del supervisor)
+frontend/        Next.js (cola del evaluador, dashboard del supervisor)
 docs/            contexto, ADRs, preguntas abiertas a la corredora, prompt de ejemplo de capa 2
 ```
 

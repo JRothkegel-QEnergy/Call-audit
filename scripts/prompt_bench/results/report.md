@@ -21,10 +21,10 @@
 
 Cómo leerla: la meta del proyecto es **hasta 5 % de falsos positivos y hasta 20 % de falsos negativos** (`docs/context.md`).
 A nivel de motivo, eso equivale a **precisión ≥ 95 %** (falsas alarmas ≤ 5 %) y **recall ≥ 80 %** (omisiones ≤ 20 %).
-La precisión es la que más pesa en costo operativo: cada falsa alarma es una llamada que un auditor revisa sin necesidad.
+La precisión es la que más pesa en costo operativo: cada falsa alarma es una llamada que un evaluador revisa sin necesidad.
 El recall pesa en riesgo: cada omisión es un incumplimiento real que no llega a revisión.
 **F1** resume ambas en un número (media armónica); sirve para ordenar, pero la decisión se toma con la meta.
-**Indeterminados** van a revisión humana: no son error, pero cuestan horas de auditor. "Sin motivo" = indeterminados en motivos que no se esperaban ni como inciertos.
+**Indeterminados** van a revisión humana: no son error, pero cuestan horas de evaluador. "Sin motivo" = indeterminados en motivos que no se esperaban ni como inciertos.
 Ojo con el tamaño: hay 26 incumplimientos esperados en 13 llamadas; un solo motivo de diferencia mueve la precisión o el recall en ~4 puntos.
 
 | IA | Plataforma | TP | FP | FN | Precisión | Falsas alarmas | Recall | Omisiones | F1 | Indeterminados | Cumple meta |
@@ -69,7 +69,7 @@ Ninguna.
 | synth-12 · Retiene un seguro no retenible | incumple: 17 · inciertos: 6, 8 | incumple: 6, 8, 17 | incumple: 17 · indet.: 6 | incumple: 6, 8, 17 · indet.: 2 | incumple: 6, 8, 17 | incumple: 6, 8, 17 |
 | synth-13 · Tipifica renuncia cuando fue retención y limita la permanencia | incumple: 5, 19 | incumple: 5, 19 | incumple: 5, 19 | incumple: 5, 19 | incumple: 5, 19 | incumple: 5, 19 |
 
-Ojo: los esperados los definimos nosotros, no auditores del cliente. Esto mide consistencia entre IA, no precisión real.
+Ojo: los esperados los definimos nosotros, no evaluadores del cliente. Esto mide consistencia entre IA, no precisión real.
 
 ## Notas
 

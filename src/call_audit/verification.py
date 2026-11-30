@@ -128,7 +128,7 @@ def records_for(session: Session, case_ids: list[str]) -> dict[tuple[str, int], 
 def effective(record: DisagreementVerification | None, reviewer: str, agree: bool = False) -> tuple[str | None, bool]:
     """Salida vigente del registro frente a la planilla de hoy, y si quedó vieja (la planilla cambió). En un criterio en
     acuerdo (`agree`) se lee como «los dos tienen razón» o «los dos se equivocaron»; en un desacuerdo, como error de
-    Qubyt o del revisor. Así un registro hecho en otra versión se rotula bien en esta."""
+    Qubyt o del evaluador. Así un registro hecho en otra versión se rotula bien en esta."""
     if record is None:
         return None, False
     stale = record.reviewer_fail_at != (reviewer == FAIL)
@@ -190,7 +190,7 @@ def tray_facets(
     reviewer_verdict: str | None,
 ) -> tuple[set[str], dict[str, Any]]:
     """Filtros de las bandejas del verificador (21-ajustes-vista-verificador, Z1 A): criterio rechazado por Qubyt
-    (solo los que Qubyt rechaza y la planilla aprueba, `kind == "fp"`), veredicto de Qubyt y veredicto del revisor.
+    (solo los que Qubyt rechaza y la planilla aprueba, `kind == "fp"`), veredicto de Qubyt y veredicto del evaluador.
 
     Devuelve las llamadas que pasan los tres filtros y los conteos de cada uno, calculados sin ese mismo filtro."""
     rows, _ = evaluation_rows(session, evaluation)
@@ -355,7 +355,7 @@ def segment_calls(
         case = cases.get(it["caseId"])
         it["callDate"] = case.call_date if case else ""
         it["typification"] = typification_out(case) if case else None
-        # Evaluador de la planilla («Revisor» en Revisadas, 21 Z3 A).
+        # Evaluador de la planilla («Evaluador» en Revisadas, 21 Z3 A).
         it["evaluator"] = (case.call_metadata or {}).get("external_evaluator") if case else None
     return {
         "version": evaluation.version,
@@ -463,7 +463,7 @@ def case_comparison(
                     "verdict": ai,
                     "comment": finding.get("comment") or None,
                     "evidence": evidence,
-                    # Motivo 18: motivos de renuncia que sugiere la IA (prompt v2.8+), como en la vista del auditor.
+                    # Motivo 18: motivos de renuncia que sugiere la IA (prompt v2.8+), como en la vista del evaluador.
                     "suggestedReasons": finding.get("suggestedReasons") or [],
                 },
                 "reviewerFail": reviewer == FAIL,

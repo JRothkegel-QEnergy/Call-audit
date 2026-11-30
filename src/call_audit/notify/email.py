@@ -61,7 +61,7 @@ def send(email: Email, settings: Settings) -> None:
 
 
 ROLE_LABEL = {
-    "auditor": "Auditor",
+    "evaluator": "Evaluador",
     "supervisor": "Supervisor",
     "qubico_admin": "Administrador Qubico",
     "qubico_viewer": "Lectura Qubico",

@@ -15,7 +15,7 @@ El esquema de salida (`schema.json`) y la instrucción JSON se versionan junto c
 - **Motivo 32:** una coletilla ("¿verdad?", "¿correcto?") o una frase que da la decisión por tomada se juzga según el momento de la llamada.
   - **Cumple** si antes de esa frase el ejecutivo ya informó el precio (prima) y las condiciones del seguro, y el cliente ya dijo que lo mantiene: la coletilla solo confirma una decisión tomada.
   - **Incumple** si falta cualquiera de las dos, incluida una coletilla en medio de un argumento (230530).
-  - Reemplaza la regla de v2.8 ("basta una coletilla"), con la que Sonnet marcó el 32 en 23 de 100 llamadas, 8 de ellas aprobadas por el auditor.
+  - Reemplaza la regla de v2.8 ("basta una coletilla"), con la que Sonnet marcó el 32 en 23 de 100 llamadas, 8 de ellas aprobadas por el evaluador.
 
 **2.8 (2026-10-20)**, tras la auditoría manual de 50 llamadas de v2.7 (`revision_capa2.csv`, 2026-10-16). Gemini acertó 66–70 % y Sonnet 66–68 % contra esa auditoría. Los cambios atacan los motivos que más rechazaban de más y los que se pasaban:
 
@@ -30,7 +30,7 @@ El esquema de salida (`schema.json`) y la instrucción JSON se versionan junto c
 - **Motivo 7 / solicitudes:** solo un reclamo exige derivar al requerimiento (devolución, cobro incorrecto, contratación no consentida). "No me acuerdo de haberlo contratado" no lo exige si el cliente resuelve en la llamada. Sonnet marcaba el 7 de más en 4 llamadas.
 - **Motivo 8:** "claro, claro" y similares son escucha activa. Se revisa toda la respuesta posterior, y solo incumple si la pregunta queda sin responder. Estaba mal aplicado en 3 llamadas.
 - **Motivo 2:** para marcarlo hay que citar la línea de la ficha o del contrato que se contradice. Estaba mal aplicado en 3 llamadas.
-- **Motivo 3:** si incumple, la evidencia lista cada objeción con timestamp, para que el auditor las cuente.
+- **Motivo 3:** si incumple, la evidencia lista cada objeción con timestamp, para que el evaluador las cuente.
 - **Motivos 5, 12 y 16:** no aplican si el ejecutivo informa que el cliente decide, si gestiona la renuncia pedida, o si el cliente sí pidió renunciar.
 - **Motivo 11:** incluye confirmar que la ejecutiva de venta informó mal al cliente. Ningún modelo lo marcó en 230459.
 - **Motivo 32:** se revisa siempre en la pregunta de confirmación; basta una coletilla ("¿verdad?") para que incumpla. Gemini y Sonnet aprobaron 230530 en las 2 corridas.
@@ -38,7 +38,7 @@ El esquema de salida (`schema.json`) y la instrucción JSON se versionan junto c
 - **Motivo 18:**
   - "Disconformidad con coberturas" exige quejarse de las coberturas de ESTE seguro (230632).
   - Si incumple, la IA sugiere de 1 a 3 motivos de la lista válida que sí calzan, del más al menos adecuado, cada uno con la frase del cliente que lo respalda.
-- **Resultado medido (2026-10-20, 100 llamadas, 1 corrida, pauta v1.0.1):** contra la auditoría manual, Gemini se mantiene en 72 % y Sonnet baja de 70 % a 62 %. La regla nueva del 32 ("basta una coletilla") produjo 8 rechazos de más en Sonnet y 4 en Gemini, por cierres como "Mantenemos la vigencia, ¿correcto?" que el auditor aprobó, y aun así no detecta 230530. Con el 32 de v2.7, el resto de v2.8 daría 76 % en Gemini y 74 % en Sonnet (estimación). Los cambios de 24 + 26 y del 7 sí funcionaron: Sonnet bajó de 8 a 2 rechazos de más por 24 + 26.
+- **Resultado medido (2026-10-20, 100 llamadas, 1 corrida, pauta v1.0.1):** contra la auditoría manual, Gemini se mantiene en 72 % y Sonnet baja de 70 % a 62 %. La regla nueva del 32 ("basta una coletilla") produjo 8 rechazos de más en Sonnet y 4 en Gemini, por cierres como "Mantenemos la vigencia, ¿correcto?" que el evaluador aprobó, y aun así no detecta 230530. Con el 32 de v2.7, el resto de v2.8 daría 76 % en Gemini y 74 % en Sonnet (estimación). Los cambios de 24 + 26 y del 7 sí funcionaron: Sonnet bajó de 8 a 2 rechazos de más por 24 + 26.
 - **Esquema:** `gestiones[].motivos_sugeridos` (`motivo`, `cita`; máximo 3). Vacío si el 18 no incumple.
 
 **2.7 (2026-10-15)**:

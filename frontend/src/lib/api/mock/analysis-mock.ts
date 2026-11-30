@@ -78,8 +78,8 @@ function calls(): Call[] {
   base[25] = 0.12;
   base[18] = 0.08;
   base[1] = 0.07;
-  // Cada auditor tiene su sesgo: dónde marca No cumple de más (estricto) o de menos (permisivo), para que el mapa
-  // auditor × criterio tenga filas y columnas que leer (D-34).
+  // Cada evaluador tiene su sesgo: dónde marca No cumple de más (estricto) o de menos (permisivo), para que el mapa
+  // evaluador × criterio tenga filas y columnas que leer (D-34).
   const strictOn: Record<string, number[]> = { "Pedro Alarcón": [6, 14, 31], "Hugo Tapia": [9], "Ana Pérez": [] };
   const lenientOn: Record<string, number[]> = { "Inés Fuentes": [13, 15], "Hugo Tapia": [27] };
   const out: Call[] = [];
@@ -87,9 +87,9 @@ function calls(): Call[] {
     const agent = agents[Math.floor(rand() * agents.length)];
     const agentBias = (agents.indexOf(agent) - 3) * 0.004;
     const evaluated = rand() < 0.7;
-    // D-31: una parte de las evaluadas la revisó un auditor en la app; esas mandan sobre la planilla.
-    const byAuditor = evaluated && rand() < 0.25;
-    const evaluator = byAuditor ? "Ana Pérez" : evaluated ? EVALUATORS[Math.floor(rand() * EVALUATORS.length)] : null;
+    // D-31: una parte de las evaluadas la revisó un evaluador en la app; esas mandan sobre la planilla.
+    const byEvaluator = evaluated && rand() < 0.25;
+    const evaluator = byEvaluator ? "Ana Pérez" : evaluated ? EVALUATORS[Math.floor(rand() * EVALUATORS.length)] : null;
     // 90 días hacia atrás desde el 14 nov: los 3 tramos de la evolución tienen llamadas (D-36).
     const daysBack = (i * 37) % 90;
     const ai = new Set<number>();
@@ -121,7 +121,7 @@ function calls(): Call[] {
       evidenceMs: Object.fromEntries([...ai].map((c) => [c, Math.floor(20 + rand() * 200) * 1000])),
       aiVerdict: ai.size ? "non_compliant" : "compliant",
       sheetVerdict: evaluated ? (sheet.size ? "non_compliant" : "compliant") : null,
-      reference: byAuditor ? "auditor" : evaluated ? "sheet" : null,
+      reference: byEvaluator ? "evaluator" : evaluated ? "sheet" : null,
     });
   }
   cache = out;
@@ -347,7 +347,7 @@ const meta = (): AnalysisSnapshotMeta => {
     periodDays: 90,
     periods: periodsOf(dates[dates.length - 1], 90),
     sheetUntil: dates[dates.length - 1],
-    reference: { auditor: cs.filter((c) => c.reference === "auditor").length, sheet: cs.filter((c) => c.reference === "sheet").length },
+    reference: { evaluator: cs.filter((c) => c.reference === "evaluator").length, sheet: cs.filter((c) => c.reference === "sheet").length },
     runs: { perCall: "v2.10", perCriterion: "v2.10" },
     lastProcessedAt: "2026-11-17T08:40:00-03:00",
     filters: { insuranceTypes: [...TYPES].sort(), flows: ["Entrante", "Saliente"] },

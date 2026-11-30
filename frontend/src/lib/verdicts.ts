@@ -4,7 +4,7 @@ export type Tone = "fail" | "doubt" | "pass";
 
 /** Resultado por MOTIVO (D-20): Cumple / Incumple / Dudoso. `not_applicable` se muestra como Cumple. */
 export const ITEM_VERDICT: Record<Verdict, { label: string; tone: Tone }> = {
-  non_compliant: { label: "Incumple", tone: "fail" },
+  non_compliant: { label: "No cumple", tone: "fail" },
   uncertain: { label: "Dudoso", tone: "doubt" },
   compliant: { label: "Cumple", tone: "pass" },
   not_applicable: { label: "Cumple", tone: "pass" },
@@ -27,16 +27,16 @@ export function caseStatusLabel(
     case "pending":
       return "Pendiente";
     case "in_review":
-      if (role === "auditor") return opts?.lockedByMe ? "En revisión por ti" : `En revisión por ${opts?.lockedByName ?? "otra persona"}`;
+      if (role === "evaluator") return opts?.lockedByMe ? "En revisión por ti" : `En revisión por ${opts?.lockedByName ?? "otra persona"}`;
       return `En revisión · ${opts?.lockedByName ?? ""}`.trim();
     case "awaiting_approval":
-      return role === "auditor" ? "Esperando aprobación" : "Por aprobar";
+      return role === "evaluator" ? "Esperando aprobación" : "Por aprobar";
     case "escalated":
       return "Escalado";
     case "reopened":
-      return role === "auditor" ? "Reabierto por el supervisor" : "Reabierto";
+      return role === "evaluator" ? "Reabierto por el supervisor" : "Reabierto";
     case "overridden":
-      return role === "auditor" ? "Cambiado por el supervisor" : "Cambiado y cerrado";
+      return role === "evaluator" ? "Cambiado por el supervisor" : "Cambiado y cerrado";
     case "closed":
       return "Cerrado";
   }

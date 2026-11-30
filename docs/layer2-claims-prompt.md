@@ -136,6 +136,6 @@ No cuentan: fechas de pago o de cargo (el call center no las tiene), saldos de a
 **No mejora la exactitud:**
 
 - **GPT-6 Luna**: baja de 60/58 a 54/52. Marca afirmaciones "incorrectas materiales" en ~60 % de las llamadas porque toma las paráfrasis sin condiciones como ampliación de cobertura.
-- **Gemini 3.8 Flash**: queda igual dentro del ruido. Encuentra errores reales, pero el auditor aprobó esas llamadas igual.
+- **Gemini 3.8 Flash**: queda igual dentro del ruido. Encuentra errores reales, pero el evaluador aprobó esas llamadas igual.
 
 Por eso queda opcional (`real_calls.py --claims`). Detalle: `transcripts/layer2_real_100/analisis_discrepancias_v2.6.md`, sección 11 (fuera del repo).

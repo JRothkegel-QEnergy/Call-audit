@@ -25,7 +25,7 @@ export default function EvaluatorPage() {
   const rubric = useRubric();
   const f = { type: p.type, flow: p.flow };
   const detail = useAsync(() => api.getAnalysisEvaluator(name, f), [name, p.type, p.flow]);
-  // La fila del auditor en la lista trae «más estricto o permisivo» y «frente al equipo» por llamada.
+  // La fila del evaluador en la lista trae «más estricto o permisivo» y «frente al equipo» por llamada.
   const rows = useAsync(() => api.listAnalysisEvaluators(f), [p.type, p.flow]);
   const matrix = useAsync(() => api.getAnalysisEvaluatorMatrix(f), [p.type, p.flow]);
   if (detail.status === "error" && detail.error.message === "not_found") return <EmptyState title="No encontramos esta página." />;
@@ -35,9 +35,9 @@ export default function EvaluatorPage() {
   return (
     <>
       <p className="mb-2 mt-0 text-[13px]">
-        <Link href={withFilters("/analysis/evaluators", f)}>← Auditores</Link>
+        <Link href={withFilters("/analysis/evaluators", f)}>← Evaluadores</Link>
       </p>
-      <AsyncView state={detail} what="el auditor">
+      <AsyncView state={detail} what="el evaluador">
         {(d) => {
           const row = rows.status === "success" ? rows.data.find((r) => r.name === d.name) : undefined;
           const team = matrix.status === "success" ? matrix.data.team.disagreementPerCall : null;
@@ -89,7 +89,7 @@ export default function EvaluatorPage() {
                     ? `Donde más se aparta del equipo: Criterio ${first.criterionId}, ${Math.round(first.disagreementPct)} % frente a ${Math.round(first.teamDisagreementPct)} %`
                     : "Se aparta de la IA en la misma medida que el equipo en todos los criterios"
                 }
-                subtitle="% de sus llamadas en que no coincide con la IA, frente al promedio de los auditores."
+                subtitle="% de sus llamadas en que no coincide con la IA, frente al promedio de los evaluadores."
                 legend={
                   <>
                     <span className="inline-flex items-center gap-1.5">

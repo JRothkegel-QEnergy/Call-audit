@@ -8,9 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from call_audit.api import (
     routes_admin,
     routes_analysis,
-    routes_auditor,
     routes_catalog,
     routes_discrepancies,
+    routes_evaluator,
     routes_reference,
     routes_supervisor,
     routes_verification,
@@ -31,7 +31,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.include_router(routes_auditor.router)
+    app.include_router(routes_evaluator.router)
     app.include_router(routes_verification.router)
     app.include_router(routes_supervisor.router)
     app.include_router(routes_catalog.router)

@@ -37,7 +37,7 @@ Los esperados se revisaron el 2026-10-09 contra la pauta con las notas del clien
 
 ## Limitaciones
 
-- Son hallazgos esperados definidos por nosotros, no por auditores del cliente: sirven para tests y desarrollo, **no reemplazan el golden set**.
+- Son hallazgos esperados definidos por nosotros, no por evaluadores del cliente: sirven para tests y desarrollo, **no reemplazan el golden set**.
 - La gravedad de los motivos y el guion de cierre siguen `TBD` (ver `docs/client-open-questions.md`).
 - Los tiempos se calculan con ~2,6 palabras/segundo más pausas; las llamadas reales tienden a ser más largas.
 

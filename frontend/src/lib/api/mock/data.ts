@@ -5,7 +5,7 @@
 import type {
   Customer,
   Agent,
-  AuditorAccount,
+  EvaluatorAccount,
   CaseDetail,
   Criterion,
   ExternalVerdict,
@@ -136,15 +136,15 @@ export const RUBRIC: Rubric = {
 const CLIENT_NAME = "BancoEstado Corredores de Seguros";
 
 export const USERS: Record<User["role"], User> = {
-  // La auditora de la demo tiene `view_model_io`, como Vero y el equipo externo (D-22).
-  auditor: { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "auditor", permissions: ["view_model_io"], clientName: CLIENT_NAME },
+  // La evaluadora de la demo tiene `view_model_io`, como Vero y el equipo externo (D-22).
+  evaluator: { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "evaluator", permissions: ["view_model_io"], clientName: CLIENT_NAME },
   supervisor: { id: "u-sup-1", name: "Jorge Lagos", email: "jorge.lagos@empresa-ejemplo.cl", role: "supervisor", permissions: [], clientName: CLIENT_NAME },
   qubico_admin: { id: "u-adm-1", name: "Admin Qubico (demo)", email: "admin@qubico-ejemplo.cl", role: "qubico_admin", permissions: [], clientName: CLIENT_NAME },
   qubico_viewer: { id: "u-view-1", name: "Lectura Qubico (demo)", email: "lectura@qubico-ejemplo.cl", role: "qubico_viewer", permissions: [], clientName: CLIENT_NAME },
   qubico_verifier: { id: "u-ver-1", name: "Verificador (demo)", email: "verificador@qubico-ejemplo.cl", role: "qubico_verifier", permissions: [], clientName: CLIENT_NAME },
 };
 
-export const AUDITORS = [
+export const EVALUATORS = [
   { id: "u-aud-1", name: "Ana Pérez" },
   { id: "u-aud-2", name: "Luis Muñoz" },
   { id: "u-aud-3", name: "Sofía Reyes" },
@@ -159,7 +159,7 @@ export const AGENTS: Agent[] = [
   { id: "ag-106", name: "Camila Vargas", team: "Retención · equipo 3" },
 ];
 
-export const ACCOUNTS: AuditorAccount[] = [
+export const ACCOUNTS: EvaluatorAccount[] = [
   { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", status: "active", loginMethod: "password" },
   { id: "u-aud-2", name: "Luis Muñoz", email: "luis.munoz@empresa-ejemplo.cl", status: "active", loginMethod: "password" },
   { id: "u-aud-3", name: "Sofía Reyes", email: "sofia.reyes@empresa-ejemplo.cl", status: "invited", loginMethod: "password" },
@@ -350,7 +350,7 @@ interface CaseSeed {
   sampleCompliant?: boolean;
   lockedBy?: { id: string; name: string };
   findings: Finding[];
-  external?: { verdict: ExternalVerdict; comment?: string };
+  external?: { verdict: ExternalVerdict; comment?: string; observation?: string };
 }
 
 const F = (
@@ -398,8 +398,8 @@ const TEMPLATES = {
 };
 
 const SEEDS: CaseSeed[] = [
-  { id: "c-0412", callId: "LL-1015-0412", callDate: "2026-10-15T09:14:00", agentId: "ag-104", products: ["desempleo"], template: "desempleo", queuedMinutesAgo: 32, findings: FINDINGS_DESEMPLEO, external: { verdict: "compliant", comment: "Ejecutivo gestiona correctamente la renuncia." } },
-  { id: "c-0431", callId: "LL-1015-0431", callDate: "2026-10-15T09:20:00", agentId: "ag-101", products: ["hogar"], template: "hogar", queuedMinutesAgo: 26, findings: FINDINGS_HOGAR, external: { verdict: "non_compliant", comment: "Espera excesiva sin retomar." } },
+  { id: "c-0412", callId: "LL-1015-0412", callDate: "2026-10-15T09:14:00", agentId: "ag-104", products: ["desempleo"], template: "desempleo", queuedMinutesAgo: 32, findings: FINDINGS_DESEMPLEO, external: { verdict: "compliant", comment: "Ejecutivo gestiona correctamente la renuncia.", observation: "VSR" } },
+  { id: "c-0431", callId: "LL-1015-0431", callDate: "2026-10-15T09:20:00", agentId: "ag-101", products: ["hogar"], template: "hogar", queuedMinutesAgo: 26, findings: FINDINGS_HOGAR, external: { verdict: "non_compliant", comment: "Espera excesiva sin retomar.", observation: "0:40 hasta 1:55 deja en espera sin retomar  2:30 to no indica medio de pago en protocolo de cierre" } },
   { id: "c-0445", callId: "LL-1015-0445", callDate: "2026-10-15T09:28:00", agentId: "ag-105", products: ["proteccion"], template: "proteccion", queuedMinutesAgo: 22, findings: FINDINGS_PROTECCION },
   { id: "c-0477", callId: "LL-1015-0477", callDate: "2026-10-15T09:41:00", agentId: "ag-102", products: ["proteccion"], template: "proteccion", queuedMinutesAgo: 5, findings: FINDINGS_PROTECCION.slice(1), lockedBy: { id: "u-aud-2", name: "Luis Muñoz" } },
   { id: "c-0502", callId: "LL-1015-0502", callDate: "2026-10-15T09:55:00", agentId: "ag-103", products: ["desempleo"], template: "desempleo", queuedMinutesAgo: 3, findings: FINDINGS_DESEMPLEO.slice(1) },
@@ -459,7 +459,7 @@ function modelRun(id: string, callId: string, agent: Agent, sheets: ProductSheet
     promptSections: [
       {
         title: "System",
-        text: "Eres un auditor de calidad de llamadas de retención de seguros. Evalúas la transcripción contra la pauta de 33 criterios de no calidad. Respondes solo con JSON válido según el esquema. Cada hallazgo lleva una cita literal de la transcripción con su minuto. (Texto sintético de la demo.)",
+        text: "Eres un evaluador de calidad de llamadas de retención de seguros. Evalúas la transcripción contra la pauta de 33 criterios de no calidad. Respondes solo con JSON válido según el esquema. Cada hallazgo lleva una cita literal de la transcripción con su minuto. (Texto sintético de la demo.)",
       },
       {
         title: "Reglas de revisión",
@@ -507,7 +507,7 @@ interface CaseOpts {
   status: CaseDetail["status"];
   lockedBy?: { id: string; name: string } | null;
   sampleCompliant?: boolean;
-  external?: { verdict: ExternalVerdict; comment?: string; items?: { criterionId: number; verdict: ExternalVerdict }[] };
+  external?: { verdict: ExternalVerdict; comment?: string; observation?: string; items?: { criterionId: number; verdict: ExternalVerdict }[] };
   index: number;
 }
 
@@ -529,7 +529,7 @@ export function makeCase(o: CaseOpts): CaseDetail {
     queuedAt: o.queuedAt,
     status: o.status,
     lockedBy: o.lockedBy ?? null,
-    assignedAuditorId: null,
+    assignedEvaluatorId: null,
     hasCritical: o.findings.some((f) => f.verdict === "non_compliant" && RUBRIC.criteria[f.criterionId].critical),
     externalQualityVerdict: o.external?.verdict ?? null,
     audioUrl: null,
@@ -544,6 +544,7 @@ export function makeCase(o: CaseOpts): CaseDetail {
     notes: [],
     externalItemVerdicts: o.external?.items ?? null,
     externalComment: o.external?.comment ?? null,
+    externalQualityObservation: o.external?.observation ?? null,
   };
 }
 

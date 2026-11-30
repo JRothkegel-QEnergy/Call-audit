@@ -91,41 +91,41 @@ def groq_client() -> OpenAI:
 
 def run_gpt_transcribe(audio: Path) -> dict:
     r = openai_client().audio.transcriptions.create(
-            model="gpt-transcribe",
-            file=audio_upload(audio),
-            prompt=CONTEXT,
-            extra_body={"keywords": KEYWORDS, "languages": ["es"]},
-        )
+        model="gpt-transcribe",
+        file=audio_upload(audio),
+        prompt=CONTEXT,
+        extra_body={"keywords": KEYWORDS, "languages": ["es"]},
+    )
     return to_dict(r)
 
 
 def run_gpt4o_diarize(audio: Path) -> dict:
     r = openai_client().audio.transcriptions.create(
-            model="gpt-4o-transcribe-diarize",
-            file=audio_upload(audio),
-            response_format="diarized_json",
-            chunking_strategy="auto",
-            language="es",
-        )
+        model="gpt-4o-transcribe-diarize",
+        file=audio_upload(audio),
+        response_format="diarized_json",
+        chunking_strategy="auto",
+        language="es",
+    )
     return to_dict(r)
 
 
 def run_gpt4o_mini(audio: Path) -> dict:
     r = openai_client().audio.transcriptions.create(
-            model="gpt-4o-mini-transcribe", file=audio_upload(audio), prompt=CONTEXT, language="es"
-        )
+        model="gpt-4o-mini-transcribe", file=audio_upload(audio), prompt=CONTEXT, language="es"
+    )
     return to_dict(r)
 
 
 def _whisper(client: OpenAI, model: str, audio: Path) -> dict:
     r = client.audio.transcriptions.create(
-            model=model,
-            file=audio_upload(audio),
-            language="es",
-            prompt=CONTEXT,
-            response_format="verbose_json",
-            timestamp_granularities=["segment"],
-        )
+        model=model,
+        file=audio_upload(audio),
+        language="es",
+        prompt=CONTEXT,
+        response_format="verbose_json",
+        timestamp_granularities=["segment"],
+    )
     return to_dict(r)
 
 
@@ -380,7 +380,9 @@ def run_providers(audio: Path, providers: list[str], out_dir: Path, log=print, f
     summary_path = out_dir / "_summary.json"
     if summary_path.exists():
         done = {s["provider"] for s in summary}
-        summary = [s for s in json.loads(summary_path.read_text(encoding="utf-8")) if s["provider"] not in done] + summary
+        summary = [
+            s for s in json.loads(summary_path.read_text(encoding="utf-8")) if s["provider"] not in done
+        ] + summary
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     return summary
 
@@ -406,7 +408,9 @@ def main() -> None:
             path = out_dir / f"{item['provider']}.json"
             item["audio_seconds"] = seconds
             if path.exists():
-                item["cost_usd"] = estimate_cost(item["provider"], json.loads(path.read_text(encoding="utf-8")), seconds)
+                item["cost_usd"] = estimate_cost(
+                    item["provider"], json.loads(path.read_text(encoding="utf-8")), seconds
+                )
                 print(f"{item['provider']}: {item['cost_usd']}")
         summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
         return

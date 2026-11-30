@@ -6,7 +6,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { CallSearch } from "@/components/call-search";
 import { EmployeeCombobox } from "@/components/employee-combobox";
-import { WelcomeCard } from "@/components/welcome-card";
 import { useNavCounts } from "@/components/shell/nav-counts";
 import { CallVerdictBadge, StatusBadge } from "@/components/ui/badges";
 import { Button } from "@/components/ui/button";
@@ -14,7 +13,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { api } from "@/lib/api";
 import type { CallVerdict, QueueFilters } from "@/lib/api/types";
-import { minutesAgo, mmss, shortDateTime } from "@/lib/format";
+import { mmss, shortDateTime } from "@/lib/format";
 import { useRubric } from "@/lib/rubric";
 import { useSession } from "@/lib/session";
 import { useAsync } from "@/lib/use-async";
@@ -31,8 +30,8 @@ export function QueueView() {
   const filters: QueueFilters = {
     agentId: params.get("agent") ?? undefined,
     engineVerdict: (params.get("verdict") as CallVerdict | "sample" | null) ?? undefined,
-    blockId: params.get("block") ?? undefined,
     callId: params.get("call") ?? undefined,
+    criterionId: params.get("criterion") ? Number(params.get("criterion")) : undefined,
   };
   const rubric = useRubric();
   const agents = useAsync(() => api.listAgents(), []);
@@ -68,7 +67,7 @@ export function QueueView() {
   const currentAgent = filters.agentId
     ? (agents.data?.find((a) => a.id === filters.agentId)?.name ?? "ejecutivo seleccionado")
     : null;
-  const hasFilters = !!(filters.agentId || filters.engineVerdict || filters.blockId || filters.callId);
+  const hasFilters = !!(filters.agentId || filters.engineVerdict || filters.callId || filters.criterionId != null);
 
   // Fin de jornada: la cola completa está vacía (no solo por los filtros).
   if (!readOnly && data && data.total === 0) return <EndOfDay />;
@@ -82,7 +81,7 @@ export function QueueView() {
   return (
     <>
       <PageHeader
-        title={readOnly ? "Cola completa" : "Cola de casos"}
+        title={readOnly ? "Cola completa" : "Cola de revisión"}
         description={`Ordenada por gravedad y luego por antigüedad.${readOnly ? " Solo lectura." : ""}`}
         actions={
           !readOnly && (
@@ -98,7 +97,6 @@ export function QueueView() {
         }
       />
 
-      {!readOnly && <WelcomeCard />}
       <div className="mb-3 flex flex-wrap items-center gap-2" role="search">
         <EmployeeCombobox
           onSelect={(a) => {
@@ -109,31 +107,31 @@ export function QueueView() {
         <CallSearch value={filters.callId} onChange={(v) => setParam("call", v)} />
         <select
           className="control"
-          aria-label="Decisión del motor"
+          aria-label="Filtrar por decisión"
           value={filters.engineVerdict ?? ""}
           onChange={(e) => setParam("verdict", e.target.value || null)}
         >
           <option value="">Decisión: todas</option>
-          <option value="non_compliant">No cumple</option>
-          <option value="uncertain">Dudosa</option>
           <option value="compliant">Cumple</option>
+          <option value="non_compliant">No cumple</option>
         </select>
         <select
-          className="control"
-          aria-label="Bloque"
-          value={filters.blockId ?? ""}
-          onChange={(e) => setParam("block", e.target.value || null)}
+          className="control max-w-[320px]"
+          aria-label="Filtrar por criterio"
+          value={filters.criterionId ?? ""}
+          onChange={(e) => setParam("criterion", e.target.value || null)}
         >
-          <option value="">Bloque: todos</option>
-          {(rubric?.blocks ?? []).map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
-        <select className="control" aria-label="Fechas" defaultValue="today">
-          <option value="today">Hoy</option>
-          <option value="7d">Últimos 7 días</option>
+          <option value="">Criterio: todos</option>
+          {(rubric?.blocks ?? [])
+            .flatMap((b) => b.criterionIds)
+            .sort((a, b) => a - b)
+            .map((id) => rubric?.criteria[id])
+            .filter((c) => !!c)
+            .map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.id} · {c.name}
+              </option>
+            ))}
         </select>
         {currentAgent && (
           <span className="chip">
@@ -166,10 +164,17 @@ export function QueueView() {
             </Button>
             <Button onClick={() => void queue.reload()}>Mantener filtro</Button>
           </EmptyState>
-        ) : filters.callId && !filters.engineVerdict && !filters.blockId ? (
+        ) : filters.callId && !filters.engineVerdict && filters.criterionId == null ? (
           <EmptyState
             title={`No hay casos pendientes con la llamada ${filters.callId}.`}
             body="Puede que ya esté revisada o que el ID no exista."
+          >
+            <Button onClick={() => router.replace("/queue")}>Limpiar filtros</Button>
+          </EmptyState>
+        ) : filters.criterionId != null && !filters.engineVerdict ? (
+          <EmptyState
+            title="No hay llamadas donde Qubyt haya marcado este criterio como no cumple o dudoso."
+            body="Prueba con otro criterio."
           >
             <Button onClick={() => router.replace("/queue")}>Limpiar filtros</Button>
           </EmptyState>
@@ -182,16 +187,14 @@ export function QueueView() {
         <table className="tbl">
           <thead>
             <tr>
-              <th>Fecha</th>
-              <th>Llamada</th>
+              <th>Fecha de grabación</th>
+              <th>ID de llamada</th>
               <th>Ejecutivo</th>
               <th>Seguros</th>
               <th aria-sort="descending">Decisión del motor ↓</th>
-              <th>Incumple</th>
-              <th>Dudosos</th>
+              <th>Criterios que incumplen</th>
               <th>Duración</th>
-              <th>En cola</th>
-              {readOnly && <th>Auditor</th>}
+              {readOnly && <th>Evaluador</th>}
             </tr>
           </thead>
           <tbody>
@@ -223,17 +226,13 @@ export function QueueView() {
                       )}
                       {r.hasCritical && <StatusBadge tone="ink">Crítico</StatusBadge>}
                       {r.status === "reopened" && <StatusBadge tone="fail">Reabierto</StatusBadge>}
+                      {lockedByOther && (
+                        <StatusBadge locked>{caseStatusLabel("in_review", "evaluator", { lockedByName: r.lockedBy!.name })}</StatusBadge>
+                      )}
                     </span>
                   </td>
                   <td className="num">{r.nonCompliantCount}</td>
-                  <td className="num">{r.uncertainCount}</td>
                   <td className="num">{mmss(r.durationMs)}</td>
-                  <td className="num">
-                    {minutesAgo(r.queuedAt)}{" "}
-                    {lockedByOther && (
-                      <StatusBadge locked>{caseStatusLabel("in_review", "auditor", { lockedByName: r.lockedBy!.name })}</StatusBadge>
-                    )}
-                  </td>
                   {readOnly && <td>{r.lockedBy?.name ?? "—"}</td>}
                 </tr>
               );

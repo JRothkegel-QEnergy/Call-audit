@@ -29,7 +29,7 @@
 | Error | Qué pasó + qué hacer; sin culpar; sin códigos técnicos a la vista | "No pudimos cargar el audio. Puedes revisar con la transcripción o escalar el caso." |
 | Acción con consecuencia | Explícito sobre lo que pasará | "Vas a aprobar 50 revisiones. Quedarán marcadas como aprobadas en lote con tu nombre." |
 | Legal y privacidad | Llano, concreto, sin jerga; enlaza al texto completo | "Guardamos un registro de las búsquedas por ejecutivo." |
-| Sobre personas evaluadas (ejecutivos, auditores) | Neutro y descriptivo; se habla de hallazgos, no de culpas | "3 hallazgos confirmados en el motivo 28" (no "3 faltas") |
+| Sobre personas evaluadas (ejecutivos, evaluadores) | Neutro y descriptivo; se habla de hallazgos, no de culpas | "3 hallazgos confirmados en el motivo 28" (no "3 faltas") |
 
 ---
 
@@ -37,7 +37,7 @@
 
 ### 2.1 Botones y acciones
 
-- **Verbo en infinitivo + objeto cuando hace falta:** "Tomar siguiente", "Escalar caso", "Aprobar 50 revisiones", "Invitar auditor", "Desactivar cuenta".
+- **Verbo en infinitivo + objeto cuando hace falta:** "Tomar siguiente", "Escalar caso", "Aprobar 50 revisiones", "Invitar evaluador", "Desactivar cuenta".
 - **El botón principal de un diálogo repite la acción del título.** Nunca "Aceptar" ni "Sí" a secas.
 - **Cancelar siempre se llama "Cancelar".** No se usa "No, gracias" ni ninguna fórmula de confirmshaming.
 - **Etiqueta y atajo separados**: "Guardar y siguiente" + la pista `↵` como elemento aparte. El atajo no forma parte del nombre accesible.
@@ -128,15 +128,17 @@
 | Aviso de inactividad | Tu sesión se cerrará en 1 minuto por inactividad. · Botón: Seguir conectado |
 | Sesión cerrada | Cerramos tu sesión por inactividad. Guardamos tu avance en el caso abierto. |
 
-### 3.2 Cola de casos (F-01, F-03)
+### 3.2 Cola de revisión (F-01, F-03)
 
 | Elemento | Texto |
 |---|---|
-| Título | Cola de casos |
+| Título | Cola de revisión (también en el menú lateral y en las migas) |
 | Subtítulo | Ordenada por gravedad y luego por antigüedad. |
 | Botón principal | Tomar siguiente |
 | Contadores | {n} pendientes · {n} revisados hoy |
-| Columnas | Fecha · Llamada · Ejecutivo · Seguros · Decisión del motor · No cumple · Dudosos · Duración · En cola |
+| Columnas | Fecha de grabación · ID de llamada · Ejecutivo · Seguros · Decisión del motor · Criterios que incumplen · Duración (D-108) |
+| Filtros | Decisión: todas / Cumple / No cumple · Criterio: todos / {N} · {nombre} (sin filtro de bloque ni de fecha, D-108) |
+| Sin resultados del filtro de criterio | No hay llamadas donde Qubyt haya marcado este criterio como no cumple o dudoso. |
 | Etiqueta | Muestra cumple |
 | Caso bloqueado | En revisión por {nombre} |
 | Buscador | Buscar ejecutivo |
@@ -150,7 +152,7 @@
 | Fin de jornada · cuerpo | Revisaste {n} casos hoy: {c} sin correcciones y {k} con correcciones. Tu tiempo de revisión fue de {t} para {d} de audio. |
 | Fin de jornada · acciones | Ver mis revisiones · Cerrar sesión |
 
-### 3.3 Detalle de llamada · auditor (F-01)
+### 3.3 Detalle de llamada · evaluador (F-01)
 
 | Elemento | Texto |
 |---|---|
@@ -171,7 +173,7 @@
 | Ítem · comentario plegado | Ver comentario de la IA |
 | Cita no validada | Esta cita no aparece tal cual en la transcripción. Verifícala en el audio. |
 | Crítico | Crítico |
-| Acciones del ítem | Confirmar · Cumple · Incumple (sin "No aplica", D-20) |
+| Acciones del ítem | Cumple · No cumple (elegir lo mismo que la IA confirma; lo contrario corrige; sin "No aplica", D-20, D-109) |
 | Motivo de corrección | Motivo de la corrección |
 | Opciones (propuesta de HU-AUD-03, #21) | Evidencia mal interpretada · Error de transcripción · Criterio ambiguo en la pauta · Evidencia fuera del fragmento · La situación no se dio en la llamada · La IA no detectó el incumplimiento · Otro |
 | Comentario | Comentario (obligatorio si eliges «Otro») |
@@ -229,12 +231,12 @@
 | Elemento | Texto |
 |---|---|
 | Título | Alertas |
-| Subtítulo | Casos escalados por auditores e incumplimientos críticos confirmados. |
+| Subtítulo | Casos escalados por evaluadores e incumplimientos críticos confirmados. |
 | Tipos | Escalamiento · Crítico confirmado |
 | Estados | Nueva · Vista · Gestionada |
 | Acciones | Aprobar y cerrar · Reabrir · Cambiar decisión · Marcar como gestionada |
-| Reabrir · diálogo | Reabrir caso · Devolver a: {auditor} · Comentario para el auditor · Botones: Cancelar · Reabrir caso |
-| Cambiar · motivo | Motivo del cambio (obligatorio). La decisión del auditor se conserva. |
+| Reabrir · diálogo | Reabrir caso · Devolver a: {evaluador} · Comentario para el evaluador · Botones: Cancelar · Reabrir caso |
+| Cambiar · motivo | Motivo del cambio (obligatorio). La decisión del evaluador se conserva. |
 | Gestionar | Comentario de gestión (opcional) |
 | Vacío | No hay alertas nuevas. |
 
@@ -250,12 +252,12 @@
 | Selección | {n} seleccionadas · máximo 50 por lote |
 | Botón | Aprobar seleccionadas |
 | Diálogo · título | ¿Aprobar {n} revisiones? |
-| Diálogo · resumen | {n} casos de {k} auditores · del {fecha} al {fecha} · {a} No cumple · {b} Cumple |
+| Diálogo · resumen | {n} casos de {k} evaluadores · del {fecha} al {fecha} · {a} No cumple · {b} Cumple |
 | Diálogo · aviso | Quedarán marcadas como aprobadas en lote con tu nombre. |
 | Diálogo · botones | Cancelar · Aprobar {n} revisiones |
 | Cambió un caso | {n} casos cambiaron mientras armabas el lote y los quitamos. |
 | Toast | {n} revisiones aprobadas. · Deshacer |
-| Vista de diferencias | IA → Auditor · Motivo de la corrección |
+| Vista de diferencias | IA → Evaluador · Motivo de la corrección |
 | Vacío | Estás al día. No hay revisiones por aprobar. |
 
 ### 3.9 Supervisor · Ejecutivos y feedback (F-07)
@@ -263,7 +265,7 @@
 | Elemento | Texto |
 |---|---|
 | Título | Ejecutivos |
-| Subtítulo | Solo cuentan los hallazgos confirmados por un auditor. |
+| Subtítulo | Solo cuentan los hallazgos confirmados por un evaluador. |
 | Ayuda del buscador | Las búsquedas por ejecutivo quedan registradas. |
 | Sección aparte | Según IA · aún sin revisión humana (no cuentan en los indicadores) |
 | Seguimiento | Pendiente · Con feedback · Gestionada |
@@ -275,14 +277,14 @@
 | Confirmación | Feedback guardado. Las llamadas asociadas quedaron «Con feedback». |
 | Vacío del historial | Todavía no hay feedback registrado. |
 
-### 3.10 Supervisor · Cuentas de auditores (F-08)
+### 3.10 Supervisor · Cuentas de evaluadores (F-08)
 
 | Elemento | Texto |
 |---|---|
 | Pestaña | Cuentas |
-| Botón | Invitar auditor |
+| Botón | Invitar evaluador |
 | Campos | Nombre · Correo corporativo · Forma de ingreso: Cuenta de la empresa (SSO) / Correo y contraseña |
-| Ayuda | Solo puedes crear cuentas de auditor. Las de supervisor las crea Qubico. |
+| Ayuda | Solo puedes crear cuentas de evaluador. Las de supervisor las crea Qubico. |
 | Error | Ya existe una cuenta con este correo. |
 | Confirmación | Enviamos la invitación a {correo}. |
 | Estados | Invitado · Activo · Desactivado |
@@ -342,7 +344,7 @@ Textos completos en `11-catalogo-seguros.md` §7.2 (fuente de verdad). Los princ
 
 > No reemplazan el texto legal completo, que debe validar un abogado (L-27). Cada resumen enlaza a su texto completo.
 
-### 4.1 Aviso de privacidad para usuarios (auditores y supervisores) · L-24
+### 4.1 Aviso de privacidad para usuarios (evaluadores y supervisores) · L-24
 
 > **Cómo tratamos tus datos en Call Audit**
 > - **Qué datos:** tu nombre, correo, rol y tu actividad en la app (qué casos revisas, tus decisiones, tiempos de revisión y un registro de accesos que incluye las búsquedas por ejecutivo).
@@ -430,9 +432,9 @@ Esta fase agrega:
 | **Veredicto No cumple** | En la tabla por evaluador, porcentaje de sus llamadas con veredicto No cumple en la planilla; reemplaza a "Rechaza" (D-96) | `clientCallFails / calls` |
 | **Causa** | Criterio del prompt · Evaluador de la planilla · Transcripción · Dato faltante | `criterion \| evaluator \| transcript \| missing_data` |
 | **Dirección** | Solo la IA detectó (la IA marca y la corredora no) · Omitidos por la IA (la corredora marca y la IA no) | `fp \| fn` |
-| **Propuesta** | Regla del prompt · Pregunta a la empresa · Calibrar con el auditor | `prompt_rule \| client_question \| calibrate_auditor` |
+| **Propuesta** | Regla del prompt · Pregunta a la empresa · Calibrar con el evaluador | `prompt_rule \| client_question \| calibrate_evaluator` |
 | **Estado de la propuesta** | Pendiente · Aceptada · Descartada · Incluida en v{X} · Preguntada · Calibrada | `pending \| accepted \| discarded \| included \| asked_client \| calibrated` |
-| **Desacuerdo entre revisores** | La planilla y la revisión manual Qubico dicen cosas distintas en el mismo motivo; va a calibración | `reviewer_disagreements` |
+| **Desacuerdo entre evaluadores** | La planilla y la revisión manual Qubico dicen cosas distintas en el mismo motivo; va a calibración | `reviewer_disagreements` |
 | **Desactualizado** | Cambió la corrida vigente o entraron revisiones desde el último análisis; aviso, no bloqueo | `stale` |
 | **Confianza** | Alta (≥ 0,7) · Media (0,4–0,7) · Baja (< 0,4) | `confidence` |
 
@@ -451,7 +453,7 @@ Textos completos de botones y diálogos: `16-ia-discrepancias.md` §7.5.
 | **Pregunta a la empresa** / **Preguntas a la empresa** | Propuesta y lista del Seguimiento del admin | `client_question` |
 | **Por presentar** / **Presentado** | Seguimiento de "La IA acertó" (antes "Por presentar al cliente") | `presentation` |
 
-Evitar en la UI: "cliente" para la empresa o su planilla, "auditoría del cliente", "auditor externo", "Excel del cliente", "estado de calidad". Las etiquetas de la fuente viven en una constante del front (D-74).
+Evitar en la UI: "cliente" para la empresa o su planilla, "auditoría del cliente", "evaluador externo", "Excel del cliente", "estado de calidad". Las etiquetas de la fuente viven en una constante del front (D-74).
 
 **Ajuste 2026-11-17 · Calidad del servicio (`../vistas-supervisor/06-ux-writing.md` §9, D-25 de ese proceso).** Sección nueva `/analysis` para el supervisor y Qubico:
 
@@ -459,7 +461,7 @@ Evitar en la UI: "cliente" para la empresa o su planilla, "auditoría del client
 |---|---|---|
 | **Calidad del servicio** | La sección (Motivos, Ejecutivos, Evaluadores, Informes). No confundir con **Análisis de discrepancias** (calidad de la IA, admin) | `/analysis`, `analysis` |
 | **Datos al {fecha}** | Fecha de la foto precomputada; "foto" es solo término interno | `analysis_snapshot` |
-| **Según la IA / según el auditor** | Fuente de cada cifra; nunca mezcladas en una. El auditor es la revisión en la app o, si no la hay, la planilla (D-31 de `vistas-supervisor`, 2026-11-18) | `source = ai / sheet` |
+| **Según la IA / según el evaluador** | Fuente de cada cifra; nunca mezcladas en una. El evaluador es la revisión en la app o, si no la hay, la planilla (D-31 de `vistas-supervisor`, 2026-11-18) | `source = ai / sheet` |
 | **Diferencia** | % planilla − % IA, en pts | `gap_pts` |
 | **Frente al equipo** | Desvío contra la media, según la IA. No es ranking | `deviation_pts` |
 | **Marca distinto que la IA** | Desacuerdo del evaluador | `disagreement_rate` |
@@ -467,7 +469,7 @@ Evitar en la UI: "cliente" para la empresa o su planilla, "auditoría del client
 | **Parejo / Se marca distinto / Explicado por los datos** | Estado del criterio de un motivo | `criterion_status = consistent / divergent / data_explained` |
 | **Pocas llamadas** | Base menor a 10 | `low_sample` |
 | **Informe** · audiencia **Empresa / Interno** | Documento publicado con su corrida | `report.audience = company / internal` |
-| **Auditor** (en Calidad del servicio) | Quien hizo la referencia de la llamada: auditor de la app o quien llenó la planilla; pestaña **Auditores** (solo Qubico). "Evaluador" sigue en las pantallas que solo comparan con la planilla (D-28) | `evaluator` |
+| **Evaluador** (en Calidad del servicio) | Quien hizo la referencia de la llamada: evaluador de la app o quien llenó la planilla; pestaña **Evaluadores** (solo Qubico). "Evaluador" sigue en las pantallas que solo comparan con la planilla (D-28) | `evaluator` |
 
 Evitar en esta sección: "ranking", "peor", "sesgado", "inconsistente", "real" o "correcto" para una fuente, y "Actualizado" (los datos no son en vivo).
 
@@ -500,18 +502,18 @@ Evitar en esta sección: "ranking", "peor", "sesgado", "inconsistente", "real" o
 
 ---
 
-## 8. Ajuste 2026-11-11 · Mosaico de acuerdo y "revisor" (`../admin-prompt-metrics/02-mosaico-propuesta.md`)
+## 8. Ajuste 2026-11-11 · Mosaico de acuerdo y "evaluador" (`../admin-prompt-metrics/02-mosaico-propuesta.md`)
 
-**Alcance de "revisor" (E2):** solo en las 3 pantallas de métricas contra la planilla: pestaña Prueba de la versión del prompt, lista de versiones (`admin/prompts`) y Calidad de la IA. Discrepancias y Análisis de discrepancias no cambian. "La corredora" se mantiene como dueña de la planilla ("planilla de la corredora").
+**Alcance de "evaluador" (E2):** solo en las 3 pantallas de métricas contra la planilla: pestaña Prueba de la versión del prompt, lista de versiones (`admin/prompts`) y Calidad de la IA. Discrepancias y Análisis de discrepancias no cambian. "La corredora" se mantiene como dueña de la planilla ("planilla de la corredora").
 
 | Término en la UI | Uso | Reemplaza a | Código |
 |---|---|---|---|
-| **Revisor** | Quien llenó la planilla de calidad de la corredora. Definición del "?": "Revisor: quien llenó la planilla de calidad de la corredora." No confundir con el **auditor** (rol de la app) | "la corredora" como sujeto en métricas | `excel_evaluator` |
-| **Coincide con el revisor** | Calce del veredicto contra la planilla | "Coincide con la corredora" | `callMatchRate`, `agree` |
-| **IA Sí / Revisor No** | Desacuerdo: la IA dice que cumple y el revisor que no (rojo). Equivale a rechazo no detectado (FN), sin lo atribuido al revisor | — | `promptFn` |
-| **IA No / Revisor Sí** | Desacuerdo: la IA dice que no cumple y el revisor que sí (amarillo). Equivale a falsa alarma (FP), sin lo atribuido al revisor | — | `promptFp` |
+| **Evaluador** | Quien llenó la planilla de calidad de la corredora. Definición del "?": "Evaluador: quien llenó la planilla de calidad de la corredora." No confundir con el **evaluador** (rol de la app) | "la corredora" como sujeto en métricas | `excel_evaluator` |
+| **Coincide con el evaluador (planilla)** | Calce del veredicto contra la planilla | "Coincide con la corredora" | `callMatchRate`, `agree` |
+| **IA Sí / Evaluador No** | Desacuerdo: la IA dice que cumple y el evaluador que no (rojo). Equivale a rechazo no detectado (FN), sin lo atribuido al evaluador | — | `promptFn` |
+| **IA No / Evaluador Sí** | Desacuerdo: la IA dice que no cumple y el evaluador que sí (amarillo). Equivale a falsa alarma (FP), sin lo atribuido al evaluador | — | `promptFp` |
 | **Prompt o criterio** | Grupo rojo + amarillo: lo que hay que corregir en el prompt o el criterio | — | `promptFn + promptFp` |
-| **Posible error del revisor** (rótulo corto) / **Posible error del revisor (según la IA de análisis)** (leyenda) | Desacuerdo que la IA de análisis atribuye al revisor (causa `auditor` en todos sus patrones). Siempre con "Posible": lo que dice una IA es posible; lo confirmado en la verificación a mano es **Error del revisor**. "Planilla" queda solo como nombre del documento (F2, 2026-11-13, `../admin-prompt-metrics/06-ajustes-feedback.md` §3) | "Posible error de planilla"; "Inconsistencia del revisor (según el análisis)"; "Revisor" como rótulo corto | `reviewer` |
+| **Posible error del evaluador** (rótulo corto) / **Posible error del evaluador (según la IA de análisis)** (leyenda) | Desacuerdo que la IA de análisis atribuye al evaluador (causa `evaluator` en todos sus patrones). Siempre con "Posible": lo que dice una IA es posible; lo confirmado en la verificación a mano es **Error del evaluador**. "Planilla" queda solo como nombre del documento (F2, 2026-11-13, `../admin-prompt-metrics/06-ajustes-feedback.md` §3) | "Posible error de planilla"; "Inconsistencia del evaluador (según el análisis)"; "Evaluador" como rótulo corto | `reviewer` |
 | **Causa sin analizar** | La versión tiene prueba pero aún no tiene análisis de causa | — | `causeAnalysis.status = none` |
 | **Analizar causa** | Botón que corre el análisis de causa sobre los desacuerdos de validación (pagado) | — | — |
 | **Vuelta N** | Iteración del loop de mejora del prompt | — | `loop.round` |
@@ -522,7 +524,7 @@ Evitar en esta sección: "ranking", "peor", "sesgado", "inconsistente", "real" o
 
 ### 8.2 Rótulo del azul (2026-11-11)
 
-Hallazgo con el admin: bajo la barra de B, "Revisor · 1,6 % del total" al lado de "IA Sí / Revisor No" no se entendió ("¿qué dice revisor?"). En la v2.13 el azul es 59 % del desacuerdo por motivo, así que es lo primero que se lee. Regla: el azul se nombra por **qué** es (un posible error en la planilla), no por **quién**; "Revisor" queda solo dentro de "IA Sí / Revisor No", "IA No / Revisor Sí" y "Coincide con el revisor". Textos exactos en `../admin-prompt-metrics/02-mosaico-propuesta.md` §11.3.
+Hallazgo con el admin: bajo la barra de B, "Evaluador · 1,6 % del total" al lado de "IA Sí / Evaluador No" no se entendió ("¿qué dice evaluador?"). En la v2.13 el azul es 59 % del desacuerdo por motivo, así que es lo primero que se lee. Regla: el azul se nombra por **qué** es (un posible error en la planilla), no por **quién**; "Evaluador" queda solo dentro de "IA Sí / Evaluador No", "IA No / Evaluador Sí" y "Coincide con el evaluador (planilla)". Textos exactos en `../admin-prompt-metrics/02-mosaico-propuesta.md` §11.3.
 
 ### 8.1 Nueva versión desde Seguimiento con el loop (2026-11-11)
 
@@ -540,6 +542,6 @@ Evitar "revisa tu conexión" en errores que no son de red.
 
 ### 8.3 Verificación caso a caso (2026-11-12, `../admin-prompt-metrics/04-verificacion-propuesta.md` §6.4)
 
-- **Desacuerdo:** un motivo de una llamada en que la IA y el revisor no marcan lo mismo.
+- **Desacuerdo:** un motivo de una llamada en que la IA y el evaluador no marcan lo mismo.
 - **Verificación:** registro humano de quién tenía razón en un desacuerdo. Vale para todas las versiones.
 - **Confirmada:** llamada en que todos los desacuerdos resultaron error de la planilla.

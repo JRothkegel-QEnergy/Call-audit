@@ -74,11 +74,14 @@ def quote_found(quote: str, transcript: str) -> bool:
 def decide(claims: dict, transcript: str) -> tuple[dict[int, str], dict]:
     """Estados de los motivos 2 y 6 a partir de la verificación. Solo cuentan hallazgos con cita encontrada."""
     wrong = [
-        a for a in claims.get("afirmaciones", [])
+        a
+        for a in claims.get("afirmaciones", [])
         if a.get("verificacion") == "INCORRECTA" and a.get("material") and not a.get("autocorregida")
     ]
     found = [a for a in wrong if quote_found(a.get("cita", ""), transcript)]
-    unanswered = [q for q in claims.get("preguntas_sin_respuesta", []) if quote_found(q.get("cita_pregunta", ""), transcript)]
+    unanswered = [
+        q for q in claims.get("preguntas_sin_respuesta", []) if quote_found(q.get("cita_pregunta", ""), transcript)
+    ]
     m2 = [a for a in found if a.get("origen") == "INICIATIVA"]
     m6 = [a for a in found if a.get("origen") == "RESPUESTA"]
     states = {2: "incumple" if m2 else "cumple", 6: "incumple" if m6 or unanswered else "cumple"}

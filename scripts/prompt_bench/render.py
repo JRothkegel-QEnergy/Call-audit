@@ -68,6 +68,7 @@ METLIFE_BENEFITS = (
 MAX_DETAIL = 900
 MAX_DOCUMENTS = 300
 
+
 def read_code_blocks(path: Path) -> list[str]:
     blocks, current, inside = [], [], False
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -89,7 +90,9 @@ def fmt(ms: int) -> str:
 
 def load_catalog() -> dict:
     if not CATALOG.exists():
-        sys.exit(f"Falta {CATALOG}. Corre primero: python scripts/prompt_bench/extract_catalog.py \"<ruta>/Apoyo_Seguros_estandarizado.xlsx\"")
+        sys.exit(
+            f'Falta {CATALOG}. Corre primero: python scripts/prompt_bench/extract_catalog.py "<ruta>/Apoyo_Seguros_estandarizado.xlsx"'
+        )
     return json.loads(CATALOG.read_text(encoding="utf-8"))
 
 
@@ -152,7 +155,8 @@ def render_policy(n: int, policy: dict, catalog: dict, templates: tuple[str, str
         "nombre_real": product["name"],
         "compania": product.get("insurer") or NO_DATA,
         "categoria": product["category"],
-        "regla_categoria": CATEGORY_RULES[product["category"]] + (f" {product['category_detail']}" if product.get("category_detail") else ""),
+        "regla_categoria": CATEGORY_RULES[product["category"]]
+        + (f" {product['category_detail']}" if product.get("category_detail") else ""),
     }
     if not product["id"]:
         return templates[1].format(**values)
@@ -169,56 +173,94 @@ def render_policy(n: int, policy: dict, catalog: dict, templates: tuple[str, str
         ("notas", product.get("notes")),
     ]
     coverages = [
-        join_fields(("", c["name"]), ("monto", c.get("amount") and short(c["amount"], 300)), ("", short(c.get("detail"), MAX_DETAIL)), ("beneficiario", c.get("beneficiary")))
+        join_fields(
+            ("", c["name"]),
+            ("monto", c.get("amount") and short(c["amount"], 300)),
+            ("", short(c.get("detail"), MAX_DETAIL)),
+            ("beneficiario", c.get("beneficiary")),
+        )
         for c in product["coverages"]
     ]
     assistances = [
-        join_fields(("", a["name"]), ("", short(a.get("detail"), 400)), ("eventos", a.get("events")), ("tope", a.get("cap")), ("fono", a.get("phone")))
+        join_fields(
+            ("", a["name"]),
+            ("", short(a.get("detail"), 400)),
+            ("eventos", a.get("events")),
+            ("tope", a.get("cap")),
+            ("fono", a.get("phone")),
+        )
         for a in product["assistances"]
     ]
     if "metlife" in (product.get("insurer") or "").lower():
         assistances.append(METLIFE_BENEFITS)
     premiums = [
-        join_fields(("", r.get("plan")), ("", r.get("insured")), ("edad", r.get("age_band")), ("monto asegurado", r.get("amount_insured")),
-                    ("prima UF", r.get("premium_uf")), ("prima $ aprox.", r.get("premium_clp")), ("", r.get("periodicity")))
+        join_fields(
+            ("", r.get("plan")),
+            ("", r.get("insured")),
+            ("edad", r.get("age_band")),
+            ("monto asegurado", r.get("amount_insured")),
+            ("prima UF", r.get("premium_uf")),
+            ("prima $ aprox.", r.get("premium_clp")),
+            ("", r.get("periodicity")),
+        )
         for r in product["premiums"]
     ]
     claims = [
-        join_fields(("", c.get("coverage")), ("plazo", c.get("deadline")), ("canal", c.get("channel")), ("documentos", short(c.get("documents"), MAX_DOCUMENTS)))
+        join_fields(
+            ("", c.get("coverage")),
+            ("plazo", c.get("deadline")),
+            ("canal", c.get("channel")),
+            ("documentos", short(c.get("documents"), MAX_DOCUMENTS)),
+        )
         for c in product["claims"]
     ]
-    disability = [f"días {r['from_day']} a {r['to_day'] or 'más'}: {r['amount']}" for r in product["temporary_disability_table"]]
-    values.update({
-        "tipo_prima": premium,
-        "modalidad_prima": product.get("premium_mode") or NO_DATA,
-        "regla_devolucion": refund,
-        "retracto": product.get("withdrawal") or NO_DATA,
-        "datos_generales": "\n".join(f"- {label}: {value}" for label, value in general if value),
-        "coberturas": bullet_list(coverages),
-        "asistencias": bullet_list(assistances),
-        "primas": bullet_list(premiums),
-        "tabla_incapacidad": f"Indemnización por incapacidad temporal:\n{bullet_list(disability)}\n" if disability else "",
-        "siniestros": bullet_list(claims),
-        "observaciones": ("Observaciones del catálogo (inconsistencias del original):\n" + bullet_list(product["observations"])) if product["observations"] else "",
-    })
+    disability = [
+        f"días {r['from_day']} a {r['to_day'] or 'más'}: {r['amount']}" for r in product["temporary_disability_table"]
+    ]
+    values.update(
+        {
+            "tipo_prima": premium,
+            "modalidad_prima": product.get("premium_mode") or NO_DATA,
+            "regla_devolucion": refund,
+            "retracto": product.get("withdrawal") or NO_DATA,
+            "datos_generales": "\n".join(f"- {label}: {value}" for label, value in general if value),
+            "coberturas": bullet_list(coverages),
+            "asistencias": bullet_list(assistances),
+            "primas": bullet_list(premiums),
+            "tabla_incapacidad": f"Indemnización por incapacidad temporal:\n{bullet_list(disability)}\n"
+            if disability
+            else "",
+            "siniestros": bullet_list(claims),
+            "observaciones": (
+                "Observaciones del catálogo (inconsistencias del original):\n" + bullet_list(product["observations"])
+            )
+            if product["observations"]
+            else "",
+        }
+    )
     return templates[0].format(**values).rstrip()
 
 
 def render_user_message(call: dict, catalog: dict, templates: tuple[str, str]) -> str:
     meta = call["metadata"]
     policies = "\n\n".join(render_policy(i, p, catalog, templates) for i, p in enumerate(meta["policies"], start=1))
-    typification = "\n".join(
-        f"- seguro: {t['mus_a_neto']} | gestion: {t['outcome']} | motivo: {t['reason']}" for t in meta["typification"]
-    ) or "- (sin tipificación registrada)"
+    typification = (
+        "\n".join(
+            f"- seguro: {t['mus_a_neto']} | gestion: {t['outcome']} | motivo: {t['reason']}"
+            for t in meta["typification"]
+        )
+        or "- (sin tipificación registrada)"
+    )
     transcript = "\n".join(
-        f"[{fmt(s['start_ms'])}] {'AGENTE' if s['channel'] == 'agent' else 'CLIENTE'}: {s['text']}" for s in call["transcript"]
+        f"[{fmt(s['start_ms'])}] {'AGENTE' if s['channel'] == 'agent' else 'CLIENTE'}: {s['text']}"
+        for s in call["transcript"]
     )
     return f"""## Metadatos
-llamada_id: {call['call_id']}
-fecha: {meta['date']}
-ejecutivo: {meta['agent_id']}
-duracion_seg: {meta['duration_sec']}
-esperas_seg: {meta['holds_sec']}
+llamada_id: {call["call_id"]}
+fecha: {meta["date"]}
+ejecutivo: {meta["agent_id"]}
+duracion_seg: {meta["duration_sec"]}
+esperas_seg: {meta["holds_sec"]}
 umbral_espera_seg: {HOLD_THRESHOLD_SEC}
 
 ## Seguros del cliente consultados en la llamada

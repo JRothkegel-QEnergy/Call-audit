@@ -1,7 +1,7 @@
 """Filas de la base → formas de frontend/src/lib/api/types.ts (camelCase).
 
 Las reglas de visibilidad del diseño se aplican aquí, en el backend, y no en el front:
-- D-24: el auditor nunca recibe el veredicto ni el comentario del cliente.
+- D-24: el evaluador nunca recibe el veredicto ni el comentario del cliente.
 - D-22: el prompt y la respuesta del modelo solo van a cuentas con el permiso view_model_io.
 """
 
@@ -91,7 +91,7 @@ def case_summary(case: Case, rubric: Rubric, viewer: User) -> dict:
         "queuedAt": iso(case.queued_at),
         "status": case.status,
         "lockedBy": {"id": case.locked_by.id, "name": case.locked_by.name} if case.locked_by else None,
-        "assignedAuditorId": case.assigned_auditor_id,
+        "assignedEvaluatorId": case.assigned_evaluator_id,
         "hasCritical": any(f["criterionId"] in rubric.criteria and rubric.is_critical(f["criterionId"]) for f in bad),
         "externalQualityVerdict": case.external_verdict if viewer.role in SEES_CLIENT else None,
     }
@@ -140,8 +140,8 @@ def note_out(note: Note) -> dict:
 def review_out(review: Review) -> dict:
     return {
         "caseId": review.case_id,
-        "auditorId": review.auditor_id,
-        "auditorName": review.auditor.name,
+        "evaluatorId": review.evaluator_id,
+        "evaluatorName": review.evaluator.name,
         "items": review.items,
         "badTranscriptTurns": review.bad_transcript_turns,
         "finalVerdict": review.final_verdict,
@@ -274,4 +274,5 @@ def case_detail(
         "notes": [note_out(n) for n in notes],
         "externalItemVerdicts": None,
         "externalComment": case.external_comment if is_supervisor else None,
+        "externalQualityObservation": (case.call_metadata or {}).get("quality_observation") if is_supervisor else None,
     }

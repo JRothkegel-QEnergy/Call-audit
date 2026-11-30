@@ -104,7 +104,7 @@ def test_enrich_sheet_is_idempotent() -> None:
 
 
 def test_detail_has_customer_for_every_role_but_not_in_model_input(client: TestClient, users: dict[str, User]) -> None:
-    for role in ("auditor_io", "supervisor"):
+    for role in ("evaluator_io", "supervisor"):
         login(client, users[role])
         case = client.get(f"/api/cases/{case_id(client, '1002')}").json()
         assert case["customer"]["fullName"] == "Persona Inventada"
@@ -117,8 +117,8 @@ def test_detail_has_customer_for_every_role_but_not_in_model_input(client: TestC
         client.post("/api/auth/logout")
 
 
-def test_auditor_never_gets_client_verdict_or_comment(client: TestClient, users: dict[str, User]) -> None:
-    login(client, users["auditor"])
+def test_evaluator_never_gets_client_verdict_or_comment(client: TestClient, users: dict[str, User]) -> None:
+    login(client, users["evaluator"])
     case = client.get(f"/api/cases/{case_id(client, '1002')}").json()
     assert case["customer"] is not None
     assert case["externalComment"] is None
@@ -205,3 +205,48 @@ def test_backfill_saves_client_evaluator_outside_the_api(imported: sessionmaker[
     with imported() as session:
         case = session.scalar(select(Case).where(Case.call_id == "1002"))
         assert case.call_metadata["external_evaluator"] == "Persona Evaluadora"
+
+
+def test_quality_observation_is_data_not_a_criterion(tmp_path: Path) -> None:
+    """«Observacion Calidad» trae espacio y va entre RETENIBLE y los motivos: no debe correr los 33 criterios."""
+    motives = [f"MOTIVO {i}" for i in range(1, 34)]
+    workbook = openpyxl.Workbook()
+    workbook.active.append(["NombreGrabacion", "Retenible", "Evaluador_Calidad", "Observacion Calidad", *motives])
+    workbook.active.append(
+        [
+            "grabacion-1",
+            "SI",
+            "PERSONA.EVALUADORA",
+            " 5:17 to no indica medio de pago ",
+            *["NO CUMPLE" if i == 2 else "CUMPLE" for i in range(1, 34)],
+        ]
+    )
+    path = tmp_path / "lote.xlsx"
+    workbook.save(path)
+
+    row = customer.metadata_rows(path)["grabacion-1"]
+
+    assert customer.client_fails(row) == [2]
+    assert (
+        customer.quality_observation(customer.column(row, "OBSERVACION_CALIDAD")) == "5:17 to no indica medio de pago"
+    )
+    assert customer.quality_observation(0) is None
+    assert customer.quality_observation("  ") is None
+
+
+def test_quality_observation_reaches_supervisor_only(
+    client: TestClient, users: dict[str, User], imported: sessionmaker[Session]
+) -> None:
+    with imported() as session:
+        recording = session.scalar(select(Case).where(Case.call_id == "1002")).recording
+    with imported() as session, session.begin():
+        customer.backfill(
+            session, {recording: client_row({}) | {"OBSERVACION_CALIDAD": "5:17 no indica medio de pago"}}
+        )
+    login(client, users["supervisor"])
+    assert client.get(f"/api/cases/{case_id(client, '1002')}").json()["externalQualityObservation"] == (
+        "5:17 no indica medio de pago"
+    )
+    client.post("/api/auth/logout")
+    login(client, users["evaluator"])
+    assert client.get(f"/api/cases/{case_id(client, '1002')}").json()["externalQualityObservation"] is None

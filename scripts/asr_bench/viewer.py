@@ -14,7 +14,12 @@ import re
 from pathlib import Path
 
 # Mismo orden y set por defecto que run.DEFAULT_PROVIDERS (no se importa para no exigir openai acá).
-DEFAULT_PROVIDERS = ["gemini_3.8-flash", "openrouter_gemini-3.8-flash", "openrouter_gemini-3.1-pro", "openai_gpt-4o-transcribe-diarize"]
+DEFAULT_PROVIDERS = [
+    "gemini_3.8-flash",
+    "openrouter_gemini-3.8-flash",
+    "openrouter_gemini-3.1-pro",
+    "openai_gpt-4o-transcribe-diarize",
+]
 
 LABELS = {
     "openai_gpt-transcribe": "OpenAI · gpt-transcribe",

@@ -83,7 +83,7 @@ function Review({
   const quad = (Object.keys(QUADRANT_LABEL) as Quadrant[]).find((q) => q === params.get("quad")) ?? null;
   const rawAction = (Object.keys(ACTION_LABEL) as ActionGroup[]).find((k) => k === params.get("action")) ?? null;
   const action = rawAction === "unpatterned" ? null : rawAction;
-  const right = (["auditor", "ia", "ambiguo"] as WhoIsRight[]).find((k) => k === params.get("right")) ?? null;
+  const right = (["evaluador", "ia", "ambiguo"] as WhoIsRight[]).find((k) => k === params.get("right")) ?? null;
   const status = params.get("status") ?? "pending";
   const listKind = params.get("kind") === "obs" ? "obs" : "patterns";
   const narrowed = !!(cause || type || quad || action || right);
@@ -505,7 +505,7 @@ function Review({
                       </Button>
                     )}
                   </div>
-                  <p className="help m-0">Menos de 3 desacuerdos: alcanzan para calibrar con el auditor, no para cambiar el prompt.</p>
+                  <p className="help m-0">Menos de 3 desacuerdos: alcanzan para calibrar con el evaluador, no para cambiar el prompt.</p>
                   <div className="card grid gap-1">
                     <Paged key={`o-${motive}`} items={observations} label="Observaciones">
                       {(page_) => page_.map((p) => <ObservationRow key={p.id} {...itemProps(p)} />)}

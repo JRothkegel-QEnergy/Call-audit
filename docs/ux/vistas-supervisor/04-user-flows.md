@@ -109,7 +109,7 @@ Verónica solo ve los informes con audiencia "empresa". Un enlace directo a uno 
 | Cuello de botella | En el detalle de la llamada había que buscar el minuto a mano | `/calls/[id]` | Parámetro `t` + banner de origen (patrón D-58) |
 | Cuello de botella | La diferencia IA vs. planilla del 25 genera dudas sin explicación | Motivos | Aviso S-05 y orden al final (D-10) |
 | Redundancia | Los filtros se pedían otra vez al volver de la llamada | Todas | Filtros en la URL; volver los conserva (D-65 de call-audit) |
-| Redundancia | Rutas antiguas `/agents`, `/dashboard/criteria`, `/auditors` y las nuevas mostraban lo mismo | Sidebar | En modo real, redirección a `/analysis/…` (D-04) |
+| Redundancia | Rutas antiguas `/agents`, `/dashboard/criteria`, `/evaluadores` y las nuevas mostraban lo mismo | Sidebar | En modo real, redirección a `/analysis/…` (D-04) |
 | Callejón sin salida | Celda "IA No cumple" sin evidencia en la transcripción | `/calls/[id]` | El aviso del flujo §1 y el reproductor en 0:00 |
 | Callejón sin salida | Filtro sin llamadas | Todas | S-03 con "Quitar filtros" |
 | Callejón sin salida | Enlace antiguo a `/discrepancies` para un supervisor (D-11) | Marcadores | Redirige a `/analysis` (a Inicio si no tiene acceso) |

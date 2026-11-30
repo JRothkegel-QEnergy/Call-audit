@@ -69,7 +69,7 @@ export function SidebarNav({
   const items: Item[] =
     user.role === "qubico_verifier"
       ? [
-          // 18-verificador-bandeja-y-revisadas (W1 A): como el auditor, la bandeja es el inicio.
+          // 18-verificador-bandeja-y-revisadas (W1 A): como el evaluador, la bandeja es el inicio.
           {
             label: "Por revisar",
             href: "/verification",
@@ -102,9 +102,9 @@ export function SidebarNav({
           { label: "Seguros", href: "/catalog", icon: FileSpreadsheet },
           { label: "Registro de actividad", href: "/admin/activity", icon: Activity },
         ]
-      : user.role === "auditor"
+      : user.role === "evaluator"
       ? [
-          { label: "Cola", href: "/queue", icon: Inbox, count: counts.queue, match: ["/calls/"] },
+          { label: "Cola de revisión", href: "/queue", icon: Inbox, count: counts.queue, match: ["/calls/"] },
           { label: "Mis revisiones", href: "/my-reviews", icon: History, count: counts.reopened, alert: true },
         ]
       : [
@@ -112,7 +112,7 @@ export function SidebarNav({
           { label: "Calidad del servicio", href: "/analysis", icon: BarChart3 },
           { label: "Alertas", href: "/alerts", icon: Bell, count: counts.alerts, alert: true },
           { label: "Revisiones", href: "/reviews", icon: SquareCheckBig, count: counts.approvals, match: ["/calls/"] },
-          // Las vistas antiguas de Ejecutivos, Criterios y Auditores no tienen datos todavía: las reemplaza Calidad del
+          // Las vistas antiguas de Ejecutivos, Criterios y Evaluadores no tienen datos todavía: las reemplaza Calidad del
           // servicio y no se muestran (F-3, pedido 2026-11-19). Discrepancias, por ahora, solo para Qubico (D-48).
           { label: "Cola", href: "/queue", icon: List },
           // Cambio 11: solo con el permiso manage_catalog (D-28).
@@ -132,7 +132,7 @@ export function SidebarNav({
     .map((p) => p[0])
     .join("")
     .slice(0, 2);
-  const roleLabel = user.role === "auditor" ? "Auditora" : ROLE_LABEL[user.role];
+  const roleLabel = user.role === "evaluator" ? "Evaluadora" : ROLE_LABEL[user.role];
 
   const rowClass = cn(
     "relative flex h-9 w-full items-center gap-2.5 rounded-md border-0 bg-transparent px-2.5 text-left font-medium text-neutral-800 no-underline hover:bg-muted",

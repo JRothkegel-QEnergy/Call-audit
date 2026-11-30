@@ -24,7 +24,7 @@ import { useRubric } from "@/lib/rubric";
 import { useAsync } from "@/lib/use-async";
 
 const num = (v: number) => v.toFixed(2).replace(".", ",");
-/** IT-Q13 (D-39): el «top» muestra a todos si son 8 o menos; si no, 8 y «Ver todos los auditores». */
+/** IT-Q13 (D-39): el «top» muestra a todos si son 8 o menos; si no, 8 y «Ver todos los evaluadores». */
 const TOP = 8;
 
 function severityText(v: number, unit: string) {
@@ -60,7 +60,7 @@ function Charts({ m, rows, f }: { m: EvaluatorMatrix; rows: EvaluatorRow[]; f: {
         {crit.get(id)?.markedDifferent && (
           <>
             <br />
-            Se marca distinto: la mayoría de los auditores no coincide con la IA en este criterio. Puede ser la pauta, no la persona.
+            Se marca distinto: la mayoría de los evaluadores no coincide con la IA en este criterio. Puede ser la pauta, no la persona.
           </>
         )}
       </>
@@ -130,10 +130,10 @@ function Charts({ m, rows, f }: { m: EvaluatorMatrix; rows: EvaluatorRow[]; f: {
     <>
       <KpiCards
         items={[
-          { label: "Auditores", value: enough.length, hint: `con ${meta.config.low} llamadas o más · ${m.rows.length} en total` },
+          { label: "Evaluadores", value: enough.length, hint: `con ${meta.config.low} llamadas o más · ${m.rows.length} en total` },
           { label: "Llamadas revisadas", value: m.team.evaluated, hint: `en los últimos ${meta.periodDays} días` },
           { label: "Marca distinto que la IA", value: dec(team, 2), hint: "criterios por llamada, promedio del equipo" },
-          { label: "Criterios que se marcan distinto", value: `${marked.length} de 33`, hint: "en la mayoría de los auditores" },
+          { label: "Criterios que se marcan distinto", value: `${marked.length} de 33`, hint: "en la mayoría de los evaluadores" },
         ]}
       />
       <p className="help -mt-1 mb-4">
@@ -145,10 +145,10 @@ function Charts({ m, rows, f }: { m: EvaluatorMatrix; rows: EvaluatorRow[]; f: {
         className="mb-4"
         title={
           marked.length
-            ? `En ${marked.length} ${marked.length === 1 ? "criterio" : "criterios"} la mayoría de los auditores no coincide con la IA: puede ser la pauta, no la persona`
-            : "Ningún criterio se marca distinto en la mayoría de los auditores"
+            ? `En ${marked.length} ${marked.length === 1 ? "criterio" : "criterios"} la mayoría de los evaluadores no coincide con la IA: puede ser la pauta, no la persona`
+            : "Ningún criterio se marca distinto en la mayoría de los evaluadores"
         }
-        subtitle="% de las llamadas de cada auditor en que no coincide con la IA, por criterio. Una fila oscura es una persona que se aparta; una columna oscura, un criterio que conviene revisar."
+        subtitle="% de las llamadas de cada evaluador en que no coincide con la IA, por criterio. Una fila oscura es una persona que se aparta; una columna oscura, un criterio que conviene revisar."
         legend={
           <>
             <Swatch color="var(--seq-1)" label="0–4 %" />
@@ -163,10 +163,10 @@ function Charts({ m, rows, f }: { m: EvaluatorMatrix; rows: EvaluatorRow[]; f: {
       >
         {enough.length === 0 && (
           <p className="help mt-0">
-            Ningún auditor tiene {meta.config.low} llamadas revisadas o más. Los gráficos se llenan a medida que se revisan más llamadas.
+            Ningún evaluador tiene {meta.config.low} llamadas revisadas o más. Los gráficos se llenan a medida que se revisan más llamadas.
           </p>
         )}
-        <Heatmap caption="Auditores por criterio: % de llamadas en que no coinciden con la IA" groups={groups} rows={heatRows} />
+        <Heatmap caption="Evaluadores por criterio: % de llamadas en que no coinciden con la IA" groups={groups} rows={heatRows} />
       </ChartFigure>
 
       <div className="mb-4 grid gap-4 xl:grid-cols-2">
@@ -174,12 +174,12 @@ function Charts({ m, rows, f }: { m: EvaluatorMatrix; rows: EvaluatorRow[]; f: {
           title={
             leader && spread
               ? `${leader.name} es quien más marca distinto que la IA: ${dec(leader.disagreementPerCall, 2)} criterios por llamada, frente a ${dec(team, 2)} del equipo`
-              : "Los auditores marcan distinto que la IA en cantidades parecidas"
+              : "Los evaluadores marcan distinto que la IA en cantidades parecidas"
           }
-          subtitle="Criterios por llamada en que cada auditor no coincide con la IA."
+          subtitle="Criterios por llamada en que cada evaluador no coincide con la IA."
         >
           <HBars
-            label={`Barras: criterios por llamada en que cada auditor marca distinto que la IA. ${barRows
+            label={`Barras: criterios por llamada en que cada evaluador marca distinto que la IA. ${barRows
               .map((r) => `${r.name}: ${dec(r.disagreementPerCall, 2)}`)
               .join("; ")}. Promedio del equipo: ${dec(team, 2)}.`}
             max={Math.ceil(Math.max(team, ...barRows.map((r) => r.disagreementPerCall)) * 2) / 2 || 1}
@@ -203,7 +203,7 @@ function Charts({ m, rows, f }: { m: EvaluatorMatrix; rows: EvaluatorRow[]; f: {
           />
           {barRows.length > TOP && (
             <button type="button" className="btn btn-ghost btn-sm mt-2" onClick={() => setAllBars(!allBars)}>
-              {allBars ? "Ver menos" : "Ver todos los auditores"}
+              {allBars ? "Ver menos" : "Ver todos los evaluadores"}
             </button>
           )}
         </ChartFigure>
@@ -214,7 +214,7 @@ function Charts({ m, rows, f }: { m: EvaluatorMatrix; rows: EvaluatorRow[]; f: {
             subtitle="Arriba, quienes más marcan distinto; a la derecha, quienes marcan No cumple cuando la IA no lo hace."
           >
             <Scatter
-              label={`Dispersión de ${m.rows.length} auditores según cuánto marcan distinto que la IA y si son más estrictos o más permisivos. El detalle está en la tabla de abajo.`}
+              label={`Dispersión de ${m.rows.length} evaluadores según cuánto marcan distinto que la IA y si son más estrictos o más permisivos. El detalle está en la tabla de abajo.`}
               xLeft="Más permisivo"
               xRight="Más estricto"
               yLabel="Marca distinto (criterios por llamada)"
@@ -258,14 +258,14 @@ export default function EvaluatorsPage() {
   return (
     <>
       <p className="help mb-2 mt-0">
-        Solo la ven personas de Qubico. Cada fila es la persona que revisó: un auditor en la app o quien llenó la planilla.
+        Solo la ven personas de Qubico. Cada fila es la persona que revisó: un evaluador en la app o quien llenó la planilla.
       </p>
       <FilterBar meta={meta} />
-      <AsyncView state={rows} what="los auditores">
+      <AsyncView state={rows} what="los evaluadores">
         {(data) =>
           data.length === 0 ? (
             <EmptyState
-              title="Esta foto no trae auditores."
+              title="Esta foto no trae evaluadores."
               body="La pestaña se llena con las revisiones hechas en la app o cuando la planilla importada incluye la columna del evaluador de calidad."
             />
           ) : (
@@ -273,13 +273,13 @@ export default function EvaluatorsPage() {
               <AsyncView state={matrix} what="los gráficos">
                 {(m) => <Charts m={m} rows={data} f={f} />}
               </AsyncView>
-              <h3 className="mb-2 mt-2 text-base font-semibold">Detalle por auditor</h3>
+              <h3 className="mb-2 mt-2 text-base font-semibold">Detalle por evaluador</h3>
               <div className="overflow-x-auto">
                 <table className="tbl">
-                  <caption className="sr-only">Auditores, ordenados por cuánto marcan distinto que la IA</caption>
+                  <caption className="sr-only">Evaluadores, ordenados por cuánto marcan distinto que la IA</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Auditor</th>
+                      <th scope="col">Evaluador</th>
                       <th scope="col">Llamadas revisadas</th>
                       <th scope="col" aria-sort="descending">
                         Marca distinto que la IA ↓<span className="block font-normal">criterios por llamada, promedio</span>
@@ -317,7 +317,7 @@ export default function EvaluatorsPage() {
                   ["Marca distinto que la IA", "en cuántos criterios por llamada, en promedio, él y la IA no coinciden."],
                   [
                     "Más estricto o permisivo",
-                    "si cuando no coinciden suele marcar No cumple (estricto) o Cumple (permisivo). Un auditor estricto pero parejo no es un problema; uno que marca distinto en casos parecidos sí.",
+                    "si cuando no coinciden suele marcar No cumple (estricto) o Cumple (permisivo). Un evaluador estricto pero parejo no es un problema; uno que marca distinto en casos parecidos sí.",
                   ],
                 ]}
               />

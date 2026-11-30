@@ -57,7 +57,7 @@ const SORT_LABEL: Record<TraySort, string> = {
   call: "ID de llamada",
   date: "Fecha llamada",
   ai: "Veredicto Qubyt",
-  reviewer: "Veredicto revisor",
+  reviewer: "Veredicto evaluador",
   reviewed: "Fecha de revisión",
 };
 
@@ -108,7 +108,7 @@ function mark(d: SegmentDisagreement): { sign: string; text: string } | null {
 
 const KIND_TEXT: Record<SegmentDisagreement["kind"], string> = {
   fp: "Lo rechaza Qubyt",
-  fn: "Lo rechaza el revisor",
+  fn: "Lo rechaza el evaluador",
   undecided: "Qubyt en duda",
 };
 
@@ -143,7 +143,7 @@ function TrayList({ tray, version, me }: { tray: Tray; version: string; me: Veri
   const params = useSearchParams();
   const motivo = params.get("motivo") ? Number(params.get("motivo")) : null;
   const aiVerdict = verdictFromParam(params.get("qubyt"));
-  const reviewerVerdict = verdictFromParam(params.get("revisor")) as "compliant" | "non_compliant" | null;
+  const reviewerVerdict = verdictFromParam(params.get("evaluator")) as "compliant" | "non_compliant" | null;
   const sort = sortFromParam(params.get("orden"));
   const dir = sort ? (dirFromParam(params.get("dir")) ?? "asc") : null;
   const scope = { source: "full" as const, assignee: "me", tray, sort, dir, rejected: motivo, aiVerdict, reviewerVerdict };
@@ -172,7 +172,7 @@ function TrayTable({ tray, version, data, me }: { tray: Tray; version: string; d
   const params = useSearchParams();
   const motivo = data.criterion;
   const aiVerdict = verdictFromParam(params.get("qubyt"));
-  const reviewerVerdict = verdictFromParam(params.get("revisor")) as "compliant" | "non_compliant" | null;
+  const reviewerVerdict = verdictFromParam(params.get("evaluator")) as "compliant" | "non_compliant" | null;
   const call = params.get("llamada");
   const sort = sortFromParam(params.get("orden"));
   const dir = sort ? (dirFromParam(params.get("dir")) ?? "asc") : null;
@@ -258,8 +258,8 @@ function TrayTable({ tray, version, data, me }: { tray: Tray; version: string; d
           </select>
         </label>
         <label className="flex items-center gap-1.5 text-sm">
-          Veredicto revisor:
-          <select className="control" value={reviewerVerdict ?? ""} onChange={(e) => set("revisor", e.target.value || null)}>
+          Veredicto evaluador:
+          <select className="control" value={reviewerVerdict ?? ""} onChange={(e) => set("evaluator", e.target.value || null)}>
             <option value="">Todos · {calls(sum(reviewer))}</option>
             {REVIEWER_OPTIONS.map(([k, label]) => (
               <option key={k} value={k}>
@@ -314,7 +314,7 @@ function TrayTable({ tray, version, data, me }: { tray: Tray; version: string; d
                   <th scope="col">Avance</th>
                 ) : (
                   <>
-                    <th scope="col">Revisor</th>
+                    <th scope="col">Evaluador</th>
                     {th("reviewed")}
                   </>
                 )}

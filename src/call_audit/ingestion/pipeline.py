@@ -95,7 +95,11 @@ COLUMN_ALIASES = {
     "NUMEROPOLIZA": "NUM_POLIZA",
     "NUMPOLIZA": "NUM_POLIZA",
     "EVALUADORCALIDAD": "EVALUADOR_CALIDAD",
+    "OBSERVACIONCALIDAD": "OBSERVACION_CALIDAD",
 }
+# Columnas de datos que S4P manda con espacio («Observacion Calidad»). Sin el alias pasarían por un motivo de no calidad
+# (customer.client_fails toma las columnas con espacio que siguen a RETENIBLE) y correrían los 33 criterios en uno.
+SPACED_DATA_COLUMNS = {"OBSERVACIONCALIDAD"}
 # Error de cuota o de saldo de Gemini (402: la cuenta prepago quedó sin créditos): no es culpa del audio, así que no
 # gasta uno de sus MAX_ASR_ATTEMPTS.
 RATE_LIMIT_MARKERS = ("429", "RESOURCE_EXHAUSTED", "HTTP Error 402")
@@ -136,10 +140,13 @@ def column_name(header: Any) -> Any:
     """Nombre de columna como lo leen real_calls (anonimización incluida), customer e import_bench. Desde el lote del
     30-10 S4P manda «NombreSeguro», «Rut», «Fecha»... en vez de «NOMBRE_DEL_SEGURO», «RUT», «FECHA_GESTION». Las
     columnas con espacios (los motivos de no calidad, «MOTIVO RENUNCIA») quedan como vienen."""
-    if not isinstance(header, str) or " " in header.strip():
+    if not isinstance(header, str):
         return header
     name = header.strip().upper()
-    return COLUMN_ALIASES.get(re.sub(r"[^A-Z0-9Ñ]", "", name), name)
+    key = re.sub(r"[^A-Z0-9Ñ]", "", name.replace("Ó", "O"))
+    if " " in header.strip() and key not in SPACED_DATA_COLUMNS:
+        return header
+    return COLUMN_ALIASES.get(key, name)
 
 
 def read_rows(path: Path) -> list[dict]:

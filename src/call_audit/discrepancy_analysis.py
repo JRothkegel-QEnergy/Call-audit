@@ -41,10 +41,10 @@ DATA_NOTES = """## Notas sobre los datos
   de un seguro, la metadata igual trae una sola tipificación.
 - Los seguros de la llamada vienen de la metadata del lote; la IA evaluadora recibió la ficha de producto de cada uno.
 - Las esperas (holds_sec) las mide el código desde la transcripción, no la IA.
-- El auditor marca cumple / no cumple por motivo y rara vez deja comentario."""
+- El evaluador marca cumple / no cumple por motivo y rara vez deja comentario."""
 KIND_LABEL = {
-    "fp": "fp · la IA marcó incumple y el auditor cumple",
-    "fn": "fn · el auditor marcó no cumple y la IA cumple o no aplica",
+    "fp": "fp · la IA marcó incumple y el evaluador cumple",
+    "fn": "fn · el evaluador marcó no cumple y la IA cumple o no aplica",
     "ai_uncertain": "ai_uncertain · la IA quedó dudosa",
     "match_fail": "match_fail · los dos marcaron incumple (contraste)",
 }
@@ -82,15 +82,15 @@ def render_turns(turns: list[dict]) -> str:
 def render_case(r: dict, transcript: list[dict] | None) -> str:
     lines = [
         f"### Llamada {r['call_id']} · {r['kind']}",
-        f"Ejecutivo: {r.get('agent_id') or 'sin dato'} · auditor: {r.get('excel_evaluator') or 'sin dato'}",
-        f"Veredicto de llamada: IA {r['ai_call_verdict']} · auditor {r['excel_call_verdict']}",
+        f"Ejecutivo: {r.get('agent_id') or 'sin dato'} · evaluador: {r.get('excel_evaluator') or 'sin dato'}",
+        f"Veredicto de llamada: IA {r['ai_call_verdict']} · evaluador {r['excel_call_verdict']}",
         f"Motivos incumple de la IA en esta llamada: {r['ai_fails'] or 'ninguno'} · "
-        f"no cumple del auditor: {r['excel_fails'] or 'ninguno'}",
+        f"no cumple del evaluador: {r['excel_fails'] or 'ninguno'}",
         f"IA en este motivo: {r['ai_verdict']} (confianza {r['ai_confidence']}). Comentario: {r['ai_comment'] or '—'}",
     ]
     for q in r["ai_quotes"]:
         lines.append(f"Cita de la IA [{mmss(q['startMs'])}]: «{q['quote']}»")
-    lines.append(f"Comentario del auditor: {r['excel_comment'] or '(sin comentario)'}")
+    lines.append(f"Comentario del evaluador: {r['excel_comment'] or '(sin comentario)'}")
     manual = []
     if r.get("manual_item"):
         manual.append(f"en este motivo dijo {r['manual_item']['verdict']} ({r['manual_item']['action']})")
@@ -136,7 +136,7 @@ def header(cid: int, first: dict, counts: dict) -> list[str]:
         first["rule"] or "(sin texto)",
         "",
         "## Conteos en todas las llamadas analizadas",
-        f"{counts['calls']} llamadas. Auditor no cumple: {counts['fn'] + counts['match_fail']} · IA incumple: "
+        f"{counts['calls']} llamadas. Evaluador no cumple: {counts['fn'] + counts['match_fail']} · IA incumple: "
         f"{counts['fp'] + counts['match_fail']} · ambos: {counts['match_fail']} · fp: {counts['fp']} · "
         f"fn: {counts['fn']} · IA dudosa: {counts['ai_uncertain']}.",
     ]
@@ -250,14 +250,13 @@ def criterion_counts(rows: list[dict], n_calls: int) -> dict:
 
 
 def write_report(out: Path, results: list[dict], model: str) -> None:
-    # criterion y evaluator son las causas de la v1.0.0; la v1.1.0 las separa en rule_text / ai_application y auditor.
+    # criterion y evaluator son las causas de la v1.0.0; la v1.1.0 las separa en rule_text / ai_application y evaluator.
     cause_label = {
         "rule_text": "Texto de la regla",
         "ai_application": "La IA aplica mal la regla",
-        "auditor": "Auditor",
+        "evaluator": "Evaluador",
         "motive_overlap": "Frontera entre motivos",
         "criterion": "Criterio",
-        "evaluator": "Evaluador",
         "transcript": "Transcripción",
         "missing_data": "Dato faltante",
     }

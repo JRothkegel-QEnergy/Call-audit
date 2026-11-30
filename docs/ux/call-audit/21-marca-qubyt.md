@@ -112,7 +112,7 @@ Regla: la paleta de la presentación donde no rompa la semántica; el color nunc
 | `--series-2,4,5,6` | — | sin cambios (óxido, ocre, frambuesa, violeta = lila del logo) | ≥ 3,75 | se necesitan 6 tonos distinguibles; la presentación solo trae azules |
 | `--seq-1..5` | violetas | **blue-100 · blue-300 · #9fb3c8 · blue-600 · blue-900** | tinta 12,66 / 9,93 / 6,75 · blanco 6,16 / 11,43 | Calidad del servicio › Evaluadores (mapa de calor) |
 | `--div-neg-1/2` | violetas | **blue-300 / blue-600** (ocre ↔ azul) | tinta 9,93 · blanco 6,16 | Calidad del servicio › Agentes |
-| `--reviewer-bg` | #2a6fc4 | **blue-600** (con rayado) | blanco 6,16 | Mosaico de acuerdo IA vs revisor |
+| `--reviewer-bg` | #2a6fc4 | **blue-600** (con rayado) | blanco 6,16 | Mosaico de acuerdo IA vs evaluador |
 | verde/rojo/amarillo del mosaico, violetas de «Desacuerdo parcial/total» | — | sin cambios | — | son semánticos (coincide / falla / falsa alarma) o el lila del logo |
 
 Colores fijos corregidos en pantallas nuevas:

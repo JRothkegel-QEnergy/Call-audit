@@ -1,6 +1,6 @@
 """Ficha del cliente: datos del titular y del seguro que vienen en la metadata del lote (Cambio 13, D-43).
 
-Se muestran completos a auditor, supervisor y admin (D-41, D-44) y no van al modelo: no entran a `input_data` ni a
+Se muestran completos a evaluador, supervisor y admin (D-41, D-44) y no van al modelo: no entran a `input_data` ni a
 ningún prompt. Nada de estos valores se loguea; se loguea el `call_id`.
 
 Un valor que no se puede interpretar (fecha o RUT inválidos) se guarda tal como viene: no se oculta ni se corrige.
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime
+from pathlib import Path
 from typing import Any
 
 
@@ -150,7 +151,7 @@ CRITERIA_COUNT = 33
 
 
 def client_fails(row: dict) -> list[int] | None:
-    """Motivos que el auditor del cliente marcó NO CUMPLE (Cambio 15, D-55): las 33 columnas de motivos que siguen a
+    """Motivos que el evaluador del cliente marcó NO CUMPLE (Cambio 15, D-55): las 33 columnas de motivos que siguen a
     RETENIBLE, en el orden de la pauta (C01..C33), como client_bad() del dashboard local. Los motivos vienen con su
     nombre ("Induce a renuncia"); se saltan las columnas de datos sin espacios, porque el Excel nuevo de S4P trae
     EVALUADOR_CALIDAD entre RETENIBLE y los motivos. None si el Excel no trae esas columnas o vienen todas vacías (una
@@ -165,6 +166,12 @@ def client_fails(row: dict) -> list[int] | None:
     return [i for i, k in enumerate(cols, 1) if clean(row[k]).upper() == "NO CUMPLE"]
 
 
+def quality_observation(value: Any) -> str | None:
+    """«Observacion Calidad»: lo que anotó el evaluador del cliente. Un «0» o un guion es la celda sin observación."""
+    raw = clean(value)
+    return None if raw in ("", "0", "-", ".") else raw
+
+
 def apply(case: Any, row: dict) -> None:
     """Guarda la ficha del cliente, quién auditó la llamada en el cliente y su marca por motivo en el caso, y completa
     sus fichas de seguro. No toca corridas ni revisiones. El evaluador no sale por la API: lo usa la tabla de
@@ -173,6 +180,7 @@ def apply(case: Any, row: dict) -> None:
         **(case.call_metadata or {}),
         "customer": customer(row),
         "external_evaluator": text(column(row, "EVALUADOR_CALIDAD")),
+        "quality_observation": quality_observation(column(row, "OBSERVACION_CALIDAD")),
     }
     case.product_sheets = [enrich_sheet(s, row, bool(s.get("productId"))) for s in case.product_sheets or []]
     case.external_item_fails = client_fails(row)
@@ -207,15 +215,54 @@ def metadata_rows(path: Any) -> dict[str, dict]:
     }
 
 
+def sftp_files(names: list[str]) -> list[Any]:
+    """Baja del SFTP de S4P los Excel pedidos. Se busca en la raíz y, si el pipeline ya lo archivó, en output/."""
+    if not names:
+        return []
+    from call_audit.config import get_settings
+    from call_audit.ingestion.sftp_store import OUTPUT_DIR, Entry, SftpStore
+
+    settings = get_settings()
+    if not settings.sftp_host:
+        raise SystemExit("--sftp necesita SFTP_HOST y el resto de SFTP_* en el entorno")
+    store = SftpStore(
+        settings.sftp_host,
+        settings.sftp_port,
+        settings.sftp_user,
+        settings.sftp_password,
+        settings.sftp_host_key,
+        settings.sftp_dir,
+        settings.pipeline_work_dir / "metadata",
+    )
+    try:
+        archived = [
+            Entry(f"{OUTPUT_DIR}/{a.filename}", float(a.st_mtime or 0), int(a.st_size or 0))
+            for a in store.sftp.listdir_attr(store.out)
+        ]
+        found = {e.name: e for e in archived} | {e.name: e for e in store.entries()}
+        paths = []
+        for name in names:
+            entry = found.get(name) or found.get(f"{OUTPUT_DIR}/{name}")
+            if entry is None:
+                raise SystemExit(f"No está en el SFTP: {name}")
+            print(f"SFTP: {entry.name} ({entry.size} bytes)")
+            local = store.cache / Path(entry.name).name
+            store.sftp.get(f"{store.dir}/{entry.name}", str(local))
+            paths.append(local)
+        return paths
+    finally:
+        store.close()
+
+
 def main() -> None:
     """uv run python -m call_audit.ingestion.customer --metadata "../audios/Retenciones BECS Para Revision.xlsx"
+    uv run python -m call_audit.ingestion.customer --sftp "Retenciones BECS 30-10.xlsx"   # desde el SFTP de S4P
 
     Vuelve a leer la metadata de los lotes ya importados y guarda la Ficha del cliente y la marca del cliente por
     motivo (Cambio 15). No transcribe ni llama al modelo, y no toca validaciones, revisiones ni versiones. Se puede
     correr más de una vez.
     """
     import argparse
-    from pathlib import Path
 
     from sqlalchemy import select
 
@@ -223,10 +270,15 @@ def main() -> None:
     from call_audit.persistence.models import Case
 
     parser = argparse.ArgumentParser(description=main.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--metadata", type=Path, action="append", required=True, help="Excel del lote (repetible)")
+    parser.add_argument("--metadata", type=Path, action="append", default=[], help="Excel del lote (repetible)")
+    parser.add_argument(
+        "--sftp", action="append", default=[], help="Excel del lote en la carpeta del SFTP (SFTP_DIR o su output/)"
+    )
     args = parser.parse_args()
+    if not args.metadata and not args.sftp:
+        parser.error("indica --metadata o --sftp")
     rows: dict[str, dict] = {}
-    for path in args.metadata:
+    for path in [*args.metadata, *sftp_files(args.sftp)]:
         rows.update(metadata_rows(path))
     with get_sessionmaker()() as session, session.begin():
         updated, missing = backfill(session, rows)

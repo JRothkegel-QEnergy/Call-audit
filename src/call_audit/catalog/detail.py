@@ -1,5 +1,5 @@
-"""Ficha completa del catálogo para el revisor (11-ficha-completa.md, K3/K6): secciones ya rotuladas en español que el
-front pinta tal cual. Sale de la misma ficha (y versión) que vio la IA, para que el revisor pueda verificar lo que cita.
+"""Ficha completa del catálogo para el evaluador (11-ficha-completa.md, K3/K6): secciones ya rotuladas en español que el
+front pinta tal cual. Sale de la misma ficha (y versión) que vio la IA, para que el evaluador verifique lo que cita.
 
 Acepta el formato de la base (`ProductVersion.data`) y el de products.json (pólizas como texto). Las secciones y filas
 vacías no se envían. Un campo del catálogo que no esté en ninguna sección cae en «Otros datos», así no se pierde.

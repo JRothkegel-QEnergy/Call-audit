@@ -411,7 +411,7 @@ def test_tray_filters_by_qubyt_rejected_criterion_and_verdicts(
     two: tuple[User, User],
 ) -> None:
     """21 (Z1 A): filtro por criterio rechazado por Qubyt (solo Qubyt No cumple y planilla Cumple), por veredicto de
-    Qubyt y del revisor, con conteos, y Anterior/Siguiente con los mismos filtros."""
+    Qubyt y del evaluador, con conteos, y Anterior/Siguiente con los mismos filtros."""
     ids = seed_full(imported, admin)
     ana, _ = two
     with imported() as session, session.begin():

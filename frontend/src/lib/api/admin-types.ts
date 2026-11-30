@@ -21,7 +21,7 @@ export type PromptVersionStatus = "draft" | "testing" | "test_failed" | "tested"
 export type PromptSource = "yaml" | "text" | "bench" | "repo";
 
 export interface ReferenceMetrics {
-  kind: "client" | "app_auditors";
+  kind: "client" | "app_evaluators";
   n: number;
   matchRate: number;
   uncertainRate: number;
@@ -39,7 +39,7 @@ export interface EvaluationMetrics {
   byCriterion: { criterionId: number; failCount: number }[];
   /** Contra la planilla de la corredora por criterio (golden_split.summary). Tasas como fracción 0-1. null si no hay marca por criterio. */
   criterionScores?: CriterionScores | null;
-  /** Mosaico IA vs revisor (docs/ux/admin-prompt-metrics/02-mosaico-propuesta.md §11). null sin planilla por criterio. */
+  /** Mosaico IA vs evaluador (docs/ux/admin-prompt-metrics/02-mosaico-propuesta.md §11). null sin planilla por criterio. */
   agreement?: Agreement | null;
 }
 
@@ -48,15 +48,15 @@ export interface AgreementBreakdown {
   n: number;
   agree: number;
   undecided: number;
-  /** Rojo: IA Sí / Revisor No, no atribuido al revisor. */
+  /** Rojo: IA Sí / Evaluador No, no atribuido al evaluador. */
   promptFn: number;
-  /** Amarillo: IA No / Revisor Sí, no atribuido al revisor. */
+  /** Amarillo: IA No / Evaluador Sí, no atribuido al evaluador. */
   promptFp: number;
   /** Azul = reviewerFn + reviewerFp. */
   reviewer: number;
   reviewerFn: number;
   reviewerFp: number;
-  /** Solo en byCall: llamadas que el revisor aprobó / rechazó (bases de FP y FN, 05-numeros-propuesta.md §3). */
+  /** Solo en byCall: llamadas que el evaluador aprobó / rechazó (bases de FP y FN, 05-numeros-propuesta.md §3). */
   approved?: number;
   rejected?: number;
 }
@@ -77,7 +77,7 @@ export interface CauseAnalysis {
   estimatedCostUsd?: number | null;
   finishedAt?: string | null;
   error?: string | null;
-  /** Llamadas en desacuerdo con el revisor. */
+  /** Llamadas en desacuerdo con el evaluador. */
   disagreements: number;
   /** false en pruebas anteriores al loop (no guardaron hallazgos) y en la vigente: no se puede analizar la causa. */
   findingsStored: boolean;
@@ -102,7 +102,7 @@ export interface Agreement {
   reasonMatch?: { n: number } & Record<ReasonMatch, number>;
 }
 
-/** Tramos de las llamadas que coinciden con el revisor según sus criterios de rechazo. */
+/** Tramos de las llamadas que coinciden con el evaluador según sus criterios de rechazo. */
 export type ReasonMatch = "bothPass" | "same" | "partial" | "none";
 
 /** Análisis por caso de una versión (06-ajustes-feedback.md §2): solo los criterios que no coinciden. */
@@ -142,7 +142,7 @@ export interface DiscrepancyInsights {
     fn: number;
     fp: number;
     concentration: Concentration;
-    /** Desacuerdos rojo + amarillo por destino de su patrón: prompt_rule, observation, unpatterned, calibrate_auditor… */
+    /** Desacuerdos rojo + amarillo por destino de su patrón: prompt_rule, observation, unpatterned, calibrate_evaluator… */
     coverage: Record<string, number>;
     pendingRules: number;
     ceiling: { calls: number; agree: number; n: number };
@@ -239,7 +239,7 @@ export interface SegmentCalls {
   discrepancyCounts?: Record<Discrepancy, number>;
   /** Bandejas (21, Z1 A): por criterio, llamadas en que Qubyt lo rechaza y la planilla lo aprueba. */
   rejectedCounts?: CriterionCount[];
-  /** Bandejas (21): llamadas por veredicto de Qubyt y del revisor, cada uno sin su propio filtro. */
+  /** Bandejas (21): llamadas por veredicto de Qubyt y del evaluador, cada uno sin su propio filtro. */
   verdictCounts?: { ai: Record<Verdict3, number>; reviewer: Record<"compliant" | "non_compliant", number> };
 }
 
@@ -250,7 +250,7 @@ export type Tray = "pending" | "reviewed";
 export type TraySort = "date" | "reviewed" | "ai" | "reviewer" | "call";
 export type SortDirection = "asc" | "desc";
 
-/** Tipo de discrepancia de la llamada (18, W6 A). «Posible error del revisor» cae en el lado de su veredicto. */
+/** Tipo de discrepancia de la llamada (18, W6 A). «Posible error del evaluador» cae en el lado de su veredicto. */
 export type Discrepancy = "fn" | "fp" | "undecided" | "criteria" | "none";
 
 export interface CriterionCount {
@@ -719,19 +719,18 @@ export interface ProcessingStatus {
 }
 
 /** Análisis de discrepancias (Cambio 16). Misma forma que src/call_audit/api/routes_discrepancies.py. */
-/** criterion y evaluator vienen del prompt de análisis v1.0.0; la v1.1.0 usa rule_text, ai_application, auditor y
+/** criterion y evaluator vienen del prompt de análisis v1.0.0; la v1.1.0 usa rule_text, ai_application, evaluador y
  * motive_overlap. */
 export type DiscrepancyCause =
   | "rule_text"
   | "ai_application"
-  | "auditor"
+  | "evaluator"
   | "motive_overlap"
   | "criterion"
-  | "evaluator"
   | "transcript"
   | "missing_data";
 export type DiscrepancyDirection = "fp" | "fn" | "uncertain" | "mixed";
-export type ProposalType = "prompt_rule" | "client_question" | "calibrate_auditor" | "data_request";
+export type ProposalType = "prompt_rule" | "client_question" | "calibrate_evaluator" | "data_request";
 export type ProposalAction = "append" | "replace";
 /** Resultado de aplicar una regla al criterio (Cambio 18 §8.4). */
 export type RuleApplyState = "applied" | "manual" | "free_text" | "review";
@@ -779,8 +778,8 @@ export interface DiscrepancyCapabilities {
   tentative: boolean;
 }
 
-export type WhoIsRight = "auditor" | "ia" | "ambiguo";
-export type ActionGroup = "prompt_rule" | "calibrate_auditor" | "company" | "none" | "observation" | "unpatterned";
+export type WhoIsRight = "evaluador" | "ia" | "ambiguo";
+export type ActionGroup = "prompt_rule" | "calibrate_evaluator" | "company" | "none" | "observation" | "unpatterned";
 
 /** Cifras del resumen (Cambio 19 §7.3), en casos (criterio × llamada), sin IA. */
 export interface DiscrepancySummary {

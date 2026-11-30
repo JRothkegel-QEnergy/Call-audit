@@ -1,6 +1,6 @@
 import type { CorrectionReason, Evidence, Finding, ItemReview, Rubric, Verdict } from "@/lib/api/types";
 
-/** Decisión en curso del auditor sobre un criterio (antes de guardar). */
+/** Decisión en curso del evaluador sobre un criterio (antes de guardar). */
 export interface ItemWork {
   choice: "confirm" | "compliant" | "non_compliant";
   /** true cuando la decisión quedó resuelta (confirmada, o corregida con criterio). */
@@ -15,7 +15,7 @@ export interface AddedFinding {
   comment: string;
 }
 
-export type DetailMode = "auditor" | "supervisor" | "readonly";
+export type DetailMode = "evaluator" | "supervisor" | "readonly";
 
 export const NO_FINDING: Omit<Finding, "criterionId"> = {
   verdict: "compliant",
@@ -33,7 +33,7 @@ export function evidenceList(f: Finding): Evidence[] {
   return f.evidence ? [f.evidence, ...(f.moreEvidence ?? [])] : [];
 }
 
-/** El criterio pide acción del auditor: la IA lo marcó Incumple o Dudoso (O-02, D-18). */
+/** El criterio pide acción del evaluador: la IA lo marcó Incumple o Dudoso (O-02, D-18). */
 export function isActionable(f: Finding) {
   return f.verdict === "non_compliant" || f.verdict === "uncertain";
 }

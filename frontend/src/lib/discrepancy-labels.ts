@@ -12,11 +12,10 @@ import type {
 export const CAUSE: Record<DiscrepancyCause, string> = {
   rule_text: "Texto de la regla",
   ai_application: "La IA aplica mal la regla",
-  auditor: "Auditor",
+  evaluator: "Evaluador",
   motive_overlap: "Frontera entre criterios",
   // Causas del prompt de análisis v1.0.0, que siguen en los análisis guardados.
   criterion: "Regla de aplicación",
-  evaluator: "Evaluador de la planilla",
   transcript: "Transcripción",
   missing_data: "Dato faltante",
 };
@@ -32,7 +31,7 @@ export const PROPOSAL: Record<ProposalType, string> = {
   prompt_rule: "Regla del prompt",
   client_question: "Pregunta a la empresa",
   data_request: "Pedido de datos a la empresa",
-  calibrate_auditor: "Calibrar con el auditor",
+  calibrate_evaluator: "Calibrar con el evaluador",
 };
 
 export const ANALYSIS_STATUS: Record<DiscrepancyAnalysisStatus, string> = {
@@ -73,7 +72,7 @@ export const usd = (v: number) => `${v.toFixed(2).replace(".", ",")} USD`;
 /** Grupo de Seguimiento según el tipo de propuesta (D-70: las preguntas quedan solo acá). */
 export function followUpGroup(type: ProposalType | undefined): "prompt" | "client" | "calibrate" {
   if (type === "prompt_rule") return "prompt";
-  if (type === "calibrate_auditor") return "calibrate";
+  if (type === "calibrate_evaluator") return "calibrate";
   return "client";
 }
 

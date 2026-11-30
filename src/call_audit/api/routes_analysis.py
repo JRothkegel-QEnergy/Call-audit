@@ -75,8 +75,8 @@ def snapshot_meta(session: DbSession, _: Reader):
         "periodDays": config.get("periodDays", 90),
         "periods": periods(snapshot),
         "sheetUntil": snapshot.sheet_until,
-        # D-31: cuántas llamadas toman la referencia de una revisión del auditor y cuántas de la planilla.
-        "reference": snapshot.payload.get("reference") or {"auditor": 0, "sheet": 0},
+        # D-31: cuántas llamadas toman la referencia de una revisión del evaluador y cuántas de la planilla.
+        "reference": snapshot.payload.get("reference") or {"evaluator": 0, "sheet": 0},
         "runs": snapshot.runs,
         "lastProcessedAt": last_processed_at(session),
         "filters": snapshot.payload.get("filters") or {"insuranceTypes": [], "flows": []},

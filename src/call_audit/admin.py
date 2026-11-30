@@ -2,7 +2,7 @@
 
 Uso:
     uv run python -m call_audit.admin create-user --email E --name N --role ROLE [--model-io]
-    (ROLE: auditor, supervisor, qubico_admin, qubico_viewer (solo lectura) o qubico_verifier (verificador))
+    (ROLE: evaluador, supervisor, qubico_admin, qubico_viewer (solo lectura) o qubico_verifier (verificador))
     uv run python -m call_audit.admin set-password --email E
     uv run python -m call_audit.admin grant --email E --permission view_model_io|manage_catalog [--revoke]
     uv run python -m call_audit.admin distribute --version V --calls ARCHIVO --verifiers E1,E2,... --by E [--apply]
@@ -31,7 +31,7 @@ hasher = PasswordHasher()
 PERMISSIONS = ["view_model_io", "manage_catalog"]
 
 
-ROLES = ["auditor", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"]
+ROLES = ["evaluator", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"]
 
 
 def permissions(args) -> list[str]:
@@ -40,7 +40,7 @@ def permissions(args) -> list[str]:
     return [p for p, on in (("view_model_io", args.model_io), ("manage_catalog", args.manage_catalog)) if on]
 
 
-ROLES = ["auditor", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"]
+ROLES = ["evaluator", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"]
 
 
 def ask_password() -> str:
@@ -52,7 +52,7 @@ def ask_password() -> str:
     return password
 
 
-ROLES = ["auditor", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"]
+ROLES = ["evaluator", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"]
 
 
 def read_call_ids(path: Path) -> list[str]:

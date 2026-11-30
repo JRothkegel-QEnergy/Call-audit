@@ -97,7 +97,7 @@ function AgentMatrixChart({ m, f, criterion }: { m: AgentMatrix; f: { type: stri
                 <br />
                 Según la IA: {Math.round(c.aiPct)} % · equipo {Math.round(team)} % ({signed(c.deviationPts)} pts)
                 <br />
-                Según el auditor: {c.sheetPct == null ? "sin revisión" : `${Math.round(c.sheetPct)} % (${c.evaluated} revisadas)`}
+                Según el evaluador: {c.sheetPct == null ? "sin revisión" : `${Math.round(c.sheetPct)} % (${c.evaluated} revisadas)`}
                 <br />
                 {r.calls} llamadas{c.aiPct ? " · Clic para ver las llamadas" : ""}
               </>
@@ -145,7 +145,7 @@ function Overview({ d, f, criterion }: { d: AgentsData; f: { type: string; flow:
             value: pct0(t.aiPct),
             hint: `de ${t.calls} llamadas`,
           },
-          { label: "Según el auditor", value: pct0(t.sheetPct), hint: `de ${t.evaluated} revisadas por un auditor` },
+          { label: "Según el evaluador", value: pct0(t.sheetPct), hint: `de ${t.evaluated} revisadas por un evaluador` },
           {
             label: "Dentro del rango del equipo",
             value: `${t.withinRange} de ${t.agentsWithEnough}`,
@@ -243,9 +243,9 @@ export default function AgentsPage() {
                       <th scope="col">Ejecutivo</th>
                       <th scope="col">Llamadas</th>
                       <th scope="col">{p.criterion ? "Según la IA" : "Con algún No cumple, según la IA"}</th>
-                      <th scope="col">Según el auditor</th>
+                      <th scope="col">Según el evaluador</th>
                       <th scope="col">
-                        <span className="sr-only">IA frente al auditor</span>
+                        <span className="sr-only">IA frente al evaluador</span>
                       </th>
                       <th scope="col" aria-sort="descending">
                         Frente al equipo ↓
@@ -290,7 +290,7 @@ export default function AgentsPage() {
               <Pager label="Ejecutivos" page={d.page} size={d.pageSize} total={d.total} onChange={(n) => p.set({ page: n })} />
               <HelpList
                 items={[
-                  ["Llamadas", "con corrida / revisadas por un auditor."],
+                  ["Llamadas", "con corrida / revisadas por un evaluador."],
                   [
                     "Frente al equipo",
                     "diferencia con el promedio de todos los ejecutivos en este criterio, según la IA. No es un ranking: sirve para elegir qué llamadas escuchar.",

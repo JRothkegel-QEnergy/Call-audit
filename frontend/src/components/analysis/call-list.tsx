@@ -65,7 +65,7 @@ export function CallList({
                     <th scope="col">Ejecutivo</th>
                     <th scope="col">Tipo de seguro</th>
                     <th scope="col">Según la IA</th>
-                    <th scope="col">Según el auditor</th>
+                    <th scope="col">Según el evaluador</th>
                     {withCriterion && <th scope="col">Evidencia de la IA</th>}
                   </tr>
                 </thead>
@@ -94,7 +94,7 @@ export function CallList({
                         ) : (
                           "—"
                         )}
-                        {r.reference && <span className="help block">{r.reference === "auditor" ? "en la app" : "de la planilla"}</span>}
+                        {r.reference && <span className="help block">{r.reference === "evaluator" ? "en la app" : "de la planilla"}</span>}
                       </td>
                       {withCriterion && (
                         <td className="tabular">{r.evidenceMs != null ? mmss(r.evidenceMs) : <span className="help">sin evidencia de la IA</span>}</td>

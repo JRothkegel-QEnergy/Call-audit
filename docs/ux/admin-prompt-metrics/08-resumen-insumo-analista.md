@@ -3,13 +3,13 @@
 - **Fecha:** 2026-11-13 · **Pide:** Johannes ("el Resumen tiene muy poca información" tras la entrega F1-F5).
 - **Para:** `disenador-ux`, que propone la pantalla con este insumo. Aquí no hay diseño: solo qué preguntas responde el
   Resumen, con qué métrica exacta y con qué valor real hoy.
-- **Usuario objetivo:** el admin (Qubico) que decide **qué corregir en el prompt** y **qué calibrar con el revisor**.
+- **Usuario objetivo:** el admin (Qubico) que decide **qué corregir en el prompt** y **qué calibrar con el evaluador**.
 - **Universo de todas las cifras:** la prueba de **v2.15 sobre las 220 llamadas de validación** (110 aprobadas y 110
-  rechazadas por el revisor, 0 con error, 0 sin planilla) y su análisis de causa `93de0f61` (13-nov, US$3,95, 28 motivos).
+  rechazadas por el evaluador, 0 con error, 0 sin planilla) y su análisis de causa `93de0f61` (13-nov, US$3,95, 28 motivos).
   Unidades: **llamada** y **desacuerdo por motivo** (llamada × motivo, solo motivos de capa 2), igual que N-R2.
 - **Fuente de datos:** BD de producción leída en modo solo lectura el 2026-11-13 (sin IA). Cálculo reproducible al final.
 - **Base aprobada que se respeta:** N-R1..N-R9 (`05-numeros-propuesta.md` §2), colores E3, orden de historia aciertos →
-  errores del revisor → lo que hay que corregir/calibrar.
+  errores del evaluador → lo que hay que corregir/calibrar.
 
 ## 0. Lo esencial en 5 líneas
 
@@ -24,19 +24,19 @@
 4. **Las propuestas pendientes cubren poco.** Solo 22 de los 77 (29 %) caen en una regla de prompt propuesta; 53 (69 %)
    quedan en observaciones (menos de 3 casos). Aceptar las 6 reglas pendientes da, como mucho, +5 llamadas que coinciden
    (57,3 % → 59,5 %): dentro del ruido, y medido en las mismas llamadas de donde salieron.
-5. **Lo que hay que calibrar con el revisor (azul = 110) está concentrado:** el motivo 18 (tipificación) suma el 38 %, y
+5. **Lo que hay que calibrar con el evaluador (azul = 110) está concentrado:** el motivo 18 (tipificación) suma el 38 %, y
    tres motivos (18, 15 y 6) suman el 60 %.
 
 ## 1. Preguntas que debe responder el Resumen (en orden de prioridad)
 
 | # | Pregunta | Qué decisión habilita | ¿Hoy se responde? |
 |---|---|---|---|
-| P1 | ¿Qué tan bien está esta versión frente al revisor y a las metas? | Seguir iterando el prompt o no | Sí (cabecera y mosaico) |
+| P1 | ¿Qué tan bien está esta versión frente al evaluador y a las metas? | Seguir iterando el prompt o no | Sí (cabecera y mosaico) |
 | P2 | ¿Mejoró respecto de la versión anterior, o es ruido? | Promover la versión o descartarla, y si vale otra vuelta del loop | **No** |
-| P3 | ¿Cuánto del error es del revisor, y cuánto le podemos creer a eso? | Verificar una muestra del azul antes de decidir nada sobre metas o calibración | A medias (el KPI azul está, pero no su confianza) |
+| P3 | ¿Cuánto del error es del evaluador, y cuánto le podemos creer a eso? | Verificar una muestra del azul antes de decidir nada sobre metas o calibración | A medias (el KPI azul está, pero no su confianza) |
 | P4 | ¿Qué hay que corregir en el prompt, dónde se concentra y qué es crónico? | Qué motivos atacar en la próxima versión | A medias (la tabla mezcla los tres colores; sin persistencia) |
 | P5 | ¿Cuánto de eso ya tiene propuesta y cuánto ganaría si la acepto? | Aceptar las propuestas o pedir otro análisis o una regla escrita a mano | **No** (se movió a Patrones sin el cruce con el rojo + amarillo) |
-| P6 | ¿Qué hay que calibrar con el revisor y dónde se concentra? | Qué llevar a la corredora (motivos y, como hipótesis, revisores) | **No** |
+| P6 | ¿Qué hay que calibrar con el evaluador y dónde se concentra? | Qué llevar a la corredora (motivos y, como hipótesis, evaluadores) | **No** |
 
 ## 2. Métricas por pregunta (definición, base, fuente y valor real de v2.15)
 
@@ -47,15 +47,15 @@ desacuerdo por motivo), con `promptFn` = rojo, `promptFp` = amarillo y `reviewer
 
 | Métrica | Definición | Unidad / base | Fuente | v2.15 | IC 95 % | Meta |
 |---|---|---|---|---|---|---|
-| Coincide con el revisor | `agree / n` | llamada / 220 | `byCall.agree`, `n` | 57,3 % (126/220) | 50,7–63,6 | — |
+| Coincide con el evaluador (planilla) | `agree / n` | llamada / 220 | `byCall.agree`, `n` | 57,3 % (126/220) | 50,7–63,6 | — |
 | Falsas alarmas (total) | `(promptFp + reviewerFp) / approved` | llamada / 110 aprobadas | `byCall` | 35,5 % (39/110) | 27,1–44,7 | ≤ 5 % ✗ |
 | · a corregir (sin azul) | `promptFp / approved` | llamada / 110 | `byCall.promptFp` | 17,3 % (19/110) | 11,3–25,4 | ≤ 5 % ✗ |
 | Rechazos no detectados (total) | `(promptFn + reviewerFn) / rejected` | llamada / 110 rechazadas | `byCall` | 47,3 % (52/110) | 38,2–56,5 | ≤ 20 % ✗ |
 | · a corregir (sin azul) | `promptFn / rejected` | llamada / 110 | `byCall.promptFn` | 11,8 % (13/110) | 7,0–19,2 | ≤ 20 % ✓ *si el azul es correcto* |
 | Sin decisión de la IA | `undecided / n` | llamada / 220 | `byCall.undecided` | 1,4 % (3/220) | 0,5–3,9 | — |
 
-"Positivo" = la llamada No cumple. Falsa alarma (FP) = la IA dice No cumple y el revisor la aprobó. Rechazo no detectado
-(FN) = la IA dice Cumple y el revisor la rechazó. **Recomendación nueva:** mostrar las dos lecturas de cada meta (total y
+"Positivo" = la llamada No cumple. Falsa alarma (FP) = la IA dice No cumple y el evaluador la aprobó. Rechazo no detectado
+(FN) = la IA dice Cumple y el evaluador la rechazó. **Recomendación nueva:** mostrar las dos lecturas de cada meta (total y
 "a corregir"), porque el veredicto de la meta FN se da vuelta según se le crea o no al azul (P3).
 
 ### P2 · ¿Mejoró respecto de la anterior? (nuevo)
@@ -76,17 +76,17 @@ Regla de lectura que debe ir en pantalla: con 220 llamadas, el IC de "Coincide" 
 McNemar significativo se escribe "no distinguible con esta muestra", no "+2 pts". El "a corregir" de cada versión depende
 de su propio análisis de causa, así que la comparación firme es la de los totales.
 
-### P3 · ¿Cuánto es error del revisor y cuánto le creemos? (KPI se mantiene; confianza nueva)
+### P3 · ¿Cuánto es error del evaluador y cuánto le creemos? (KPI se mantiene; confianza nueva)
 
 | Métrica | Definición | Unidad / base | Fuente | v2.15 |
 |---|---|---|---|---|
-| Posible error del revisor | `reviewer / n` | llamada / 220 | `byCall.reviewer` | 26,8 % (59/220), IC 21,4–33,0 |
+| Posible error del evaluador | `reviewer / n` | llamada / 220 | `byCall.reviewer` | 26,8 % (59/220), IC 21,4–33,0 |
 | Desacuerdos azules | `byCallCriterion.reviewer` | desacuerdo / 187 | ídem | 110 de 187 (58,8 %) |
 | Verificado a mano | Llamadas azules con todos sus desacuerdos revisados / llamadas azules | llamada / 59 | `verification.summaries(ev)["reviewer"]` (`reviewed`, `confirmed`) | **1 de 59** revisada (confirmada). Rojo, amarillo y sin decisión: 0 revisadas |
 | Estabilidad del azul | De los desacuerdos que están, del mismo lado, en v2.13, v2.14 y v2.15: en cuántos de los 3 análisis de causa salió azul | desacuerdo / 158 | `blue` de `agreement.call_rows` en las tres pruebas | 3 de 3: 70 (44 %) · 0 de 3: 39 (25 %) · **mixto: 49 (31 %)** |
 
 Lectura: el azul es un juicio de la IA de análisis (`blue_cases`: todos los patrones que contienen el caso tienen causa
-`auditor`). Hoy se apoya en una sola verificación humana y cambia de color en casi un tercio de los casos repetidos. Hasta que
+`evaluator`). Hoy se apoya en una sola verificación humana y cambia de color en casi un tercio de los casos repetidos. Hasta que
 haya una muestra verificada, el "a corregir" de P1 es un piso optimista, no una cifra firme.
 
 ### P4 · ¿Qué hay que corregir en el prompt? (rojo + amarillo; nuevo enfoque)
@@ -110,8 +110,8 @@ Conviene que se pueda ordenar o filtrar por "a corregir en el prompt" y por "a c
 | Métrica | Definición | Unidad / base | Fuente | v2.15 |
 |---|---|---|---|---|
 | Cobertura del rojo + amarillo | Cada desacuerdo rojo o amarillo se asigna al patrón de mejor prioridad que lo contiene (`discrepancy_runs.best_pattern`) y se agrupa por destino | desacuerdo / 77 | `DiscrepancyPattern.cases` + `action_of` | **Regla de prompt: 22 (28,6 %)** · Observación (< 3 casos): 53 (68,8 %) · Sin patrón: 2 |
-| Cobertura del azul | Ídem | desacuerdo / 110 | ídem | Calibrar revisor: 110 (100 %, por construcción: azul = causa `auditor`) |
-| Propuestas pendientes | Patrones no observación sin decidir, del análisis elegido | patrón | `summary.pendingProposals` | 21: 6 reglas de prompt + 15 de calibrar revisor (todas pendientes) |
+| Cobertura del azul | Ídem | desacuerdo / 110 | ídem | Calibrar evaluador: 110 (100 %, por construcción: azul = causa `evaluator`) |
+| Propuestas pendientes | Patrones no observación sin decidir, del análisis elegido | patrón | `summary.pendingProposals` | 21: 6 reglas de prompt + 15 de calibrar evaluador (todas pendientes) |
 | Techo de impacto | Si todas las reglas de prompt pendientes arreglaran todos sus desacuerdos: llamadas rojas o amarillas cuyos desacuerdos no azules quedan todos cubiertos y pasarían a coincidir | llamada / 220 | `call_rows` + patrones | **+5 llamadas** (2 rojas, 3 amarillas): Coincide 57,3 % → **59,5 % como máximo** (IC 52,9–65,8). FP a corregir 17,3 → 14,5 %. FN a corregir 11,8 → 10,0 % |
 
 Advertencias que deben ir junto al techo: (a) es un techo (supone que cada regla arregla todo lo que cubre y no rompe nada);
@@ -119,14 +119,14 @@ Advertencias que deben ir junto al techo: (a) es un techo (supone que cada regla
 cae dentro del IC de v2.15. Si se usa `expected_fix` (lo que el propio análisis dice que se arreglaría), los cubiertos bajan de
 22 a 18.
 
-### P6 · ¿Qué calibrar con el revisor? (nuevo en el Resumen)
+### P6 · ¿Qué calibrar con el evaluador? (nuevo en el Resumen)
 
 | Métrica | Definición | Unidad / base | Fuente | v2.15 |
 |---|---|---|---|---|
 | Concentración del azul | % acumulado del azul por motivo | desacuerdo / 110 | `byCriterion` (`reviewerFn + reviewerFp`) | **M18 38,2 % (42)** · top 3 (M18, M15, M6) 60,0 % · 6 motivos para el 80 %, en 12 motivos con alguno |
-| Azul por revisor (hipótesis) | Llamadas azules del revisor / llamadas del revisor (evaluador de la planilla) | llamada / llamadas del revisor | `overview.evaluators` + `table` (`excel_evaluator`) | Global 26,8 %. un revisor 10/20 (50 %, IC 29,9–70,1) frente al resto 49/200 (24,5 %), Fisher p = 0,03 sin corregir por 27 revisores. **No concluyente** |
+| Azul por evaluador (hipótesis) | Llamadas azules del evaluador / llamadas del evaluador (evaluador de la planilla) | llamada / llamadas del evaluador | `overview.evaluators` + `table` (`excel_evaluator`) | Global 26,8 %. un evaluador 10/20 (50 %, IC 29,9–70,1) frente al resto 49/200 (24,5 %), Fisher p = 0,03 sin corregir por 27 evaluadores. **No concluyente** |
 
-El azul por revisor se apoya en el azul, que no está verificado (P3). Sirve como pista para elegir qué verificar primero, no
+El azul por evaluador se apoya en el azul, que no está verificado (P3). Sirve como pista para elegir qué verificar primero, no
 para mostrársela a la corredora. Si se muestra, que sea en la pestaña Evaluadores con `n` e IC, no en el Resumen.
 
 ## 3. Lo que se quitó: qué vuelve y qué no
@@ -157,7 +157,7 @@ Ordenados por valor para la decisión:
    el 80 %). Implica dos estrategias distintas: calibrar pocos motivos con la corredora y corregir el prompt en muchos frentes
    chicos.
 
-Descartado como insight de Resumen: el ranking de revisores (n chicas, depende del azul sin verificar) y "% explicado".
+Descartado como insight de Resumen: el ranking de evaluadores (n chicas, depende del azul sin verificar) y "% explicado".
 
 ## 5. Calidad de datos y supuestos
 
@@ -174,7 +174,7 @@ Descartado como insight de Resumen: el ranking de revisores (n chicas, depende d
   (verificado: 220 comunes).
 - El techo de impacto asigna cada desacuerdo a un solo patrón (`best_pattern`, como el producto) y no modela efectos
   colaterales de las reglas.
-- "Sin dato" en revisores: 21 llamadas sin evaluador en la planilla, más 2 con "Null" literal.
+- "Sin dato" en evaluadores: 21 llamadas sin evaluador en la planilla, más 2 con "Null" literal.
 - `TBD` (para `client-open-questions.md`): qué tolerancia acepta la corredora para dar el azul por bueno sin verificar, y si
   el motivo 1 se audita en este flujo.
 
@@ -211,4 +211,4 @@ python docs/analisis/scripts/resumen_discrepancias.py docs/analisis/out/resumen-
 
 Salidas en `docs/analisis/out/resumen-discrepancias/`: `resumen.json` (todas las cifras de este documento),
 `cabecera_por_version.csv`, `por_motivo_v215.csv`, `cobertura_desacuerdos_v215.csv` (cada desacuerdo con su destino y
-patrón) y `revisores_v215.csv`.
+patrón) y `evaluadores_v215.csv`.

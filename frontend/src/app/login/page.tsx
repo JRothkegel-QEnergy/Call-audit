@@ -126,7 +126,7 @@ export default function LoginPage() {
           {!isRealMode && (
             <>
               <div className="help border-t border-border pt-2.5">
-                Demo: <a href="#" onClick={demo("auditor")}>entrar como auditora</a> ·{" "}
+                Demo: <a href="#" onClick={demo("evaluator")}>entrar como evaluadora</a> ·{" "}
                 <a href="#" onClick={demo("supervisor")}>entrar como supervisor</a> ·{" "}
                 <a href="#" onClick={demo("qubico_admin")}>entrar como admin Qubico</a>
                 <br />

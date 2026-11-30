@@ -50,7 +50,7 @@ export function scopeFromParams(params: {
     dir: sort ? (dirFromParam(params.get("dir")) ?? "asc") : null,
     rejected: params.get("rechazado") ? Number(params.get("rechazado")) : null,
     aiVerdict: verdictFromParam(params.get("qubyt")),
-    reviewerVerdict: verdictFromParam(params.get("revisor")) as "compliant" | "non_compliant" | null,
+    reviewerVerdict: verdictFromParam(params.get("evaluator")) as "compliant" | "non_compliant" | null,
   };
 }
 
@@ -65,7 +65,7 @@ export function scopeQuery(scope?: VerificationScope | null): string {
     scope.tray ? `&bandeja=${TRAY_PARAM[scope.tray]}` : ""
   }${scope.discrepancy ? `&discrepancia=${scope.discrepancy}` : ""}${sortQuery(scope)}${
     scope.rejected != null ? `&rechazado=${scope.rejected}` : ""
-  }${scope.aiVerdict ? `&qubyt=${scope.aiVerdict}` : ""}${scope.reviewerVerdict ? `&revisor=${scope.reviewerVerdict}` : ""}`;
+  }${scope.aiVerdict ? `&qubyt=${scope.aiVerdict}` : ""}${scope.reviewerVerdict ? `&evaluador=${scope.reviewerVerdict}` : ""}`;
 }
 
 export const verificationHref = (version: string, assignee?: string | null) =>

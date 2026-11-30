@@ -41,7 +41,7 @@ desacuerdo con la planilla tienen registro (`DisagreementVerification`, por llam
 
 | # | Pregunta | Propuesta (A) | Alternativa (B) |
 |---|---|---|---|
-| V1 | ¿Qué llamadas se reparten? | Solo las que tienen **al menos un motivo en desacuerdo** con v2.15 y algún motivo **sin registro** (incluye las de «Coincide con el revisor» con motivos en desacuerdo). Las que coinciden en todo no se asignan: no hay nada que registrar. Lo ya verificado por el admin cuenta como hecho. Se reparte **después** de que termine la corrida v2.15. | Repartir las ~1.100 completas, incluidas las de acuerdo total, para revisar también los aciertos. |
+| V1 | ¿Qué llamadas se reparten? | Solo las que tienen **al menos un motivo en desacuerdo** con v2.15 y algún motivo **sin registro** (incluye las de «Coincide con el evaluador (planilla)» con motivos en desacuerdo). Las que coinciden en todo no se asignan: no hay nada que registrar. Lo ya verificado por el admin cuenta como hecho. Se reparte **después** de que termine la corrida v2.15. | Repartir las ~1.100 completas, incluidas las de acuerdo total, para revisar también los aciertos. |
 | V2 | ¿Qué ve el verificador al entrar? | Menú con un solo ítem, **«Verificación»**, que abre la pantalla de la versión fijada por el admin (v2.15) en la pestaña Verificación, con el filtro «Mis llamadas» puesto. Arriba, una tarjeta: «Te quedan {d} de {n} llamadas» + botón `Seguir revisando` (va a tu próxima pendiente). Debajo, el mosaico y las listas de siempre, contando solo lo tuyo. Sin pestañas de Prueba/Activar ni selector de versión. | Pantalla nueva «Mis llamadas» (solo lista) fuera de `/admin`. |
 | V3 | «Mis llamadas» vs. todas | Control `Asignadas a: Mí · Todas` (por defecto Mí). Mosaico, cifras y listas siguen al filtro. «Siguiente» recorre la lista actual y salta a tu próxima pendiente. El admin tiene el mismo control con `Todos · {verificador} · Sin asignar`. | Solo «Mis llamadas»; el verificador no ve las de otros. |
 | V4 | ¿Qué pasa al abrir una llamada no asignada? | Se ve **en solo lectura** (igual que hoy el viewer), con un aviso arriba: «Esta llamada está asignada a {nombre}. Puedes verla, pero no registrar.» (sin asignar: «Esta llamada no está asignada a ti.»). Sin botón para tomarla. | Botón `Tomar esta llamada` si no tiene asignación. |
@@ -69,7 +69,7 @@ desacuerdo con la planilla tienen registro (`DisagreementVerification`, por llam
 
 ## Riesgos
 
-- **R-V1:** el nombre «Posible error del revisor» (viene de la IA de análisis) puede sesgar al verificador hacia «Error del revisor». Si se quiere evitar, se oculta el segmento al verificador; hoy no se propone para mantener la paridad con el admin que pidió Johannes.
+- **R-V1:** el nombre «Posible error del evaluador» (viene de la IA de análisis) puede sesgar al verificador hacia «Error del evaluador». Si se quiere evitar, se oculta el segmento al verificador; hoy no se propone para mantener la paridad con el admin que pidió Johannes.
 - **R-V2:** ~~V7 A cambia el modelo~~ Cerrado: V7 fuera de alcance, el modelo de registros no cambia.
 - **R-V5:** con V1 B, las llamadas de acuerdo total son mayoría probable; el riesgo es marcarlas `Sin observaciones` sin escucharlas. Se mitiga mostrando el tiempo en la llamada en la tabla de avance solo si Johannes lo pide (no propuesto).
 - **R-V3:** si se reparte antes de que termine la corrida v2.15, las llamadas sin resultado no tienen segmento y el estrato queda mal. Por eso V1 reparte después; las llamadas que lleguen más tarde se reparten con otro `Repartir llamadas`.

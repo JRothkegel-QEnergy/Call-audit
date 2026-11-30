@@ -15,11 +15,11 @@ export const LISTS: CallList[] = [...SEGMENTS, ...AGREE_LISTS, "fp", "fn", "disa
 
 /** Nombre de cada lista (05-numeros-propuesta.md §3): las partes del mosaico y los lados de las metas. */
 export const LIST_NAME: Record<CallList, string> = {
-  promptFn: "IA Sí / Revisor No",
-  promptFp: "IA No / Revisor Sí",
-  reviewer: "Posible error del revisor",
+  promptFn: "IA Sí / Evaluador No",
+  promptFp: "IA No / Evaluador Sí",
+  reviewer: "Posible error del evaluador",
   undecided: "Sin decisión de la IA",
-  agree: "Coincide con el revisor",
+  agree: "Coincide con el evaluador (planilla)",
   agreePass: "Coincide · Ambos aprueban",
   agreeSame: "Coincide · Mismos criterios",
   agreePartial: "Coincide · Desacuerdo parcial en criterios",
@@ -49,12 +49,12 @@ export const LIST_SWATCH: Record<CallList, AgreementSegment | ReasonMatch | null
   all: null,
 };
 
-/** Con un criterio, la lista es por criterio (05-numeros-propuesta.md §2): «Solo el revisor lo marca · criterio 18». */
+/** Con un criterio, la lista es por criterio (05-numeros-propuesta.md §2): «Solo el evaluador lo marca · criterio 18». */
 export function listTitle(list: CallList, criterion: number | null, extra: { vs?: string | null; sample?: number | null } = {}): string {
   if (list === "changed") return `Llamadas que cambian frente a v${extra.vs ?? "—"}`;
   if (extra.sample) return `${LIST_NAME[list]} · muestra de ${extra.sample}`;
   if (criterion == null) return LIST_NAME[list];
-  const side = list === "fn" ? "Solo el revisor lo marca" : list === "fp" ? "Solo la IA lo marca" : "Desacuerdos";
+  const side = list === "fn" ? "Solo el evaluador lo marca" : list === "fp" ? "Solo la IA lo marca" : "Desacuerdos";
   return `${side} · criterio ${criterion}`;
 }
 
@@ -65,19 +65,19 @@ export const listHref = (version: string, list: CallList, criterion?: number | n
 
 /** Línea de apoyo de cada parte bajo el título de la lista. */
 export const SEGMENT_SUPPORT: Record<CallList, string> = {
-  promptFn: "la IA dice que cumple y el revisor que no: rechazo no detectado",
-  promptFp: "la IA dice que no cumple y el revisor que sí: falsa alarma",
-  reviewer: "según la IA de análisis, se equivocó el revisor",
-  undecided: "la IA quedó dudosa; pasan a revisión de un auditor",
+  promptFn: "la IA dice que cumple y el evaluador que no: rechazo no detectado",
+  promptFp: "la IA dice que no cumple y el evaluador que sí: falsa alarma",
+  reviewer: "según la IA de análisis, se equivocó el evaluador",
+  undecided: "la IA quedó dudosa; pasan a revisión de un evaluador",
   agree: "mismo veredicto que la planilla, aunque puede haber criterios en desacuerdo",
-  agreePass: "la IA y el revisor dicen que cumple: no hay criterios que comparar",
+  agreePass: "la IA y el evaluador dicen que cumple: no hay criterios que comparar",
   agreeSame: "ambos rechazan y marcan exactamente los mismos criterios",
   agreePartial: "ambos rechazan; comparten al menos un criterio, pero no todos",
   agreeNone: "ambos rechazan, pero sin ningún criterio en común",
-  fp: "la IA rechaza y el revisor aprueba: a corregir o posible error del revisor",
-  fn: "la IA aprueba y el revisor rechaza: a corregir o posible error del revisor",
-  disagree: "llamadas con al menos un criterio en que la IA y el revisor no marcan lo mismo",
-  changed: "pasan a coincidir o dejan de coincidir con el revisor frente a la versión anterior",
+  fp: "la IA rechaza y el evaluador aprueba: a corregir o posible error del evaluador",
+  fn: "la IA aprueba y el evaluador rechaza: a corregir o posible error del evaluador",
+  disagree: "llamadas con al menos un criterio en que la IA y el evaluador no marcan lo mismo",
+  changed: "pasan a coincidir o dejan de coincidir con el evaluador frente a la versión anterior",
   all: "todas las llamadas de la corrida, en el orden aleatorio fijo",
 };
 
@@ -89,15 +89,15 @@ export const CALL_STATUS: Record<CallVerification, string> = {
   none: "Sin desacuerdos",
 };
 
-export const CALL_STATUS_LONG: Record<CallVerification, string> = { ...CALL_STATUS, confirmed: "Confirmada: error del revisor" };
+export const CALL_STATUS_LONG: Record<CallVerification, string> = { ...CALL_STATUS, confirmed: "Confirmada: error del evaluador" };
 
 export const VERDICT: Record<Verdict3, string> = { compliant: "Cumple", non_compliant: "No cumple", uncertain: "Dudosa" };
 export const VERDICT_CLASS: Record<Verdict3, string> = { compliant: "vt vt-pass", non_compliant: "vt vt-fail", uncertain: "vt vt-doubt" };
 
 /** Botones del registro, con IA dudosa los dos primeros cambian (§4.2). */
 export function outcomeLabel(outcome: VerificationOutcome, aiUndecided: boolean): string {
-  if (outcome === "ai_error") return aiUndecided ? "El revisor tiene razón" : "Error de Qubyt";
-  if (outcome === "reviewer_error") return aiUndecided ? "El revisor se equivocó" : "Error del revisor";
+  if (outcome === "ai_error") return aiUndecided ? "El evaluador tiene razón" : "Error de Qubyt";
+  if (outcome === "reviewer_error") return aiUndecided ? "El evaluador se equivocó" : "Error del evaluador";
   if (outcome === "both_right") return "Ambos tienen razón";
   if (outcome === "both_wrong") return "Ambos se equivocaron";
   return outcome === "ambiguous" ? "Ambiguo" : "Falta información";
@@ -106,7 +106,7 @@ export function outcomeLabel(outcome: VerificationOutcome, aiUndecided: boolean)
 export const OUTCOMES: VerificationOutcome[] = ["ai_error", "reviewer_error", "ambiguous", "missing_info"];
 
 export const CAUSE: Record<string, string> = {
-  auditor: "Error del revisor",
+  evaluator: "Error del evaluador",
   rule_text: "Regla del prompt",
   observation: "Observación",
   unknown: "Sin causa",
@@ -119,6 +119,6 @@ export function summaryLine(segment: CallList, s: VerificationSummary): string |
   if (!s.reviewed) return null;
   const margin = s.ci95 ? ` (margen ${p0(s.ci95[0])}-${p0(s.ci95[1])} %)` : "";
   if (segment === "reviewer" || segment === "agree")
-    return `Error del revisor confirmado en ${s.confirmed} de ${s.reviewed} revisadas: ${p0(s.confirmed / s.reviewed)} %${margin}`;
+    return `Error del evaluador confirmado en ${s.confirmed} de ${s.reviewed} revisadas: ${p0(s.confirmed / s.reviewed)} %${margin}`;
   return `Qubyt se equivocó en ${s.aiWrong} de ${s.reviewed} revisadas: ${p0(s.aiWrong / s.reviewed)} %${margin}`;
 }
