@@ -20,7 +20,7 @@ Corrige §5.2 del brief: el 204 **no** es una foto anterior, y Discrepancias **n
 | **22** "en 22 motivos" | Motivos con al menos un `fp` o `fn` | `criteriaWithDisagreements` |
 | **23** "motivos analizados" | Motivos con `fp`, `fn` **o duda**: el análisis también corre donde solo hay dudas | `analysis.doneCriteria` (`criteria_with_disagreements`) |
 | "N llamadas" de la línea gris | Llamadas del **set de entrenamiento** (≈ 60 %) con corrida vigente (v2.10) | `discrepancy_runs.table` → `golden_split.default_split("train")` |
-| "¿Quién tiene más razón?" | Campo `whoIsRight` de cada patrón: **otro** juicio de la IA, distinto de la causa `auditor` que pinta el azul del mosaico | `byWhoIsRight` |
+| "¿Quién tiene más razón?" | Campo `whoIsRight` de cada patrón: **otro** juicio de la IA, distinto de la causa `evaluator` que pinta el azul del mosaico | `byWhoIsRight` |
 
 Calidad de la IA, además:
 
@@ -40,46 +40,46 @@ lo que tiene planilla), dos unidades con el mismo nombre ("caso") y dos tratamie
 | N-R1 | **Un universo:** las llamadas de validación de la versión elegida (por defecto, la última prueba terminada). Se dice una vez, arriba, con lo que queda fuera. | "v2.15 · 218 de las 220 llamadas de validación (2 con error de la IA, fuera del cálculo)" |
 | N-R2 | **Dos unidades, siempre escritas:** **llamadas** (veredicto) y **desacuerdos por motivo** (un motivo de una llamada). Ninguna cifra de métricas dice "caso". | "59 llamadas", "179 desacuerdos por motivo" |
 | N-R3 | **La duda no es desacuerdo.** "Sin decisión de la IA" va aparte en las dos unidades y no suma a FP ni FN (como `call_rates` y el mosaico). | "3 llamadas sin decisión · 25 motivos sin decisión" |
-| N-R4 | **Toda tasa lleva su conteo y su base:** % grande, debajo "N de D <unidad> <base>". | "33 % · 36 de 109 llamadas que el revisor aprobó" |
-| N-R5 | **Las partes suman el todo a la vista:** el mosaico suma n; FP = amarillo + azul de ese lado; FN = rojo + azul de ese lado; las barras por motivo suman el total de desacuerdos. Si algo no suma, se dice por qué. | "36 = 19 IA No / Revisor Sí + 17 posible error de planilla" |
+| N-R4 | **Toda tasa lleva su conteo y su base:** % grande, debajo "N de D <unidad> <base>". | "33 % · 36 de 109 llamadas que el evaluador aprobó" |
+| N-R5 | **Las partes suman el todo a la vista:** el mosaico suma n; FP = amarillo + azul de ese lado; FN = rojo + azul de ese lado; las barras por motivo suman el total de desacuerdos. Si algo no suma, se dice por qué. | "36 = 19 IA No / Evaluador Sí + 17 posible error de planilla" |
 | N-R6 | **Una cifra, un significado, en todas las pantallas:** misma fuente (`agreement` y `call_rates` de la prueba), mismo nombre, mismo color (E3). | — |
 | N-R7 | **Avance del trabajo ≠ calidad de la IA:** propuestas por decidir y seguimiento salen de la fila de KPIs y quedan como contador de pestaña. | Patrones (8), Seguimiento (3) |
 | N-R8 | **Formato:** % entero en KPIs; en el mosaico, `fmtPct` actual (un decimal bajo 10 %). Miles con punto, decimales con coma. Conteos con `tabular`. | "1,4 %", "1.000" |
 | N-R9 | **Toda cifra clicable lleva a sus llamadas** (R-14) usando la lista ya desplegada `/admin/prompts/[v]/calls`. | — |
 
-Vocabulario por motivo (para no chocar con "IA Sí / Revisor No", que es de llamada y se lee mal con motivos en negativo, §7
-del glosario): **"Solo la IA lo marca"** (amarillo, `fp`) y **"Solo el revisor lo marca"** (rojo, `fn`). Reemplazan a
+Vocabulario por motivo (para no chocar con "IA Sí / Evaluador No", que es de llamada y se lee mal con motivos en negativo, §7
+del glosario): **"Solo la IA lo marca"** (amarillo, `fp`) y **"Solo el evaluador lo marca"** (rojo, `fn`). Reemplazan a
 "Solo la IA detectó" y "Omitidos por la IA". Discrepancias pasa a usar los colores del mosaico (E3) en vez de `series-1/2`.
 
 ## 3. Cabecera común "Calidad de v{X}" (un componente, tres lugares)
 
 Va igual en **Prueba**, **Calidad de la IA** y **Discrepancias › Resumen** (O-07). Orden de la historia acordado el 12-nov
-(A5): aciertos → errores del revisor → lo que hay que corregir. Cifras de ejemplo, ilustrativas.
+(A5): aciertos → errores del evaluador → lo que hay que corregir. Cifras de ejemplo, ilustrativas.
 
 ```
 Calidad de v2.15 · 218 de las 220 llamadas de validación (2 con error, fuera)                 [Cambiar versión ▾]
 ┌────────────────────┬──────────────────────────┬────────────────────────┬────────────────────────┐
 │ Coincide con el    │ Posible error de planilla│ Falsas alarmas         │ Rechazos no detectados │
-│ revisor            │                          │                        │                        │
+│ evaluador            │                          │                        │                        │
 │ 57 %               │ 27 %                     │ 33 %   ✗ meta ≤ 5 %    │ 30 %   ✗ meta ≤ 20 %   │
 │ 125 de 218 llamadas│ 59 llamadas              │ 36 de 109 aprobadas    │ 33 de 109 rechazadas   │
-│ vs v2.10: +4 pts   │ verificadas: 41 de 59    │ por el revisor         │ por el revisor         │
+│ vs v2.10: +4 pts   │ verificadas: 41 de 59    │ por el evaluador         │ por el evaluador         │
 │                    │ revisadas son error de   │ = 19 a corregir        │ = 20 a corregir        │
 │                    │ planilla (69 %)          │ + 17 posible error de  │ + 13 posible error de  │
 │                    │                          │ planilla               │ planilla               │
 │ Ver llamadas ›     │ Ver llamadas ›           │ Ver llamadas ›         │ Ver llamadas ›         │
 └────────────────────┴──────────────────────────┴────────────────────────┴────────────────────────┘
- Sin decisión de la IA: 3 llamadas (1,4 %) pasan a un auditor · Ver llamadas ›
- [Mosaico "Acuerdo con el revisor" debajo, el componente actual sin cambios de cálculo]
+ Sin decisión de la IA: 3 llamadas (1,4 %) pasan a un evaluador · Ver llamadas ›
+ [Mosaico "Acuerdo con el evaluador (planilla)" debajo, el componente actual sin cambios de cálculo]
 ```
 
 | KPI | Valor | Conteo y base | Fuente (sin IA) | Clic |
 |---|---|---|---|---|
-| Coincide con el revisor | `agree / n` | "N de n llamadas" + cambio vs. la vigente si tiene prueba en las 220 | `agreement.byCall.agree`, `n` | `?segment=agree` |
+| Coincide con el evaluador (planilla) | `agree / n` | "N de n llamadas" + cambio vs. la vigente si tiene prueba en las 220 | `agreement.byCall.agree`, `n` | `?segment=agree` |
 | Posible error de planilla | `reviewer / n` | "N llamadas" + línea de verificación (`VerificationLine`, ya existe) | `byCall.reviewer`, `verification.reviewer` | `?segment=reviewer` |
-| Falsas alarmas | `fpCount / nApproved` | "N de D aprobadas por el revisor" + desglose `promptFp` + `reviewerFp` | `call_rates`, `byCall.promptFp/reviewerFp` | `?segment=fp` (nuevo: amarillo + azul de ese lado) |
-| Rechazos no detectados | `fnCount / nRejected` | "N de D rechazadas por el revisor" + desglose `promptFn` + `reviewerFn` | `call_rates`, `byCall.promptFn/reviewerFn` | `?segment=fn` (nuevo) |
-| Sin decisión (línea, no tarjeta) | `undecided / n` | "N llamadas pasan a un auditor" | `byCall.undecided` | `?segment=undecided` |
+| Falsas alarmas | `fpCount / nApproved` | "N de D aprobadas por el evaluador" + desglose `promptFp` + `reviewerFp` | `call_rates`, `byCall.promptFp/reviewerFp` | `?segment=fp` (nuevo: amarillo + azul de ese lado) |
+| Rechazos no detectados | `fnCount / nRejected` | "N de D rechazadas por el evaluador" + desglose `promptFn` + `reviewerFn` | `call_rates`, `byCall.promptFn/reviewerFn` | `?segment=fn` (nuevo) |
+| Sin decisión (línea, no tarjeta) | `undecided / n` | "N llamadas pasan a un evaluador" | `byCall.undecided` | `?segment=undecided` |
 
 - **Meta:** badge con texto e ícono (✓ / ✗ + "meta ≤ 5 %"), no solo color (decisión del 10-nov).
 - **Por qué FP y FN no usan "% del total":** son las metas del proyecto y se miden sobre aprobadas / rechazadas. El cuadre con
@@ -97,12 +97,12 @@ Universo = la prueba de la versión elegida sobre las 220 de validación y su an
 ### 4.1 Qué queda, de arriba abajo
 
 1. **Estado del análisis** (una línea, como hoy): "Análisis de causa de v2.15 · 12-nov · US$3,80 · 23 motivos".
-2. **Cabecera común (§3)** con el mosaico. Resuelve "no se ve el gráfico de acuerdo con el revisor" (P-12).
+2. **Cabecera común (§3)** con el mosaico. Resuelve "no se ve el gráfico de acuerdo con el evaluador" (P-12).
 3. **Puente llamada → motivo** (una frase, siempre): "En las 218 llamadas hay **179 desacuerdos por motivo** en **22
-   motivos** (un motivo de una llamada en que la IA y el revisor no marcan lo mismo; una llamada puede tener varios). Además,
+   motivos** (un motivo de una llamada en que la IA y el evaluador no marcan lo mismo; una llamada puede tener varios). Además,
    la IA quedó sin decisión en **25 motivos**." Y debajo: "Los 179 están en 112 llamadas: 93 en desacuerdo de veredicto y 19 que
    coinciden en el veredicto pero difieren en algún motivo."
-4. **"Desacuerdos por motivo" (barra única, mismos colores del mosaico):** los 179 partidos en Solo el revisor lo marca (rojo)
+4. **"Desacuerdos por motivo" (barra única, mismos colores del mosaico):** los 179 partidos en Solo el evaluador lo marca (rojo)
    · Solo la IA lo marca (amarillo) · Posible error de planilla (azul). Es el Gráfico B de Prueba (`DisagreementZoom`) sin el
    verde. Reemplaza a "¿Quién tiene más razón?" (P-09, P-11).
 5. **"¿En qué motivos?"** (`CriteriaChart`, ya existe) con los cambios: colores E3; rótulos de §2; la suma de las barras = 179
@@ -121,13 +121,13 @@ Universo = la prueba de la versión elegida sobre las 220 de validación y su an
 | Barra "¿Dónde se arregla?" | Encabezado de Patrones, en desacuerdos por motivo | Es el paso 3 de la historia (calibración) |
 | Barra "¿Quién tiene más razón?" | Se quita | Segundo juicio de la IA que compite con el azul |
 | Línea "N llamadas · N casos · N con revisión manual" | Universo (N-R1) y frase puente; revisión manual Qubico pasa a "Cómo leer" | Duplicada |
-| "Calce de llamada: X de N" | KPI "Coincide con el revisor" | Duplicada con otro nombre |
+| "Calce de llamada: X de N" | KPI "Coincide con el evaluador (planilla)" | Duplicada con otro nombre |
 
 ### 4.3 Otras pestañas (solo números y palabras)
 
 - **Patrones y detalle de patrón:** "12 casos" → "12 desacuerdos"; "Ver casos (12)" → "Ver los 12 desacuerdos"; "Menos de 3
   casos" → "Menos de 3 desacuerdos".
-- **Evaluadores:** columnas "Solo la IA detectó / Omitidos por la IA · casos" → "Solo la IA lo marca / Solo el revisor lo
+- **Evaluadores:** columnas "Solo la IA detectó / Omitidos por la IA · casos" → "Solo la IA lo marca / Solo el evaluador lo
   marca · desacuerdos"; la nota "Un caso es un motivo de una llamada…" pasa a "Un desacuerdo es…".
 
 ## 5. Estadísticas › Calidad de la IA
@@ -142,7 +142,7 @@ Es la **pantalla de análisis** de G7: Resumen → Por motivo → Llamadas → C
 3. **"Comparación entre versiones"** (solo con 2 o más elegidas; es la "Evolución entre versiones" de G10): una tabla, una fila
    por versión, columnas = los 4 KPIs + sin decisión + costo por llamada, cada celda "% · N de D", con ✓/✗ de meta. Reemplaza al
    ranking y a las matrices.
-4. **"Por motivo"**: tabla motivos × versiones con **desacuerdos por motivo** (Solo el revisor lo marca / Solo la IA lo marca),
+4. **"Por motivo"**: tabla motivos × versiones con **desacuerdos por motivo** (Solo el evaluador lo marca / Solo la IA lo marca),
    clic → lista de llamadas de esa versión filtrada por motivo. Reemplaza a "¿En qué motivos se equivoca cada corrida?" (sin
    "+n" ni borde grueso: se explica con la columna).
 5. **Llamadas:** no hay lista propia; cada cifra lleva a `/admin/prompts/[v]/calls` (ya desplegado).
@@ -169,7 +169,7 @@ de una versión).
 - A **Procesamiento** (`/admin/processing`), arriba, dos tarjetas con el periodo de hoy: "Llamadas procesadas · N (N min) ·
   últimos 30 días" y "En cola de revisión · N · la más antigua, N h".
 - Se quitan: "Mediana hasta el resultado" (suele estar vacía), "Lotes con error" (ya está en Procesamiento), el gráfico de
-  procesadas por día. "Casos revisados por día" mide al equipo de auditores, no a la IA: ver N7.
+  procesadas por día. "Casos revisados por día" mide al equipo de evaluadores, no a la IA: ver N7.
 - `/admin/stats` sin `tab` abre Calidad de la IA; `?tab=operation` redirige a Procesamiento.
 
 ## 7. Datos que pide la UI (backend, sin IA)
@@ -185,7 +185,7 @@ de una versión).
 ## 8. Accesibilidad (WCAG 2.2 AA, revisión rápida)
 
 - Cada tarjeta KPI es un `<a>` con nombre accesible completo: "Falsas alarmas: 33 %, 36 de 109 llamadas aprobadas por el
-  revisor, no cumple la meta de 5 %. Ver llamadas".
+  evaluador, no cumple la meta de 5 %. Ver llamadas".
 - Meta: ícono + texto, nunca solo color (1.4.1). Colores E3 ya validados en contraste.
 - Las tablas de comparación usan `<th scope>`; las barras siguen `aria-hidden` con su equivalente en texto (patrón actual).
 - Objetivos de clic ≥ 24 × 24 px (2.5.8) en las celdas clicables de las tablas.
@@ -206,7 +206,7 @@ de una versión).
 
 | # | Decisión | Opciones | Recomendada |
 |---|---|---|---|
-| N1 | Unidades y palabras | A "llamadas" y "desacuerdos por motivo"; "caso" sale de todas las pantallas de métricas, incluido Discrepancias (Patrones, Evaluadores); por motivo "Solo la IA lo marca / Solo el revisor lo marca" con colores del mosaico · B igual, pero Discrepancias conserva "caso" | A |
+| N1 | Unidades y palabras | A "llamadas" y "desacuerdos por motivo"; "caso" sale de todas las pantallas de métricas, incluido Discrepancias (Patrones, Evaluadores); por motivo "Solo la IA lo marca / Solo el evaluador lo marca" con colores del mosaico · B igual, pero Discrepancias conserva "caso" | A |
 | N2 | Cabecera común de KPIs | A 4 tarjetas (Coincide → Posible error de planilla con verificación → Falsas alarmas → Rechazos no detectados, con meta) + línea de sin decisión, igual en Prueba, Calidad de la IA y Discrepancias · B solo las 2 metas del proyecto | A |
 | N3 | Base de FP y FN | A se mantiene sobre aprobadas / rechazadas (meta del proyecto) y se cuadra con el mosaico en conteos ("36 = 19 + 17") · B pasar a % del total, como el mosaico (deja de compararse con la meta) | A |
 | N4 | La duda de la IA en Calidad de la IA | A aparte, como en Prueba y el mosaico (cambian las cifras históricas, con aviso) · B sigue contando como No cumple | A |

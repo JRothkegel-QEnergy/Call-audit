@@ -22,7 +22,7 @@ export default function AgentsPage() {
   const stats = useAsync(() => api.listAgentStats(query), [query]);
   return (
     <>
-      <PageHeader title="Ejecutivos" description="Solo cuentan los hallazgos confirmados por un auditor." actions={<ExportButton />} />
+      <PageHeader title="Ejecutivos" description="Solo cuentan los hallazgos confirmados por un evaluador." actions={<ExportButton />} />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input
           className="control search w-[220px]"

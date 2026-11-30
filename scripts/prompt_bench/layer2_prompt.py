@@ -66,7 +66,9 @@ def system_prompt(spec: dict) -> str:
 
 def chat_system_prompt(spec: dict, schema: dict) -> str:
     """System prompt con el esquema JSON al final, para responder sin herramientas."""
-    instruction = spec["json_output_instruction"].replace("{schema}", json.dumps(schema["input_schema"], ensure_ascii=False))
+    instruction = spec["json_output_instruction"].replace(
+        "{schema}", json.dumps(schema["input_schema"], ensure_ascii=False)
+    )
     return f"{system_prompt(spec)}\n\n{instruction}\n"
 
 
@@ -114,7 +116,9 @@ def validate(spec: dict, schema: dict, lock: dict | None) -> list[str]:
         by_id = {item["id"]: item for _, item in items(spec)}
         for key in changed:
             if key in by_id and not any(str(e["version"]) == version for e in by_id[key]["history"]):
-                errors.append(f"{key} cambió en {version}: agrega en su history una entrada con version \"{version}\" y su origen")
+                errors.append(
+                    f'{key} cambió en {version}: agrega en su history una entrada con version "{version}" y su origen'
+                )
         if not re.search(rf"^\*\*{re.escape(version)} \(", CHANGELOG.read_text(encoding="utf-8"), re.M):
             errors.append(f"falta la entrada **{version} (fecha)** en {CHANGELOG.relative_to(ROOT).as_posix()}")
     return errors

@@ -286,7 +286,7 @@ def test_reason_match_splits_agree_and_its_lists() -> None:
         {"caseId": "s", "verdict": fail, "external": fail, "externalFails": [18], "failCriteria": [18]},
         {"caseId": "q", "verdict": fail, "external": fail, "externalFails": [18, 6], "failCriteria": [18, 3]},
         {"caseId": "z", "verdict": fail, "external": fail, "externalFails": [6], "failCriteria": [18]},
-        # H-M1: el 6 la IA lo dejó dudoso, así que no cuenta como "same" aunque el revisor también lo marque.
+        # H-M1: el 6 la IA lo dejó dudoso, así que no cuenta como "same" aunque el evaluador también lo marque.
         {
             "caseId": "u",
             "verdict": fail,
@@ -322,7 +322,7 @@ def test_calibration_verdict_and_rejected_chips(
     ids = seed_tested_version(imported, admin)
     login(client, admin)
     url = "/api/admin/verifications"
-    # Llamada 1, criterio 2: Qubyt No cumple, revisor Cumple. Calibrar No cumple = el revisor se equivocó.
+    # Llamada 1, criterio 2: Qubyt No cumple, evaluador Cumple. Calibrar No cumple = el evaluador se equivocó.
     put = client.put(f"{url}/{ids[1]}/2", json={"verdict": "non_compliant", "version": "9.8"}).json()
     assert put["outcome"] == "reviewer_error" and put["calibration"] == "non_compliant"
     # Llamada 2, criterio 3: los dos Cumple. Calibrar No cumple = los dos se equivocaron → chip gris.
@@ -361,5 +361,5 @@ def test_rejected_chips_by_who_rejects() -> None:
         ],
     }
     kinds = [(c["criterionId"], c["kind"]) for c in verification.rejected_chips(row, {})]
-    # El 6 (Qubyt sin veredicto, revisor Cumple) y el 7 (los dos Cumple, sin calibrar) no salen.
+    # El 6 (Qubyt sin veredicto, evaluador Cumple) y el 7 (los dos Cumple, sin calibrar) no salen.
     assert kinds == [(2, "qubyt"), (4, "both"), (5, "reviewer")]

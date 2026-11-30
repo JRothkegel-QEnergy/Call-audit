@@ -21,7 +21,7 @@ def invite() -> mail.Email:
         to="ana@ejemplo.cl",
         name="Ana",
         inviter="Martín",
-        role="auditor",
+        role="evaluator",
         url=URL,
         expires="26-11-2026 a las 14:30",
         settings=SETTINGS,
@@ -60,11 +60,11 @@ def test_invitation_uses_same_template_with_details() -> None:
     email = invite()
     assert email.subject == "Te invitaron a Qubyt"
     assert "Empresa" not in email.html and "Empresa" not in email.text
-    for value in ("Te invitaron a Qubyt</h1>", "Auditor", "ana@ejemplo.cl", "Crear contraseña"):
+    for value in ("Te invitaron a Qubyt</h1>", "Evaluador", "ana@ejemplo.cl", "Crear contraseña"):
         assert value in email.html
     # La frase ya no se repite en el cuerpo (error del copy anterior).
     assert email.text.count("Te invitaron a Qubyt") == 1
-    assert "Rol: Auditor" in email.text and "Vence: 26-11-2026 a las 14:30 (72 horas)" in email.text
+    assert "Rol: Evaluador" in email.text and "Vence: 26-11-2026 a las 14:30 (72 horas)" in email.text
 
 
 def test_expires_text_is_chile_time() -> None:

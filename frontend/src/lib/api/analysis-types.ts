@@ -25,8 +25,8 @@ export interface AnalysisSnapshotMeta {
   periods: AnalysisPeriod[];
   /** null → sin planilla (S-02). */
   sheetUntil: string | null;
-  /** D-31: llamadas cuya referencia es una revisión del auditor en la app, y las que usan la planilla. */
-  reference: { auditor: number; sheet: number };
+  /** D-31: llamadas cuya referencia es una revisión del evaluador en la app, y las que usan la planilla. */
+  reference: { evaluator: number; sheet: number };
   /** Distintas → S-07. */
   runs: { perCall: string; perCriterion: string };
   lastProcessedAt: string | null;
@@ -178,7 +178,7 @@ export interface EvaluatorMatrixCell {
   lowSample: boolean;
 }
 
-/** Mapa auditor × criterio (A-2), solo Qubico (D-33). */
+/** Mapa evaluador × criterio (A-2), solo Qubico (D-33). */
 export interface EvaluatorMatrix {
   criteria: { criterionId: number; blockId: string; markedDifferent: boolean; teamDisagreementPct: number }[];
   team: { evaluated: number; disagreementPerCall: number };
@@ -205,8 +205,8 @@ export interface AnalysisCall {
   insuranceType: string;
   aiVerdict: "compliant" | "non_compliant" | "uncertain";
   sheetVerdict: "compliant" | "non_compliant" | null;
-  /** De dónde sale «Según el auditor» en esta llamada (D-31). */
-  reference: "auditor" | "sheet" | null;
+  /** De dónde sale «Según el evaluador» en esta llamada (D-31). */
+  reference: "evaluator" | "sheet" | null;
   /** Con criterio: si cada fuente lo marcó No cumple. */
   aiFails: boolean;
   sheetFails: boolean | null;

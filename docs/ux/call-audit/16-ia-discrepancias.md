@@ -6,7 +6,7 @@
 > **Origen:** acuerdo Agustín–Johannes del 2026-11-04, `docs/plan-ia-discrepancias.md` (sección "Salida: vista en el perfil admin").
 > **Numeración:** P-16.x, R-16.x; decisiones desde D-61; supuestos H-106 a H-114. Sin ítems L nuevos (preferencia de Johannes).
 > **Revisado:** `docs/plan-ia-discrepancias.md`, `src/call_audit/discrepancies.py`, `../transcripts/discrepancies/prod-2026-11-04/summary.md`, `15-calce-ia-por-corrida.md`, `12-cambio-admin-qubico.md` (§2.2 subir versión, §2.3 prueba con costo), `09-cambio-auditoria-ia.md` (Discrepancias del supervisor), `14-estado-worker.md`, `frontend/src/components/shell/sidebar-nav.tsx`.
-> **No contradice:** regla no negociable 5 y el plan ("no modifica criterios automáticamente"), D-35 (lo que gasta IA muestra *n* y costo y solo corre si el admin confirma), D-24 (el auditor nunca ve el veredicto de la corredora), D-53 (Calidad de la IA sigue en `/admin/stats?tab=quality`).
+> **No contradice:** regla no negociable 5 y el plan ("no modifica criterios automáticamente"), D-35 (lo que gasta IA muestra *n* y costo y solo corre si el admin confirma), D-24 (el evaluador nunca ve el veredicto de la corredora), D-53 (Calidad de la IA sigue en `/admin/stats?tab=quality`).
 > **Ajuste 2026-11-05 (Cambio 17):** "cliente" ya no nombra a la corredora en la UI. La fuente del veredicto del lote es **Planilla de calidad** (corto: **la planilla**) y la contraparte es **la empresa**. Textos de este documento actualizados; detalle en `17-termino-auditoria-corredora.md`.
 > **Ajuste 2026-11-09 (Cambio 20, D-92 a D-97):** la estructura de §7.2 y H-115 quedan reemplazadas por cinco pestañas, y las observaciones se pueden decidir. Detalle en `20-analisis-pestanas-por-motivo.md`.
 
@@ -58,12 +58,12 @@ Nota: la columna "Revisión manual" = 1 en todos los motivos de producción **no
 **Requisitos propuestos:**
 - **R-16.1** Lanzar una corrida de análisis desde la vista con *n* de casos, motivos, modelo y costo estimado; solo corre si el admin confirma (D-35).
 - **R-16.2** Ver la tabla del paso 1 (dónde duele) con las tres miradas (IA, Excel, revisión manual) y el resumen por evaluador de la corredora.
-- **R-16.3** Ver los patrones priorizados: resumen, dirección (de más / se le pasa), causa, evidencia, confianza, casos y propuesta. Los de menos de 3 casos se muestran como **observación**. *Ajuste del Cambio 20 (D-94, 2026-11-09):* la observación se puede aceptar o descartar; aceptarla la deja en Seguimiento, en "Para calibrar con el auditor", con texto editable. Descartarla exige motivo. **Nunca puede volverse regla del prompt.**
+- **R-16.3** Ver los patrones priorizados: resumen, dirección (de más / se le pasa), causa, evidencia, confianza, casos y propuesta. Los de menos de 3 casos se muestran como **observación**. *Ajuste del Cambio 20 (D-94, 2026-11-09):* la observación se puede aceptar o descartar; aceptarla la deja en Seguimiento, en "Para calibrar con el evaluador", con texto editable. Descartarla exige motivo. **Nunca puede volverse regla del prompt.**
 - **R-16.4** Desde un patrón, ver sus casos y abrir la llamada en `/calls/[id]` con el contexto del motivo.
 - **R-16.5** Aceptar o descartar cada propuesta, con registro de quién, cuándo y qué pasó después (incluida en versión X, preguntada a la corredora, calibrada).
 - **R-16.6** Historial de corridas de análisis (fecha, corrida de capa 2 analizada, modelo, versión del prompt de análisis, costo) y aviso cuando el análisis quedó viejo (cambió la corrida vigente o entraron revisiones nuevas).
 
-**Fuera de alcance:** que la IA escriba el `prompt.yaml` o active versiones; mostrar esto al supervisor o al auditor; correr el análisis automático por calendario; analizar corridas que no sean la vigente (ver P3).
+**Fuera de alcance:** que la IA escriba el `prompt.yaml` o active versiones; mostrar esto al supervisor o al evaluador; correr el análisis automático por calendario; analizar corridas que no sean la vigente (ver P3).
 
 ## 3. Backend que hace falta (no es UI; lo diseña `pipeline-architect` con `llm-engineer`)
 
@@ -94,7 +94,7 @@ Nota: la columna "Revisión manual" = 1 en todos los motivos de producción **no
 - **A (recomendada):** aceptar **no toca el prompt**. La propuesta pasa a una lista de pendientes según su tipo:
   - *Regla del prompt:* "Aceptada · falta incluirla en una versión". Al subir una versión nueva en Prompt (C12 §2.2), el admin marca cuáles incluye y quedan como "Incluida en v2.11"; su texto se precarga en "Por qué".
   - *Pregunta a la empresa:* lista "Preguntas a la empresa" con botón Copiar; se marca "Preguntada" a mano.
-  - *Calibrar con el auditor:* lista con sus casos, para la reunión de calibración; se marca "Calibrada" a mano.
+  - *Calibrar con el evaluador:* lista con sus casos, para la reunión de calibración; se marca "Calibrada" a mano.
   - Descartar pide un motivo corto (obligatorio) y la próxima corrida de análisis recibe lo descartado para no repetirlo.
 - B: como A, pero sin seguimiento: solo aceptar/descartar y un export.
 - C: aceptar genera un borrador de `prompt.yaml` con la regla redactada por la IA, para revisar y subir. Más rápido, pero más backend y roza el "no modifica criterios automáticamente".
@@ -112,7 +112,7 @@ Nota: la columna "Revisión manual" = 1 en todos los motivos de producción **no
 | H-107 | El resumen por evaluador de la corredora muestra el nombre tal cual viene en `EVALUADOR_CALIDAD`. Es una excepción acotada a "sin indicadores por persona" del Cambio 12, que apuntaba a ejecutivos; los ejecutivos siguen sin aparecer |
 | H-108 | Orden de los patrones = impacto de la síntesis (casos afectados × peso en el veredicto de llamada); los de menos de 3 casos van al final como "Observaciones" |
 | H-109 | Causas en la UI: Criterio del prompt · Evaluador de la planilla · Transcripción · Dato faltante. El motivo 1 (umbral de espera en código) entra como "Criterio" y su propuesta típica es una pregunta a la empresa (umbral TBD), no una regla del prompt |
-| H-110 | Si el Excel y la revisión manual se contradicen, el caso se marca "Desacuerdo entre revisores" y va a calibración, no a cambios del prompt (decisión pendiente 2 del plan) |
+| H-110 | Si el Excel y la revisión manual se contradicen, el caso se marca "Desacuerdo entre evaluadores" y va a calibración, no a cambios del prompt (decisión pendiente 2 del plan) |
 | H-111 | El análisis queda "desactualizado" (aviso, no bloqueo) si cambió la corrida vigente o entraron revisiones/clasificaciones nuevas desde que corrió |
 | H-112 | Se ve la última corrida de análisis; las anteriores se abren en solo lectura desde el historial. Las decisiones sobre propuestas viven aparte y no se pierden al correr de nuevo |
 | H-113 | Mientras la revisión manual por motivo sea casi nula (1 caso por motivo hoy), la vista lo dice arriba: "{k} de {n} casos tienen revisión manual Qubico" |
@@ -171,7 +171,7 @@ Ruta `/admin/discrepancies`, tres pestañas (mismo control que Estadísticas):
 | Pestaña | Bloques (de arriba hacia abajo) | Requisito |
 |---|---|---|
 | **Análisis** (por defecto) | 1. Encabezado: corrida vigente comparada, último análisis (fecha, modelo, costo), aviso de desactualizado y botón **Analizar discrepancias** · 2. Cobertura: llamadas, casos, revisión manual (H-113) · 3. **¿Dónde están los desacuerdos?** (tabla por motivo, paso 1) · 4. **Por evaluador de la planilla** (plegable) · 5. **Patrones** priorizados con filtros · 6. **Observaciones** (< 3 casos, plegable) · 7. **Cómo leer este análisis** (plegable) | R-16.1–R-16.3 |
-| **Seguimiento** | Listas con contador: **Para la próxima versión del prompt** · **Preguntas a la empresa** · **Para calibrar con el auditor**, más **Descartadas** (plegable) | R-16.5 |
+| **Seguimiento** | Listas con contador: **Para la próxima versión del prompt** · **Preguntas a la empresa** · **Para calibrar con el evaluador**, más **Descartadas** (plegable) | R-16.5 |
 | **Historial** | Corridas de análisis: fecha, quién, corrida de capa 2, modelo, versión del prompt de análisis, motivos, patrones, costo real, estado. Abrir → pestaña Análisis en solo lectura | R-16.6 |
 
 Detalle de un patrón: ruta propia `/admin/discrepancies/patterns/[patternId]` (ver Q4), con la ficha del patrón y sus casos (R-16.4).
@@ -183,7 +183,7 @@ Detalle de un patrón: ruta propia `/admin/discrepancies/patterns/[patternId]` (
 - Resumen (1–2 líneas) y evidencia (cita validada con llamada y tiempo, o "Sin cita validada").
 - Propuesta: tipo + texto.
 - Acciones: **Aceptar** · **Descartar** · **Ver casos (k)**. Si ya está decidida: estado + "Volver a pendiente".
-- Si hay casos con desacuerdo entre revisores (H-110): "{k} casos con desacuerdo entre revisores: van a calibración".
+- Si hay casos con desacuerdo entre evaluadores (H-110): "{k} casos con desacuerdo entre evaluadores: van a calibración".
 
 **Filtros del bloque 5:** Causa · Tipo de propuesta · Estado (Pendientes por defecto) · Motivo, con "Quitar filtros".
 
@@ -228,7 +228,7 @@ Comparamos la corrida vigente Gemini 3.8 Flash · v2.10 con la planilla de calid
 │ │ la planilla exige la principal.
 │ │ Evidencia: llamada 231063, 01:42 «es que me quedé sin pega y aparte no lo uso».
 │ │ Propuesta · Regla del prompt: "Si el cliente da más de un motivo, la tipificación debe…"
-│ │ 3 casos con desacuerdo entre revisores: van a calibración.
+│ │ 3 casos con desacuerdo entre evaluadores: van a calibración.
 │ │ [ Aceptar ]  [ Descartar ]  [ Ver casos (21) ]
 │ └──────────────────────────────────────────────────────────────────────────────────────
 │ …                                                                                         │
@@ -266,7 +266,7 @@ El análisis no cambia el prompt ni los resultados de las llamadas.
 Motivo 18 · Omitidos por la IA · Criterio del prompt · Confianza media · 21 casos · Pendiente
 (resumen, evidencia, propuesta y acciones, como en la tarjeta)
 
-Casos (21)              Filtro: (Todos) (Con revisión manual) (Desacuerdo entre revisores)
+Casos (21)              Filtro: (Todos) (Con revisión manual) (Desacuerdo entre evaluadores)
 Llamada  Fecha       IA       Planilla   Revisión manual        Cita de la IA · comentario en la planilla
 231063   21-10-2026  Cumple   No cumple  No cumple · da razón   IA: «…tipifica Cambio de situación laboral…»
                                          a la planilla          Planilla: "Motivo principal es no uso"      [Abrir]
@@ -286,7 +286,7 @@ Para la próxima versión del prompt (2)
    Incluida en v2.11 (borrador)
 Preguntas a la empresa (3)                                                 [Copiar todas]
  Motivo 25 · "¿Pueden enviar la tipificación…?" · Aceptada 04-11   [Marcar como preguntada] [Copiar]
-Para calibrar con el auditor (1)
+Para calibrar con el evaluador (1)
  Motivo 32 · 6 casos · "Revisar con el evaluador si…"              [Marcar como calibrada] [Ver casos]
 ▸ Descartadas (2)
  Motivo 1 · "Bajar el umbral de espera a…" · La evidencia no alcanza · Johannes 04-11  [Volver a pendiente]
@@ -351,9 +351,9 @@ Para calibrar con el auditor (1)
 | **Observación** | Hallazgo con menos de 3 casos o sin propuesta de la IA. Se puede aceptar para calibrar o descartar; no puede volverse regla del prompt (D-94) | |
 | **Causa** | Criterio del prompt · Evaluador de la planilla · Transcripción · Dato faltante | `criterion \| evaluator \| transcript \| missing_data` |
 | **Dirección** | Solo la IA detectó (la IA marca y la corredora no) · Omitidos por la IA (la corredora marca y la IA no) | Vocabulario de C09/C15 |
-| **Propuesta** | Regla del prompt · Pregunta a la empresa · Calibrar con el auditor | `prompt_rule \| client_question \| calibrate_auditor` |
+| **Propuesta** | Regla del prompt · Pregunta a la empresa · Calibrar con el evaluador | `prompt_rule \| client_question \| calibrate_evaluator` |
 | **Estado de la propuesta** | Pendiente · Aceptada · Descartada · Incluida en v{X} · Preguntada · Calibrada | |
-| **Desacuerdo entre revisores** | La planilla y la revisión manual Qubico dicen cosas distintas en el mismo motivo | Va a calibración (H-110) |
+| **Desacuerdo entre evaluadores** | La planilla y la revisión manual Qubico dicen cosas distintas en el mismo motivo | Va a calibración (H-110) |
 | **Desactualizado** | Cambió la corrida vigente o entraron revisiones desde el último análisis | Aviso, no bloqueo |
 | **Confianza** | Alta (≥ 0,7) · Media (0,4–0,7) · Baja (< 0,4) | H-114 |
 
@@ -376,7 +376,7 @@ Nombres en inglés, como el resto de `frontend/src/lib/api/admin-types.ts`.
 - **Tipos nuevos:**
   - `DiscrepancyCause = "criterion" | "evaluator" | "transcript" | "missing_data"`.
   - `DiscrepancyDirection = "fp" | "fn"`.
-  - `ProposalType = "prompt_rule" | "client_question" | "calibrate_auditor"`.
+  - `ProposalType = "prompt_rule" | "client_question" | "calibrate_evaluator"`.
   - `ProposalStatus = "pending" | "accepted" | "discarded" | "included" | "asked_client" | "calibrated"`.
   - `DiscrepancyAnalysisStatus = "running" | "done" | "stopped" | "failed"`.
   - `DiscrepancyCriterionRow`: `criterionId`, `name`, `clientFails`, `aiFails`, `matchFail`, `fp`, `fn`, `aiUncertain`, `manualItems`, `patterns: number | null` (`null` = sin analizar).
@@ -400,7 +400,7 @@ Nombres en inglés, como el resto de `frontend/src/lib/api/admin-types.ts`.
   - Subida de `PromptVersion`: `includedProposalIds: string[]`; al guardar, el backend marca esas propuestas `included` con la versión.
   - `ProcessingStatus`: `discrepancyAnalysis: { id, done, total } | null` para la línea en Procesamiento.
   - `AiQuality` (C15): `currentSeriesPatternCounts: Record<number, number> | null`, para mostrar "Ver por qué" en los motivos de la corrida vigente que tienen patrones.
-- **Mock API:** un análisis terminado (8 patrones, 2 observaciones, uno con desacuerdo entre revisores), uno detenido en el historial, propuestas en los 6 estados, motivos 1 y 25 como en producción y sin evaluador, para cubrir §7.4.
+- **Mock API:** un análisis terminado (8 patrones, 2 observaciones, uno con desacuerdo entre evaluadores), uno detenido en el historial, propuestas en los 6 estados, motivos 1 y 25 como en producción y sin evaluador, para cubrir §7.4.
 
 ### 7.8 Backend (lo diseña `pipeline-architect` con `llm-engineer`; detalla §3)
 

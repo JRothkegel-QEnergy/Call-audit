@@ -29,4 +29,4 @@
 | synth-10 · Renuncia de un seguro irrenunciable en el canal | incumple: 4, 7, 9 | incumple: 9 · indet.: 2, 6 | incumple: 9 · indet.: 2, 6, 10 | incumple: 4, 9, 10 · indet.: 2, 6, 7 |
 | synth-11 · Llamada cortada con audio ininteligible | incumple: — · inciertos: 13, 15, 26, 29 | incumple: 13, 15, 29 · indet.: 6 | incumple: — · indet.: 13, 15, 26, 29 | incumple: 19 · indet.: 13, 15, 18, 26, 29 |
 
-Ojo: los esperados los definimos nosotros, no auditores del cliente. Esto mide consistencia entre IA, no precisión real.
+Ojo: los esperados los definimos nosotros, no evaluadores del cliente. Esto mide consistencia entre IA, no precisión real.

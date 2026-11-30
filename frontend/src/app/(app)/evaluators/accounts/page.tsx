@@ -9,9 +9,9 @@ import { Dialog } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/ui/page-header";
 import { AsyncView } from "@/components/ui/states";
 import { api } from "@/lib/api";
-import type { AccountStatus, AuditorAccount } from "@/lib/api/types";
+import type { AccountStatus, EvaluatorAccount } from "@/lib/api/types";
 import { useAsync } from "@/lib/use-async";
-import { AuditorsTabs } from "../auditors-tabs";
+import { EvaluatorsTabs } from "../evaluators-tabs";
 
 const STATUS: Record<AccountStatus, [string, "blue" | "neutral" | "ink"]> = {
   active: ["Activo", "blue"],
@@ -20,25 +20,25 @@ const STATUS: Record<AccountStatus, [string, "blue" | "neutral" | "ink"]> = {
 };
 
 export default function AccountsPage() {
-  const accounts = useAsync(() => api.listAuditorAccounts(), []);
+  const accounts = useAsync(() => api.listEvaluatorAccounts(), []);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [deactivate, setDeactivate] = useState<AuditorAccount | null>(null);
+  const [deactivate, setDeactivate] = useState<EvaluatorAccount | null>(null);
   const reload = () => void accounts.reload({ silent: true });
 
   return (
     <>
       <PageHeader
-        title="Auditores"
-        description="Solo puedes crear cuentas de auditor. Las de supervisor las crea Qubico."
+        title="Evaluadores"
+        description="Solo puedes crear cuentas de evaluador. Las de supervisor las crea Qubico."
         actions={
           // Invitación por correo con enlace de un solo uso (Cambio 12, D-36).
           <Button variant="primary" onClick={() => setInviteOpen(true)}>
             <Plus size={14} aria-hidden />
-            Invitar auditor
+            Invitar evaluador
           </Button>
         }
       />
-      <AuditorsTabs active="accounts" />
+      <EvaluatorsTabs active="accounts" />
       <AsyncView state={accounts} what="las cuentas">
         {(rows) => (
           <table className="tbl">
@@ -77,7 +77,7 @@ export default function AccountsPage() {
                         variant="ghost"
                         onClick={async () => {
                           try {
-                            await api.resendAuditorInvite(a.id);
+                            await api.resendEvaluatorInvite(a.id);
                             toast(`Reenviamos la invitación a ${a.email}. El enlace anterior dejó de funcionar.`);
                           } catch {
                             toast("No pudimos reenviar la invitación. Intenta de nuevo.");
@@ -145,18 +145,18 @@ function InviteDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenCha
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Invitar auditor"
+      title="Invitar evaluador"
       footer={
         <>
           <Button
             variant="primary"
             loading={busy}
             onClick={async () => {
-              if (!name.trim()) return setError("Escribe el nombre del auditor.");
+              if (!name.trim()) return setError("Escribe el nombre del evaluador.");
               if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setError("Escribe un correo válido, por ejemplo nombre@empresa.cl.");
               setBusy(true);
               try {
-                await api.inviteAuditor({ name: name.trim(), email: email.trim(), });
+                await api.inviteEvaluator({ name: name.trim(), email: email.trim(), });
                 const sent = email.trim();
                 setName("");
                 setEmail("");
@@ -169,7 +169,7 @@ function InviteDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenCha
               }
             }}
           >
-            Invitar auditor
+            Invitar evaluador
           </Button>
           <Button onClick={() => onOpenChange(false)}>Cancelar</Button>
         </>
@@ -183,7 +183,7 @@ function InviteDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenCha
         Correo corporativo
         <input className="control" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
-      <span className="help">Rol: auditor. Le llegará un correo para crear su contraseña. Solo Qubico crea supervisores.</span>
+      <span className="help">Rol: evaluador. Le llegará un correo para crear su contraseña. Solo Qubico crea supervisores.</span>
       {error && (
         <span className="field-error" role="alert">
           {error}

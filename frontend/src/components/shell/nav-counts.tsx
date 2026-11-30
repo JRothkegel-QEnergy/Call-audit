@@ -29,7 +29,7 @@ export function NavCountsProvider({ role, children }: { role: Role; children: Re
           setCounts({ ...ZERO, verifierPending: home.me?.pending ?? 0 });
           return;
         }
-        if (role === "auditor") {
+        if (role === "evaluator") {
           const [q, mine] = await Promise.all([api.listQueue(), api.listMyReviews()]);
           setCounts({ ...ZERO, queue: q.total, reopened: mine.filter((m) => m.status === "reopened").length });
         } else {

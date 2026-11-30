@@ -18,7 +18,7 @@
 | D-41 | Nada se enmascara, tampoco la cuenta de cargo. No hay botón "Mostrar" | Johannes |
 | D-42 | Se agrega un bloque **"Ficha del cliente"** dentro de la sección Ficha del seguro, **arriba de las pestañas de seguros**, porque es uno por llamada | Johannes ("una parte que diga ficha del cliente"); ubicación propuesta por el diseñador |
 | D-43 | **Campos.** Bloque Ficha del cliente: nombre completo, RUT con DV, fecha de nacimiento, email, teléfono y flujo. En cada pestaña de seguro: compañía, tipo de seguro, fecha de venta, cuenta de cargo y renunciable/retenible según la metadata, con aviso si no coincide con la categoría de la ficha. Sin ID de gestión | Johannes (P1 A) |
-| D-44 | Lo ven el auditor, el supervisor y el admin Qubico (este último en solo lectura). No depende de permisos extra | Johannes (P2 A) |
+| D-44 | Lo ven el evaluador, el supervisor y el admin Qubico (este último en solo lectura). No depende de permisos extra | Johannes (P2 A) |
 | D-45 | No se registra quién abre la llamada ni quién ve los datos | Johannes (P3 B) |
 | D-46 | Se guardan solo los campos de D-43, vinculados a la llamada. Se borran con la llamada y no van a logs, a exportaciones ni al panel del modelo. Las llamadas actuales se reimportan **solo con su metadata**, sin correr IA | Johannes (P4 A) |
 
@@ -105,7 +105,7 @@ Hay discrepancia si un valor de la metadata que se reconoce como Sí/No contradi
 | Discrepancia | Aviso dentro de Categoría, en esa pestaña |
 | Sin seguro identificado | Ficha del cliente y, debajo, el mensaje que ya existe |
 | Cargando / error | Lo de siempre en el detalle de la llamada: el bloque llega en la misma respuesta, sin carga propia |
-| Admin Qubico (solo lectura) | Igual que el auditor. El bloque no tiene acciones |
+| Admin Qubico (solo lectura) | Igual que el evaluador. El bloque no tiene acciones |
 
 ---
 

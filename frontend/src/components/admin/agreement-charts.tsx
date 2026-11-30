@@ -26,7 +26,7 @@ import { scopeQuery } from "@/lib/verification-scope";
 import { useSession } from "@/lib/session";
 
 /**
- * Mosaico de acuerdo IA vs revisor (docs/ux/admin-prompt-metrics/02-mosaico-propuesta.md §11): A (Marimekko por
+ * Mosaico de acuerdo IA vs evaluador (docs/ux/admin-prompt-metrics/02-mosaico-propuesta.md §11): A (Marimekko por
  * llamada), B (zoom al desacuerdo por criterio), C (evolución del loop), leyenda y aviso del análisis de causa.
  * Sin librería de gráficos: bloques con flex. Los % se calculan aquí desde conteos enteros.
  */
@@ -35,11 +35,11 @@ type Part = "promptFn" | "promptFp" | "reviewer" | "undecided" | "agree";
 
 /** Nombre corto de cada parte para títulos y enlaces (04-verificacion-propuesta.md §6.2). */
 export const PART_NAME: Record<Part, string> = {
-  promptFn: "IA Sí / Revisor No",
-  promptFp: "IA No / Revisor Sí",
-  reviewer: "Posible error del revisor",
+  promptFn: "IA Sí / Evaluador No",
+  promptFp: "IA No / Evaluador Sí",
+  reviewer: "Posible error del evaluador",
   undecided: "Sin decisión de la IA",
-  agree: "Coincide con el revisor",
+  agree: "Coincide con el evaluador (planilla)",
 };
 
 export const partHref = (version: string, part: Part, scope?: VerificationScope | null) =>
@@ -47,20 +47,20 @@ export const partHref = (version: string, part: Part, scope?: VerificationScope 
 
 export const PARTS: Record<Part, { name: string; support: string; style: React.CSSProperties; ink: string }> = {
   promptFn: {
-    name: "IA Sí / Revisor No",
-    support: "La IA dice que cumple y el revisor que no. Rechazo no detectado.",
+    name: "IA Sí / Evaluador No",
+    support: "La IA dice que cumple y el evaluador que no. Rechazo no detectado.",
     style: { background: "var(--prompt-fn-bg)" },
     ink: "var(--white)",
   },
   promptFp: {
-    name: "IA No / Revisor Sí",
-    support: "La IA dice que no cumple y el revisor que sí. Falsa alarma.",
+    name: "IA No / Evaluador Sí",
+    support: "La IA dice que no cumple y el evaluador que sí. Falsa alarma.",
     style: { background: "var(--prompt-fp-bg)", boxShadow: "inset 0 0 0 1px var(--prompt-fp-border)" },
     ink: "var(--ink-900)",
   },
   reviewer: {
-    name: "Posible error del revisor (según la IA de análisis)",
-    support: "La IA de análisis cree que se equivocó el revisor al llenar la planilla. Sin confirmar.",
+    name: "Posible error del evaluador (según la IA de análisis)",
+    support: "La IA de análisis cree que se equivocó el evaluador al llenar la planilla. Sin confirmar.",
     style: {
       background:
         "repeating-linear-gradient(45deg, rgb(255 255 255 / 0.25) 0 4px, transparent 4px 9px), var(--reviewer-bg)",
@@ -69,12 +69,12 @@ export const PARTS: Record<Part, { name: string; support: string; style: React.C
   },
   undecided: {
     name: "Sin decisión de la IA",
-    support: "Pasan a revisión de un auditor.",
+    support: "Pasan a revisión de un evaluador.",
     style: { background: "var(--undecided-bg)", boxShadow: "inset 0 0 0 1px var(--undecided-border)" },
     ink: "var(--ink-900)",
   },
   agree: {
-    name: "Coincide con el revisor",
+    name: "Coincide con el evaluador (planilla)",
     support: "Mismo resultado que la planilla.",
     style: { background: "var(--agree-bg)" },
     ink: "var(--white)",
@@ -172,13 +172,13 @@ export function VerificationLine({ version, a, scope }: { version: string; a: Ag
   if (v.pending === 0)
     return (
       <p className="m-0 text-[13px]">
-        <b>Calibración completa:</b> {int(v.confirmed)} de {int(v.calls)} llamadas confirmadas como error del revisor (
+        <b>Calibración completa:</b> {int(v.confirmed)} de {int(v.calls)} llamadas confirmadas como error del evaluador (
         {pct0(v.confirmed / v.reviewed)} %). <Link href={href}>Ver llamadas ›</Link>
       </p>
     );
   return (
     <p className="m-0 text-[13px]">
-      <b>Calibración del posible error del revisor:</b> {int(v.confirmed)} confirmadas de {int(v.reviewed)} revisadas (
+      <b>Calibración del posible error del evaluador:</b> {int(v.confirmed)} confirmadas de {int(v.reviewed)} revisadas (
       {pct0(v.confirmed / v.reviewed)} %{v.ci95 ? `, margen ${pct0(v.ci95[0])}-${pct0(v.ci95[1])} %` : ""}) ·{" "}
       <Link href={href}>Ver llamadas ›</Link>
     </p>
@@ -274,7 +274,7 @@ export function AgreementMosaic({
   const prompt = b.promptFn + b.promptFp;
   const cols: { key: string; value: number; label: string; parts: Part[] }[] = [
     { key: "prompt", value: prompt, label: "Prompt o regla de aplicación", parts: ["promptFn", "promptFp"] },
-    { key: "reviewer", value: b.reviewer, label: "Posible error del revisor", parts: ["reviewer"] },
+    { key: "reviewer", value: b.reviewer, label: "Posible error del evaluador", parts: ["reviewer"] },
     { key: "undecided", value: b.undecided, label: "Sin decisión", parts: ["undecided"] },
     { key: "agree", value: b.agree, label: "Acuerdo", parts: ["agree"] },
   ];
@@ -282,18 +282,18 @@ export function AgreementMosaic({
     <section className="card grid gap-3" aria-labelledby="mosaic-a">
       <div>
         <h3 id="mosaic-a" className="m-0 text-sm font-semibold">
-          {title ?? `Acuerdo con el revisor · v${version}`}
-          <MetricHelp title="Acuerdo con el revisor">
+          {title ?? `Acuerdo con el evaluador (planilla) · v${version}`}
+          <MetricHelp title="Acuerdo con el evaluador (planilla)">
             Cada llamada cae en una sola parte. El ancho de cada bloque es su porcentaje del total. Rojo y amarillo son lo que hay
             que corregir en el prompt o en el criterio; la meta es llevarlos cerca de cero.
             <br />
             <br />
-            Posible error del revisor (según la IA de análisis): una IA revisó cada desacuerdo y concluyó que se equivocó el revisor
+            Posible error del evaluador (según la IA de análisis): una IA revisó cada desacuerdo y concluyó que se equivocó el evaluador
             al llenar la planilla. Es su juicio y aún no está confirmado con el call center. Solo cuenta si todos sus criterios en
             desacuerdo apuntan a la planilla.
             <br />
             <br />
-            Revisor: quien llenó la planilla de calidad de la corredora.
+            Evaluador: quien llenó la planilla de calidad de la corredora.
           </MetricHelp>
         </h3>
         <p className="help m-0">
@@ -349,7 +349,7 @@ export function AgreementMosaic({
   );
 }
 
-/** Zoom del verde (15-acuerdo-en-motivos-brief.md): las llamadas que coinciden con el revisor, según sus criterios. */
+/** Zoom del verde (15-acuerdo-en-motivos-brief.md): las llamadas que coinciden con el evaluador, según sus criterios. */
 export function ReasonMatchBar({
   version,
   a,
@@ -374,7 +374,7 @@ export function ReasonMatchBar({
     <h3 id="reason-match" className="m-0 text-sm font-semibold">
       ¿Coinciden también en los criterios?
       <MetricHelp title="¿Coinciden también en los criterios?">
-        Una llamada coincide con el revisor si ambos dan el mismo veredicto, aunque rechacen por criterios distintos. Este gráfico
+        Una llamada coincide con el evaluador si ambos dan el mismo veredicto, aunque rechacen por criterios distintos. Este gráfico
         separa esas llamadas según sus criterios de rechazo. Un criterio que la IA dejó dudoso no cuenta como rechazo de la IA.
       </MetricHelp>
     </h3>
@@ -383,7 +383,7 @@ export function ReasonMatchBar({
     return (
       <section className="card grid gap-3" aria-labelledby="reason-match">
         {title}
-        <p className="help m-0">Ninguna llamada coincide con el revisor en esta prueba.</p>
+        <p className="help m-0">Ninguna llamada coincide con el evaluador en esta prueba.</p>
       </section>
     );
   return (
@@ -391,13 +391,13 @@ export function ReasonMatchBar({
       <div>
         {title}
         <p className="help m-0">
-          Dentro de «Coincide con el revisor» · <b>{int(n)} llamadas, vistas al 100 %</b>
+          Dentro de «Coincide con el evaluador (planilla)» · <b>{int(n)} llamadas, vistas al 100 %</b>
           {linked ? " · Clic en un tramo para ver sus llamadas" : ""}
         </p>
       </div>
       <div
         role="img"
-        aria-label={`De ${int(n)} llamadas que coinciden con el revisor: ${int(r.bothPass)} ambos aprueban, ${int(r.same)} con los mismos criterios, ${int(r.partial)} con desacuerdo parcial y ${int(r.none)} con desacuerdo total en los criterios de rechazo.`}
+        aria-label={`De ${int(n)} llamadas que coinciden con el evaluador: ${int(r.bothPass)} ambos aprueban, ${int(r.same)} con los mismos criterios, ${int(r.partial)} con desacuerdo parcial y ${int(r.none)} con desacuerdo total en los criterios de rechazo.`}
         className="flex h-8 w-full gap-[2px]"
         style={{
           // Zigzag a la derecha, como «Detalle por criterio»: es un zoom, no la escala del total.
@@ -444,7 +444,7 @@ export function ReasonMatchBar({
             marcan los mismos criterios.
           </>
         ) : (
-          "No hay rechazos en común con el revisor."
+          "No hay rechazos en común con el evaluador."
         )}
       </p>
       <ul className="m-0 grid list-none gap-1.5 p-0 text-[13px] sm:grid-cols-2">
@@ -528,7 +528,7 @@ export function DisagreementZoom({ a }: { a: Agreement }) {
             muestra aparte y ampliado para que se vea.
             <br />
             <br />
-            En la tabla de abajo, las falsas alarmas se miden sobre las llamadas que el revisor aprobó y los rechazos no detectados
+            En la tabla de abajo, las falsas alarmas se miden sobre las llamadas que el evaluador aprobó y los rechazos no detectados
             sobre las que rechazó. Aquí todo se mide sobre el total de llamadas, por eso los números son más bajos.
           </MetricHelp>
         </h3>
@@ -537,7 +537,7 @@ export function DisagreementZoom({ a }: { a: Agreement }) {
         </p>
       </div>
       <p className="m-0 text-[13px]">
-        <b>Coincide con el revisor:</b> <span className="tabular">{fmtPct(share(b.agree, b.n))}</span> ({int(b.agree)} de {int(b.n)}) ·{" "}
+        <b>Coincide con el evaluador (planilla):</b> <span className="tabular">{fmtPct(share(b.agree, b.n))}</span> ({int(b.agree)} de {int(b.n)}) ·{" "}
         <b>Sin decisión:</b> <span className="tabular">{fmtPct(share(b.undecided, b.n))}</span>
       </p>
       {k > 0 ? (
@@ -569,13 +569,13 @@ export function DisagreementZoom({ a }: { a: Agreement }) {
             {DISAGREE.map((p) => (
               <span key={p} className="inline-flex items-center gap-1.5">
                 <Swatch part={p} />
-                {p === "reviewer" ? "Posible error del revisor" : PARTS[p].name} <span className="tabular">{fmtPct(share(b[p], b.n))} del total</span>
+                {p === "reviewer" ? "Posible error del evaluador" : PARTS[p].name} <span className="tabular">{fmtPct(share(b[p], b.n))} del total</span>
               </span>
             ))}
           </p>
           {b.reviewer > 0 && (
             <p className="help m-0">
-              Posible error del revisor: una IA revisó estos desacuerdos y cree que se equivocó el revisor, no el prompt. Aún sin
+              Posible error del evaluador: una IA revisó estos desacuerdos y cree que se equivocó el evaluador, no el prompt. Aún sin
               confirmar.
             </p>
           )}
@@ -645,13 +645,13 @@ export function LoopEvolution({ loop, version }: { loop: PromptLoopChain | null 
                 <span className="sr-only">Barra</span>
               </th>
               <th scope="col" className="num">
-                IA Sí / Revisor No
+                IA Sí / Evaluador No
               </th>
               <th scope="col" className="num">
-                IA No / Revisor Sí
+                IA No / Evaluador Sí
               </th>
               <th scope="col" className="num">
-                Posible error del revisor
+                Posible error del evaluador
               </th>
               <th scope="col" className="num">
                 Sin decisión
@@ -724,7 +724,7 @@ export function LoopEvolution({ loop, version }: { loop: PromptLoopChain | null 
           </tbody>
         </table>
       </div>
-      {pending && <p className="help m-0">* Rojo y amarillo incluyen lo que el análisis podría marcar como error del revisor.</p>}
+      {pending && <p className="help m-0">* Rojo y amarillo incluyen lo que el análisis podría marcar como error del evaluador.</p>}
     </section>
   );
 }
@@ -757,7 +757,7 @@ export function CauseAnalysisNotice({
     return (
       <div className="banner">
         Esta prueba no guardó los hallazgos de la IA, así que no se puede analizar la causa. Rojo y amarillo incluyen lo que podría
-        ser un error del revisor.
+        ser un error del evaluador.
       </div>
     );
   const ask = async () => {
@@ -790,7 +790,7 @@ export function CauseAnalysisNotice({
         <span>
           {failed
             ? "No se pudo analizar la causa. Rojo y amarillo incluyen todo el desacuerdo."
-            : "Aún no se analiza la causa de los desacuerdos. Rojo y amarillo incluyen lo que podría ser un error del revisor."}
+            : "Aún no se analiza la causa de los desacuerdos. Rojo y amarillo incluyen lo que podría ser un error del evaluador."}
         </span>
         {canWrite && (
           <Button size="sm" variant="default" className="ml-auto" onClick={() => void ask()}>
@@ -804,7 +804,7 @@ export function CauseAnalysisNotice({
         title={`¿Analizar la causa de ${int(ca.disagreements)} desacuerdos?`}
         description={
           <p className="m-0">
-            Una IA revisa cada desacuerdo de validación para separar los que parecen error del revisor. Costo estimado:{" "}
+            Una IA revisa cada desacuerdo de validación para separar los que parecen error del evaluador. Costo estimado:{" "}
             {est ? usd(est.totalUsd) : "calculando…"}. Sus propuestas de regla no se usan.
           </p>
         }

@@ -4,10 +4,10 @@ import { StatusBadge } from "@/components/ui/badges";
 import { PageHeader } from "@/components/ui/page-header";
 import { AsyncView, UnavailableStats } from "@/components/ui/states";
 import { api, isRealMode } from "@/lib/api";
-import type { AuditorStats } from "@/lib/api/types";
+import type { EvaluatorStats } from "@/lib/api/types";
 import { durationText, pct } from "@/lib/format";
 import { useAsync } from "@/lib/use-async";
-import { AuditorsTabs } from "./auditors-tabs";
+import { EvaluatorsTabs } from "./evaluators-tabs";
 
 /**
  * Marca solo el desvío que merece mirarse respecto de la media del equipo (sin rankings, L-22):
@@ -21,25 +21,25 @@ function flag(value: number, mean: number, direction: "below" | "above") {
   return null;
 }
 
-export default function AuditorsPage() {
-  const stats = useAsync(() => api.listAuditorStats(), []);
+export default function EvaluatorsPage() {
+  const stats = useAsync(() => api.listEvaluatorStats(), []);
   return (
     <>
-      <PageHeader title="Auditores" description="Comparado con la media del equipo." />
-      <AuditorsTabs active="performance" />
+      <PageHeader title="Evaluadores" description="Comparado con la media del equipo." />
+      <EvaluatorsTabs active="performance" />
       {isRealMode ? (
         <UnavailableStats />
       ) : (
-      <AsyncView state={stats} what="el desempeño de los auditores">
-        {(rows: AuditorStats[]) => {
-          const mean = (k: keyof AuditorStats) => rows.reduce((a, r) => a + Number(r[k]), 0) / rows.length;
+      <AsyncView state={stats} what="el desempeño de los evaluadores">
+        {(rows: EvaluatorStats[]) => {
+          const mean = (k: keyof EvaluatorStats) => rows.reduce((a, r) => a + Number(r[k]), 0) / rows.length;
           const mTime = mean("avgReviewSeconds");
           const mReopen = mean("reopenedOrChangedPct");
           return (
             <table className="tbl">
               <thead>
                 <tr>
-                  <th aria-sort="ascending">Auditor ↑</th>
+                  <th aria-sort="ascending">Evaluador ↑</th>
                   <th>Casos por día</th>
                   <th>Tiempo medio</th>
                   <th>Corrige a la IA</th>
@@ -49,7 +49,7 @@ export default function AuditorsPage() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.auditorId}>
+                  <tr key={r.evaluatorId}>
                     <td className="font-semibold">{r.name}</td>
                     <td className="num">{r.casesPerDay}</td>
                     <td className="num">

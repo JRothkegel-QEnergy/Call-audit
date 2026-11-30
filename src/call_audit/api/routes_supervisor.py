@@ -1,6 +1,6 @@
 """Vistas del supervisor: KPIs, alertas, aprobaciones, cuentas y el árbol de discrepancias con el cliente.
 
-Lo que el front pide y todavía no tiene datos detrás (estadísticas por ejecutivo y por auditor, feedback,
+Lo que el front pide y todavía no tiene datos detrás (estadísticas por ejecutivo y por evaluador, feedback,
 exportación) responde 501: llega con el pipeline completo. Las invitaciones por correo llegaron con el Cambio 12.
 """
 
@@ -15,7 +15,7 @@ from sqlalchemy import select
 from call_audit import accounts
 from call_audit.api import serializers as out
 from call_audit.api.deps import Admin, CurrentUser, DbSession, Supervisor
-from call_audit.api.routes_auditor import REOPEN_PREFIX, RubricDep, get_case
+from call_audit.api.routes_evaluator import REOPEN_PREFIX, RubricDep, get_case
 from call_audit.config import Settings, get_settings
 from call_audit.persistence.models import AccessLog, Alert, Case, DiscrepancyClassification, Note, Review, User
 
@@ -62,7 +62,7 @@ def kpis(session: DbSession, _: Supervisor, rubric: RubricDep):
 
 @router.get("/criteria/stats")
 def criterion_stats(session: DbSession, _: Supervisor):
-    """Incumplimientos confirmados por un auditor (la pantalla "Motivos" solo cuenta lo revisado por personas)."""
+    """Incumplimientos confirmados por un evaluador (la pantalla "Motivos" solo cuenta lo revisado por personas)."""
     reviews = session.scalars(select(Review)).all()
     failed = Counter(i["criterionId"] for r in reviews for i in r.items if i["verdict"] == "non_compliant")
     return [{"criterionId": c, "count": n, "pct": pct(n, len(reviews)), "deltaPts": 0} for c, n in failed.most_common()]
@@ -125,8 +125,8 @@ def pending_approvals(session: DbSession, _: Supervisor):
             {
                 "caseId": case.id,
                 "callId": case.call_id,
-                "auditorId": review.auditor_id,
-                "auditorName": review.auditor.name,
+                "evaluatorId": review.evaluator_id,
+                "evaluatorName": review.evaluator.name,
                 "submittedAt": out.iso(review.submitted_at),
                 "finalVerdict": review.final_verdict,
                 "reviewSeconds": review.review_seconds,
@@ -167,14 +167,14 @@ def undo_approvals(body: CaseIdsIn, session: DbSession, _: Supervisor) -> None:
 
 
 class ReopenIn(BaseModel):
-    auditorId: str  # noqa: N815
+    evaluatorId: str  # noqa: N815
     comment: str
 
 
 @router.post("/cases/{case_id}/reopen", status_code=204)
 def reopen(case_id: str, body: ReopenIn, session: DbSession, user: Supervisor) -> None:
     case = get_case(session, case_id)
-    case.status, case.assigned_auditor_id, case.locked_by_id = "reopened", body.auditorId, None
+    case.status, case.assigned_evaluator_id, case.locked_by_id = "reopened", body.evaluatorId, None
     session.add(Note(case_id=case.id, scope="case", text=f"{REOPEN_PREFIX}{body.comment}", author_id=user.id))
     session.commit()
 
@@ -182,17 +182,17 @@ def reopen(case_id: str, body: ReopenIn, session: DbSession, user: Supervisor) -
 # --- Cuentas ----------------------------------------------------------------------------
 
 
-@router.get("/auditors/accounts")
-def auditor_accounts(session: DbSession, _: Supervisor):
-    users = session.scalars(select(User).where(User.role == "auditor", User.status != "deleted").order_by(User.name))
+@router.get("/evaluators/accounts")
+def evaluator_accounts(session: DbSession, _: Supervisor):
+    users = session.scalars(select(User).where(User.role == "evaluator", User.status != "deleted").order_by(User.name))
     return [
         {"id": u.id, "name": u.name, "email": u.email, "status": u.status, "loginMethod": "password"} for u in users
     ]
 
 
-@router.get("/auditors/active")
-def active_auditors(session: DbSession, _: Supervisor):
-    users = session.scalars(select(User).where(User.role == "auditor", User.status == "active").order_by(User.name))
+@router.get("/evaluators/active")
+def active_evaluators(session: DbSession, _: Supervisor):
+    users = session.scalars(select(User).where(User.role == "evaluator", User.status == "active").order_by(User.name))
     return [{"id": u.id, "name": u.name} for u in users]
 
 
@@ -200,42 +200,42 @@ class StatusIn(BaseModel):
     status: Literal["active", "deactivated"]
 
 
-@router.post("/auditors/accounts/{account_id}/status", status_code=204)
+@router.post("/evaluators/accounts/{account_id}/status", status_code=204)
 def set_account_status(account_id: str, body: StatusIn, session: DbSession, _: Supervisor) -> None:
     user = session.get(User, account_id)
-    if user is None or user.role != "auditor":
+    if user is None or user.role != "evaluator":
         raise HTTPException(404, "Cuenta no encontrada")
     user.status = body.status
     session.commit()
 
 
-class InviteAuditorIn(BaseModel):
+class InviteEvaluatorIn(BaseModel):
     name: str
     email: str
 
 
-@router.post("/auditors/invite", status_code=204)
-def invite_auditor(
-    body: InviteAuditorIn, session: DbSession, user: Supervisor, settings: Annotated[Settings, Depends(get_settings)]
+@router.post("/evaluators/invite", status_code=204)
+def invite_evaluator(
+    body: InviteEvaluatorIn, session: DbSession, user: Supervisor, settings: Annotated[Settings, Depends(get_settings)]
 ) -> None:
-    """El supervisor invita auditores por correo; solo Qubico crea supervisores (D-12)."""
+    """El supervisor invita evaluadores por correo; solo Qubico crea supervisores (D-12)."""
     if not body.name.strip() or "@" not in body.email:
         raise HTTPException(422, "invalid")
     try:
         accounts.invite(
-            session, inviter=user, name=body.name, email=body.email, role="auditor", permissions=[], settings=settings
+            session, inviter=user, name=body.name, email=body.email, role="evaluator", permissions=[], settings=settings
         )
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
     session.commit()
 
 
-@router.post("/auditors/accounts/{account_id}/resend", status_code=204)
-def resend_auditor_invite(
+@router.post("/evaluators/accounts/{account_id}/resend", status_code=204)
+def resend_evaluator_invite(
     account_id: str, session: DbSession, user: Supervisor, settings: Annotated[Settings, Depends(get_settings)]
 ) -> None:
     target = session.get(User, account_id)
-    if target is None or target.role != "auditor" or target.status != "invited":
+    if target is None or target.role != "evaluator" or target.status != "invited":
         raise HTTPException(404, "Cuenta no encontrada")
     accounts.send_invitation(session, target, user, settings)
     accounts.log(session, user, "invite_resent", target.email)
@@ -272,7 +272,7 @@ def discrepancies(session: DbSession, _: Admin):
                 "agentName": out.agent_name(case.agent.name),
                 "aiVerdict": run.verdict,
                 "clientVerdict": case.external_verdict,
-                "appAuditorVerdict": review.final_verdict if review else None,
+                "appEvaluatorVerdict": review.final_verdict if review else None,
                 "branch": branch(run.verdict, case.external_verdict),
                 "aiFailCriteria": sorted(f["criterionId"] for f in run.findings if f["verdict"] == "non_compliant"),
                 "classification": item.classification if item else None,
@@ -341,7 +341,7 @@ def log_agent_search(agent_id: str, session: DbSession, user: CurrentUser) -> No
 # Estadísticas que v0 todavía no calcula: listas vacías, para que el front muestre su estado "no disponible"
 # (Cambio 10 de UX). Las acciones que fallarían al enviar se ocultan en el front y aquí responden 501.
 @router.get("/agents/stats")
-@router.get("/auditors/stats")
+@router.get("/evaluators/stats")
 def empty_stats(_: Supervisor) -> list:
     return []
 

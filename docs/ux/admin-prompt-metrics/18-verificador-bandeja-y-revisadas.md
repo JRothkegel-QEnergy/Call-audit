@@ -6,7 +6,7 @@ Johannes. En el front la IA se llama Qubyt; el verificador no ve el modelo (ya s
 oculta `data.model` al verificador).
 
 **Pedido (Johannes, 2026-11-20):** «Ahora necesito modificar la vista de verificador, necesito que al igual que la
-vista de auditor, tenga un inbox con las llamadas asignadas y otra pestaña con las llamadas ya revisadas.»
+vista de evaluador, tenga un inbox con las llamadas asignadas y otra pestaña con las llamadas ya revisadas.»
 
 ## 1. Diagnóstico
 
@@ -22,7 +22,7 @@ vista de auditor, tenga un inbox con las llamadas asignadas y otra pestaña con 
 - La revisión del caso (`case-review.tsx`) tiene `Volver a la lista`, `Anterior` y `Siguiente`, que recorren la lista
   de origen.
 
-**Lo que tiene el auditor (modelo a imitar)**
+**Lo que tiene el evaluador (modelo a imitar)**
 
 - Dos ítems de menú: **«Cola»** (con contador de pendientes, es su inicio) y **«Mis revisiones»** (con contador de
   reabiertas). Cada uno abre directo una tabla de trabajo, sin pasos intermedios.
@@ -40,16 +40,16 @@ vista de auditor, tenga un inbox con las llamadas asignadas y otra pestaña con 
    «revisadas hoy» ni orden por más reciente.
 4. Sin contador en el menú: `NavCountsProvider` no calcula nada para `qubico_verifier`.
 
-**Oportunidad O-23:** dar al verificador el mismo esquema que al auditor (bandeja como inicio + revisadas), reutilizando
+**Oportunidad O-23:** dar al verificador el mismo esquema que al evaluador (bandeja como inicio + revisadas), reutilizando
 la lista y la revisión del caso que ya existen, sin tocar las reglas de 13 (qué es «revisada», V9 corregir lo propio).
 
 ## 2. Decisiones
 
 | # | Pregunta | Recomendada (A) | Alternativa (B) |
 |---|---|---|---|
-| W1 | ¿Cómo se organiza la navegación? | **Igual que el auditor: ítems de menú.** `Por revisar` (contador de pendientes, es el inicio), `Revisadas` y, al final, `Resumen` (la página actual: tarjeta, `Asignadas a: Mí · Todas` y mosaico, sin cambios). Las URLs dejan de mostrar `/admin/...`: `/verification` (Por revisar), `/verification/revisadas` y `/verification/resumen`. | Pestañas `Por revisar · Revisadas · Resumen` dentro de la página «Verificación» actual, con un solo ítem de menú. |
+| W1 | ¿Cómo se organiza la navegación? | **Igual que el evaluador: ítems de menú.** `Por revisar` (contador de pendientes, es el inicio), `Revisadas` y, al final, `Resumen` (la página actual: tarjeta, `Asignadas a: Mí · Todas` y mosaico, sin cambios). Las URLs dejan de mostrar `/admin/...`: `/verification` (Por revisar), `/verification/revisadas` y `/verification/resumen`. | Pestañas `Por revisar · Revisadas · Resumen` dentro de la página «Verificación» actual, con un solo ítem de menú. |
 | W2 | ¿Qué llamada va en cada pestaña? | Las reglas de 13 sin cambios. **Por revisar:** asignadas a ti y no revisadas, incluidas las **a medias** (algún criterio registrado, otros no), con la columna «Avance: 1 de 3 criterios». **Revisadas:** asignadas a ti con todos sus criterios registrados o marcadas `Sin observaciones`. Una llamada pasa de una a otra al registrar el último criterio. | Las a medias van en Revisadas con la etiqueta «Incompleta». |
-| W3 | ¿Cómo se ordena y filtra «Por revisar»? | **Orden aleatorio fijo** (el de hoy, el mismo para todos; mantiene la muestra sin sesgo, 13 V8) con «Ordenar por llamada» como hoy. Botón primario `Seguir revisando` (= `Tomar siguiente` del auditor). Filtro por criterio con conteos (16 L2) y búsqueda por N° de llamada. Sin filtro de estado (todas están pendientes). | Orden por fecha de la llamada (más antigua primero), como la cola del auditor. |
+| W3 | ¿Cómo se ordena y filtra «Por revisar»? | **Orden aleatorio fijo** (el de hoy, el mismo para todos; mantiene la muestra sin sesgo, 13 V8) con «Ordenar por llamada» como hoy. Botón primario `Seguir revisando` (= `Tomar siguiente` del evaluador). Filtro por criterio con conteos (16 L2) y búsqueda por N° de llamada. Sin filtro de estado (todas están pendientes). | Orden por fecha de la llamada (más antigua primero), como la cola del evaluador. |
 | W4 | ¿Qué muestra «Revisadas»? | **La más reciente primero**, con columna «Revisada el» (fecha y hora del último registro). Columnas: Llamada · Fecha · Qubyt · Planilla · Criterios (chips con ✓) · Resultado (Confirmada / Qubyt se equivocó / No concluyente / Sin observaciones) · Revisada el. Filtros: Resultado, Criterio y búsqueda por llamada. Clic abre la revisión del caso para corregir lo propio (13 V9). Requiere backend: `lastReviewedAt` por llamada. | Mismo orden aleatorio fijo de la bandeja, sin fecha de revisión (no toca backend). |
 | W6 | Filtro por discrepancias (pedido de Johannes, 2026-11-20: «incluye filtro por discrepancias»). ¿Qué significa «discrepancia» aquí? Ver §2.1. | **Tipo de discrepancia de la llamada** (las partes del mosaico que el verificador ya conoce), en **las dos listas**. | B: lado del criterio. C: solo con/sin discrepancias. Ver §2.1. |
 | W5 | ¿Cambia algo para el admin? | **No.** El admin sigue con la pestaña Verificación de la versión, su filtro `Todos · {verificador} · Sin asignar` y la tabla de avance; ya llega a la lista de cada persona desde «Pendientes». | El admin también ve `Por revisar` y `Revisadas` de cada verificador con un selector de persona. |
@@ -59,12 +59,12 @@ la lista y la revisión del caso que ya existen, sin tocar las reglas de 13 (qu�
 **Qué existe hoy (código y datos).** «Discrepancia» puede ser tres cosas distintas, todas ya calculadas por llamada en
 `verification.py` (`row["segment"]`, `row["reasonMatch"]`, `items[].kind`), sin IA nueva:
 
-1. **Por veredicto de la llamada** (mosaico, `AgreementSegment` + `ReasonMatch` de `15`): Qubyt Sí / Revisor No
-   (`promptFn`), Qubyt No / Revisor Sí (`promptFp`), Posible error del revisor (`reviewer`), Sin decisión de Qubyt
-   (`undecided`) y Coincide con el revisor (`agree`), que se parte en Ambos aprueban / Mismos criterios / Desacuerdo
+1. **Por veredicto de la llamada** (mosaico, `AgreementSegment` + `ReasonMatch` de `15`): Qubyt Sí / Evaluador No
+   (`promptFn`), Qubyt No / Evaluador Sí (`promptFp`), Posible error del evaluador (`reviewer`), Sin decisión de Qubyt
+   (`undecided`) y Coincide con el evaluador (planilla) (`agree`), que se parte en Ambos aprueban / Mismos criterios / Desacuerdo
    parcial / Desacuerdo total en criterios.
 2. **Por lado del criterio** (chips de la columna «Criterios en desacuerdo», `kind`): Solo Qubyt lo marca (`fp`), Solo
-   el revisor lo marca (`fn`), Qubyt en duda (`undecided`). Una llamada puede tener varios lados a la vez.
+   el evaluador lo marca (`fn`), Qubyt en duda (`undecided`). Una llamada puede tener varios lados a la vez.
 3. **Con o sin discrepancia**: llamadas con al menos un criterio por verificar frente a las de acuerdo total (las que se
    cierran con `Sin observaciones`, 13 V1 B).
 
@@ -75,13 +75,13 @@ entra en este filtro.)
 
 | | Qué filtra | Opciones del select (con conteos, como el de criterio) |
 |---|---|---|
-| **A (recomendada)** | Tipo de discrepancia de la llamada (1), agrupado para que quepa en un select | `Todas · {n}` · `Qubyt aprueba, el revisor rechaza · {n}` · `Qubyt rechaza, el revisor aprueba · {n}` · `Qubyt en duda · {n}` · `Mismo veredicto, distintos criterios · {n}` (desacuerdo parcial + total) · `Sin discrepancias · {n}` (ambos aprueban + mismos criterios). Incluye (3) como última opción. |
-| B | Lado del criterio (2); combinable con el filtro de criterio («criterio 25 · solo el revisor lo marca») | `Todos los lados` · `Solo Qubyt lo marca` · `Solo el revisor lo marca` · `Qubyt en duda` |
+| **A (recomendada)** | Tipo de discrepancia de la llamada (1), agrupado para que quepa en un select | `Todas · {n}` · `Qubyt aprueba, el evaluador rechaza en la planilla · {n}` · `Qubyt rechaza, el evaluador aprueba en la planilla · {n}` · `Qubyt en duda · {n}` · `Mismo veredicto, distintos criterios · {n}` (desacuerdo parcial + total) · `Sin discrepancias · {n}` (ambos aprueban + mismos criterios). Incluye (3) como última opción. |
+| B | Lado del criterio (2); combinable con el filtro de criterio («criterio 25 · solo el evaluador lo marca») | `Todos los lados` · `Solo Qubyt lo marca` · `Solo el evaluador lo marca` · `Qubyt en duda` |
 | C | Solo (3) | `Todas` · `Con discrepancias` · `Sin discrepancias` |
 
 **Por qué A:** usa los nombres del mosaico que el verificador ya ve en Resumen, cubre también (3), y responde a cómo
-trabajan (por ejemplo, barrer primero las «Qubyt aprueba, el revisor rechaza»). **«Posible error del revisor» no va
-como opción** para no sesgar al verificador hacia «Error del revisor» (R-V1 de `13`); esas llamadas caen en la opción
+trabajan (por ejemplo, barrer primero las «Qubyt aprueba, el evaluador rechaza en la planilla»). **«Posible error del evaluador» no va
+como opción** para no sesgar al verificador hacia «Error del evaluador» (R-V1 de `13`); esas llamadas caen en la opción
 de su veredicto (`Qubyt aprueba…` o `Qubyt rechaza…`), igual que en las listas `fn`/`fp` de hoy.
 
 **Dónde aplica:** en **las dos listas** (Por revisar y Revisadas). En Por revisar sirve para ordenar el trabajo; en
@@ -141,8 +141,8 @@ filtrada.
   corregir tus registros.` · columna `Revisada el` · filtro `Resultado:` `Todos · Confirmada · Qubyt se equivocó · No
   concluyente · Sin observaciones`.
 - Revisadas vacía: `Aún no has revisado llamadas.` + `Ir a Por revisar`.
-- Filtro W6 (A): etiqueta `Discrepancia:` · `Todas · {n} llamadas` · `Qubyt aprueba, el revisor rechaza · {n}` ·
-  `Qubyt rechaza, el revisor aprueba · {n}` · `Qubyt en duda · {n}` · `Mismo veredicto, distintos criterios · {n}` ·
+- Filtro W6 (A): etiqueta `Discrepancia:` · `Todas · {n} llamadas` · `Qubyt aprueba, el evaluador rechaza en la planilla · {n}` ·
+  `Qubyt rechaza, el evaluador aprueba en la planilla · {n}` · `Qubyt en duda · {n}` · `Mismo veredicto, distintos criterios · {n}` ·
   `Sin discrepancias · {n}`. Vacío: `Ninguna de tus llamadas {pendientes|revisadas} es de este tipo.` + `Quitar filtro`.
 - Búsqueda sin resultado: `No tienes la llamada {id} en esta pestaña.` (Por revisar: `Puede que ya esté revisada.` +
   `Buscar en Revisadas`).
@@ -157,7 +157,7 @@ filtrada.
 
 ## 4. Supuestos y riesgos
 
-- **H-W1 [SUPUESTO]:** «pestaña» = lo que el auditor tiene como ítems del menú (Cola · Mis revisiones). Si Johannes
+- **H-W1 [SUPUESTO]:** «pestaña» = lo que el evaluador tiene como ítems del menú (Cola · Mis revisiones). Si Johannes
   piensa en pestañas dentro de una página, W1 B.
 - **H-W2 [SUPUESTO]:** los verificadores usan poco el mosaico día a día; por eso baja a «Resumen» y no se elimina
   (Johannes lo pidió en 13 V2).
@@ -167,7 +167,7 @@ filtrada.
   descripción solo si pasa.
 - **H-W3 [SUPUESTO]:** «discrepancias» = tipo de discrepancia de la llamada (W6 A). Si Johannes piensa en el lado del
   criterio o solo en con/sin, W6 B o C.
-- **R-W3:** «Posible error del revisor» queda fuera del filtro (R-V1); si Johannes lo quiere como opción, se agrega
+- **R-W3:** «Posible error del evaluador» queda fuera del filtro (R-V1); si Johannes lo quiere como opción, se agrega
   sin costo técnico.
-- **R-W2:** el orden aleatorio de la bandeja (W3 A) se ve distinto a la Cola del auditor (por gravedad y antigüedad);
+- **R-W2:** el orden aleatorio de la bandeja (W3 A) se ve distinto a la Cola del evaluador (por gravedad y antigüedad);
   se explica en la descripción.

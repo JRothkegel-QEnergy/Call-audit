@@ -59,7 +59,7 @@ const SORT_LABEL: Record<TraySort, string> = {
   call: "ID de llamada",
   date: "Fecha llamada",
   ai: "Veredicto Qubyt",
-  reviewer: "Veredicto Revisor",
+  reviewer: "Veredicto Evaluador",
   final: "Veredicto final",
   reviewed: "Fecha de calibración",
 };
@@ -104,7 +104,7 @@ function progressLabel(i: SegmentCall) {
 /** Quién rechaza el criterio (23-modulo-de-calibracion, AB3): color y texto. Nunca «Qubyt en duda». */
 const KIND: Record<RejectedCriterion["kind"], { chip: string; text: string }> = {
   qubyt: { chip: "chip-blue", text: "Lo rechaza Qubyt" },
-  reviewer: { chip: "chip-yellow", text: "Lo rechaza el revisor" },
+  reviewer: { chip: "chip-yellow", text: "Lo rechaza el evaluador" },
   both: { chip: "chip-green", text: "Lo rechazan los dos" },
   calibrated: { chip: "chip-muted", text: "Rechazado en la calibración" },
 };
@@ -159,7 +159,7 @@ function TrayList({ tray, version, me }: { tray: Tray; version: string; me: Veri
   const params = useSearchParams();
   const motivo = params.get("motivo") ? Number(params.get("motivo")) : null;
   const aiVerdict = verdictFromParam(params.get("qubyt"));
-  const reviewerVerdict = verdictFromParam(params.get("revisor")) as "compliant" | "non_compliant" | null;
+  const reviewerVerdict = verdictFromParam(params.get("evaluator")) as "compliant" | "non_compliant" | null;
   const sort = sortFromParam(params.get("orden"));
   const dir = sort ? (dirFromParam(params.get("dir")) ?? "asc") : null;
   const scope = { source: "full" as const, assignee: "me", tray, sort, dir, rejected: motivo, aiVerdict, reviewerVerdict };
@@ -188,10 +188,10 @@ function TrayTable({ tray, version, data, me }: { tray: Tray; version: string; d
   const params = useSearchParams();
   const motivo = data.criterion;
   const aiVerdict = verdictFromParam(params.get("qubyt"));
-  const reviewerVerdict = verdictFromParam(params.get("revisor")) as "compliant" | "non_compliant" | null;
+  const reviewerVerdict = verdictFromParam(params.get("evaluator")) as "compliant" | "non_compliant" | null;
   const call = params.get("llamada");
-  // 23 §7 (AE26): filtro por revisor de la planilla, con la clave tal como viene ("" = sin revisor).
-  const evaluator = params.get("nombre_revisor");
+  // 23 §7 (AE26): filtro por evaluador de la planilla, con la clave tal como viene ("" = sin evaluador).
+  const evaluator = params.get("nombre_evaluador");
   const sort = sortFromParam(params.get("orden"));
   const dir = sort ? (dirFromParam(params.get("dir")) ?? "asc") : null;
   const set = (key: string, value: string | null) => {
@@ -286,8 +286,8 @@ function TrayTable({ tray, version, data, me }: { tray: Tray; version: string; d
           </select>
         </label>
         <label className="grid gap-1 text-sm">
-          Veredicto Revisor
-          <select className="control" value={reviewerVerdict ?? ""} onChange={(e) => set("revisor", e.target.value || null)}>
+          Veredicto Evaluador
+          <select className="control" value={reviewerVerdict ?? ""} onChange={(e) => set("evaluator", e.target.value || null)}>
             <option value="">Todos · {calls(sum(reviewer))}</option>
             {REVIEWER_OPTIONS.map(([k, label]) => (
               <option key={k} value={k}>
@@ -297,11 +297,11 @@ function TrayTable({ tray, version, data, me }: { tray: Tray; version: string; d
           </select>
         </label>
         <label className="grid gap-1 text-sm">
-          Nombre Revisor
+          Nombre Evaluador
           <select
             className="control"
             value={evaluator ?? "__all"}
-            onChange={(e) => set("nombre_revisor", e.target.value === "__all" ? null : e.target.value)}
+            onChange={(e) => set("nombre_evaluador", e.target.value === "__all" ? null : e.target.value)}
           >
             <option value="__all">Todos · {calls(items.length)}</option>
             {evaluators.map(([k, n]) => (
@@ -309,7 +309,7 @@ function TrayTable({ tray, version, data, me }: { tray: Tray; version: string; d
                 {personName(k) || k} · {int(n)}
               </option>
             ))}
-            {(noEvaluator > 0 || evaluator === "") && <option value="">Sin revisor · {int(noEvaluator)}</option>}
+            {(noEvaluator > 0 || evaluator === "") && <option value="">Sin evaluador · {int(noEvaluator)}</option>}
           </select>
         </label>
         {tray === "pending" && first && (
@@ -357,7 +357,7 @@ function TrayTable({ tray, version, data, me }: { tray: Tray; version: string; d
                 <th scope="col">Tipo de llamada</th>
                 {th("ai")}
                 {th("reviewer")}
-                <th scope="col">Nombre Revisor</th>
+                <th scope="col">Nombre Evaluador</th>
                 <th scope="col">Criterios rechazados</th>
                 {tray === "reviewed" && th("final")}
                 {tray === "pending" ? <th scope="col">Avance</th> : th("reviewed")}

@@ -22,11 +22,11 @@ puede aprobar o rechazar.
   ~25-30 criterios en acuerdo, casi todos «ambos Cumple» (sin cita, porque Qubyt no deja evidencia de lo que no
   ocurrió). Los «ambos No cumple» son pocos y sí traen cita. Esto pesa en Y3.
 - **Registro:** `DisagreementVerification` es por llamada × criterio, **sin versión**, y guarda `correct` (la respuesta
-  correcta: `compliant`/`non_compliant`). `effective()` traduce `correct` a «Error de Qubyt / Error del revisor»
+  correcta: `compliant`/`non_compliant`). `effective()` traduce `correct` a «Error de Qubyt / Error del evaluador»
   comparándolo con la planilla de hoy. `record()` ya acepta cualquier criterio de `verifiable_criteria()`, incluso uno
   en acuerdo, pero solo con los 4 outcomes de desacuerdo.
 - **Bug latente encontrado:** si un criterio se registró como desacuerdo con otra versión y ahora coincide, la lista
-  muestra «verificado: Error de Qubyt» o «Error del revisor» (`case-review.tsx:449`), que no tiene sentido en un
+  muestra «verificado: Error de Qubyt» o «Error del evaluador» (`case-review.tsx:449`), que no tiene sentido en un
   acuerdo. Con este cambio se rotula bien: `correct == planilla` → «Ambos tienen razón»; si no, «Ambos se
   equivocaron».
 - **Estado de la llamada** (`call_status`, `is_reviewed`) depende solo de los desacuerdos; una llamada sin desacuerdos
@@ -38,7 +38,7 @@ puede aprobar o rechazar.
 |---|---|---|---|
 | Y1 | ¿Qué se ve al abrir un criterio en acuerdo? | **La misma tarjeta que un desacuerdo, en un acordeón por criterio**: veredicto de Qubyt, citas con `Escuchar desde mm:ss`, motivos de renuncia sugeridos (criterio 18), comentario de Qubyt y veredicto de la planilla; al abrirlo pasa a ser el criterio en foco, así la ficha del seguro salta a la sección que importa. La sección se parte en dos: **«Ambos No cumple» ({k})** primero y abierta por defecto (son pocos y tienen cita), y **«Ambos Cumple» ({m})** cerrada. Sin cita: «Qubyt no dejó cita: lo da por cumplido porque no lo encontró en la llamada.» | Ventana emergente (popover) con solo el comentario de Qubyt y la planilla, sin citas ni audio. |
 | Y2 | ¿Qué significa «aprobar» y «rechazar»? | **`Aprobar` = Qubyt y la planilla tienen razón. `Rechazar` = los dos se equivocaron** (lo correcto era lo contrario: si ambos dicen Cumple, en realidad No cumple, y viceversa). Nota opcional, como en los desacuerdos. Se puede cambiar o deshacer (13 V9: solo lo propio; el admin, todo). | Cuatro salidas, como en los desacuerdos: `Ambos tienen razón` · `Ambos se equivocaron` · `Ambiguo` · `Falta información`. |
-| Y3 | ¿Es obligatorio para dar la llamada por revisada? | **Opcional.** Un acuerdo sin marcar cuenta como aprobado de forma implícita (igual que «aceptado sin cambios» del auditor). Obligarlo serían ~25-30 clics más por llamada en ~1.100 llamadas. La regla de «revisada» de 13 no cambia. | Obligatorio: la llamada queda revisada solo cuando todos sus criterios (desacuerdos y acuerdos) tienen registro; con un botón `Aprobar todos los que coinciden`. |
+| Y3 | ¿Es obligatorio para dar la llamada por revisada? | **Opcional.** Un acuerdo sin marcar cuenta como aprobado de forma implícita (igual que «aceptado sin cambios» del evaluador). Obligarlo serían ~25-30 clics más por llamada en ~1.100 llamadas. La regla de «revisada» de 13 no cambia. | Obligatorio: la llamada queda revisada solo cuando todos sus criterios (desacuerdos y acuerdos) tienen registro; con un botón `Aprobar todos los que coinciden`. |
 | Y4 | ¿Cómo cuenta un acuerdo rechazado? | **Como error de Qubyt y de la planilla a la vez.** La llamada pasa a «Qubyt se equivocó» (igual que un `Error de Qubyt`). La línea de verificación de las listas y del Resumen suma `Ambos se equivocaron {k}`, y el filtro Resultado de Revisadas suma la opción `Ambos se equivocaron`. Un acuerdo aprobado no cambia ninguna cifra. Mosaico y métricas oficiales siguen sin cambiar (se miden contra la planilla, como hoy). | Resultado aparte por llamada, «Ambos se equivocaron», que no cuenta como «Qubyt se equivocó». |
 | Y5 | ¿Cómo convive con `Sin observaciones`? | En una llamada **sin desacuerdos**: si no rechazas nada, la cierras con `Sin observaciones` (como hoy; aprobar acuerdos de forma explícita no la cierra sola). **Si rechazas un acuerdo, la llamada queda revisada sola** (ya tiene una observación) y `Sin observaciones` se reemplaza por el texto «Revisada: registraste {k} criterio(s) en que los dos se equivocaron.» Si deshaces el último rechazo, vuelve a pendiente y reaparece `Sin observaciones`. En una llamada **con desacuerdos**, nada cambia: queda revisada cuando todos los desacuerdos tienen registro. | Rechazar un acuerdo no cierra la llamada: igual hay que pulsar `Sin observaciones` (con otro nombre, `Dar por revisada`). |
 
@@ -47,7 +47,7 @@ puede aprobar o rechazar.
 **Se guarda en `DisagreementVerification`, sin migración.** Dos outcomes nuevos, `both_right` y `both_wrong` (caben en
 `String(20)`; la columna no tiene restricción CHECK), con `correct` lleno (`both_right` → la planilla; `both_wrong` →
 lo contrario). Como `correct` no depende de la versión, el registro sirve igual si en otra versión ese criterio pasa a
-ser desacuerdo: `effective()` ya lo traduce a «Error de Qubyt» o «Error del revisor», y al revés. Sin tabla nueva
+ser desacuerdo: `effective()` ya lo traduce a «Error de Qubyt» o «Error del evaluador», y al revés. Sin tabla nueva
 (alternativa descartada: `AgreementVerification`, con migración y una segunda fuente de verdad por criterio).
 
 ## 4. Especificación (si se aprueba todo A)

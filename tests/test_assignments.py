@@ -416,8 +416,8 @@ def test_tray_filters_by_rejected_criterion_and_verdicts(
     imported: sessionmaker[Session],
     two: tuple[User, User],
 ) -> None:
-    """21 (Z1 A) y 23 (AB3): filtro por criterio rechazado (por Qubyt, por el revisor o por los dos), por veredicto de
-    Qubyt y del revisor, con conteos, y Anterior/Siguiente con los mismos filtros."""
+    """21 (Z1 A) y 23 (AB3): filtro por criterio rechazado (por Qubyt, por el evaluador o por los dos), por veredicto de
+    Qubyt y del evaluador, con conteos, y Anterior/Siguiente con los mismos filtros."""
     ids = seed_full(imported, admin)
     ana, _ = two
     with imported() as session, session.begin():
@@ -428,7 +428,7 @@ def test_tray_filters_by_rejected_criterion_and_verdicts(
     base = {"segment": "all", "source": "full", "assignee": "me", "tray": "pending"}
 
     data = client.get(url, params=base).json()
-    # El 14 lo rechaza solo el revisor (amarillo); el 2 lo rechaza Qubyt y el revisor lo aprueba (azul).
+    # El 14 lo rechaza solo el evaluador (amarillo); el 2 lo rechaza Qubyt y el evaluador lo aprueba (azul).
     assert data["rejectedCounts"] == [
         {"criterionId": 2, "calls": 1, "pending": 1},
         {"criterionId": 14, "calls": 1, "pending": 1},
@@ -518,7 +518,7 @@ def test_full_run_counts_only_its_own_version_records(
     ana, beto = two
     with imported() as session, session.begin():
         session.add(VerificationAssignment(case_id=ids[1], user_id=ana.id, assigned_by_id=admin.id))
-        # Calibrado por Beto en una versión anterior (9.7): Qubyt rechaza el 2 y el revisor lo aprueba.
+        # Calibrado por Beto en una versión anterior (9.7): Qubyt rechaza el 2 y el evaluador lo aprueba.
         session.add(
             DisagreementVerification(
                 case_id=ids[1],

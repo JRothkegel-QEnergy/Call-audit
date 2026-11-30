@@ -1,6 +1,6 @@
 # 09 · Datos de la llamada y tipificación del ejecutivo (pedido 2026-11-13)
 
-Tipo: ajuste acotado sobre pantallas aprobadas (`04-verificacion-propuesta.md`, `07-ficha-en-caso.md` y el detalle de llamada del auditor). Un solo gate (T1-T4). Sin código de UI hasta aprobar. Sin temas legales (instrucción de Johannes).
+Tipo: ajuste acotado sobre pantallas aprobadas (`04-verificacion-propuesta.md`, `07-ficha-en-caso.md` y el detalle de llamada del evaluador). Un solo gate (T1-T4). Sin código de UI hasta aprobar. Sin temas legales (instrucción de Johannes).
 
 ## 1. Pedido
 
@@ -25,7 +25,7 @@ Parte de la primera queja («no tiene la información») se resuelve desplegando
 
 ## 3. Propuesta
 
-### 3.1 Encabezado de la revisión, alineado con el del auditor
+### 3.1 Encabezado de la revisión, alineado con el del evaluador
 
 Mismo orden y mismas palabras que `call-detail.tsx`, más lo propio de la revisión:
 
@@ -65,10 +65,10 @@ Formato único en toda la app: **«Tipificó: {gestión} · Motivo de renuncia: 
 | Pantalla | ¿Sí? | Dónde y por qué |
 |---|---|---|
 | Revisión caso a caso del admin | **Sí** | Línea 2 del encabezado. Es donde Johannes verifica los motivos 18-25. |
-| Detalle de llamada (auditor, supervisor, admin) | **Sí** | Nueva línea bajo la cabecera, mismo texto. El auditor evalúa el 18 y no tiene hoy el dato fuera del audio. Visible para todos los roles (no es el veredicto del cliente, D-24 no aplica). |
+| Detalle de llamada (evaluador, supervisor, admin) | **Sí** | Nueva línea bajo la cabecera, mismo texto. El evaluador evalúa el 18 y no tiene hoy el dato fuera del audio. Visible para todos los roles (no es el veredicto del cliente, D-24 no aplica). |
 | Lista de llamadas por segmento (`calls-list.tsx`) | **Sí, columna** | Columna «Tipificó» con el texto corto «Retención · Problemas Económicos» (sin rótulos, truncado con `title`). Permite ver patrones del 18 sin abrir cada caso. |
 | Análisis por caso (`case-grid.tsx`, mosaico) | No en la celda | No hay espacio; solo en el tooltip / `aria-label` de la celda, con el texto corto. El clic ya lleva a la revisión. |
-| Cola del auditor | No | Sirve para elegir el siguiente caso; la tipificación no cambia ese orden y suma ruido a una tabla densa. Se ve al abrir el caso. |
+| Cola del evaluador | No | Sirve para elegir el siguiente caso; la tipificación no cambia ese orden y suma ruido a una tabla densa. Se ve al abrir el caso. |
 | Detalle de patrón de Discrepancias | Después | Útil solo en patrones de los motivos 18-25. Lo está tocando otro diseñador (08); queda como pendiente a coordinar, no entra en esta entrega. |
 | Panel «Modelo» | Ya está | Se deja como está (es lo que vio la IA). |
 
@@ -94,7 +94,7 @@ Formato único en toda la app: **«Tipificó: {gestión} · Motivo de renuncia: 
 | ID | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
 | **T1** | Rótulo | A: «Tipificó: Retención · Motivo de renuncia: Problemas Económicos» · B: «Tipificó: Retención · Motivo: Problemas Económicos» (más corto, choca con «motivo» de la pauta) | **A** |
-| **T2** | Encabezado de la revisión | A: datos de la llamada como el auditor (fecha y hora, ejecutivo, seguros, duración) **sin** «Decisión del motor» · B: igual que el auditor, con «Decisión del motor» | **A** |
+| **T2** | Encabezado de la revisión | A: datos de la llamada como el evaluador (fecha y hora, ejecutivo, seguros, duración) **sin** «Decisión del motor» · B: igual que el evaluador, con «Decisión del motor» | **A** |
 | **T3** | Dónde aparece | A: revisión, detalle de llamada, lista por segmento (columna) y tooltip del mosaico; cola no; Discrepancias después · B: solo revisión y detalle de llamada | **A** |
 | **T4** | Llamadas ya cargadas con «Retención» asumida | A: solo marcar desde ahora (H-T1) · B: además, rellenar la marca leyendo la fila original guardada en `output/`, si existe sin rellenar (sin IA, sin costo) | **A**, y B solo si al revisar `output/` la fila viene sin rellenar |
 

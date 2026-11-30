@@ -2,7 +2,7 @@
 
 Experimento: de las llamadas que el Excel del cliente trae APROBADAS y que el modelo fuente (por defecto Gemini 3.8
 Flash) rechazó, toma cada motivo incumplido y le pregunta a Jev, contra la transcripción, si de verdad incumple.
-Como el auditor del cliente aprobó la llamada, lo esperado es que Jev diga que no (salvo que la auditoría manual de
+Como el evaluador del cliente aprobó la llamada, lo esperado es que Jev diga que no (salvo que la auditoría manual de
 Johannes, revision_capa2.csv, haya rechazado la llamada).
 
 Uso:
@@ -88,14 +88,18 @@ def select_pairs(run_dir: Path, source: str) -> list[dict]:
         for criterion in bad:
             if criterion in SKIP_CRITERIA:
                 continue
-            items = [c for c in audit.get("criterios", []) if c.get("id") == criterion and c.get("estado") == "incumple"]
-            pairs.append({
-                "stem": stem,
-                "criterion": criterion,
-                "comment": " | ".join(c.get("comentario", "") for c in items),
-                "evidence": [e for c in items for e in c.get("evidencia") or []],
-                "other_bad": [b for b in bad if b != criterion],
-            })
+            items = [
+                c for c in audit.get("criterios", []) if c.get("id") == criterion and c.get("estado") == "incumple"
+            ]
+            pairs.append(
+                {
+                    "stem": stem,
+                    "criterion": criterion,
+                    "comment": " | ".join(c.get("comentario", "") for c in items),
+                    "evidence": [e for c in items for e in c.get("evidencia") or []],
+                    "other_bad": [b for b in bad if b != criterion],
+                }
+            )
     return pairs
 
 
@@ -104,7 +108,9 @@ def build_question(q: dict, pair: dict, lang: str, mode: str, qtype: str = "noul
 
     parts = [q["intro"][lang], q["criteria"][pair["criterion"]][lang]]
     if mode == "finding":
-        evidence = "; ".join(f"[{e.get('t', '')}] {e.get('hablante', '')}: «{e.get('cita', '')}»" for e in pair["evidence"])
+        evidence = "; ".join(
+            f"[{e.get('t', '')}] {e.get('hablante', '')}: «{e.get('cita', '')}»" for e in pair["evidence"]
+        )
         parts.append(q["finding"][lang].format(comment=pair["comment"], evidence=evidence or "-"))
     parts.append(q["question_choice" if qtype == "choice" else "question"][lang])
     instructions = "\n\n".join(" ".join(p.split()) for p in parts)
@@ -118,8 +124,18 @@ def out_path(run_dir: Path, source: str, model: str, lang: str, mode: str, pair:
     return run_dir / "jev" / source / model / folder / f"{pair['stem']}_M{pair['criterion']}.json"
 
 
-def run_one(client, q: dict, run_dir: Path, source: str, model: str, lang: str, mode: str, pair: dict, force: bool,
-            qtype: str = "noul") -> str:
+def run_one(
+    client,
+    q: dict,
+    run_dir: Path,
+    source: str,
+    model: str,
+    lang: str,
+    mode: str,
+    pair: dict,
+    force: bool,
+    qtype: str = "noul",
+) -> str:
     path = out_path(run_dir, source, model, lang, mode, pair, qtype)
     if path.exists() and not force:
         return "ya existe"
@@ -138,30 +154,42 @@ def run_one(client, q: dict, run_dir: Path, source: str, model: str, lang: str, 
     if qtype == "choice":
         # Decide la opción más probable; "no_aplica" también revierte el rechazo del modelo fuente.
         probs = dict(answer.probabilities)
-        extra = {"p_violation": probs.get("incumple"), "choice": answer.choice, "confidence": answer.confidence,
-                 "probabilities": probs, "confirms": answer.choice == "incumple"}
+        extra = {
+            "p_violation": probs.get("incumple"),
+            "choice": answer.choice,
+            "confidence": answer.confidence,
+            "probabilities": probs,
+            "confirms": answer.choice == "incumple",
+        }
         status = f"{answer.choice} (confianza {answer.confidence:.2f})"
     else:
         extra = {"p_violation": answer.noul}
         status = f"p={answer.noul:.2f}"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.with_suffix(".error.txt").unlink(missing_ok=True)
-    path.write_text(json.dumps({
-        "stem": pair["stem"],
-        "criterion": pair["criterion"],
-        "requested_model": model,
-        "returned_model": response.model,
-        "lang": lang,
-        "mode": mode,
-        "qtype": qtype,
-        "questions_version": q["version"],
-        **extra,
-        "instructions": instructions,
-        "usage": {"input_tokens": input_tokens, "output_tokens": response.usage.output_tokens or 0},
-        "cost_usd": round(input_tokens * PRICE_INPUT_PER_MTOK / 1e6, 6),
-        "latency_ms": latency_ms,
-        "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    path.write_text(
+        json.dumps(
+            {
+                "stem": pair["stem"],
+                "criterion": pair["criterion"],
+                "requested_model": model,
+                "returned_model": response.model,
+                "lang": lang,
+                "mode": mode,
+                "qtype": qtype,
+                "questions_version": q["version"],
+                **extra,
+                "instructions": instructions,
+                "usage": {"input_tokens": input_tokens, "output_tokens": response.usage.output_tokens or 0},
+                "cost_usd": round(input_tokens * PRICE_INPUT_PER_MTOK / 1e6, 6),
+                "latency_ms": latency_ms,
+                "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     return status
 
 
@@ -170,11 +198,16 @@ def run_all(args, pairs: list[dict], q: dict) -> None:
 
     key = load_key(Path(args.env))
     tasks = [(m, lang, mode, p) for m in args.models for lang in args.langs for mode in args.modes for p in pairs]
-    print(f"{len(tasks)} preguntas a Jev ({len(pairs)} pares × {len(args.models)} modelos × {len(args.langs)} idiomas × {len(args.modes)} modos)")
+    print(
+        f"{len(tasks)} preguntas a Jev ({len(pairs)} pares × {len(args.models)} modelos × {len(args.langs)} idiomas × {len(args.modes)} modos)"
+    )
     with TypeSafeClient(api_key=key) as client:
+
         def job(task):
             model, lang, mode, pair = task
-            status = run_one(client, q, Path(args.run_dir), args.source, model, lang, mode, pair, args.force, args.qtype)
+            status = run_one(
+                client, q, Path(args.run_dir), args.source, model, lang, mode, pair, args.force, args.qtype
+            )
             print(f"   {model} {lang}_{mode} {args.qtype} {pair['stem']} M{pair['criterion']}: {status}")
 
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
@@ -200,11 +233,14 @@ def run_minimal(args, pairs: list[dict], q: dict) -> None:
     for p in pairs:
         by_call.setdefault(p["stem"], []).append(p)
     tasks = [(m, lang, stem, ps) for m in args.models for lang in args.langs for stem, ps in by_call.items()]
-    print(f"{len(tasks)} peticiones a Jev ({len(by_call)} llamadas × {len(args.models)} modelos × {len(args.langs)} idiomas, "
-          f"{len(pairs)} motivos por combinación)")
+    print(
+        f"{len(tasks)} peticiones a Jev ({len(by_call)} llamadas × {len(args.models)} modelos × {len(args.langs)} idiomas, "
+        f"{len(pairs)} motivos por combinación)"
+    )
     m = q["minimal"]
     key = load_key(Path(args.env))
     with TypeSafeClient(api_key=key) as client:
+
         def job(task):
             model, lang, stem, ps = task
             paths = {p["criterion"]: out_path(run_dir, args.source, model, lang, "minimal", p) for p in ps}
@@ -212,8 +248,16 @@ def run_minimal(args, pairs: list[dict], q: dict) -> None:
                 print(f"   {model} {lang} {stem}: ya existe")
                 return
             opts = m["options"][lang]
-            texts = {p["criterion"]: m["question"][lang].format(id=p["criterion"], name=minimal_name(q, p["criterion"], lang)) for p in ps}
-            questions = {f"m{c}": Choice(instructions=t, criteria={opts["violation"]: None, opts["ok"]: None}) for c, t in texts.items()}
+            texts = {
+                p["criterion"]: m["question"][lang].format(
+                    id=p["criterion"], name=minimal_name(q, p["criterion"], lang)
+                )
+                for p in ps
+            }
+            questions = {
+                f"m{c}": Choice(instructions=t, criteria={opts["violation"]: None, opts["ok"]: None})
+                for c, t in texts.items()
+            }
             state = (run_dir / "prompts" / f"{stem}.txt").read_text(encoding="utf-8")
             started = time.perf_counter()
             try:
@@ -232,29 +276,36 @@ def run_minimal(args, pairs: list[dict], q: dict) -> None:
                 probs = dict(a.probabilities)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.with_suffix(".error.txt").unlink(missing_ok=True)
-                path.write_text(json.dumps({
-                    "stem": stem,
-                    "criterion": c,
-                    "requested_model": model,
-                    "returned_model": response.model,
-                    "lang": lang,
-                    "mode": "minimal",
-                    "qtype": "minimal",
-                    "questions_version": q["version"],
-                    "p_violation": probs.get(opts["violation"]),
-                    "choice": a.choice,
-                    "confidence": a.confidence,
-                    "probabilities": probs,
-                    "confirms": a.choice == opts["violation"],
-                    "instructions": texts[c],
-                    "criteria_sent": [opts["violation"], opts["ok"]],
-                    "questions_in_request": len(paths),
-                    # La petición es por llamada: tokens, costo y latencia se reparten entre sus motivos.
-                    "usage": {"input_tokens": input_tokens, "output_tokens": response.usage.output_tokens or 0},
-                    "cost_usd": round(input_tokens * PRICE_INPUT_PER_MTOK / 1e6 / len(paths), 6),
-                    "latency_ms": latency_ms,
-                    "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                }, ensure_ascii=False, indent=2), encoding="utf-8")
+                path.write_text(
+                    json.dumps(
+                        {
+                            "stem": stem,
+                            "criterion": c,
+                            "requested_model": model,
+                            "returned_model": response.model,
+                            "lang": lang,
+                            "mode": "minimal",
+                            "qtype": "minimal",
+                            "questions_version": q["version"],
+                            "p_violation": probs.get(opts["violation"]),
+                            "choice": a.choice,
+                            "confidence": a.confidence,
+                            "probabilities": probs,
+                            "confirms": a.choice == opts["violation"],
+                            "instructions": texts[c],
+                            "criteria_sent": [opts["violation"], opts["ok"]],
+                            "questions_in_request": len(paths),
+                            # La petición es por llamada: tokens, costo y latencia se reparten entre sus motivos.
+                            "usage": {"input_tokens": input_tokens, "output_tokens": response.usage.output_tokens or 0},
+                            "cost_usd": round(input_tokens * PRICE_INPUT_PER_MTOK / 1e6 / len(paths), 6),
+                            "latency_ms": latency_ms,
+                            "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                        },
+                        ensure_ascii=False,
+                        indent=2,
+                    ),
+                    encoding="utf-8",
+                )
                 status.append(f"M{c} {a.choice} {a.confidence:.2f}")
             print(f"   {model} {lang} {stem}: {' · '.join(status)}")
 
@@ -327,7 +378,9 @@ def report(args, pairs: list[dict]) -> Path:
             v, conf = p_of(cfg, p), confirms(cfg, p)
             cls = "na" if conf is None else ("bad" if conf else "ok")
             cells.append(f'<td class="num {cls}">{"–" if v is None else f"{v:.2f}"}</td>')
-        evidence = "<br>".join(html.escape(f"[{e.get('t', '')}] {e.get('hablante', '')}: {e.get('cita', '')}") for e in p["evidence"])
+        evidence = "<br>".join(
+            html.escape(f"[{e.get('t', '')}] {e.get('hablante', '')}: {e.get('cita', '')}") for e in p["evidence"]
+        )
         body.append(
             f"<tr><td>{p['stem'].removeprefix('call_')}</td><td>M{p['criterion']}</td>"
             f"<td>{html.escape(row.get('mi_veredicto', '') or '—')}</td>"
@@ -354,7 +407,7 @@ td.ok{{background:var(--ok);color:var(--okf)}} td.bad{{background:var(--bad);col
 <h1>Jev · segunda opinión sobre los rechazos de {html.escape(args.source)}</h1>
 <p>{run_dir.name} · llamadas APROBADAS en el Excel y RECHAZADAS por {html.escape(args.source)} · {len(pairs)} pares llamada-motivo en {len(by_call)} llamadas (sin motivo 1, que sale del código).</p>
 <p>Cada celda es la probabilidad de incumplimiento que da Jev; ≥ {THRESHOLD} (rojo) confirma el rechazo, &lt; {THRESHOLD} (verde) lo revierte.
-Lo esperado es revertir: el auditor del cliente aprobó. Excepción: llamadas que la auditoría manual (columna “Manual”) rechazó.</p>
+Lo esperado es revertir: el evaluador del cliente aprobó. Excepción: llamadas que la auditoría manual (columna “Manual”) rechazó.</p>
 <h2>Resumen por variante</h2><div class="scroll"><table>
 <tr><th>Modelo</th><th>Idioma</th><th>Modo</th><th>Pares</th><th>Revierte</th><th>Coincide con la referencia</th><th>Llamadas rescatadas</th><th>Costo USD</th><th>Latencia prom.</th></tr>
 {summary}</table></div>
@@ -368,18 +421,28 @@ Lo esperado es revertir: el auditor del cliente aprobó. Excepción: llamadas qu
     out.write_text(page, encoding="utf-8")
     print(f"Reporte: {out}")
     for (m, lang, mode), n, o, a, r, c, lt in summary_rows:
-        print(f"   {m:12} {lang}_{mode:8} pares {n:3} · revierte {o:3} · coincide ref {a:3} · rescata {r}/{len(by_call)} · {c:.4f} USD · {lt / 1000:.1f} s")
+        print(
+            f"   {m:12} {lang}_{mode:8} pares {n:3} · revierte {o:3} · coincide ref {a:3} · rescata {r}/{len(by_call)} · {c:.4f} USD · {lt / 1000:.1f} s"
+        )
     return out
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--run-dir", required=True, help="corrida de real_calls.py, ej. ../transcripts/layer2_real_100_v2.8")
+    parser.add_argument(
+        "--run-dir", required=True, help="corrida de real_calls.py, ej. ../transcripts/layer2_real_100_v2.8"
+    )
     parser.add_argument("--source", default="gemini-3-8-flash", help="modelo cuyos rechazos revisa Jev")
-    parser.add_argument("--models", default="jev-1.13.0", help="modelos de Jev separados por coma (jev-1.13.0, jev-preview, ...)")
+    parser.add_argument(
+        "--models", default="jev-1.13.0", help="modelos de Jev separados por coma (jev-1.13.0, jev-preview, ...)"
+    )
     parser.add_argument("--langs", default="es,en")
-    parser.add_argument("--modes", default="blind,finding", help="en el reporte: blind_choice, finding_choice para qtype choice")
-    parser.add_argument("--qtype", choices=["noul", "choice", "minimal"], default="noul", help="tipo de pregunta al correr (run)")
+    parser.add_argument(
+        "--modes", default="blind,finding", help="en el reporte: blind_choice, finding_choice para qtype choice"
+    )
+    parser.add_argument(
+        "--qtype", choices=["noul", "choice", "minimal"], default="noul", help="tipo de pregunta al correr (run)"
+    )
     parser.add_argument("--env", default=str(DEFAULT_ENV), help="archivo .env con JEV_API_KEY")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--only", choices=["list", "run", "report"])

@@ -46,8 +46,8 @@ Primero va lo que tiene meta. La etiqueta principal va en negrita y la explicaci
 | 1 | Coincidencia con la planilla | **Coincide con la corredora** | Mismo veredicto final que la planilla | — | `62 %` | `criterionScores.callMatchRate` |
 | 2 | Solo la IA detectó (conteo) | **Falsas alarmas (FP)** | La IA rechaza una llamada que la corredora aprobó | ≤ 5 % | `33 % · 23 de 70` | `callFpRate`, `fpGoal` |
 | 3 | Omitidos por la IA (conteo) | **Rechazos no detectados (FN)** | La IA aprueba una llamada que la corredora rechazó | ≤ 20 % | `39 % · 58 de 150` | `callFnRate`, `fnGoal` |
-| 4 | Dudosas | **Sin decisión de la IA** | Pasan a revisión de un auditor | — | `12 %` | `callUncertainRate` |
-| 5 | Coincidencia con los auditores de la app | **Coincide con los auditores de la app** | Mismo veredicto que dejaron en la app | — | `%` | `references[app_auditors].matchRate` |
+| 4 | Dudosas | **Sin decisión de la IA** | Pasan a revisión de un evaluador | — | `12 %` | `callUncertainRate` |
+| 5 | Coincidencia con los evaluadores de la app | **Coincide con los evaluadores de la app** | Mismo veredicto que dejaron en la app | — | `%` | `references[app_evaluators].matchRate` |
 | 6 | Citas no validadas | **Citas que no aparecen en la llamada** | No se encontraron textuales en la transcripción | — | `%` | `unvalidatedQuoteRate` |
 | 7 | Costo por llamada | **Costo por llamada** | — | — | `0,0123 USD` | `costPerCallUsd` |
 | 8 | Latencia p95 | **Tiempo por llamada (p95)** | El 95 % termina en este tiempo o menos | — | `8,4 s` | `latencyMsP95` |
@@ -79,10 +79,10 @@ Van en tono neutro, con "tú" y un máximo de tres frases. El título del popove
 | Fila | Texto de la leyenda |
 |---|---|
 | Coincide con la corredora | De cada 100 llamadas, en cuántas la IA llegó al mismo veredicto final (Cumple o No cumple) que la planilla de la corredora. Las llamadas que la IA deja sin decisión cuentan como no coincidentes. |
-| Falsas alarmas (FP) | De las llamadas que la corredora aprobó, qué porcentaje rechaza la IA. Cada falsa alarma es una llamada que un auditor revisa sin necesidad. Meta del proyecto: 5 % o menos. |
+| Falsas alarmas (FP) | De las llamadas que la corredora aprobó, qué porcentaje rechaza la IA. Cada falsa alarma es una llamada que un evaluador revisa en la app sin necesidad. Meta del proyecto: 5 % o menos. |
 | Rechazos no detectados (FN) | De las llamadas que la corredora rechazó, qué porcentaje aprueba la IA. Son incumplimientos que la IA deja pasar. Meta del proyecto: 20 % o menos. |
-| Sin decisión de la IA | Llamadas en que la IA no se decide y las deriva a un auditor. No cuentan como falsa alarma ni como rechazo no detectado: si este número sube, esas dos tasas pueden bajar sin que la IA sea mejor. |
-| Coincide con los auditores de la app | Igual que la coincidencia con la corredora, pero contra el veredicto que dejaron los auditores en la app. Se mide sobre menos casos: solo los que ya tienen revisión en la app. |
+| Sin decisión de la IA | Llamadas en que la IA no se decide y las deriva a un evaluador. No cuentan como falsa alarma ni como rechazo no detectado: si este número sube, esas dos tasas pueden bajar sin que la IA sea mejor. |
+| Coincide con los evaluadores de la app | Igual que la coincidencia con la corredora, pero contra el veredicto que dejaron los evaluadores en la app. Se mide sobre menos casos: solo los que ya tienen revisión en la app. |
 | Citas que no aparecen en la llamada | La IA respalda cada incumplimiento con una cita de la llamada. Este porcentaje son las citas que no se encontraron textuales en la transcripción: pueden ser paráfrasis o errores de la IA. |
 | Costo por llamada | Costo promedio del modelo por llamada en esta prueba. |
 | Tiempo por llamada (p95) | El 95 % de las llamadas se procesó en este tiempo o menos. Sirve para ver si la versión hace más lenta la cola de trabajo. |

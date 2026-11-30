@@ -29,13 +29,13 @@ La UI usaba "cliente" para dos cosas que no son la persona que llama:
 - **(A) La fuente del veredicto humano previo:** `ESTADO_CALIDAD`, marca C01..C33 y comentario que vienen en la planilla del lote (`externalQualityVerdict`, `externalItemVerdicts`, `externalComment`, `source/kind = "client"`).
 - **(B) La empresa como contraparte** (`clientName`).
 
-Auditor, supervisor y el equipo que llena la planilla son todos de la corredora (D-11, H-06): lo que distingue a (A) es **la fuente**, no la empresa. Por eso "la corredora" o "{client_name}" no desambiguan.
+Evaluador, supervisor y el equipo que llena la planilla son todos de la corredora (D-11, H-06): lo que distingue a (A) es **la fuente**, no la empresa. Por eso "la corredora" o "{client_name}" no desambiguan.
 
 ## 2. Opciones evaluadas
 
 | Opción | Pros | Contras |
 |---|---|---|
-| "la corredora" | Coincide con la prosa de los docs | Para el supervisor son ellos mismos; no distingue la planilla de los auditores de la app; no sirve para otra empresa |
+| "la corredora" | Coincide con la prosa de los docs | Para el supervisor son ellos mismos; no distingue la planilla de los evaluadores de la app; no sirve para otra empresa |
 | `{client_name}` | Multi-empresa | Largo, sin nombre corto; mismo problema de perspectiva |
 | "auditoría externa" | Calza con `external*` | Estaba en "Evitar" de C09; para la corredora es interna |
 | "Calidad" / "QA BancoEstado" | Nombre del área | Choca con "Calidad de la IA" (C15); "QA BancoEstado" acopla a un cliente |
@@ -120,18 +120,18 @@ Rutas relativas a `frontend/src/`. Líneas al 2026-11-05. **[nuevo]** = ajuste r
 | Archivo:línea | Actual | Nuevo |
 |---|---|---|
 | `components/admin/ai-quality.tsx:110` | Aún no hay llamadas con veredicto del cliente para medir. | Aún no hay llamadas con planilla de calidad para medir. |
-| `…:131` | Referencia: veredicto del auditor del cliente · {n} llamadas (…) | Referencia: planilla de calidad · {n} llamadas (…) |
+| `…:131` | Referencia: veredicto del evaluador del cliente · {n} llamadas (…) | Referencia: planilla de calidad · {n} llamadas (…) |
 | `…:135` | El Excel de estas llamadas no trae la marca por motivo: … | La planilla de estas llamadas no trae la marca por motivo: … **[nuevo, consistencia]** |
 | `…:157` | ¿Qué corrida calza mejor con el cliente? | ¿Qué corrida calza mejor con la planilla? |
 | `…:205` | …+n = la IA lo marca en una No cumple y el cliente no · … | …+n = la IA lo marca en una No cumple y la planilla no · … |
 | `…:207` | Ninguna corrida ni el cliente marcaron los motivos {…}. | Ninguna corrida ni la planilla marcaron los motivos {…}. |
-| `…:242` | `t="Marca del cliente por motivo"` · Motivos que el auditor del cliente marcó NO CUMPLE en el Excel. | `t="Marca de la planilla por motivo"` · Motivos marcados NO CUMPLE en la planilla de calidad. |
+| `…:242` | `t="Marca del cliente por motivo"` · Motivos que el evaluador del cliente marcó NO CUMPLE en el Excel. | `t="Marca de la planilla por motivo"` · Motivos marcados NO CUMPLE en la planilla de calidad. |
 | `…:243` | De las llamadas que el cliente marcó No cumple, … | De las llamadas que la planilla marcó No cumple, … |
 | `…:245–246` | Llamadas Cumple según el cliente que la IA marca No cumple. … la IA marca un motivo que el cliente no marcó. | Llamadas Cumple según la planilla que la IA marca No cumple. … la IA marca un motivo que la planilla no marcó. |
 | `…:249` | Llamadas No cumple según el cliente que … Por motivo: el cliente lo marcó y la IA no. | Llamadas No cumple según la planilla que … Por motivo: la planilla lo marcó y la IA no. |
 | `…:252` | …donde la IA dijo lo mismo que el cliente. | …donde la IA dijo lo mismo que la planilla. |
 | `…:253` | La IA y el cliente difieren en el veredicto… | La IA y la planilla difieren en el veredicto… |
-| `…:256` | La marca del cliente se toma como verdad. Si el auditor del cliente pasó por alto un incumplimiento, … | La planilla se toma como verdad. Si quien la llenó pasó por alto un incumplimiento, … |
+| `…:256` | La marca del cliente se toma como verdad. Si el evaluador del cliente pasó por alto un incumplimiento, … | La planilla se toma como verdad. Si quien la llenó pasó por alto un incumplimiento, … |
 | `…:486` | Cliente No cumple | Planilla: No cumple |
 | `…:493` | Cliente Cumple | Planilla: Cumple |
 | `…:542` | Ninguna corrida ni el cliente marcaron motivos en estas llamadas. | Ninguna corrida ni la planilla marcaron motivos en estas llamadas. |

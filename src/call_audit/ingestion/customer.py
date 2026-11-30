@@ -1,6 +1,6 @@
 """Ficha del cliente: datos del titular y del seguro que vienen en la metadata del lote (Cambio 13, D-43).
 
-Se muestran completos a auditor, supervisor y admin (D-41, D-44) y no van al modelo: no entran a `input_data` ni a
+Se muestran completos a evaluador, supervisor y admin (D-41, D-44) y no van al modelo: no entran a `input_data` ni a
 ningún prompt. Nada de estos valores se loguea; se loguea el `call_id`.
 
 Un valor que no se puede interpretar (fecha o RUT inválidos) se guarda tal como viene: no se oculta ni se corrige.
@@ -151,7 +151,7 @@ CRITERIA_COUNT = 33
 
 
 def client_fails(row: dict) -> list[int] | None:
-    """Motivos que el auditor del cliente marcó NO CUMPLE (Cambio 15, D-55): las 33 columnas de motivos que siguen a
+    """Motivos que el evaluador del cliente marcó NO CUMPLE (Cambio 15, D-55): las 33 columnas de motivos que siguen a
     RETENIBLE, en el orden de la pauta (C01..C33), como client_bad() del dashboard local. Los motivos vienen con su
     nombre ("Induce a renuncia"); se saltan las columnas de datos sin espacios, porque el Excel nuevo de S4P trae
     EVALUADOR_CALIDAD entre RETENIBLE y los motivos. None si el Excel no trae esas columnas o vienen todas vacías (una

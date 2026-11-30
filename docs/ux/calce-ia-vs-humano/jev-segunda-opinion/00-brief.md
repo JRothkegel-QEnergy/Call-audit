@@ -36,7 +36,7 @@ El experimento Jev (TypeSafe AI) produjo, para 28 pares llamada-motivo en 21 de 
 
 ## 5. Usuarios
 
-Johannes (decide, auditor interno, usuario principal) y ocasionalmente otra persona del equipo vía `revisar.bat`. Conocen la pauta de motivos. No se requiere investigación (Fase 1 no aplica).
+Johannes (decide, evaluador interno, usuario principal) y ocasionalmente otra persona del equipo vía `revisar.bat`. Conocen la pauta de motivos. No se requiere investigación (Fase 1 no aplica).
 
 ## 6. Jurisdicción
 

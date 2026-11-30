@@ -64,7 +64,7 @@ Severidad: 0 no es problema · 1 cosmético · 2 menor · 3 mayor · 4 catastró
 | HE-03 | 2 Mundo real | **Motivo 1 (espera):** IA 13 % y planilla 3 %. La IA aplica la regla de 30 s sobre `holds_sec` de la metadata y la planilla casi no lo marca. Es candidato a "Explicado por los datos" o a un criterio que la empresa aplica distinto | 2 | Confirmar con Verónica en la reunión (guion) y, si aplica, marcarlo como el 25 (D-10) |
 | HE-04 | 8 Diseño minimalista | El filtro **Flujo** tiene un solo valor ("Intención de renuncia") | 1 | Ocultar un filtro con un solo valor y mostrarlo como texto en la banda |
 | HE-05 | 4 Consistencia | En Evaluadores, la tabla general usa "motivos por cada 100 llamadas" y el detalle usa "% de sus llamadas" | 2 | Unificar en "% de sus llamadas por motivo" en el detalle y "promedio de motivos por llamada" en la general (ya usado en Cambio 20) |
-| HE-06 | 4 Consistencia | "Evaluador" (esta sección, Cambio 20) frente a "Revisor" (métricas del prompt, §8 del glosario de call-audit) para la misma persona | 2 | Unificar (pregunta 3) |
+| HE-06 | 4 Consistencia | "Evaluador" (esta sección, Cambio 20) frente a "Evaluador" (métricas del prompt, §8 del glosario de call-audit) para la misma persona | 2 | Unificar (pregunta 3) |
 | HE-07 | 10 Ayuda | Las ayudas bajo la tabla son largas (4 definiciones en un párrafo) | 1 | Lista corta con negrita, ya en el formato del Cambio 20 |
 | HE-08 | 6 Reconocer antes que recordar | En la lista de llamadas, la fuente se ve solo en el título | 1 | Repetirla como chip junto al título |
 | HE-09 | 3 Control y libertad | "Volver" depende del historial: si se abre una llamada por enlace directo, no hay a dónde volver | 2 | El banner enlaza a la cifra de origen construida con los parámetros (`from`, `criterion`, filtros), no a `history.back()` |
@@ -96,7 +96,7 @@ Severidad: 0 no es problema · 1 cosmético · 2 menor · 3 mayor · 4 catastró
 | C-03 | Motivo 1 como posible "Explicado por los datos" | HE-03 | Validar en la reunión |
 | C-04 | Ocultar filtros de un solo valor | HE-04 | Se aplica en la Fase 8 |
 | C-05 | Unidades consistentes en Evaluadores | HE-05 | Se aplica en la Fase 8 |
-| C-06 | Unificar Evaluador / Revisor | HE-06 | Pregunta 3 |
+| C-06 | Unificar Evaluador / Evaluador | HE-06 | Pregunta 3 |
 | C-07 | Ayudas en lista corta; chip de la fuente en la lista de llamadas | HE-07, HE-08 | Se aplica en la Fase 8 |
 | C-08 | El "Volver" del banner reconstruye la cifra de origen | HE-09 | Se aplica en la Fase 8 |
 | C-09 | S-01 con la fecha de la última corrida procesada | HE-10 | Se aplica en la Fase 8 |

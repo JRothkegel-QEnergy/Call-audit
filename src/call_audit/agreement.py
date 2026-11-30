@@ -1,11 +1,11 @@
-"""Acuerdo IA vs revisor de una prueba, partido en los colores del mosaico (docs/ux/admin-prompt-metrics §11).
+"""Acuerdo IA vs evaluador de una prueba, partido en los colores del mosaico (docs/ux/admin-prompt-metrics §11).
 
-Sin IA: cruza los resultados de la prueba con la planilla del revisor y, si hay análisis de causa ("attribution") de
-esa prueba, marca como "inconsistencia del revisor" los desacuerdos que todos sus patrones atribuyen al auditor (D2).
+Sin IA: cruza los resultados de la prueba con la planilla del evaluador y, si hay análisis de causa ("attribution") de
+esa prueba, marca como "inconsistencia del evaluador" los desacuerdos que todos sus patrones culpan al evaluador (D2).
 
 Dos unidades con el mismo bloque de conteos:
 - byCall: una llamada. agree = mismo veredicto; undecided = la IA quedó dudosa; el resto es desacuerdo: azul si todos
-  sus motivos en desacuerdo son azules; si no, promptFn (IA Cumple / revisor No cumple) o promptFp (al revés).
+  sus motivos en desacuerdo son azules; si no, promptFn (IA Cumple / evaluador No cumple) o promptFp (al revés).
 - byCallCriterion: llamada × motivo. El "no aplica" de la IA cuenta como cumple; dudoso = undecided.
 
 Cuadra con golden_split.call_rates: agree/n = callMatchRate, promptFn + reviewerFn = fnCount, promptFp + reviewerFp =
@@ -32,7 +32,7 @@ REASON_MATCH = ("bothPass", "same", "partial", "none")
 
 
 def reason_match(ai: set[int], ref: set[int]) -> str:
-    """ai: motivos que la IA rechaza (sin los dudosos); ref: los que rechaza el revisor."""
+    """ai: motivos que la IA rechaza (sin los dudosos); ref: los que rechaza el evaluador."""
     if not ai and not ref:
         return "bothPass"
     if ai == ref:
@@ -57,7 +57,7 @@ def add(block: dict[str, int], kind: str, blue: bool) -> None:
 
 
 def blue_cases(patterns: list[DiscrepancyPattern]) -> set[tuple[int, str]]:
-    """(motivo, llamada) que aparecen en algún patrón y en todos con causa "auditor" (D2, conservador)."""
+    """(motivo, llamada) que aparecen en algún patrón y en todos con causa "evaluador" (D2, conservador)."""
     causes: dict[tuple[int, str], set[str]] = {}
     for p in patterns:
         cause = (p.data or {}).get("cause") or ("observation" if p.is_observation else "unknown")
@@ -65,7 +65,7 @@ def blue_cases(patterns: list[DiscrepancyPattern]) -> set[tuple[int, str]]:
             cause = "observation"
         for c in p.cases or []:
             causes.setdefault((p.criterion_id, str(c["callId"])), set()).add(cause)
-    return {key for key, found in causes.items() if found == {"auditor"}}
+    return {key for key, found in causes.items() if found == {"evaluator"}}
 
 
 def call_rows(
@@ -123,7 +123,7 @@ SEGMENT_KIND = {"agree": "agree", "undecided": "undecided", "promptFn": "fn", "p
 
 def compute_rows(rows: list[dict[str, Any]], criteria_count: int) -> dict[str, Any]:
     """Además de los dos bloques, lo que pide la cabecera común (05-numeros-propuesta.md §3-§4): las bases de FP y FN
-    (aprobadas y rechazadas por el revisor), en qué llamadas caen los desacuerdos por motivo (`bridge`) y el desglose
+    (aprobadas y rechazadas por el evaluador), en qué llamadas caen los desacuerdos por motivo (`bridge`) y el desglose
     por motivo (`byCriterion`). Todo sale de las mismas filas, así que suma a la vista."""
     by_call, by_item = empty(), empty()
     by_call["approved"] = by_call["rejected"] = 0

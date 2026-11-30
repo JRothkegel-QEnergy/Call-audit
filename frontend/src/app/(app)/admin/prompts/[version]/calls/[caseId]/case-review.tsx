@@ -69,7 +69,7 @@ let sheetOpenMemory = true;
 
 const TO_VERIFY = new Set(["fn", "fp", "undecided"]);
 const CALIBRATIONS: Calibration[] = ["compliant", "non_compliant"];
-/** Calibración vigente del criterio (23): sin registro o con el revisor cambiado, null. */
+/** Calibración vigente del criterio (23): sin registro o con el evaluador cambiado, null. */
 const calibrationOf = (c: CaseComparisonCriterion): Calibration | null =>
   c.verification && !c.verification.stale ? (c.verification.calibration ?? null) : null;
 const isTyping = (t: EventTarget | null) => {
@@ -109,7 +109,7 @@ function CaseReview({
   if (motivo != null) trayQuery.set("motivo", String(motivo));
   if (scope.discrepancy) trayQuery.set("discrepancia", scope.discrepancy);
   if (scope.aiVerdict) trayQuery.set("qubyt", scope.aiVerdict);
-  if (scope.reviewerVerdict) trayQuery.set("revisor", scope.reviewerVerdict);
+  if (scope.reviewerVerdict) trayQuery.set("evaluator", scope.reviewerVerdict);
   if (scope.sort) {
     trayQuery.set("orden", SORT_PARAM[scope.sort]);
     trayQuery.set("dir", scope.dir ?? "asc");
@@ -286,7 +286,7 @@ function CaseReview({
   });
 
   const p = cmp.position;
-  // La sección de la ficha que importa sigue al criterio en foco (C3), como en la vista del auditor.
+  // La sección de la ficha que importa sigue al criterio en foco (C3), como en la vista del evaluador.
   const focusId = agreeFocus ?? toVerify[focus]?.criterionId ?? null;
   const relevantSection =
     focusId == null ? undefined : CUSTOMER_CRITERIA.has(focusId) ? "customer" : rubric.criteria[focusId]?.productSheetSection;
@@ -356,11 +356,11 @@ function CaseReview({
             Qubyt{isAdmin ? ` v${cmp.version}` : ""}: <span className={VERDICT_CLASS[cmp.aiVerdict]}>{VERDICT[cmp.aiVerdict]}</span>
           </span>
           <span>
-            Veredicto Revisor: <span className={VERDICT_CLASS[cmp.reviewer.verdict]}>{VERDICT[cmp.reviewer.verdict]}</span>
+            Veredicto Evaluador: <span className={VERDICT_CLASS[cmp.reviewer.verdict]}>{VERDICT[cmp.reviewer.verdict]}</span>
           </span>
-          {cmp.reviewer.evaluator && <span>Revisor: {personName(cmp.reviewer.evaluator)}</span>}
+          {cmp.reviewer.evaluator && <span>Evaluador: {personName(cmp.reviewer.evaluator)}</span>}
         </p>
-        {/* AE27 (Cambio 23): la observación de calidad del revisor, destacada y pegada al veredicto que explica. */}
+        {/* AE27 (Cambio 23): la observación de calidad del evaluador, destacada y pegada al veredicto que explica. */}
         <QualityObservation
           embedded
           verdict={null}
@@ -370,7 +370,7 @@ function CaseReview({
           onSeek={setCurrentMs}
         />
         <p className="m-0">
-          {cmp.reviewer.comment ? <>Comentario del revisor: «{cmp.reviewer.comment}»</> : <span className="help">El revisor no dejó comentario.</span>}
+          {cmp.reviewer.comment ? <>Comentario del evaluador: «{cmp.reviewer.comment}»</> : <span className="help">El evaluador no dejó comentario.</span>}
         </p>
         <p className="m-0" aria-live="polite">
           Estado de calibración de la llamada: <b>{reviewState}</b>
@@ -408,7 +408,7 @@ function CaseReview({
         }}
       />
 
-      {/* Ficha del seguro como en la vista del auditor (07-ficha-en-caso.md, C1): tercera columna desde 1536 px: a 1280 las tarjetas por verificar no caben (H-24). */}
+      {/* Ficha del seguro como en la vista del evaluador (07-ficha-en-caso.md, C1): tercera columna desde 1536 px: a 1280 las tarjetas por verificar no caben (H-24). */}
       <div
         className={cn(
           "grid items-start gap-3 lg:grid-cols-[4fr_3.5fr]",
@@ -429,7 +429,7 @@ function CaseReview({
                   // Un acuerdo calibrado al revés deja la llamada calibrada sin «Sin observaciones» (20, Y5 A).
                   <p className="m-0">
                     Calibrada: corregiste {cmp.bothWrong} {cmp.bothWrong === 1 ? "criterio" : "criterios"} en que Qubyt y el
-                    revisor coincidían.
+                    evaluador coincidían.
                   </p>
                 ) : cmp.assignment.reviewedAt ? (
                   <p className="m-0 flex flex-wrap items-center gap-2">
@@ -444,7 +444,7 @@ function CaseReview({
                   </p>
                 ) : (
                   <>
-                    <p className="help m-0">Qubyt y el revisor coinciden en todos los criterios. Si estás de acuerdo, márcala sin observaciones.</p>
+                    <p className="help m-0">Qubyt y el evaluador coinciden en todos los criterios. Si estás de acuerdo, márcala sin observaciones.</p>
                     {canWrite && (
                       <Button variant="primary" className="justify-self-start" disabled={reviewBusy} onClick={() => void markReviewed(true)}>
                         Sin observaciones
@@ -453,7 +453,7 @@ function CaseReview({
                   </>
                 )
               ) : (
-                <p className="help m-0">Esta llamada no tiene criterios en desacuerdo con el revisor.</p>
+                <p className="help m-0">Esta llamada no tiene criterios en desacuerdo con el evaluador.</p>
               ))}
             {toVerify.map((c, i) => (
               <CriterionCard
@@ -478,9 +478,9 @@ function CaseReview({
           {agreeing.length > 0 && (
             <section className="card grid gap-2" aria-labelledby="agree-h">
               <h2 id="agree-h" className="m-0 text-sm font-semibold">
-                Coinciden con el revisor ({agreeing.length} criterios) · Calibración opcional
+                Coinciden con el evaluador ({agreeing.length} criterios) · Calibración opcional
               </h2>
-              <p className="help m-0">No es obligatorio calibrarlos. Si crees que Qubyt y el revisor se equivocaron en alguno, ábrelo y calíbralo.</p>
+              <p className="help m-0">No es obligatorio calibrarlos. Si crees que Qubyt y el evaluador se equivocaron en alguno, ábrelo y calíbralo.</p>
               {(
                 [
                   ["Ambos No cumple", agreeing.filter((c) => c.reviewerFail), true],
@@ -668,7 +668,7 @@ function CriterionCard({
       <p className="help m-0">Criterio: {c.description}</p>
       <CriterionEvidence c={c} version={version} typification={typification} reviewerName={reviewerName} onListen={onListen} />
 
-      {v?.stale && <p className="m-0 font-semibold">El revisor cambió su veredicto después de esta calibración. Calíbralo de nuevo.</p>}
+      {v?.stale && <p className="m-0 font-semibold">El evaluador cambió su veredicto después de esta calibración. Calíbralo de nuevo.</p>}
 
       {canWrite ? (
         <>
@@ -695,7 +695,7 @@ function CriterionCard({
   );
 }
 
-/** Lo que dijo Qubyt y el revisor en un criterio: veredicto, citas, motivos sugeridos, comentario. Compartido por los
+/** Lo que dijo Qubyt y el evaluador en un criterio: veredicto, citas, motivos sugeridos, comentario. Compartido por los
  * desacuerdos y los acuerdos (20-verificar-criterios-en-acuerdo, Y1 A). Si Qubyt no dio veredicto, no se muestra
  * línea de Qubyt (23, AB3). */
 function CriterionEvidence({
@@ -708,7 +708,7 @@ function CriterionEvidence({
   c: CaseComparisonCriterion;
   version: string;
   typification: Typification | null | undefined;
-  /** Nombre del revisor ya formateado; sin él se rotula «Revisor» (23, AE2). */
+  /** Nombre del evaluador ya formateado; sin él se rotula «Evaluador» (23, AE2). */
   reviewerName: string | null;
   onListen: (quote: string, startMs: number | null) => void;
 }) {
@@ -716,7 +716,7 @@ function CriterionEvidence({
   const undecided = c.kind === "undecided";
   return (
     <>
-      {/* Qubyt y revisor en la misma línea (23, AE1-AE3). */}
+      {/* Qubyt y evaluador en la misma línea (23, AE1-AE3). */}
       <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1">
         {!undecided && (
           <span>
@@ -724,7 +724,7 @@ function CriterionEvidence({
           </span>
         )}
         <span>
-          {reviewerName ?? "Revisor"}: <span className={c.reviewerFail ? "vt vt-fail" : "vt vt-pass"}>{c.reviewerFail ? "No cumple" : "Cumple"}</span>
+          {reviewerName ?? "Evaluador"}: <span className={c.reviewerFail ? "vt vt-fail" : "vt vt-pass"}>{c.reviewerFail ? "No cumple" : "Cumple"}</span>
         </span>
       </p>
       {c.ai.evidence.length === 0 ? (
@@ -759,7 +759,7 @@ function CriterionEvidence({
   );
 }
 
-/** Un criterio en que Qubyt y el revisor coinciden, desplegable, con su veredicto de calibración (20 Y1 A, 23). */
+/** Un criterio en que Qubyt y el evaluador coinciden, desplegable, con su veredicto de calibración (20 Y1 A, 23). */
 function AgreeCriterion({
   c,
   version,
@@ -794,12 +794,12 @@ function AgreeCriterion({
       }}
     >
       <summary className="cursor-pointer px-3 py-2">
-        Criterio {c.criterionId} · {c.description} · Qubyt y revisor: <span className={c.reviewerFail ? "vt vt-fail" : "vt vt-pass"}>{both}</span>
+        Criterio {c.criterionId} · {c.description} · Qubyt y evaluador: <span className={c.reviewerFail ? "vt vt-fail" : "vt vt-pass"}>{both}</span>
         {current && <b className={current === "non_compliant" ? "ml-1 text-[var(--red-800)]" : "ml-1"}> · Calibrado: {CALIBRATION[current]}</b>}
       </summary>
       <div className="grid gap-1.5 border-t border-border p-3">
         <CriterionEvidence c={c} version={version} typification={typification} reviewerName={reviewerName} onListen={onListen} />
-        {v?.stale && <p className="m-0 font-semibold">El revisor cambió su veredicto después de esta calibración. Calíbralo de nuevo.</p>}
+        {v?.stale && <p className="m-0 font-semibold">El evaluador cambió su veredicto después de esta calibración. Calíbralo de nuevo.</p>}
         {canWrite ? (
           <>
             <CalibrationButtons criterionId={c.criterionId} current={current} busy={busy} onSave={(o) => onSave(o, v?.note ?? null)} />

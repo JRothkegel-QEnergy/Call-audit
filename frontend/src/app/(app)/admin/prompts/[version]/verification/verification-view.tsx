@@ -93,7 +93,7 @@ export function VerificationView({ version }: { version: string }) {
       )}
       <AdminHeader
         title={`Calibración · v${version}`}
-        description="Cada llamada de la corrida completa, calibrada por una persona: el veredicto correcto de cada criterio en que Qubyt y el revisor no coinciden."
+        description="Cada llamada de la corrida completa, calibrada por una persona: el veredicto correcto de cada criterio en que Qubyt y el evaluador no coinciden."
       />
       {isAdmin && (
         <FullRunPanel
@@ -300,7 +300,7 @@ function Overview({
             a={data.agreement}
             linked
             scope={scope}
-            title={`Acuerdo con el revisor · v${version} · corrida completa`}
+            title={`Acuerdo con el evaluador (planilla) · v${version} · corrida completa`}
           />
         </>
       ) : (

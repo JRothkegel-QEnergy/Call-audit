@@ -104,7 +104,7 @@ def test_enrich_sheet_is_idempotent() -> None:
 
 
 def test_detail_has_customer_for_every_role_but_not_in_model_input(client: TestClient, users: dict[str, User]) -> None:
-    for role in ("auditor_io", "supervisor"):
+    for role in ("evaluator_io", "supervisor"):
         login(client, users[role])
         case = client.get(f"/api/cases/{case_id(client, '1002')}").json()
         assert case["customer"]["fullName"] == "Persona Inventada"
@@ -117,8 +117,8 @@ def test_detail_has_customer_for_every_role_but_not_in_model_input(client: TestC
         client.post("/api/auth/logout")
 
 
-def test_auditor_never_gets_client_verdict_or_comment(client: TestClient, users: dict[str, User]) -> None:
-    login(client, users["auditor"])
+def test_evaluator_never_gets_client_verdict_or_comment(client: TestClient, users: dict[str, User]) -> None:
+    login(client, users["evaluator"])
     case = client.get(f"/api/cases/{case_id(client, '1002')}").json()
     assert case["customer"] is not None
     assert case["externalComment"] is None
@@ -248,5 +248,5 @@ def test_quality_observation_reaches_supervisor_only(
         "5:17 no indica medio de pago"
     )
     client.post("/api/auth/logout")
-    login(client, users["auditor"])
+    login(client, users["evaluator"])
     assert client.get(f"/api/cases/{case_id(client, '1002')}").json()["externalQualityObservation"] is None
