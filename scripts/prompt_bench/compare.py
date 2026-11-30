@@ -36,7 +36,12 @@ PLATFORMS = {
     "ollama": "Ollama (local)",
 }
 
-STATUS_MAP = {"incumple": "non_compliant", "cumple": "compliant", "no_aplica": "not_applicable", "indeterminado": "uncertain"}
+STATUS_MAP = {
+    "incumple": "non_compliant",
+    "cumple": "compliant",
+    "no_aplica": "not_applicable",
+    "indeterminado": "uncertain",
+}
 
 
 def parse_response(text: str) -> dict:
@@ -143,7 +148,11 @@ def reasons_match(got, expected: list[str]) -> bool:
 def renewal_last(arguments) -> bool:
     """True si no hay argumento de fecha de renovación o si es el último."""
     kinds = [a.get("tipo") for a in arguments or [] if isinstance(a, dict)]
-    return "FECHA_RENOVACION" not in kinds or kinds[-1] == "FECHA_RENOVACION" and kinds.index("FECHA_RENOVACION") == len(kinds) - 1
+    return (
+        "FECHA_RENOVACION" not in kinds
+        or kinds[-1] == "FECHA_RENOVACION"
+        and kinds.index("FECHA_RENOVACION") == len(kinds) - 1
+    )
 
 
 def fmt_set(s: set[int]) -> str:
@@ -171,7 +180,10 @@ def main() -> None:
         "| IA | Plataforma | Modelo (según API) | Llamadas respondidas | Precisión motivos | Recall motivos | FP llamadas | FN llamadas | Gestiones correctas | Motivo de renuncia | Objeciones correctas | Orden de argumentos | Latencia prom. |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
-    configs = {c["name"]: c for c in tomllib.loads((Path(__file__).resolve().parent / "models.toml").read_text(encoding="utf-8"))["models"]}
+    configs = {
+        c["name"]: c
+        for c in tomllib.loads((Path(__file__).resolve().parent / "models.toml").read_text(encoding="utf-8"))["models"]
+    }
     cost_lines = [
         "",
         "## Costos por IA",
@@ -209,7 +221,11 @@ def main() -> None:
                 returned_models.add(meta.get("returned_model") or "?")
                 usage = meta.get("usage") or {}
                 if usage:
-                    tokens_in.append(usage.get("input_tokens", 0) + usage.get("cache_write_tokens", 0) + usage.get("cache_read_tokens", 0))
+                    tokens_in.append(
+                        usage.get("input_tokens", 0)
+                        + usage.get("cache_write_tokens", 0)
+                        + usage.get("cache_read_tokens", 0)
+                    )
                     tokens_out.append(usage.get("output_tokens", 0))
                     cost = cost_usd(cfg, usage)
                     if cost is not None:
@@ -263,7 +279,11 @@ def main() -> None:
             f"| {model} | {platform} | {model_cell} | {answered}/{len(calls)} | {precision} | {recall} | {call_fp}/{call_neg} | {call_fn}/{call_pos} "
             f"| {outcome_ok}/{outcome_total} | {reason_ok}/{reason_total} | {obj_ok}/{obj_total} | {order_ok}/{order_total} | {latency_cell} |"
         )
-        price = f"{cl(cfg['price_input_per_mtok'], 2)} / {cl(cfg['price_output_per_mtok'], 2)}" if "price_input_per_mtok" in cfg else "sin precio"
+        price = (
+            f"{cl(cfg['price_input_per_mtok'], 2)} / {cl(cfg['price_output_per_mtok'], 2)}"
+            if "price_input_per_mtok" in cfg
+            else "sin precio"
+        )
         tok = f"{cl(sum(tokens_in) / len(tokens_in))} / {cl(sum(tokens_out) / len(tokens_out))}" if tokens_in else "—"
         if costs:
             per_call = sum(costs) / len(costs)
@@ -280,10 +300,10 @@ def main() -> None:
         "",
         "Cómo leerla: la meta del proyecto es **hasta 5 % de falsos positivos y hasta 20 % de falsos negativos** (`docs/context.md`).",
         "A nivel de motivo, eso equivale a **precisión ≥ 95 %** (falsas alarmas ≤ 5 %) y **recall ≥ 80 %** (omisiones ≤ 20 %).",
-        "La precisión es la que más pesa en costo operativo: cada falsa alarma es una llamada que un auditor revisa sin necesidad.",
+        "La precisión es la que más pesa en costo operativo: cada falsa alarma es una llamada que un evaluador revisa sin necesidad.",
         "El recall pesa en riesgo: cada omisión es un incumplimiento real que no llega a revisión.",
         "**F1** resume ambas en un número (media armónica); sirve para ordenar, pero la decisión se toma con la meta.",
-        "**Indeterminados** van a revisión humana: no son error, pero cuestan horas de auditor. \"Sin motivo\" = indeterminados en motivos que no se esperaban ni como inciertos.",
+        '**Indeterminados** van a revisión humana: no son error, pero cuestan horas de evaluador. "Sin motivo" = indeterminados en motivos que no se esperaban ni como inciertos.',
         f"Ojo con el tamaño: hay {sum(len(expected(c)[0]) for c in calls.values())} incumplimientos esperados en {len(calls)} llamadas; un solo motivo de diferencia mueve la precisión o el recall en ~4 puntos.",
         "",
         "| IA | Plataforma | TP | FP | FN | Precisión | Falsas alarmas | Recall | Omisiones | F1 | Indeterminados | Cumple meta |",
@@ -299,7 +319,12 @@ def main() -> None:
         row = [f"{call['call_id']} · {call['title']}", exp_cell] + [grid[stem].get(m.name, "") for m in models]
         lines.append("| " + " | ".join(row) + " |")
 
-    lines += ["", "Ojo: los esperados los definimos nosotros, no auditores del cliente. Esto mide consistencia entre IA, no precisión real.", "", NOTES.strip()]
+    lines += [
+        "",
+        "Ojo: los esperados los definimos nosotros, no evaluadores del cliente. Esto mide consistencia entre IA, no precisión real.",
+        "",
+        NOTES.strip(),
+    ]
     report = RESULTS_DIR / "report.md"
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))

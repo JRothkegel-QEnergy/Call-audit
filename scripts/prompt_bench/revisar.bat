@@ -6,6 +6,6 @@ if not exist revision\dashboard.html (
   pause
   exit /b 1
 )
-set /p REVISOR=Tu nombre (ej. ana-perez): 
-python scripts\prompt_bench\review_server.py --root revision --revisor "%REVISOR%" --open
+set /p EVALUADOR=Tu nombre (ej. ana-perez): 
+python scripts\prompt_bench\review_server.py --root revision --evaluador "%EVALUADOR%" --open
 pause

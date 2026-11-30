@@ -30,7 +30,7 @@ export default function AlertsPage() {
 
   return (
     <>
-      <PageHeader title="Alertas" description="Casos escalados por auditores e incumplimientos críticos confirmados." />
+      <PageHeader title="Alertas" description="Casos escalados por evaluadores e incumplimientos críticos confirmados." />
       <div className="tabs" role="tablist">
         {TABS.map(([k, label]) => (
           <button key={k} type="button" role="tab" className="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
@@ -45,7 +45,7 @@ export default function AlertsPage() {
             return (
               <EmptyState
                 title={tab === "new" ? "No hay alertas nuevas." : tab === "seen" ? "No hay alertas vistas." : "Aún no hay alertas gestionadas."}
-                body="Cuando un auditor escale un caso o confirme un crítico, aparecerá aquí."
+                body="Cuando un evaluador escale un caso o confirme un crítico, aparecerá aquí."
               />
             );
           return list.map((a) => (

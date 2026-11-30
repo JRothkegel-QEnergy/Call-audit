@@ -15,7 +15,7 @@ import { useAsync } from "@/lib/use-async";
 import { caseStatusLabel } from "@/lib/verdicts";
 
 function StatusCell({ status }: { status: CaseStatus }) {
-  const label = caseStatusLabel(status, "auditor");
+  const label = caseStatusLabel(status, "evaluator");
   if (status === "reopened")
     return (
       <StatusBadge tone="fail">

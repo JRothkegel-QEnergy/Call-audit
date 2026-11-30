@@ -26,7 +26,7 @@ const COLUMNS: { key: SortKey; label: string; unit?: string }[] = [
   { key: "criterionId", label: "Criterio" },
   { key: "mismatchPct", label: "No coinciden", unit: "% de llamadas" },
   { key: "aiPct", label: "Según la IA", unit: "% de llamadas" },
-  { key: "sheetPct", label: "Según el auditor", unit: "% de llamadas" },
+  { key: "sheetPct", label: "Según el evaluador", unit: "% de llamadas" },
   { key: "gapPts", label: "Diferencia", unit: "pts" },
 ];
 
@@ -67,7 +67,7 @@ export default function CriteriaPage() {
             <>
               <h2 className="mb-2 mt-0 text-base font-semibold">
                 {meta.sheetUntil
-                  ? `En ${many} ${many === 1 ? "criterio" : "criterios"} la IA y el auditor no coinciden en 10 % de las llamadas o más`
+                  ? `En ${many} ${many === 1 ? "criterio" : "criterios"} la IA y el evaluador no coinciden en 10 % de las llamadas o más`
                   : "Criterios según la IA"}
               </h2>
               <div className="overflow-x-auto">
@@ -119,7 +119,7 @@ export default function CriteriaPage() {
                         <td className="num">
                           <MetricLink
                             href={r.sheetPct == null ? null : callsHref(r, "sheet")}
-                            label={`Criterio ${r.criterionId}: ${pct0(r.sheetPct)} según el auditor. Ver llamadas`}
+                            label={`Criterio ${r.criterionId}: ${pct0(r.sheetPct)} según el evaluador. Ver llamadas`}
                           >
                             {pct0(r.sheetPct)}
                           </MetricLink>
@@ -140,11 +140,11 @@ export default function CriteriaPage() {
               </div>
               <HelpList
                 items={[
-                  ["No coinciden", "% de las llamadas revisadas por un auditor donde una fuente marca el criterio y la otra no."],
+                  ["No coinciden", "% de las llamadas revisadas por un evaluador donde una fuente marca el criterio y la otra no."],
                   ["Según la IA", `% de llamadas con este criterio en No cumple, sobre todas las llamadas con corrida (${data[0].base.withRun}).`],
-                  ["Según el auditor", `lo mismo, sobre las llamadas revisadas por un auditor (${data[0].base.evaluated}): su revisión en la app o, si no la hay, la planilla.`],
-                  ["Diferencia", "auditor menos IA, en puntos. Dice hacia dónde se inclina, pero puede esconder llamadas que no coinciden."],
-                  ["Se marca distinto", "la mayoría de los auditores no coincide con la IA en este criterio, así que conviene revisar cómo está definido."],
+                  ["Según el evaluador", `lo mismo, sobre las llamadas revisadas por un evaluador (${data[0].base.evaluated}): su revisión en la app o, si no la hay, la planilla.`],
+                  ["Diferencia", "evaluador menos IA, en puntos. Dice hacia dónde se inclina, pero puede esconder llamadas que no coinciden."],
+                  ["Se marca distinto", "la mayoría de los evaluadores no coincide con la IA en este criterio, así que conviene revisar cómo está definido."],
                 ]}
               />
             </>

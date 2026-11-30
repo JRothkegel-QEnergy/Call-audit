@@ -12,9 +12,9 @@
 ## 2. Problema y valor
 
 - **Actor:** admin Qubico (Johannes, y Agustín en la revisión del paso 8 del plan).
-- **Decisión que toma en la pestaña:** qué propuestas acepta (van a la próxima versión del prompt de la capa 2), cuáles manda a calibrar con el auditor y cuáles descarta, y en qué orden.
-- **Lo que le cuesta hoy:** leer tarjeta por tarjeta (título, explicación, etiquetas) y una tabla de 10 columnas para 29 motivos y 1.385 casos, sin poder responder rápido: ¿dónde gano más?, ¿esto es un error de la IA o del auditor?, ¿qué gano si acepto todo lo pendiente?
-- **Valor:** llegar más rápido del análisis al prompt v2.11 (meta ≤ 5 % FP, ≤ 20 % FN) y tener un argumento claro para la corredora: qué parte del desacuerdo es de la IA y qué parte es de su auditor.
+- **Decisión que toma en la pestaña:** qué propuestas acepta (van a la próxima versión del prompt de la capa 2), cuáles manda a calibrar con el evaluador y cuáles descarta, y en qué orden.
+- **Lo que le cuesta hoy:** leer tarjeta por tarjeta (título, explicación, etiquetas) y una tabla de 10 columnas para 29 motivos y 1.385 casos, sin poder responder rápido: ¿dónde gano más?, ¿esto es un error de la IA o del evaluador?, ¿qué gano si acepto todo lo pendiente?
+- **Valor:** llegar más rápido del análisis al prompt v2.11 (meta ≤ 5 % FP, ≤ 20 % FN) y tener un argumento claro para la corredora: qué parte del desacuerdo es de la IA y qué parte es de su evaluador.
 
 ## 3. Hallazgos
 
@@ -26,11 +26,11 @@
 ### Datos que ya existen y no se aprovechan
 
 1. **El prompt v1.2.0 devuelve por patrón** `who_is_right`, `expected_fix`, `side_effects`, `concentration` y `tentative` (`prompts/discrepancy_analysis/v1.2.0/system.txt`, líneas 81–89). Se guardan en `discrepancy_patterns.data`, pero `pattern_out()` (`src/call_audit/discrepancy_runs.py`) no los devuelve y el tipo `DiscrepancyPattern` (`frontend/src/lib/api/admin-types.ts`) no los tiene. Solo salen en el informe Markdown (`src/call_audit/discrepancy_analysis.py`, líneas 278–290). **Es el hallazgo principal:** la información para decidir ya se pagó (~US$20,5) y no llega a la pantalla.
-2. **El orden por impacto engaña:** `impact = len(cases) × weight` (`patterns_from()`) no distingue si la IA tiene la razón ni cuántos casos corrige la propuesta. Un patrón grande de "el auditor se equivoca" sube igual que uno de "la regla está mal".
+2. **El orden por impacto engaña:** `impact = len(cases) × weight` (`patterns_from()`) no distingue si la IA tiene la razón ni cuántos casos corrige la propuesta. Un patrón grande de "el evaluador se equivoca" sube igual que uno de "la regla está mal".
 3. **fp vs fn por patrón:** cada caso guardado trae `kind` (fp/fn/ai_uncertain/match_fail), así que se puede contar sin IA. Hoy solo se muestra `direction`.
 4. **Cobertura del análisis:** se puede comparar los casos en desacuerdo por motivo (tabla del paso 1) con los casos cubiertos por patrones y observaciones. Hoy no se ve qué parte quedó sin explicar. `unexplained_cases` no se guarda, pero se puede sacar por diferencia.
-5. **Concentración por ejecutivo:** `agent_id` está en las filas del paso 1 (`discrepancy_analysis.py`, línea 197), pero no en la foto del caso (`snapshot()`). Se puede cruzar por `callId` con `table(session)` sin volver a correr nada. Por auditor, `evaluator` ya está en la foto del caso.
-6. **Desacuerdo entre revisores:** `reviewer_disagreements` existe por patrón, pero hay revisión manual en ~1 caso por motivo (resumen del 2026-11-04), así que pesa poco. No vale la pena mostrarlo aparte.
+5. **Concentración por ejecutivo:** `agent_id` está en las filas del paso 1 (`discrepancy_analysis.py`, línea 197), pero no en la foto del caso (`snapshot()`). Se puede cruzar por `callId` con `table(session)` sin volver a correr nada. Por evaluador, `evaluator` ya está en la foto del caso.
+6. **Desacuerdo entre evaluadores:** `reviewer_disagreements` existe por patrón, pero hay revisión manual en ~1 caso por motivo (resumen del 2026-11-04), así que pesa poco. No vale la pena mostrarlo aparte.
 
 ### Encaje con lo existente
 
@@ -60,7 +60,7 @@
 
 ### Fase 2 (M), si la fase 1 no alcanza
 
-- Un gráfico por motivo con los casos en desacuerdo divididos en cuatro grupos, con fp/fn: "regla a cambiar (la IA se equivoca)", "calibrar al auditor (la IA tiene razón)", "ambiguo o sin propuesta" y "sin explicar". Reemplaza o resume la tabla de 10 columnas.
+- Un gráfico por motivo con los casos en desacuerdo divididos en cuatro grupos, con fp/fn: "regla a cambiar (la IA se equivoca)", "calibrar al evaluador (la IA tiene razón)", "ambiguo o sin propuesta" y "sin explicar". Reemplaza o resume la tabla de 10 columnas.
 - Proyección "si aplicas lo aceptado": fp/fn por motivo antes y después según `expectedFix` (fase 2a, S–M). Luego, a nivel de llamada contra las metas de 5 % y 20 %, con la misma fórmula de Calidad de la IA (fase 2b, M).
 
 ### Fuera
@@ -71,7 +71,7 @@ Volver a correr el análisis, gráficos de distribución de causas, tendencias e
 
 1. **Tiempo de decisión:** desde `discrepancy_analyses.finished_at` hasta que todos los patrones con propuesta tienen decisión (`proposal_decisions.decided_at`). La línea base es el análisis actual.
 2. **Tasa de decisión:** % de patrones con propuesta decididos a los 7 días. Hoy se puede consultar por SQL.
-3. **Prueba rápida:** Johannes responde en menos de 1 minuto "¿qué motivos arreglo con el prompt y cuáles son del auditor?" y "¿qué gano si acepto todo lo pendiente?".
+3. **Prueba rápida:** Johannes responde en menos de 1 minuto "¿qué motivos arreglo con el prompt y cuáles son del evaluador?" y "¿qué gano si acepto todo lo pendiente?".
 
 ### Esfuerzo
 
@@ -82,14 +82,14 @@ Fase 1: S (≈0,5 d de backend y tarjeta). Fase 2a: S–M. Fase 2b: M. Más el p
 | # | Mejora | Valor | Esfuerzo | Prioridad |
 |---|---|---|---|---|
 | 1 | Mostrar `who_is_right`, `expected_fix`, `side_effects`, `concentration`, `tentative` y fp/fn por patrón; ordenar por casos corregibles | Alto: ya está pagado y es lo que define la decisión | S | Ahora (quick win) |
-| 2 | Barra por motivo con el desacuerdo dividido en: la IA se equivoca, el auditor se equivoca, ambiguo, sin explicar | Alto: "dónde gano" de un vistazo y argumento para la corredora | S–M | Ahora, después de la 1 |
+| 2 | Barra por motivo con el desacuerdo dividido en: la IA se equivoca, el evaluador se equivoca, ambiguo, sin explicar | Alto: "dónde gano" de un vistazo y argumento para la corredora | S–M | Ahora, después de la 1 |
 | 3 | Proyección fp/fn antes y después de lo aceptado (por motivo; luego por llamada contra las metas) | Alto para priorizar la v2.11; conecta con el Cambio 18 | M | Siguiente |
-| 4 | Concentración por auditor o ejecutivo calculada (cruce por `callId` con `agent_id`) | Medio: el texto de la IA ya lo dice | S–M | Después |
+| 4 | Concentración por evaluador o ejecutivo calculada (cruce por `callId` con `agent_id`) | Medio: el texto de la IA ya lo dice | S–M | Después |
 | 5 | Gráficos de causas y tendencias entre análisis | Bajo: no cambian decisiones y no hay datos | — | No hacer |
 
 ## 6. Preguntas para Johannes
 
-1. ¿Qué te cuesta más: decidir "qué acepto" (orden y ganancia) o explicarle a la corredora qué parte del desacuerdo es de su auditor? De eso depende si va primero la mejora 3 o la 2.
+1. ¿Qué te cuesta más: decidir "qué acepto" (orden y ganancia) o explicarle a la corredora qué parte del desacuerdo es de su evaluador? De eso depende si va primero la mejora 3 o la 2.
 2. ¿El último análisis de producción es v1.2.0 (o v1.1.0)? Si fue v1.0.0, la mejora 1 no tiene datos hasta la próxima corrida (~US$20,5).
 3. ¿Confías lo suficiente en el `who_is_right` de la IA de análisis para ponerlo en un gráfico, o lo quieres solo como etiqueta por patrón hasta revisarlo en algunos casos?
 4. ¿Esto se le va a mostrar a Agustín o a la corredora (paso 8 del plan), o es solo para ti? Eso cambia cuánto pulir el gráfico.
@@ -99,7 +99,7 @@ Fase 1: S (≈0,5 d de backend y tarjeta). Fase 2a: S–M. Fase 2b: M. Más el p
 
 **Aprobada: Construir con ajustes.** Acepta todas las recomendaciones, tanto las de esta revisión como las de `disenador-ux`.
 
-- **Orden y foco:** primero la fase 1. El foco es "cuánto es del prompt y cuánto del auditor, y en qué motivos".
+- **Orden y foco:** primero la fase 1. El foco es "cuánto es del prompt y cuánto del evaluador, y en qué motivos".
 - **P2 (versión del análisis):** el análisis vigente en producción es **v1.0.0**. "De momento basémonos solo en v1.0.0, quiero tener todo pulido antes de probar de nuevo e invertir 20 dólares porque sí." No se vuelve a correr hasta que la vista esté pulida. Qué implica:
   - Los cinco campos (`who_is_right`, `expected_fix`, `side_effects`, `concentration`, `tentative`) se exponen y se diseñan igual, pero mostrarán "sin dato" hasta la próxima corrida.
   - Lo que se saca sin IA tiene que aportar desde ya: fp/fn por patrón y casos sin explicar por motivo.

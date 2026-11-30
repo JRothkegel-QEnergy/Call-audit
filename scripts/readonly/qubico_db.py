@@ -156,8 +156,18 @@ def mmss(ms) -> str:
     return f"{seconds // 60:02d}:{seconds % 60:02d}"
 
 
-EVAL_COLUMNS = ["evaluation_id", "version", "model", "finished_at", "case_id", "external_verdict", "verdict",
-                "fail_criteria", "uncertain_criteria", "findings"]
+EVAL_COLUMNS = [
+    "evaluation_id",
+    "version",
+    "model",
+    "finished_at",
+    "case_id",
+    "external_verdict",
+    "verdict",
+    "fail_criteria",
+    "uncertain_criteria",
+    "findings",
+]
 
 
 def evaluation_runs(evaluations: list[dict]) -> list[dict]:
@@ -170,13 +180,20 @@ def evaluation_runs(evaluations: list[dict]) -> list[dict]:
         if ev.get("purpose") != "full" or ev.get("status") != "done":
             continue
         for result in ev.get("results") or []:
-            rows.append({
-                "evaluation_id": ev["id"], "version": ev.get("version"), "model": ev.get("model"),
-                "finished_at": ev.get("finished_at"), "case_id": result.get("caseId"),
-                "external_verdict": result.get("external"), "verdict": result.get("verdict"),
-                "fail_criteria": result.get("failCriteria"), "uncertain_criteria": result.get("uncertainCriteria"),
-                "findings": result.get("findings"),
-            })
+            rows.append(
+                {
+                    "evaluation_id": ev["id"],
+                    "version": ev.get("version"),
+                    "model": ev.get("model"),
+                    "finished_at": ev.get("finished_at"),
+                    "case_id": result.get("caseId"),
+                    "external_verdict": result.get("external"),
+                    "verdict": result.get("verdict"),
+                    "fail_criteria": result.get("failCriteria"),
+                    "uncertain_criteria": result.get("uncertainCriteria"),
+                    "findings": result.get("findings"),
+                }
+            )
     return rows
 
 
@@ -234,7 +251,7 @@ def call_card(case: dict, runs: list[dict], reviews: list[dict], evals: list[dic
         lines += finding_lines(ev.get("findings"))
 
     for review in reviews:
-        lines += ["", f"## Revisión del auditor · {review.get('final_verdict')} · {review.get('submitted_at')}", ""]
+        lines += ["", f"## Revisión del evaluador · {review.get('final_verdict')} · {review.get('submitted_at')}", ""]
         lines += ["```json", json.dumps(review.get("items"), ensure_ascii=False, indent=1), "```"]
 
     lines += ["", "## Transcripción", ""]
@@ -275,7 +292,9 @@ def cmd_dump(client: Client, args: argparse.Namespace) -> None:
     for case in data.get("cases", []):
         name = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in str(case["call_id"]))
         card = call_card(
-            case, runs_by_case.get(case["id"], []), reviews_by_case.get(case["id"], []),
+            case,
+            runs_by_case.get(case["id"], []),
+            reviews_by_case.get(case["id"], []),
             evals_by_case.get(case["id"], []),
         )
         (calls / f"{name}.md").write_text(card, encoding="utf-8")

@@ -19,7 +19,7 @@
 | Línea de avance (arriba, igual que la de pruebas, se ve con cualquier serie activa) | **Corrida completa de v3.0 en curso: 412 de 1.100 llamadas (87 de 220 de validación) · Ver cifras parciales** |
 | Antes del mínimo (U4) | Todavía hay pocas llamadas de validación terminadas (12 de 220). Las cifras aparecen desde las 20. |
 | Al terminar (si estaba activa) | La opción pasa a «Corrida completa v3.0» y queda activa; `aria-live`: «Terminó la corrida completa de v3.0. Cifras finales.» |
-| Tarjeta «Posible error del revisor» | Igual que hoy sin análisis de causa: «Causa sin analizar» (no hay `attribution` de una corrida a medias) |
+| Tarjeta «Posible error del evaluador» | Igual que hoy sin análisis de causa: «Causa sin analizar» (no hay `attribution` de una corrida a medias) |
 | Comparación entre versiones | Fila «Corrida completa v3.0 · en curso (87 de 220)», sin ✓/✗ y sin «Cambio vs.» |
 | Resumen del mosaico (`role="img"`) | «v3.0, corrida completa en curso, cifras parciales: N falsas alarmas y N rechazos no detectados en 87 llamadas» |
 

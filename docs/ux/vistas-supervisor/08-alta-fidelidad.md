@@ -158,11 +158,11 @@ Se agregan a `ApiClient` (`client.ts`), `http-api.ts` y al mock (`lib/api/mock`)
 |---|---|---|
 | F-1 | Rutas `(app)/analysis/{criteria,criteria/[id],agents,agents/[id],evaluators,evaluators/[id],reports,reports/[slug],calls}` + `analysis/page.tsx` que redirige | nuevas |
 | F-2 | Componentes de §2 en `components/analysis/` | nuevos |
-| F-3 | Sidebar del supervisor: agregar "Calidad del servicio" (ícono `BarChart3`). En modo real se quitan Ejecutivos, Motivos, Auditores y **Discrepancias** (D-11). Admin y viewer: agregarla bajo "Análisis de discrepancias" | `shell/sidebar-nav.tsx` |
-| F-4 | `ALLOWED`: `/analysis` para supervisor, qubico_admin y qubico_viewer; quitar `/discrepancies` de supervisor; `/agents`, `/dashboard/criteria` y `/auditors` redirigen en modo real | `shell/app-shell.tsx` |
+| F-3 | Sidebar del supervisor: agregar "Calidad del servicio" (ícono `BarChart3`). En modo real se quitan Ejecutivos, Motivos, Evaluadores y **Discrepancias** (D-11). Admin y viewer: agregarla bajo "Análisis de discrepancias" | `shell/sidebar-nav.tsx` |
+| F-4 | `ALLOWED`: `/analysis` para supervisor, qubico_admin y qubico_viewer; quitar `/discrepancies` de supervisor; `/agents`, `/dashboard/criteria` y `/evaluadores` redirigen en modo real | `shell/app-shell.tsx` |
 | F-5 | `homeFor("supervisor")` → `/analysis/criteria` en modo real (D-20) | `shell/app-shell.tsx` |
 | F-6 | `/calls/[id]`: leer `from`, `criterion`, `source`, `t`; `OriginBanner` y salto al minuto con `use-audio.ts` (H-18) | `calls/[id]/call-detail.tsx` |
-| F-7 | **Copy "Revisor" → "Evaluador" (D-28):** cerca de 111 apariciones en 15 archivos (métricas del prompt, Calidad de la IA, verificación, `agreement-charts`, `case-grid`, `discrepancy-*`). Solo texto visible; nombres en código y comentarios sin cambios. Actualizar §8 del glosario de call-audit | ver `grep -rn "[Rr]evisor" frontend/src` |
+| F-7 | **Copy "Evaluador" → "Evaluador" (D-28):** cerca de 111 apariciones en 15 archivos (métricas del prompt, Calidad de la IA, verificación, `agreement-charts`, `case-grid`, `discrepancy-*`). Solo texto visible; nombres en código y comentarios sin cambios. Actualizar §8 del glosario de call-audit | ver `grep -rn "[Rr]evisor" frontend/src` |
 | F-8 | Alias `--analysis-ai` / `--analysis-sheet` en `globals.css` | `app/globals.css` |
 | F-9 | Mock con los datos agregados del prototipo (`07-prototipo-datos.py` genera el JSON) | `lib/api/mock` |
 

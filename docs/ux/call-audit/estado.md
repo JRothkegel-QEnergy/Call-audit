@@ -23,27 +23,27 @@
 | Fecha | Decisión | Origen |
 |---|---|---|
 | 2026-10-13 | Artefactos UX dentro del repo `call-audit` en `docs/ux/call-audit/` | Diseñador |
-| 2026-10-13 | Para BancoEstado manda la pauta de 33 motivos sin puntaje ni pesos | `docs/user-stories-auditor-supervisor.md` |
+| 2026-10-13 | Para BancoEstado manda la pauta de 33 motivos sin puntaje ni pesos | `docs/user-stories-evaluador-supervisor.md` |
 | 2026-10-13 | El prototipo v2 y el diagrama del zip son una solución candidata, no un diseño aprobado | Diseñador |
-| 2026-10-14 | D-01 · MVP del front: solo el rol auditor | Johannes |
+| 2026-10-14 | D-01 · MVP del front: solo el rol evaluador | Johannes |
 | 2026-10-14 | D-02 · Detalle de llamada y ficha del seguro a mano durante la revisión | Johannes |
 | 2026-10-14 | D-03 · Base visual `app.css` (teal, radios suaves) con marca Qubico; solo existe el logo | Johannes |
 | 2026-10-14 | D-04 · Johannes aprueba todos los gates | Johannes |
 | 2026-10-14 | D-05 · SSO y cuentas propias, solo con autorización (sin auto-registro) | Johannes |
 | 2026-10-14 | D-06 · Chrome o Edge, con audífonos | Johannes |
-| 2026-10-14 | D-07 · El auditor ve el nombre del ejecutivo en la cola y puede filtrar y buscar por él (revierte H-07; riesgo en L-18) | Johannes |
+| 2026-10-14 | D-07 · El evaluador ve el nombre del ejecutivo en la cola y puede filtrar y buscar por él (revierte H-07; riesgo en L-18) | Johannes |
 | 2026-10-14 | D-08 · El supervisor entra al MVP para cerrar el hueco de escalamientos y reaperturas (alcance exacto por confirmar; se recomiendan dos olas) | Johannes |
 | 2026-10-14 | D-09 · Proceso UX completo | Johannes |
 | 2026-10-14 | D-10 · Supervisor con todas sus HU MVP de una vez (opción c) | Johannes |
-| 2026-10-14 | D-11 · Auditores = personal de la corredora; hoy escuchan el audio completo en una herramienta interna y anotan por minuto solo los incumplimientos | Johannes |
-| 2026-10-14 | D-12 · Autorizan cuentas Qubico o la corredora; el supervisor crea auditores; solo Qubico crea supervisores | Johannes |
+| 2026-10-14 | D-11 · Evaluadores = personal de la corredora; hoy escuchan el audio completo en una herramienta interna y anotan por minuto solo los incumplimientos | Johannes |
+| 2026-10-14 | D-12 · Autorizan cuentas Qubico o la corredora; el supervisor crea evaluadores; solo Qubico crea supervisores | Johannes |
 | 2026-10-14 | D-13 · Log de acceso para búsquedas y filtros por ejecutivo | Johannes |
 | 2026-10-14 | D-14 · Logo Qubico disponible (PNG), referencia para la Fase 8 | Johannes |
 | 2026-10-14 | D-15 · El supervisor aprueba todas las revisiones; el % de muestreo configurable queda como `Post` (resuelve #22) | Johannes |
 | 2026-10-14 | D-16 · Sin entrevistas y sin cantidad conocida de usuarios: proto-personas definitivas, validación en la Fase 7 | Johannes |
 | 2026-10-14 | D-17 · SSO desconocido: login agnóstico; registrado como #25 | Johannes |
 | 2026-10-14 | Por defecto: Qubico crea supervisores por script (H-27); el logo se adapta desde el PNG (H-28) | Diseñador |
-| 2026-10-14 | Fase 1 aprobada; confirmadas las lecturas: proceso completo, supervisor con todas sus HU MVP, gestión de auditores en la app | Johannes |
+| 2026-10-14 | Fase 1 aprobada; confirmadas las lecturas: proceso completo, supervisor con todas sus HU MVP, gestión de evaluadores en la app | Johannes |
 | 2026-10-15 | D-18 · Los hallazgos "cumple" quedan como "aceptados sin cambios" al guardar, sin confirmación explícita; el registro distingue revisado con acción de aceptado sin cambios (O-02) | Johannes |
 | 2026-10-15 | D-19 · Aprobación en lote del supervisor: solo el carril sin señales, resumen previo, tope de 50, marca "aprobado en lote" (O-08) | Johannes |
 | 2026-10-15 | Fase 2 aprobada | Johannes |
@@ -56,11 +56,11 @@
 | 2026-10-16 | D-20 · Por motivo: Cumple / Incumple / Dudoso, sin "No aplica" (si la situación no se dio, Cumple). Por llamada se mantiene Cumple / No cumple / Dudosa | Johannes (llamada: diseñador) |
 | 2026-10-16 | D-21 · Sin test con usuarios por ahora; el plan queda documentado en `07-prototipado.md` | Johannes |
 | 2026-10-16 | Fase 8 aprobada; proceso UX cerrado | Johannes |
-| 2026-10-19 | Cambio 09 (revisión rápida): se aprueban con ajustes los puntos 1–4 para esta semana y 5–7 para después; rol nuevo Calidad de la IA; sección Discrepancias; prompt visible anonimizado; notas; revisión a ciegas del auditor frente al veredicto de la corredora | Diseñador; confirmado por Johannes (D-22 a D-25) |
+| 2026-10-19 | Cambio 09 (revisión rápida): se aprueban con ajustes los puntos 1–4 para esta semana y 5–7 para después; rol nuevo Calidad de la IA; sección Discrepancias; prompt visible anonimizado; notas; revisión a ciegas del evaluador frente al veredicto de la corredora | Diseñador; confirmado por Johannes (D-22 a D-25) |
 | 2026-10-19 | Vocabulario: el veredicto de la corredora se muestra como Cumple / No cumple (no aprobado / rechazado); ramas: Coinciden · Solo la IA detectó · Omitidos por la IA · IA dudosa | Diseñador |
-| 2026-10-19 | D-22 · Vero y el equipo externo entran como Auditor con `view_model_io`; no ven Discrepancias | Johannes |
+| 2026-10-19 | D-22 · Vero y el equipo externo entran como Evaluador con `view_model_io`; no ven Discrepancias | Johannes |
 | 2026-10-19 | D-23 · Sin rol "Calidad de la IA" en el MVP; Discrepancias y su clasificación quedan en Supervisor | Diseñador (supuesto, H-57) |
-| 2026-10-19 | D-24 · El auditor nunca ve el veredicto ni el comentario de la corredora | Diseñador |
+| 2026-10-19 | D-24 · El evaluador nunca ve el veredicto ni el comentario de la corredora | Diseñador |
 | 2026-10-19 | D-25 · El veredicto de la corredora es opcional: no viene / por llamada / por llamada + motivo; más un comentario opcional; el backend lo pasa si viene | Johannes |
 | 2026-10-19 | Cambio 10 (revisión rápida, `10-modo-real.md`): modo real aprobado con cambios; acciones sin backend se ocultan en vez de fallar; L-28 condiciona el uso con datos reales; nuevo L-33; adenda por L-34 (ayuda de la transcripción y nota del panel del modelo) | Diseñador; aprobado por Johannes (2026-10-19) e implementado |
 | 2026-10-22 | Cambio 11 (revisión rápida, `11-catalogo-seguros.md`): **aprobado**. Sección **Seguros** (supervisor), carga de Excel con extracción por IA y confirmación humana por seguro, clave única nombre + aseguradora (D-27), versionado de fichas y L-35 a L-39 | Diseñador; aprobado por Johannes (2026-10-22) |
@@ -70,7 +70,7 @@
 | 2026-10-22 | D-29 · Una ficha nueva o editada aplica solo a validaciones futuras; cada validación guarda `productId` + versión de la ficha | Recomendación del diseñador aplicada (Johannes no respondió explícitamente) |
 | 2026-10-22 | D-30 · Toda la ficha es editable, con Identificación primero; cada guardado crea versión | Johannes |
 | 2026-10-22 | D-31 · Defaults D1–D8 del Cambio 11 aprobados; los 66 productos actuales se cargan como versión 1 y el worker lee el catálogo desde la base | Johannes |
-| 2026-10-22 | Cambio 12 (revisión rápida): el ítem Cumple sin foco muestra el motivo de la IA. Bajo "No se detectó en la llamada" va "Por qué: {comment}" (texto secundario, 2 líneas con recorte visual; el texto completo queda en el DOM y se ve al enfocar con "Revisar"). Sin evidencia ni confianza sin foco. Igual en auditor, supervisor y solo lectura. Sin comentario, no se muestra la línea. Mantiene D-18 y HE-01 (H-49) | Diseñador; pedido de Johannes |
+| 2026-10-22 | Cambio 12 (revisión rápida): el ítem Cumple sin foco muestra el motivo de la IA. Bajo "No se detectó en la llamada" va "Por qué: {comment}" (texto secundario, 2 líneas con recorte visual; el texto completo queda en el DOM y se ve al enfocar con "Revisar"). Sin evidencia ni confianza sin foco. Igual en evaluador, supervisor y solo lectura. Sin comentario, no se muestra la línea. Mantiene D-18 y HE-01 (H-49) | Diseñador; pedido de Johannes |
 | 2026-10-14 | En los artefactos solo se usan métricas agregadas de las transcripciones reales; los prototipos usan contenido sintético (L-19) | Diseñador |
 | 2026-10-23 | D-32 · Rol Administrador Qubico (`qubico_admin`), adaptado de call-audit 10 | Johannes |
 | 2026-10-23 | D-33 · Versiones del prompt en un registro inmutable en la BD, exportables al repo | Johannes |
@@ -85,7 +85,7 @@
 | 2026-10-23 | Cambio 13 (revisión rápida, `13-datos-cliente-ficha.md`): **aprobado** e implementable. Bloque "Ficha del cliente" con datos de la metadata en la sección Ficha del seguro | Johannes |
 | 2026-10-23 | D-42 · "Ficha del cliente" arriba de las pestañas de seguros, plegable, resaltado con los motivos 31 y 33 | Johannes; ubicación: diseñador |
 | 2026-10-23 | D-43 · Campos: nombre, RUT, fecha de nacimiento, email, teléfono y flujo; por seguro, compañía, tipo, fecha de venta, cuenta de cargo y renunciable/retenible con aviso de discrepancia. Sin ID de gestión | Johannes |
-| 2026-10-23 | D-44 · Lo ven auditor, supervisor y admin Qubico (solo lectura) | Johannes |
+| 2026-10-23 | D-44 · Lo ven evaluador, supervisor y admin Qubico (solo lectura) | Johannes |
 | 2026-10-23 | D-45 · No se registra el acceso | Johannes |
 | 2026-10-23 | D-46 · Se guardan solo esos campos; reimportar solo la metadata de las llamadas actuales, sin IA | Johannes |
 
@@ -138,7 +138,7 @@
 | 2026-11-06 | D-79 · Cambio 18: origen nuevo del historial «Análisis de discrepancias» (`discrepancy_analysis`), nota con patrón, quién aceptó y su nota | Johannes |
 | 2026-11-06 | Cambio 19 (revisión rápida, `19-discrepancias-visual.md`): capa visual sobre Análisis de discrepancias (cifras clave, «¿Quién tiene más razón?», barras divergentes por motivo, mapa de prioridad). Hallazgo: `who_is_right`, `concentration`, `side_effects` y `expected_fix` del prompt v1.1/v1.2 no llegan a la API ni a la vista. Pendientes P1–P5; supuestos H-132 a H-138; decisiones desde D-80 | Diseñador; pedido de Johannes |
 | 2026-11-06 | Cambio 19: alcance aprobado (Johannes: todas las recomendadas, P1–P5 = A); H-132 a H-138 sin objeción (H-132 ajustado: todos los admin) | Johannes |
-| 2026-11-06 | D-80 · Arriba: cifras clave + «¿Dónde se arregla?» + barras por motivo (cuánto es del prompt y cuánto del auditor, y en qué motivos) | Johannes |
+| 2026-11-06 | D-80 · Arriba: cifras clave + «¿Dónde se arregla?» + barras por motivo (cuánto es del prompt y cuánto del evaluador, y en qué motivos) | Johannes |
 | 2026-11-06 | D-81 · Se exponen `who_is_right`, `concentration`, `side_effects`, `expected_fix`, `tentative`, `unexplained_cases` | Johannes |
 | 2026-11-06 | D-82 · Mapa de prioridad de patrones plegado y usable como filtro | Johannes |
 | 2026-11-06 | D-83 · Barras por motivo por defecto + «Ver como tabla» | Johannes |
@@ -153,12 +153,12 @@
 | 2026-11-09 | Cambio 20 **aprobado e implementable** (Johannes, vía coordinador: «Apruebo todas» = Q1–Q5 A). §13 cierra el contrato de backend, las URLs y el estado del front. H-154 validada con la reimportación; R-16.3 ajustado | Johannes |
 | 2026-11-09 | D-92 · Cinco pestañas en una fila: Resumen (por defecto), Patrones, Evaluadores, Seguimiento e Historial; reemplaza H-115 | Johannes (vía coordinador) |
 | 2026-11-09 | D-93 · Patrones se revisa con panel lateral de motivos, avance por motivo y «Siguiente motivo»; «Todos los motivos» conserva la lista por impacto, de a 10 | Johannes (vía coordinador) |
-| 2026-11-09 | D-94 · Aceptar una observación la deja en Seguimiento, en «Para calibrar con el auditor», con texto editable; descartar exige motivo; nunca puede volverse regla del prompt. Ajusta R-16.3 | Johannes (vía coordinador) |
+| 2026-11-09 | D-94 · Aceptar una observación la deja en Seguimiento, en «Para calibrar con el evaluador», con texto editable; descartar exige motivo; nunca puede volverse regla del prompt. Ajusta R-16.3 | Johannes (vía coordinador) |
 | 2026-11-09 | D-95 · En bloque solo se descartan observaciones de un motivo, con un único motivo de descarte; los patrones se deciden uno a uno | Johannes (vía coordinador) |
 | 2026-11-09 | D-96 · Tabla por evaluador con los nombres de §7, total y tasa («23 · 1,5 por llamada») y fila fija «Todos los evaluadores» | Johannes (vía coordinador) |
 | 2026-11-09 | D-97 · La fila «Sin evaluador en la planilla» se muestra atenuada, al final y fuera de «Todos los evaluadores». Tras la reimportación quedan 100 de 1.100 llamadas sin evaluador: las de octubre, cuya planilla no trae la columna | Johannes (dato); diseñador (especificación) |
 | 2026-11-23 | Cambio 21 (revisión rápida sobre Fase 8, `21-marca-qubyt.md`): marca Qubyt; paleta de la presentación a S4P y logo Qubyt. Aprobado 2026-11-20 en `feature/frontend-mock` (allí "Cambio 11", D-29 a D-32) y portado a este frontend | Diseñador, a pedido de Johannes |
-| 2026-11-23 | D-98 · Paleta Qubyt: primary #3a6491, fondo #f4f6f9, tinta #1f2a37; rojo/ámbar sin cambios; "Confirmado" en tinta; gráficos: series 1 y 3, secuencial, divergente y «revisor» a la rampa azul (§7) | Johannes |
+| 2026-11-23 | D-98 · Paleta Qubyt: primary #3a6491, fondo #f4f6f9, tinta #1f2a37; rojo/ámbar sin cambios; "Confirmado" en tinta; gráficos: series 1 y 3, secuencial, divergente y «evaluador» a la rampa azul (§7) | Johannes |
 | 2026-11-23 | D-99 · Login: panel marino #133b64, logo A (cian → lila), símbolo animado una vez; estático con prefers-reduced-motion | Johannes |
 | 2026-11-23 | D-100 · Rampa `teal-*` → `blue-*` (tono de StatusBadge `teal` → `blue`) | Johannes |
 | 2026-11-23 | D-101 · Copy del login: "Qubyt propone hallazgos sobre el 100 % de las llamadas." (solo el login) | Johannes |
@@ -182,7 +182,7 @@ Ninguna bloqueante.
 - H-34: validar `awaiting_approval` con `pipeline-architect`.
 - H-48: `not_applicable` en el contrato y en el prompt de la capa 2 vs D-20 (`pipeline-architect`, `rubric-engineer`).
 - H-32: mapeo motivo → sección de la ficha como configuración (`rubric-engineer`).
-- Actualizar HU-AUD-03 en `docs/user-stories-auditor-supervisor.md` (sin "No aplica").
+- Actualizar HU-AUD-03 en `docs/user-stories-evaluador-supervisor.md` (sin "No aplica").
 - Verificar la licencia del design system "Modernist" del zip (L-13).
 - ADR del prompt único vs las capas de `CLAUDE.md` (`pipeline-architect`, H-52).
 - L-28: no desplegar datos reales a externos sin enmascarado ni DPA.

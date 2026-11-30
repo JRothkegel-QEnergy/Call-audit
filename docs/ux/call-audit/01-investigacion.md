@@ -1,6 +1,6 @@
-# Fase 1 · Investigación · Front de Call Audit (auditor y supervisor)
+# Fase 1 · Investigación · Front de Call Audit (evaluador y supervisor)
 
-> Estado: **entregada para aprobación** (2026-10-14). Alcance: rol **auditor** y rol **supervisor**, este con todas sus historias MVP más la gestión de auditores (D-01, D-08, D-10, D-12; ver `00-brief.md`). Proceso completo (D-09).
+> Estado: **entregada para aprobación** (2026-10-14). Alcance: rol **evaluador** y rol **supervisor**, este con todas sus historias MVP más la gestión de evaluadores (D-01, D-08, D-10, D-12; ver `00-brief.md`). Proceso completo (D-09).
 > **No hubo entrevistas con usuarios reales.** Las personas son **proto-personas** y todo lo que no sale de los documentos del proyecto o de datos medidos va marcado **[SUPUESTO]** (ver `hipotesis.md`).
 > Datos usados: documentos del repo, el material del zip y **métricas agregadas de forma** de las 100 transcripciones del benchmark de ASR (duración, turnos, hablantes). No se copió contenido de esas transcripciones, que tienen PII (L-19).
 
@@ -8,14 +8,14 @@
 
 ## 1. Desk research
 
-### 1.1 El trabajo del auditor hoy
+### 1.1 El trabajo del evaluador hoy
 
-- El auditor escucha llamadas a mano y las evalúa contra la pauta de BancoEstado: **33 motivos de no calidad en 5 bloques** (acreditación y cierre, conocimiento del producto, gestión de la retención, trato, tipificación). La pauta no tiene puntaje: cada motivo se cumple o no.
+- El evaluador escucha llamadas a mano y las evalúa contra la pauta de BancoEstado: **33 motivos de no calidad en 5 bloques** (acreditación y cierre, conocimiento del producto, gestión de la retención, trato, tipificación). La pauta no tiene puntaje: cada motivo se cumple o no.
 - Solo alcanza a auditar una **muestra** (`context.md`). El resto de las llamadas no se revisa nunca.
-- Para evaluar "conocimiento del producto" (motivos 2, 4, 5, 6, 28), el auditor tiene que saber las condiciones de cada seguro: hoy están en el Excel de apoyo con una hoja por producto, y en la capacitación S4P.
-- **Herramienta actual (D-11, dato del usuario):** los auditores son personal de la corredora, del contact center. Auditan con una **herramienta interna** en la que **escuchan el audio completo** y **agregan observaciones minuto a minuto, solo cuando algo no cumple**. El registro es por excepción: lo que no se anota se da por cumplido.
+- Para evaluar "conocimiento del producto" (motivos 2, 4, 5, 6, 28), el evaluador tiene que saber las condiciones de cada seguro: hoy están en el Excel de apoyo con una hoja por producto, y en la capacitación S4P.
+- **Herramienta actual (D-11, dato del usuario):** los evaluadores son personal de la corredora, del contact center. Auditan con una **herramienta interna** en la que **escuchan el audio completo** y **agregan observaciones minuto a minuto, solo cuando algo no cumple**. El registro es por excepción: lo que no se anota se da por cumplido.
 - Todavía no sabemos cuánto se demoran por llamada, cuántas auditan al día ni cómo es el formato exacto de la observación (H-03, en parte).
-- **Implicancia clave:** Call Audit invierte el trabajo. El auditor ya no busca los incumplimientos escuchando todo: valida los que propone la IA. Para no sumar trabajo (H-24), la acción explícita se pide solo en lo `non_compliant` y `uncertain`. La marca de minuto ya es un hábito del auditor (H-25).
+- **Implicancia clave:** Call Audit invierte el trabajo. El evaluador ya no busca los incumplimientos escuchando todo: valida los que propone la IA. Para no sumar trabajo (H-24), la acción explícita se pide solo en lo `non_compliant` y `uncertain`. La marca de minuto ya es un hábito del evaluador (H-25).
 
 ### 1.2 La forma de los datos (medido)
 
@@ -29,9 +29,9 @@
 | Contenido de una ficha | Datos de la llamada (N° MUS A Neto, póliza, vigencia, medio de pago), compañía, categoría, tipo de prima, devolución, retracto, coberturas, asistencias, tabla de primas, siniestros, observaciones | Mucha información: hay que jerarquizarla. Primero lo que define la evaluación (categoría, prima, devolución, retracto) y luego, a pedido, el detalle |
 | Medios de pago | 10 códigos (CRE, CCT, CTV, HIP, TCR, ...) | Mostrar el código traducido a texto |
 
-### 1.3 Normativa y contexto regulatorio relevante para el auditor
+### 1.3 Normativa y contexto regulatorio relevante para el evaluador
 
-- **Ley 21.719** (reforma la Ley 19.628): los datos personales se enmascaran por defecto y las decisiones no pueden ser solo automatizadas (L-03, L-07). El auditor es la "persona" de la regla 5: su revisión es la que da validez al hallazgo.
+- **Ley 21.719** (reforma la Ley 19.628): los datos personales se enmascaran por defecto y las decisiones no pueden ser solo automatizadas (L-03, L-07). El evaluador es la "persona" de la regla 5: su revisión es la que da validez al hallazgo.
 - **Ley 19.496 / 21.398 (consumidor)**: varios motivos de la pauta protegen derechos del consumidor (retracto, devolución de primas, información correcta del producto). Un falso negativo no es solo un error de calidad: es un riesgo regulatorio para la corredora (L-16).
 - **Código del Trabajo**: las grabaciones evalúan a trabajadores (ejecutivos); el lenguaje y las funciones no deben ser sancionatorios (L-06, L-15).
 - **WCAG 2.2 AA / Ley 20.422**: uso intensivo de teclado; los atajos de una sola tecla deben poder desactivarse o reasignarse (criterio 2.1.4) (L-12).
@@ -39,7 +39,7 @@
 ### 1.4 Tendencias del dominio
 
 - Las herramientas de QA de contact center pasaron de muestrear un 1–3 % de las llamadas a evaluarlas todas con IA (**auto-QA**). El humano pasa de evaluar a **validar** lo que propone la máquina.
-- **Riesgo conocido de esta transición: sesgo de automatización.** Cuando la IA casi siempre acierta, el revisor deja de mirar la evidencia y confirma por inercia, sobre todo con cansancio (H-16). Mitigaciones habituales:
+- **Riesgo conocido de esta transición: sesgo de automatización.** Cuando la IA casi siempre acierta, el evaluador deja de mirar la evidencia y confirma por inercia, sobre todo con cansancio (H-16). Mitigaciones habituales:
   - mostrar la evidencia antes que el veredicto en los ítems dudosos;
   - no permitir confirmar en bloque lo dudoso (ya está en HU-AUD-03);
   - incluir casos de control (la muestra de "cumple", HU-AUD-07);
@@ -56,7 +56,7 @@
 |---|---|---|---|
 | **NICE CXone** (Interaction Analytics + Quality Management) | Formularios de evaluación configurables; reproductor con transcripción y marcas; flujo de disputa de evaluaciones | Muy configurable y denso; está pensado para operaciones grandes con un administrador dedicado | Disputa ↔ escalamiento; marcas de evidencia en la línea de tiempo |
 | **CallMiner Eureka** | Categorías y búsqueda por frases sobre el 100 % de las llamadas; puntaje automático | Orientado a analistas, no a revisión en serie | Búsqueda dentro de la transcripción |
-| **Observe.AI** (Auto QA) | Evaluación automática por criterio con el momento de la llamada que la justifica; el revisor confirma o cambia | Puntaje global por llamada (para BancoEstado no hay puntaje) | Criterio → evidencia → salto al audio |
+| **Observe.AI** (Auto QA) | Evaluación automática por criterio con el momento de la llamada que la justifica; el evaluador confirma o cambia | Puntaje global por llamada (para BancoEstado no hay puntaje) | Criterio → evidencia → salto al audio |
 | **Level AI** (QA automática con LLM) | Respuesta de la IA por pregunta del formulario, con explicación y cita | La explicación del LLM puede sonar segura aunque esté mal; hace falta validar la cita | Cita validada contra la transcripción (regla 4) y aviso cuando no aparece |
 | **Genesys Cloud** (Speech & Text Analytics + Quality) | Integrado a la plataforma de contact center; evaluaciones con calibración | Atado a su propio ecosistema de telefonía | Calibración (Post) |
 
@@ -84,8 +84,8 @@
 
 ### 3.2 Perfil a reclutar
 
-- 3 a 5 auditores de calidad que auditen hoy llamadas de retención de BancoEstado, con mezcla de antigüedad (menos de 6 meses y más de 1 año).
-- 2 a 3 supervisores de calidad, con equipos de auditores y de ejecutivos a cargo (D-08).
+- 3 a 5 evaluadores de calidad que auditen hoy llamadas de retención de BancoEstado, con mezcla de antigüedad (menos de 6 meses y más de 1 año).
+- 2 a 3 supervisores de calidad, con equipos de evaluadores y de ejecutivos a cargo (D-08).
 - Participación voluntaria; no se evalúa a nadie por participar (L-14).
 
 ### 3.3 Guion de entrevista (45 min, semiestructurada)
@@ -118,16 +118,16 @@
 
 ### 3.3b Guion de entrevista para supervisores (45 min)
 
-**Apertura (5 min)**: igual que con los auditores.
+**Apertura (5 min)**: igual que con los evaluadores.
 
 **Contexto (10 min)**
-1. ¿A cuántos auditores y ejecutivos tienes a cargo? ¿Cómo se reparte tu semana?
-2. ¿Cómo te enteras hoy de que un auditor tiene una duda o encontró algo grave?
+1. ¿A cuántos evaluadores y ejecutivos tienes a cargo? ¿Cómo se reparte tu semana?
+2. ¿Cómo te enteras hoy de que un evaluador tiene una duda o encontró algo grave?
 
 **Control de la revisión (12 min)**
 3. Cuéntame la última vez que no estuviste de acuerdo con lo que auditó alguien de tu equipo. ¿Qué hiciste?
 4. ¿Revisas todas las auditorías o solo algunas? ¿Cómo eliges cuáles?
-5. ¿Cómo sabes si dos auditores aplican la pauta de la misma forma?
+5. ¿Cómo sabes si dos evaluadores aplican la pauta de la misma forma?
 
 **Seguimiento de ejecutivos (13 min)**
 6. Cuéntame cómo fue la última vez que le diste feedback a un ejecutivo. ¿Qué información llevaste?
@@ -135,11 +135,11 @@
 8. ¿Qué indicadores miras a diario o cada semana? ¿Cuáles te piden tus jefaturas o la corredora?
 
 **IA (3 min)**
-9. Si una herramienta separa "lo que dijo la IA" de "lo que confirmó un auditor", ¿qué usarías para tomar decisiones sobre tu equipo?
+9. Si una herramienta separa "lo que dijo la IA" de "lo que confirmó un evaluador", ¿qué usarías para tomar decisiones sobre tu equipo?
 
 **Cierre (2 min)**
 
-### 3.4 Encuesta corta (opcional, para todo el equipo de auditores)
+### 3.4 Encuesta corta (opcional, para todo el equipo de evaluadores)
 
 1. ¿Cuántas llamadas auditas en un día normal? (número)
 2. ¿Cuánto te demoras en promedio por llamada? (menos de 5 min / 5–10 / 10–20 / más de 20)
@@ -183,21 +183,21 @@ No aplica todavía: no hay transcripciones de entrevistas. Cuando las haya, se a
 | P-06 | Criterios de la pauta ambiguos o con reglas contradictorias entre el script y el Excel de apoyo | `client-open-questions.md` (#8, #9, #13, #15–#19) |
 | P-07 | Cansancio y pérdida de foco en revisiones largas y repetitivas, con riesgo de confirmar por inercia | **[SUPUESTO]** + literatura (H-16) |
 | P-08 | El registro por excepción (solo se anota lo que no cumple) no deja evidencia de lo que sí se verificó, ni un motivo estructurado | D-11 + **[SUPUESTO sobre el impacto]** |
-| P-09 | No saber si su criterio coincide con el de otros auditores o con el del supervisor | HU-AUD-06 / HU-AUD-08 **[SUPUESTO]** |
+| P-09 | No saber si su criterio coincide con el de otros evaluadores o con el del supervisor | HU-AUD-06 / HU-AUD-08 **[SUPUESTO]** |
 | P-10 | Desconfianza o miedo frente a la IA: "¿me va a reemplazar?" o "¿y si me equivoco al contradecirla?" | **[SUPUESTO]** |
 | P-11 | Exposición innecesaria a datos personales y sensibles de clientes (RUT, salud) | `privacy.md`, L-03/L-05 |
 | P-12 | Dificultad para encontrar todas las llamadas de un ejecutivo en particular | D-07 |
-| P-13 | Dos auditores trabajando el mismo caso, o perder lo avanzado si se cierra la pestaña | HU-AUD-01 (bloqueo `in_review`) |
-| P-14 | **Supervisor:** las dudas y los casos graves de los auditores llegan por canales informales (chat, pasillo) y se pierden o se resuelven sin registro | D-08, HU-SUP-05 **[SUPUESTO]** |
+| P-13 | Dos evaluadores trabajando el mismo caso, o perder lo avanzado si se cierra la pestaña | HU-AUD-01 (bloqueo `in_review`) |
+| P-14 | **Supervisor:** las dudas y los casos graves de los evaluadores llegan por canales informales (chat, pasillo) y se pierden o se resuelven sin registro | D-08, HU-SUP-05 **[SUPUESTO]** |
 | P-15 | **Supervisor:** no tiene forma práctica de controlar la calidad y la consistencia de las revisiones de su equipo | HU-SUP-06 a 08 **[SUPUESTO]** |
-| P-16 | **Supervisor:** si corrige a un auditor, la decisión original se pierde o queda sin justificación | HU-SUP-07 |
+| P-16 | **Supervisor:** si corrige a un evaluador, la decisión original se pierde o queda sin justificación | HU-SUP-07 |
 | P-17 | **Supervisor:** prepara el feedback a los ejecutivos juntando evidencia a mano; el seguimiento de los compromisos queda en notas propias | HU-SUP-03/04, H-22 **[SUPUESTO]** |
 | P-18 | **Supervisor:** no distingue lo que dijo la IA de lo confirmado por una persona, y corre el riesgo de actuar sobre hallazgos no revisados | HU-SUP-01, L-07 |
 | P-19 | **Supervisor:** los incumplimientos críticos se conocen tarde (días después), cuando ya no sirve actuar | HU-SUP-05 **[SUPUESTO]** |
 
 ---
 
-## 5. Mapa de empatía · Auditora (proto-persona primaria)
+## 5. Mapa de empatía · Evaluadora (proto-persona primaria)
 
 | Cuadrante | Contenido **[SUPUESTO salvo indicación]** |
 |---|---|
@@ -212,7 +212,7 @@ No aplica todavía: no hay transcripciones de entrevistas. Cuando las haya, se a
 
 | Cuadrante | Contenido **[SUPUESTO]** |
 |---|---|
-| **Piensa** | "¿Qué escalaron hoy y qué es urgente?" · "¿Este auditor está revisando muy rápido?" · "Necesito evidencia concreta para hablar con el ejecutivo" |
+| **Piensa** | "¿Qué escalaron hoy y qué es urgente?" · "¿Este evaluador está revisando muy rápido?" · "Necesito evidencia concreta para hablar con el ejecutivo" |
 | **Siente** | Presión por indicadores de calidad ante la corredora · responsabilidad por decisiones que afectan a personas · poco tiempo |
 | **Dice** | "Mándame el minuto exacto" · "Esto no es un incumplimiento, es criterio" · "¿Cuántas llevamos este mes?" |
 | **Hace** | Responde dudas por chat · revisa algunas auditorías al azar · arma reportes en planilla · tiene reuniones de feedback uno a uno |
@@ -223,7 +223,7 @@ No aplica todavía: no hay transcripciones de entrevistas. Cuando las haya, se a
 
 ## 6. UX Personas
 
-### 6.1 Persona primaria · Carolina, auditora de calidad (proto-persona)
+### 6.1 Persona primaria · Carolina, evaluadora de calidad (proto-persona)
 
 - **Confianza:** baja. Se construyó con las HU, el contexto del proyecto y los datos medidos; no hubo entrevistas.
 - **Contexto:** audita las llamadas de retención de seguros de la corredora. Trabaja en escritorio, en Chrome o Edge, con audífonos (D-06). Nivel técnico medio: usa con soltura planillas y el sistema del contact center. Jornada completa revisando llamadas **[SUPUESTO]**.
@@ -244,7 +244,7 @@ No aplica todavía: no hay transcripciones de entrevistas. Cuando las haya, se a
 ### 6.2 Persona secundaria · Rodrigo, supervisor de calidad (proto-persona, usuario del MVP por D-08)
 
 - **Confianza:** baja (sin entrevistas).
-- **Contexto:** jefe de un equipo de auditores y responsable de dar feedback a los ejecutivos del contact center **[SUPUESTO: 5–15 auditores, decenas de ejecutivos; H-20]**. Trabaja en escritorio y a veces en notebook; en bloques cortos entre reuniones (H-19).
+- **Contexto:** jefe de un equipo de evaluadores y responsable de dar feedback a los ejecutivos del contact center **[SUPUESTO: 5–15 evaluadores, decenas de ejecutivos; H-20]**. Trabaja en escritorio y a veces en notebook; en bloques cortos entre reuniones (H-19).
 - **Objetivos:**
   - resolver el mismo día los escalamientos y las alertas;
   - asegurar que las revisiones de su equipo sean consistentes antes de que cuenten en los indicadores;
@@ -255,7 +255,7 @@ No aplica todavía: no hay transcripciones de entrevistas. Cuando las haya, se a
 - **Frustraciones:** canales informales; reescuchar llamadas para entender una duda; indicadores que mezclan IA y revisión humana.
 - **Cómo interactúa con el producto:**
   - **frecuencia:** varias veces al día **[SUPUESTO]**;
-  - **momento:** al inicio del día (alertas y escalados), entre reuniones (revisiones) y una vez por semana (feedback, reportes y altas de auditores);
+  - **momento:** al inicio del día (alertas y escalados), entre reuniones (revisiones) y una vez por semana (feedback, reportes y altas de evaluadores);
   - **canal:** web de escritorio;
   - **tareas:**
     - atender escalamientos y alertas;
@@ -263,8 +263,8 @@ No aplica todavía: no hay transcripciones de entrevistas. Cuando las haya, se a
     - ver el dashboard y la ficha del ejecutivo;
     - registrar feedback;
     - exportar;
-    - crear y desactivar auditores (D-12).
-- **Cita representativa (ficticia):** "Si me escalan algo, quiero ver la llamada en el mismo minuto que la vio el auditor."
+    - crear y desactivar evaluadores (D-12).
+- **Cita representativa (ficticia):** "Si me escalan algo, quiero ver la llamada en el mismo minuto que la vio el evaluador."
 
 ### 6.3 Afectado, no usuario · Ejecutivo del contact center
 
@@ -310,7 +310,7 @@ journey
 journey
   title Supervisor: escalamiento y feedback (estado actual, supuesto)
   section Recibir la duda
-    Le llega un chat del auditor con una duda de criterio: 2: Rodrigo
+    Le llega un chat del evaluador con una duda de criterio: 2: Rodrigo
     Pide el ID de la llamada y el minuto: 2: Rodrigo
   section Resolver
     Busca y escucha el tramo de la llamada: 2: Rodrigo
@@ -325,7 +325,7 @@ journey
 
 | Etapa | Acciones | Puntos de contacto | Emoción | Dolencias |
 |---|---|---|---|---|
-| Recibir la duda | Chat del auditor, pide contexto | Chat, correo | Media | P-14 |
+| Recibir la duda | Chat del evaluador, pide contexto | Chat, correo | Media | P-14 |
 | Resolver | Busca la llamada y escucha el tramo | Sistema del contact center | Baja | P-14, P-16 |
 | Preparar feedback | Junta evidencia a mano | Planillas | Baja | P-17, P-18 |
 | Seguimiento | Notas propias | Cuaderno, planilla | Baja | P-17 |
@@ -336,7 +336,7 @@ journey
 
 ### CUJ-1 · Revisar un caso derivado por la IA y dejar una decisión trazable
 
-- **Disparador:** la auditora inicia la jornada o termina el caso anterior, y hay casos en la cola.
+- **Disparador:** la evaluadora inicia la jornada o termina el caso anterior, y hay casos en la cola.
 - **Objetivo:** validar o corregir cada hallazgo con evidencia y cerrar el caso con una decisión defendible.
 - **Pasos:**
   1. "Tomar siguiente" (el caso pasa a `in_review`).
@@ -355,8 +355,8 @@ journey
 - **Puntos de falla:**
   - la evidencia no lleva al momento correcto o la cita no se valida (P-05);
   - la ficha del seguro no está o no corresponde (P-04);
-  - la auditora confirma sin mirar (H-16);
-  - pierde lo avanzado o choca con otro auditor (P-13);
+  - la evaluadora confirma sin mirar (H-16);
+  - pierde lo avanzado o choca con otro evaluador (P-13);
   - criterio ambiguo sin salida (P-06).
 - **Métricas:** tiempo de revisión por caso (vs. duración de la llamada, H-04); % de casos completados sin volver a la cola; % de correcciones con motivo distinto de "Otro"; acuerdo con el golden set en la muestra de "cumple".
 
@@ -377,7 +377,7 @@ journey
 
 ### CUJ-3 · Encontrar y revisar las llamadas de un ejecutivo
 
-- **Disparador:** la auditora necesita revisar los casos de un ejecutivo en particular (D-07, H-17).
+- **Disparador:** la evaluadora necesita revisar los casos de un ejecutivo en particular (D-07, H-17).
 - **Objetivo:** filtrar la cola por ejecutivo y revisar sus casos en serie.
 - **Pasos:**
   1. En la cola, buscar o filtrar por ejecutivo (con autocompletado).
@@ -388,23 +388,23 @@ journey
 - **Criterio de éxito:** encontrar al ejecutivo en menos de 10 s **[SUPUESTO]**; "Tomar siguiente" respeta el filtro activo; la búsqueda queda en el log de acceso (L-18).
 - **Puntos de falla:**
   - nombres repetidos o mal escritos;
-  - el filtro se "pega" y la auditora deja de ver el resto de la cola sin darse cuenta;
+  - el filtro se "pega" y la evaluadora deja de ver el resto de la cola sin darse cuenta;
   - uso para focalizar a una persona (L-18).
 - **Métricas:** uso del filtro por ejecutivo; tiempo hasta el primer caso filtrado.
 
 ### CUJ-4 · Supervisor atiende un escalamiento o una alerta y deja la decisión registrada
 
-- **Disparador:** un auditor escala un caso (CUJ-2), o confirma un hallazgo de un motivo crítico (con los motivos críticos aún `TBD`, #1).
+- **Disparador:** un evaluador escala un caso (CUJ-2), o confirma un hallazgo de un motivo crítico (con los motivos críticos aún `TBD`, #1).
 - **Objetivo:** decidir el mismo día con la evidencia a la vista y devolver una respuesta trazable.
 - **Pasos:**
   1. Ver la bandeja con lo nuevo arriba (escalamientos y alertas, cada uno con su tipo).
-  2. Abrir el caso en el hallazgo y el minuto que marcó el auditor.
-  3. Leer el comentario del auditor.
-  4. Elegir: aprobar y cerrar, reabrir al mismo u otro auditor con un comentario, o cambiar la decisión con un motivo.
+  2. Abrir el caso en el hallazgo y el minuto que marcó el evaluador.
+  3. Leer el comentario del evaluador.
+  4. Elegir: aprobar y cerrar, reabrir al mismo u otro evaluador con un comentario, o cambiar la decisión con un motivo.
   5. Marcar la alerta como gestionada, con un comentario.
 - **Criterio de éxito:**
-  - la respuesta queda visible para el auditor en "Mis revisiones";
-  - se conservan las decisiones de la IA, del auditor y del supervisor (L-23);
+  - la respuesta queda visible para el evaluador en "Mis revisiones";
+  - se conservan las decisiones de la IA, del evaluador y del supervisor (L-23);
   - la alerta queda en `gestionada`.
 - **Puntos de falla:**
   - la bandeja no avisa de lo nuevo, porque la notificación por correo es `Post`;
@@ -412,14 +412,14 @@ journey
   - el cambio queda sin motivo.
 - **Métricas:** tiempo desde que se escala hasta que se responde (meta: el mismo día **[SUPUESTO]**); % de alertas gestionadas en menos de 24 h; escalamientos sin respuesta.
 
-### CUJ-5 · Supervisor controla las revisiones de los auditores antes de que cuenten
+### CUJ-5 · Supervisor controla las revisiones de los evaluadores antes de que cuenten
 
-- **Disparador:** **todas** las revisiones de los auditores requieren su aprobación (D-15). Es un trabajo diario y de alto volumen, priorizado por señales: revisión muy rápida, el auditor contradijo a la IA en un ítem crítico, corrección a la IA.
+- **Disparador:** **todas** las revisiones de los evaluadores requieren su aprobación (D-15). Es un trabajo diario y de alto volumen, priorizado por señales: revisión muy rápida, el evaluador contradijo a la IA en un ítem crítico, corrección a la IA.
 - **Objetivo:** detectar errores de criterio y corregirlos antes de que lleguen a los indicadores de los ejecutivos.
 - **Pasos:**
-  1. Abrir las revisiones de los auditores.
-  2. Filtrar por auditor, por "corrigió a la IA", por "contradijo en crítico" o por revisión rápida.
-  3. Abrir un caso y ver por ítem la comparación IA → auditor, con su motivo.
+  1. Abrir las revisiones de los evaluadores.
+  2. Filtrar por evaluador, por "corrigió a la IA", por "contradijo en crítico" o por revisión rápida.
+  3. Abrir un caso y ver por ítem la comparación IA → evaluador, con su motivo.
   4. Aprobar, reabrir o cambiar.
 - **Criterio de éxito:**
   - los casos revisados pasan a `closed`;
@@ -428,7 +428,7 @@ journey
 - **Puntos de falla:**
   - **aprobar todo es un cuello de botella (D-15)**: si aprobar toma lo mismo que revisar, el supervisor duplica el trabajo del equipo. El diseño debe permitir aprobar rápido lo que coincide con la IA y sin señales (atajos, lote con control) y concentrar la atención en lo que tiene señales;
   - aprobar en lote sin mirar convierte la aprobación en un trámite (sesgo de automatización del supervisor, H-16);
-  - percepción de vigilancia sobre los auditores (L-22).
+  - percepción de vigilancia sobre los evaluadores (L-22).
 - **Métricas:** casos aprobados por hora; casos en espera de aprobación al final del día (meta: tendiendo a 0); % de reaperturas y cambios; tiempo en estado "esperando aprobación".
 
 ### CUJ-6 · Supervisor prepara y registra feedback a un ejecutivo con evidencia
@@ -450,15 +450,15 @@ journey
   - el texto libre se usa como registro disciplinario (L-06, L-21).
 - **Métricas:** % de llamadas con hallazgos confirmados que tienen seguimiento; tiempo de preparación del feedback.
 
-### CUJ-7 · Supervisor da de alta (o desactiva) a un auditor
+### CUJ-7 · Supervisor da de alta (o desactiva) a un evaluador
 
 - **Disparador:** se incorpora una persona al equipo de auditoría, o alguien deja el equipo.
-- **Objetivo:** que el auditor pueda entrar el mismo día, o que deje de tener acceso de inmediato.
+- **Objetivo:** que el evaluador pueda entrar el mismo día, o que deje de tener acceso de inmediato.
 - **Pasos:**
-  1. Ir a Equipo (o Auditores).
-  2. "Agregar auditor": nombre, correo corporativo y método de acceso (SSO o cuenta propia con invitación).
+  1. Ir a Equipo (o Evaluadores).
+  2. "Agregar evaluador": nombre, correo corporativo y método de acceso (SSO o cuenta propia con invitación).
   3. El sistema envía la invitación o habilita el SSO.
-  4. El auditor aparece como "Invitado" y luego como "Activo".
+  4. El evaluador aparece como "Invitado" y luego como "Activo".
   5. Para la baja: "Desactivar", con confirmación. Sus revisiones se conservan.
 - **Criterio de éxito:**
   - el alta queda lista en menos de 2 minutos **[SUPUESTO]**;
@@ -472,4 +472,4 @@ journey
 
 > **Alta de supervisores (Qubico):** el supervisor no la ve. Que Qubico lo haga por una pantalla interna o por un script está por definir (pregunta del gate).
 
-> Fuera de los CUJ, pero dentro del MVP: **login** (SSO o cuenta propia, sin auto-registro), **mis revisiones** (retomar o editar), **fin de jornada** y **muestra de "cumple"** (mismo flujo que el CUJ-1). Del supervisor: dashboard, motivos de no calidad, desempeño de auditores y exportación.
+> Fuera de los CUJ, pero dentro del MVP: **login** (SSO o cuenta propia, sin auto-registro), **mis revisiones** (retomar o editar), **fin de jornada** y **muestra de "cumple"** (mismo flujo que el CUJ-1). Del supervisor: dashboard, motivos de no calidad, desempeño de evaluadores y exportación.

@@ -97,7 +97,7 @@ journey
 | Actuar | Elige ejecutivo y busca evidencia | Planilla, grabaciones | Fricción: buscar la llamada y el minuto | P-07 |
 | Reportar | Entrega el % por llamada | Correo o reunión | Lo binario esconde el porqué | P-02 |
 
-Con el producto de hoy, Verónica entra como Auditor y solo ve la cola (D-22 de call-audit); no tiene ninguna de estas tareas cubiertas.
+Con el producto de hoy, Verónica entra como Evaluador y solo ve la cola (D-22 de call-audit); no tiene ninguna de estas tareas cubiertas.
 
 ## 6. Critical User Journeys
 

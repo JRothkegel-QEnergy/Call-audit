@@ -3,8 +3,8 @@
 Cambio menor sobre `13-rol-verificador-asignacion.md` (V2, V3) y la lista de nivel 2 de `04`/`05`. Un solo gate:
 decisiones L1-L4. Sin código de UI hasta que se aprueben. Legal y anonimización omitidos por instrucción de Johannes.
 
-**Pedido (Johannes):** «puedes hacer también para que en la vista del revisor, pueda ver el listado total y filtrar por
-motivo?». Revisor = verificador (`qubico_verifier`). Uso de hoy: 4 verificadores × ~155 llamadas de las 630 divergentes
+**Pedido (Johannes):** «puedes hacer también para que en la vista del evaluador, pueda ver el listado total y filtrar por
+motivo?». Evaluador = verificador (`qubico_verifier`). Uso de hoy: 4 verificadores × ~155 llamadas de las 630 divergentes
 de la corrida completa v3.0; la Weekly acordó partir por los motivos con más discrepancias (25, luego 18).
 
 ## 1. Diagnóstico: casi todo ya existe

@@ -75,13 +75,13 @@ export function GoalBadge({ ok, goal, partial }: { ok: boolean; goal: number; pa
   );
 }
 
-/** Sublínea de una meta sin el posible error del revisor (R3 A, 10-resumen-mas-informacion.md B1). Va en condicional
+/** Sublínea de una meta sin el posible error del evaluador (R3 A, 10-resumen-mas-informacion.md B1). Va en condicional
  * («Cumpliría») y con cuánto del azul está verificado, para que no se lea como meta cumplida. */
 function WithoutBlue({ k, n, goal, href, a }: { k: number; n: number; goal: number; href: string | null; a: Agreement }) {
   const value = pct(k, n);
   const ok = value <= goal;
   const v = a.verification?.reviewer;
-  const text = `Sin el posible error del revisor: ${value} % · ${int(k)} de ${int(n)}`;
+  const text = `Sin el posible error del evaluador: ${value} % · ${int(k)} de ${int(n)}`;
   return (
     <span className="mt-1 block text-[12px]">
       {href ? <Link href={href}>{text}</Link> : text}{" "}
@@ -166,10 +166,10 @@ export function QualityHeader({
   const split = (prompt: number, reviewer: number) =>
     analyzed ? (
       <>
-        = {int(prompt)} a corregir + {int(reviewer)} posible error del revisor
+        = {int(prompt)} a corregir + {int(reviewer)} posible error del evaluador
       </>
     ) : (
-      <>sin separar el posible error del revisor (causa sin analizar)</>
+      <>sin separar el posible error del evaluador (causa sin analizar)</>
     );
 
   return (
@@ -191,8 +191,8 @@ export function QualityHeader({
       )}
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <Card
-          title="Coincide con el revisor"
-          help="De cada 100 llamadas, en cuántas la IA llegó al mismo veredicto final (Cumple o No cumple) que la planilla del revisor. Las que la IA deja sin decisión no cuentan como coincidentes."
+          title="Coincide con el evaluador (planilla)"
+          help="De cada 100 llamadas, en cuántas la IA llegó al mismo veredicto final (Cumple o No cumple) que la planilla del evaluador. Las que la IA deja sin decisión no cuentan como coincidentes."
           value={`${h.agreePct} %`}
           sub={`${int(h.agree)} de ${llamadas(h.n)}`}
           extra={
@@ -203,26 +203,26 @@ export function QualityHeader({
             ) : null
           }
           href={href("agree")}
-          label={`Coincide con el revisor: ${h.agreePct} %, ${int(h.agree)} de ${llamadas(h.n)}. Ver llamadas`}
+          label={`Coincide con el evaluador (planilla): ${h.agreePct} %, ${int(h.agree)} de ${llamadas(h.n)}. Ver llamadas`}
           swatch={<Swatch part="agree" />}
         />
         <Card
-          title="Posible error del revisor"
-          help="Llamadas en que una IA de análisis revisó cada criterio en desacuerdo y concluyó que se equivocó el revisor al llenar la planilla, no el prompt. Es su juicio: la verificación a mano dice cuánto se confirma."
+          title="Posible error del evaluador"
+          help="Llamadas en que una IA de análisis revisó cada criterio en desacuerdo y concluyó que se equivocó el evaluador al llenar la planilla, no el prompt. Es su juicio: la verificación a mano dice cuánto se confirma."
           value={analyzed ? `${pct(h.reviewer, h.n)} %` : "—"}
           sub={analyzed ? llamadas(h.reviewer) : "Causa sin analizar"}
           extra={linkVersion && analyzed ? <VerificationLine version={linkVersion} a={a} /> : null}
           href={analyzed && h.reviewer > 0 ? href("reviewer") : null}
-          label={`Posible error del revisor: ${pct(h.reviewer, h.n)} %, ${llamadas(h.reviewer)}. Ver llamadas`}
+          label={`Posible error del evaluador: ${pct(h.reviewer, h.n)} %, ${llamadas(h.reviewer)}. Ver llamadas`}
           swatch={<Swatch part="reviewer" />}
         />
         <Card
           title="Falsas alarmas"
-          help={`De las llamadas que el revisor aprobó, cuántas rechaza la IA. Cada falsa alarma es una llamada que un auditor revisa sin necesidad. Meta del proyecto: ${goals.falsePositivePct} % o menos. Se separa en lo que hay que corregir en el prompt (amarillo) y lo que la IA de análisis atribuye a la planilla (azul).`}
+          help={`De las llamadas que el evaluador aprobó en la planilla, cuántas rechaza la IA. Cada falsa alarma es una llamada que un evaluador revisa en la app sin necesidad. Meta del proyecto: ${goals.falsePositivePct} % o menos. Se separa en lo que hay que corregir en el prompt (amarillo) y lo que la IA de análisis atribuye a la planilla (azul).`}
           value={`${h.fpPct} %`}
           sub={
             <>
-              {int(h.fp)} de {llamadas(h.approved)} que el revisor aprobó <GoalBadge ok={fpOk} goal={goals.falsePositivePct} partial={!!partial} />
+              {int(h.fp)} de {llamadas(h.approved)} que el evaluador aprobó <GoalBadge ok={fpOk} goal={goals.falsePositivePct} partial={!!partial} />
             </>
           }
           extra={
@@ -240,16 +240,16 @@ export function QualityHeader({
             </>
           }
           href={h.fp > 0 ? href("fp") : null}
-          label={`Falsas alarmas: ${h.fpPct} %, ${int(h.fp)} de ${llamadas(h.approved)} que el revisor aprobó, ${partial ? "cifra parcial, la meta se evalúa al terminar" : `${fpOk ? "cumple" : "no cumple"} la meta de ${goals.falsePositivePct} %`}. Ver llamadas`}
+          label={`Falsas alarmas: ${h.fpPct} %, ${int(h.fp)} de ${llamadas(h.approved)} que el evaluador aprobó, ${partial ? "cifra parcial, la meta se evalúa al terminar" : `${fpOk ? "cumple" : "no cumple"} la meta de ${goals.falsePositivePct} %`}. Ver llamadas`}
           swatch={<Swatch part="promptFp" />}
         />
         <Card
           title="Rechazos no detectados"
-          help={`De las llamadas que el revisor rechazó, cuántas aprueba la IA. Son incumplimientos que la IA deja pasar. Meta del proyecto: ${goals.falseNegativePct} % o menos. Se separa en lo que hay que corregir en el prompt (rojo) y lo que la IA de análisis atribuye a la planilla (azul).`}
+          help={`De las llamadas que el evaluador rechazó en la planilla, cuántas aprueba la IA. Son incumplimientos que la IA deja pasar. Meta del proyecto: ${goals.falseNegativePct} % o menos. Se separa en lo que hay que corregir en el prompt (rojo) y lo que la IA de análisis atribuye a la planilla (azul).`}
           value={`${h.fnPct} %`}
           sub={
             <>
-              {int(h.fn)} de {llamadas(h.rejected)} que el revisor rechazó <GoalBadge ok={fnOk} goal={goals.falseNegativePct} partial={!!partial} />
+              {int(h.fn)} de {llamadas(h.rejected)} que el evaluador rechazó <GoalBadge ok={fnOk} goal={goals.falseNegativePct} partial={!!partial} />
             </>
           }
           extra={
@@ -267,14 +267,14 @@ export function QualityHeader({
             </>
           }
           href={h.fn > 0 ? href("fn") : null}
-          label={`Rechazos no detectados: ${h.fnPct} %, ${int(h.fn)} de ${llamadas(h.rejected)} que el revisor rechazó, ${partial ? "cifra parcial, la meta se evalúa al terminar" : `${fnOk ? "cumple" : "no cumple"} la meta de ${goals.falseNegativePct} %`}. Ver llamadas`}
+          label={`Rechazos no detectados: ${h.fnPct} %, ${int(h.fn)} de ${llamadas(h.rejected)} que el evaluador rechazó, ${partial ? "cifra parcial, la meta se evalúa al terminar" : `${fnOk ? "cumple" : "no cumple"} la meta de ${goals.falseNegativePct} %`}. Ver llamadas`}
           swatch={<Swatch part="promptFn" />}
         />
       </div>
       <p className="m-0 flex flex-wrap items-center gap-1.5 text-[13px]">
         <Swatch part="undecided" />
         <span>
-          <b>Sin decisión de la IA:</b> {llamadas(h.undecided)} ({pct(h.undecided, h.n)} %) pasan a un auditor; no cuentan como falsa alarma ni
+          <b>Sin decisión de la IA:</b> {llamadas(h.undecided)} ({pct(h.undecided, h.n)} %) pasan a un evaluador; no cuentan como falsa alarma ni
           como rechazo no detectado.
         </span>
         {h.undecided > 0 && linkVersion && <Link href={listHref(linkVersion, "undecided")}>Ver llamadas ›</Link>}

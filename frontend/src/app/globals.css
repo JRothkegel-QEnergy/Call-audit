@@ -264,7 +264,7 @@
     color: var(--neutral-800);
     padding: 0 10px;
   }
-  /* Criterios rechazados del módulo de calibración (23, AB3): azul = Qubyt, amarillo = revisor, verde = los dos. */
+  /* Criterios rechazados del módulo de calibración (23, AB3): azul = Qubyt, amarillo = evaluador, verde = los dos. */
   .chip-blue {
     background: var(--blue-100);
     border-color: var(--blue-300);

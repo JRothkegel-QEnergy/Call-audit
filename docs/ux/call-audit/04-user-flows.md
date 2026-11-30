@@ -16,7 +16,7 @@
 | F-05 | Atender alertas y escalamientos | S | CUJ-4 · HU-SUP-05/07 |
 | F-06 | Aprobar revisiones (lote y una a una) | S | CUJ-5 · HU-SUP-06/07 · D-15, D-19 |
 | F-07 | Preparar y registrar feedback a un ejecutivo | S | CUJ-6 · HU-SUP-03/04 |
-| F-08 | Gestionar cuentas de auditores | S | CUJ-7 · D-12 |
+| F-08 | Gestionar cuentas de evaluadores | S | CUJ-7 · D-12 |
 | F-09 | Exportar lo filtrado | S | HU-SUP-12 |
 
 ---
@@ -96,8 +96,8 @@ flowchart TD
 
 **Reglas de negocio**
 - Mientras quede un ítem `uncertain` sin resolver, Guardar está deshabilitado. El progreso explica por qué: "Te queda 1 hallazgo dudoso por resolver" (HU-AUD-03).
-- Los `compliant` no exigen acción. Si la auditora abre uno y lo cambia, cuenta como corrección (D-18).
-- Un caso "Muestra cumple" sigue el mismo flujo. Si la auditora agrega un hallazgo, se registra como falso negativo (HU-AUD-07).
+- Los `compliant` no exigen acción. Si la evaluadora abre uno y lo cambia, cuenta como corrección (D-18).
+- Un caso "Muestra cumple" sigue el mismo flujo. Si la evaluadora agrega un hallazgo, se registra como falso negativo (HU-AUD-07).
 - El autoguardado guarda cada acción, así que cerrar la pestaña no pierde avance (O-10).
 - Los atajos no se activan mientras se escribe en un campo y se pueden desactivar en Preferencias (L-12).
 
@@ -176,7 +176,7 @@ flowchart TD
 | Tipo | Hallazgo | Cambio |
 |---|---|---|
 | Cuello de botella | El filtro del v2 es un desplegable sin búsqueda | Autocompletado |
-| Callejón sin salida | El filtro se "pega" y la auditora deja de ver el resto de la cola | Chip visible + aviso al terminar los casos del filtro |
+| Callejón sin salida | El filtro se "pega" y la evaluadora deja de ver el resto de la cola | Chip visible + aviso al terminar los casos del filtro |
 | Redundancia | — | — |
 | Conteo | v2: 3 (abrir filtro, buscar en la lista, elegir) | 2 (escribir, elegir) |
 
@@ -211,10 +211,10 @@ flowchart TD
   e -- No --> empty["'No hay alertas nuevas.'"]
   e -- Sí --> o["Abrir alerta → detalle en el hallazgo y minuto anclados (pasa a vista)"]
   o --> t{"Tipo"}
-  t -- Escalamiento --> h["Leer el hilo del auditor"] --> dec{"Decisión"}
+  t -- Escalamiento --> h["Leer el hilo del evaluador"] --> dec{"Decisión"}
   dec -- Aprobar y cerrar --> ap["Comentario opcional · caso cerrado"]
-  dec -- Reabrir --> ro["Elegir auditor (el mismo por defecto) + comentario obligatorio"]
-  dec -- Cambiar decisión --> ch["Cambiar ítems + motivo obligatorio · se conserva la decisión del auditor ⚖ L-23"]
+  dec -- Reabrir --> ro["Elegir evaluador (el mismo por defecto) + comentario obligatorio"]
+  dec -- Cambiar decisión --> ch["Cambiar ítems + motivo obligatorio · se conserva la decisión del evaluador ⚖ L-23"]
   t -- Crítico confirmado --> g["Revisar la evidencia"] --> ges["Marcar gestionada + comentario de gestión"]
   ap --> ges2["La alerta pasa a gestionada"]
   ro --> ges2
@@ -227,7 +227,7 @@ flowchart TD
 |---|---|---|
 | Redundancia | v2: el escalamiento aparece en Alertas y también en Revisiones, con acciones en ambos | La acción vive en Alertas; en Revisiones el caso escalado aparece marcado, con un enlace a la alerta |
 | Paso de más | Marcar "gestionada" aparte, después de decidir el escalamiento | Al decidir un escalamiento, la alerta pasa sola a gestionada |
-| Callejón sin salida | Reabrir a un auditor desactivado | La lista solo muestra auditores activos |
+| Callejón sin salida | Reabrir a un evaluador desactivado | La lista solo muestra evaluadores activos |
 | Conteo | v2: 5 (abrir, decidir, comentar, confirmar, marcar gestionada) | 4 |
 
 ---
@@ -238,17 +238,17 @@ flowchart TD
 flowchart TD
   r["Revisiones · por aprobar"] --> tabs{"Carril"}
   tabs -- "Sin señales (coincide con la IA, sin correcciones, sin escalamiento, tiempo normal)" --> l["Lista seleccionable · seleccionar hasta 50"]
-  l --> res["Resumen del lote: N casos, auditores, rango de fechas, decisiones · ⚖ 'Quedarán marcadas como aprobadas en lote con tu nombre'"]
+  l --> res["Resumen del lote: N casos, evaluadores, rango de fechas, decisiones · ⚖ 'Quedarán marcadas como aprobadas en lote con tu nombre'"]
   res --> c{"¿Confirmar?"}
   c -- Cancelar --> l
   c -- Aprobar N --> done["N casos cerrados · approved_in_batch ⚖ L-25"]
   done --> undo["Aviso con 'Deshacer' durante unos segundos"]
   l -. "abrir uno para mirarlo" .-> one
-  tabs -- "Con señales" --> one["Detalle en modo supervisor · vista de diferencias IA → auditor"]
+  tabs -- "Con señales" --> one["Detalle en modo supervisor · vista de diferencias IA → evaluador"]
   one --> d{"Decisión"}
   d -- Aprobar --> cl["Cerrar · siguiente con señales"]
-  d -- Reabrir --> ro["Auditor + comentario obligatorio"]
-  d -- Cambiar --> ch["Ítems + motivo obligatorio · se conserva lo del auditor"]
+  d -- Reabrir --> ro["Evaluador + comentario obligatorio"]
+  d -- Cambiar --> ch["Ítems + motivo obligatorio · se conserva lo del evaluador"]
   cl --> one
   ro --> one
   ch --> one
@@ -265,7 +265,7 @@ flowchart TD
 | Tipo | Hallazgo | Cambio |
 |---|---|---|
 | Cuello de botella | v2: abrir cada revisión para aprobarla (con D-15 serían cientos al día) | Carril sin señales con aprobación en lote |
-| Paso de más | Comparar a ojo la decisión de la IA con la del auditor | Vista de diferencias: solo lo que cambió |
+| Paso de más | Comparar a ojo la decisión de la IA con la del evaluador | Vista de diferencias: solo lo que cambió |
 | Callejón sin salida | Aprobar por error un lote | Resumen previo + Deshacer |
 | Conteo | 100 revisiones sin señales: v2 ≈ 300 acciones (abrir, aprobar, volver × 100) | 2 lotes × 3 acciones (seleccionar, revisar el resumen, confirmar) = **6** |
 
@@ -296,12 +296,12 @@ flowchart TD
 
 ---
 
-## F-08 · Cuentas de auditores (CUJ-7)
+## F-08 · Cuentas de evaluadores (CUJ-7)
 
 ```mermaid
 flowchart TD
-  a["Auditores → pestaña Cuentas · lista con estado (invitado / activo / desactivado)"] --> act{"Acción"}
-  act -- Invitar --> i["Nombre + correo corporativo + método (SSO o cuenta propia) · rol fijo: auditor"]
+  a["Evaluadores → pestaña Cuentas · lista con estado (invitado / activo / desactivado)"] --> act{"Acción"}
+  act -- Invitar --> i["Nombre + correo corporativo + método (SSO o cuenta propia) · rol fijo: evaluador"]
   i --> v{"¿Correo válido y no repetido?"}
   v -- No --> err["⚠ 'Ya existe una cuenta con este correo' o formato inválido"] --> i
   v -- Sí --> conf["Confirmar: 'Enviaremos una invitación a correo'"] --> sent["Estado: invitado · reenviar o anular la invitación"]
@@ -312,7 +312,7 @@ flowchart TD
 ```
 
 - No existe "borrar": solo desactivar, para conservar la trazabilidad (L-17).
-- El supervisor solo ve y gestiona auditores de su empresa.
+- El supervisor solo ve y gestiona evaluadores de su empresa.
 
 ---
 

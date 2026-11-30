@@ -4,13 +4,13 @@ Tipo: ajuste acotado a una pantalla ya aprobada e implementada (`04-verificacion
 
 ## 1. Pedido
 
-Johannes: "Aquí deberíamos tener también la información del caso y de la persona a la derecha. Igual que en la vista del auditor."
+Johannes: "Aquí deberíamos tener también la información del caso y de la persona a la derecha. Igual que en la vista del evaluador."
 
 Pantalla: `/admin/prompts/[version]/calls/[caseId]` (`case-review.tsx`).
 
 ## 2. Lo que hay hoy (leído en el código)
 
-| | Revisión caso a caso (admin) | Detalle de llamada (auditor) |
+| | Revisión caso a caso (admin) | Detalle de llamada (evaluador) |
 |---|---|---|
 | Columnas | `lg:grid-cols-[4fr_3.5fr]`: transcripción · «Por verificar (N)» | `grid-cols-[4fr_3.5fr]` y en `xl` `[4fr_3.5fr_2.5fr]` (o `44px` plegada): transcripción · pauta · ficha |
 | Ficha | No hay | `ProductSheetColumn` (abierta por defecto, botón «Plegar ficha») en `xl`; bajo `xl`, botón «Ficha del seguro» que abre `ProductSheetContent` en un `Sheet` lateral |
@@ -21,13 +21,13 @@ No hace falta backend nuevo. Para el resaltado, la revisión necesita la pauta (
 
 ## 3. Propuesta
 
-Copiar el patrón del auditor tal cual, para que la ficha se vea y se use igual en las dos pantallas (coherencia; el admin ya conoce la del auditor).
+Copiar el patrón del evaluador tal cual, para que la ficha se vea y se use igual en las dos pantallas (coherencia; el admin ya conoce la del evaluador).
 
 **Layout**
 - `xl` (>= 1280 px): tres columnas `[4fr_3.5fr_2.5fr]` — transcripción · «Por verificar (N)» (+ «Coinciden con la planilla») · «Ficha del seguro». Plegada: `[4fr_3.5fr_44px]`.
 - Entre `lg` y `xl`: se mantienen las dos columnas de hoy y aparece el botón «Ficha del seguro» (icono `PanelRight`) en la fila del encabezado, a la derecha de «Siguiente», que abre el panel lateral (`Sheet`) con el mismo contenido.
 - Bajo `lg`: todo en una columna como hoy; el mismo botón y panel lateral.
-- La columna de la ficha no es `sticky` (igual que en el auditor).
+- La columna de la ficha no es `sticky` (igual que en el evaluador).
 
 **Contenido**: el de `ProductSheetContent` sin cambios — Ficha del cliente (nombre, RUT, fecha de nacimiento, email, teléfono, flujo; «No viene en la metadata» si falta), pestañas por seguro, Datos de la llamada y ficha del producto.
 
@@ -57,8 +57,8 @@ Copiar el patrón del auditor tal cual, para que la ficha se vea y se use igual 
 
 | ID | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
-| C1 | Layout | **A** tres columnas desde `xl` y botón + panel lateral bajo `xl` (igual que el auditor) · B tercera columna solo desde `2xl` · C ficha como bloque plegable bajo el encabezado | **A** |
-| C2 | Abierta o plegada por defecto | **A** abierta al entrar; si se pliega, se mantiene plegada al pasar de caso · B siempre abierta en cada caso (como el auditor) · C plegada por defecto | **A** |
+| C1 | Layout | **A** tres columnas desde `xl` y botón + panel lateral bajo `xl` (igual que el evaluador) · B tercera columna solo desde `2xl` · C ficha como bloque plegable bajo el encabezado | **A** |
+| C2 | Abierta o plegada por defecto | **A** abierta al entrar; si se pliega, se mantiene plegada al pasar de caso · B siempre abierta en cada caso (como el evaluador) · C plegada por defecto | **A** |
 | C3 | Componente | **A** reutilizar `ProductSheetColumn` / `ProductSheetContent` tal cual, cargando la pauta para que el resaltado siga al motivo en foco · B igual pero sin resaltado (no carga la pauta) | **A** |
 | C4 | Rol de solo lectura (`qubico_viewer`) | **A** la ve igual que el admin (es lectura, como el resto de la página) · B no la ve | **A** |
 

@@ -32,7 +32,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(200))
     role: Mapped[str] = mapped_column(
         String(20)
-    )  # auditor | supervisor | qubico_admin | qubico_viewer | qubico_verifier
+    )  # evaluador | supervisor | qubico_admin | qubico_viewer | qubico_verifier
     permissions: Mapped[list[Any]] = mapped_column(default=list)
     password_hash: Mapped[str | None] = mapped_column(String(200))
     status: Mapped[str] = mapped_column(String(20), default="active")  # invited | active | deactivated | deleted
@@ -226,14 +226,14 @@ class Case(Base):
     product_sheets: Mapped[list[Any]] = mapped_column(default=list)
     transcript: Mapped[list[Any]] = mapped_column(default=list)
     call_metadata: Mapped[dict[str, Any]] = mapped_column(default=dict)
-    # Veredicto y comentario del auditor del cliente (ESTADO_CALIDAD, COMENTARIO): solo para supervisor (D-24).
+    # Veredicto y comentario del evaluador del cliente (ESTADO_CALIDAD, COMENTARIO): solo para supervisor (D-24).
     external_verdict: Mapped[str | None] = mapped_column(String(20))
     external_comment: Mapped[str | None] = mapped_column(Text)
-    # Motivos que el auditor del cliente marcó NO CUMPLE (C01..C33); None si el Excel no los trae. Solo admin (D-55).
+    # Motivos que el evaluador del cliente marcó NO CUMPLE (C01..C33); None si el Excel no los trae. Solo admin (D-55).
     external_item_fails: Mapped[list[Any] | None] = mapped_column(JSON)
     status: Mapped[str] = mapped_column(String(20), default="pending")
     queued_at: Mapped[datetime] = mapped_column(default=now)
-    assigned_auditor_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    assigned_evaluator_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     locked_by_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
 
     agent: Mapped[Agent] = relationship()
@@ -277,7 +277,7 @@ class Review(Base):
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"), unique=True)
-    auditor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    evaluator_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     items: Mapped[list[Any]] = mapped_column(default=list)
     bad_transcript_turns: Mapped[list[Any]] = mapped_column(default=list)
     final_verdict: Mapped[str] = mapped_column(String(20))
@@ -285,7 +285,7 @@ class Review(Base):
     submitted_at: Mapped[datetime] = mapped_column(default=now)
     approved_at: Mapped[datetime | None] = mapped_column()
 
-    auditor: Mapped[User] = relationship()
+    evaluator: Mapped[User] = relationship()
 
 
 class Note(Base):
@@ -555,7 +555,7 @@ class AnalysisSnapshotCall(Base):
     ai_evidence_ms: Mapped[dict[str, Any]] = mapped_column(default=dict)  # {"18": 61000}
     ai_verdict: Mapped[str] = mapped_column(String(20))
     sheet_verdict: Mapped[str | None] = mapped_column(String(20))
-    # De dónde sale la referencia humana (D-31): auditor (revisión en la app) | sheet (planilla) | None.
+    # De dónde sale la referencia humana (D-31): evaluador (revisión en la app) | sheet (planilla) | None.
     reference: Mapped[str | None] = mapped_column(String(10))
 
 

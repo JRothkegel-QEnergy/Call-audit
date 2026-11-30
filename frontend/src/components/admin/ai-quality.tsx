@@ -187,18 +187,18 @@ export function AiQualityView({ data, onRefresh }: { data: AiQuality; onRefresh?
             Las llamadas del golden set que se usan para medir. El loop aprende de otras (entrenamiento); si una versión usa reglas que salieron de
             un análisis de causa de estas mismas llamadas, la cabecera lo avisa porque su mejora se ve más grande de lo que es.
           </Term>
-          <Term t="Coincide con el revisor">Mismo veredicto final (Cumple o No cumple) que la planilla del revisor.</Term>
+          <Term t="Coincide con el evaluador (planilla)">Mismo veredicto final (Cumple o No cumple) que la planilla del evaluador.</Term>
           <Term t="Falsas alarmas">
-            De las llamadas que el revisor aprobó, cuántas rechaza la IA. Meta ≤ {data.goals.falsePositivePct} %.
+            De las llamadas que el evaluador aprobó en la planilla, cuántas rechaza la IA. Meta ≤ {data.goals.falsePositivePct} %.
           </Term>
           <Term t="Rechazos no detectados">
-            De las llamadas que el revisor rechazó, cuántas aprueba la IA. Meta ≤ {data.goals.falseNegativePct} %.
+            De las llamadas que el evaluador rechazó en la planilla, cuántas aprueba la IA. Meta ≤ {data.goals.falseNegativePct} %.
           </Term>
-          <Term t="Sin decisión de la IA">La IA no se decide y la llamada pasa a un auditor. No cuenta como falsa alarma ni como rechazo no detectado.</Term>
-          <Term t="Posible error del revisor">
-            Desacuerdos que una IA de análisis atribuye al revisor, no al prompt. Sin confirmar hasta que se verifiquen a mano.
+          <Term t="Sin decisión de la IA">La IA no se decide y la llamada pasa a un evaluador. No cuenta como falsa alarma ni como rechazo no detectado.</Term>
+          <Term t="Posible error del evaluador">
+            Desacuerdos que una IA de análisis atribuye al evaluador, no al prompt. Sin confirmar hasta que se verifiquen a mano.
           </Term>
-          <Term t="Desacuerdo por criterio">Un criterio de una llamada en que la IA y el revisor no marcan lo mismo. Una llamada puede tener varios.</Term>
+          <Term t="Desacuerdo por criterio">Un criterio de una llamada en que la IA y el evaluador no marcan lo mismo. Una llamada puede tener varios.</Term>
         </dl>
       </details>
     </div>
@@ -361,7 +361,7 @@ function Comparison({
                 Coincide
               </th>
               <th scope="col" className="num">
-                Posible error del revisor
+                Posible error del evaluador
               </th>
               <th scope="col" className="num">
                 Falsas alarmas
@@ -435,7 +435,7 @@ function Comparison({
           </tbody>
         </table>
       </div>
-      <p className="help mb-0 mt-2">Falsas alarmas sobre las llamadas que el revisor aprobó; rechazos no detectados sobre las que rechazó.</p>
+      <p className="help mb-0 mt-2">Falsas alarmas sobre las llamadas que el evaluador aprobó; rechazos no detectados sobre las que rechazó.</p>
     </section>
   );
 }
@@ -459,8 +459,8 @@ function ByCriterion({ data, selected, all, onAll }: { data: AiQuality; selected
       <h2 id="q-criteria" className="mb-1 mt-0 text-base font-semibold">
         Desacuerdos por criterio
         <MetricHelp title="Desacuerdos por criterio">
-          Un desacuerdo por criterio es un criterio de una llamada en que la IA y el revisor no marcan lo mismo; una llamada puede tener varios. «Solo el
-          revisor lo marca»: la planilla marcó el criterio y la IA no. «Solo la IA lo marca»: al revés. Incluye lo que la IA de análisis atribuye a la
+          Un desacuerdo por criterio es un criterio de una llamada en que la IA y el evaluador no marcan lo mismo; una llamada puede tener varios. «Solo el
+          evaluador lo marca»: la planilla marcó el criterio y la IA no. «Solo la IA lo marca»: al revés. Incluye lo que la IA de análisis atribuye a la
           planilla. La duda de la IA no cuenta aquí.
         </MetricHelp>
       </h2>
@@ -489,7 +489,7 @@ function ByCriterion({ data, selected, all, onAll }: { data: AiQuality; selected
               <tr>
                 {selected.flatMap((s) => [
                   <th key={`${s.id}-fn`} scope="col" className="num">
-                    <span className="sr-only">{seriesName(s)}: </span>Solo el revisor lo marca
+                    <span className="sr-only">{seriesName(s)}: </span>Solo el evaluador lo marca
                   </th>,
                   <th key={`${s.id}-fp`} scope="col" className="num">
                     <span className="sr-only">{seriesName(s)}: </span>Solo la IA lo marca

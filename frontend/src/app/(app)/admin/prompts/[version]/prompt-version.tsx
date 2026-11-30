@@ -443,9 +443,9 @@ const ofCount = (a: number | undefined, b: number | undefined) => (a != null && 
 
 const METRIC_ROWS: MetricRow[] = [
   {
-    label: "Coincide con el revisor",
+    label: "Coincide con el evaluador (planilla)",
     sub: "Mismo veredicto final que la planilla",
-    help: "De cada 100 llamadas, en cuántas la IA llegó al mismo veredicto final (Cumple o No cumple) que la planilla del revisor. Las llamadas que la IA deja sin decisión cuentan como no coincidentes.",
+    help: "De cada 100 llamadas, en cuántas la IA llegó al mismo veredicto final (Cumple o No cumple) que la planilla del evaluador. Las llamadas que la IA deja sin decisión cuentan como no coincidentes.",
     get: (m) => scoreRate(m, "callMatchRate") ?? refOf(m, "client")?.matchRate,
     fmt: p0,
     higherIsBetter: true,
@@ -453,8 +453,8 @@ const METRIC_ROWS: MetricRow[] = [
   },
   {
     label: "Falsas alarmas (FP)",
-    sub: "La IA rechaza una llamada que el revisor aprobó",
-    help: "De las llamadas que el revisor aprobó, qué porcentaje rechaza la IA. Cada falsa alarma es una llamada que un auditor revisa sin necesidad. Meta del proyecto: 5 % o menos.",
+    sub: "La IA rechaza una llamada que el evaluador aprobó",
+    help: "De las llamadas que el evaluador aprobó en la planilla, qué porcentaje rechaza la IA. Cada falsa alarma es una llamada que un evaluador revisa en la app sin necesidad. Meta del proyecto: 5 % o menos.",
     goal: 5,
     get: (m) => scoreRate(m, "callFpRate"),
     count: (m) => ofCount(m.criterionScores?.fpCount, m.criterionScores?.nApproved),
@@ -464,8 +464,8 @@ const METRIC_ROWS: MetricRow[] = [
   },
   {
     label: "Rechazos no detectados (FN)",
-    sub: "La IA aprueba una llamada que el revisor rechazó",
-    help: "De las llamadas que el revisor rechazó, qué porcentaje aprueba la IA. Son incumplimientos que la IA deja pasar. Meta del proyecto: 20 % o menos.",
+    sub: "La IA aprueba una llamada que el evaluador rechazó",
+    help: "De las llamadas que el evaluador rechazó en la planilla, qué porcentaje aprueba la IA. Son incumplimientos que la IA deja pasar. Meta del proyecto: 20 % o menos.",
     goal: 20,
     get: (m) => scoreRate(m, "callFnRate"),
     count: (m) => ofCount(m.criterionScores?.fnCount, m.criterionScores?.nRejected),
@@ -475,8 +475,8 @@ const METRIC_ROWS: MetricRow[] = [
   },
   {
     label: "Sin decisión de la IA",
-    sub: "Pasan a revisión de un auditor",
-    help: "Llamadas en que la IA no se decide y las deriva a un auditor. No cuentan como falsa alarma ni como rechazo no detectado: si este número sube, esas dos tasas pueden bajar sin que la IA sea mejor.",
+    sub: "Pasan a revisión de un evaluador",
+    help: "Llamadas en que la IA no se decide y las deriva a un evaluador. No cuentan como falsa alarma ni como rechazo no detectado: si este número sube, esas dos tasas pueden bajar sin que la IA sea mejor.",
     get: (m) => scoreRate(m, "callUncertainRate") ?? refOf(m, "client")?.uncertainRate,
     count: (m) => ofCount(m.criterionScores?.uncertainCount, m.criterionScores?.nCalls),
     fmt: (v) => pct(v),
@@ -484,10 +484,10 @@ const METRIC_ROWS: MetricRow[] = [
     delta: "points",
   },
   {
-    label: "Coincide con los auditores de la app",
+    label: "Coincide con los evaluadores de la app",
     sub: "Mismo veredicto que dejaron en la app",
-    help: "Igual que la coincidencia con el revisor, pero contra el veredicto que dejaron los auditores en la app. Se mide sobre menos casos: solo los que ya tienen revisión en la app.",
-    get: (m) => refOf(m, "app_auditors")?.matchRate,
+    help: "Igual que la coincidencia con la planilla del evaluador, pero contra el veredicto que dejaron los evaluadores en la app. Se mide sobre menos casos: solo los que ya tienen revisión en la app.",
+    get: (m) => refOf(m, "app_evaluators")?.matchRate,
     fmt: p0,
     higherIsBetter: true,
     delta: "points",

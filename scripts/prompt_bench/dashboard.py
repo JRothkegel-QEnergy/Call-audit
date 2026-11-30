@@ -32,16 +32,23 @@ LABELS = {
     "or-deepseek-v4-1-flash": "DeepSeek V4.1 Flash",
 }
 # Color fijo por modelo (la identidad no cambia si se filtra).
-ORDER = ["gemini-3-8-flash", "gpt-6-luna", "claude-sonnet-5-5", "claude-haiku-5-5", "or-gemini-3-8-flash", "or-deepseek-v4-1-flash"]
+ORDER = [
+    "gemini-3-8-flash",
+    "gpt-6-luna",
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5",
+    "or-gemini-3-8-flash",
+    "or-deepseek-v4-1-flash",
+]
 
 
 def client_bad(row: dict) -> list[int] | None:
-    """Criterios que el auditor del cliente marcó NO CUMPLE: las 33 columnas que siguen a RETENIBLE, en el orden de la
+    """Criterios que el evaluador del cliente marcó NO CUMPLE: las 33 columnas que siguen a RETENIBLE, en el orden de la
     pauta (C01..C33). None si el Excel no las trae."""
     keys = list(row)
     if "RETENIBLE" not in keys:
         return None
-    cols = keys[keys.index("RETENIBLE") + 1:][:len(CRITERIA)]
+    cols = keys[keys.index("RETENIBLE") + 1 :][: len(CRITERIA)]
     if len(cols) < len(CRITERIA):
         return None
     return [i for i, k in enumerate(cols, 1) if real_calls.clean(row[k]).upper() == "NO CUMPLE"]
@@ -63,8 +70,13 @@ def read_result(results: Path, model: str, stem: str, row: dict, full: bool, opt
         return item
     v, bad, unsure = real_calls.verdict(audit, real_calls.unevaluable_for(row), **options)
     info = audit.get("informacion_seguro") or {}
-    item.update(verdict=v, bad=bad, unsure=unsure, info=info.get("estado"),
-                minor_only=real_calls.minor_only(bad, options.get("minor", set())))
+    item.update(
+        verdict=v,
+        bad=bad,
+        unsure=unsure,
+        info=info.get("estado"),
+        minor_only=real_calls.minor_only(bad, options.get("minor", set())),
+    )
     if full:
         item["audit"] = {
             "resumen": audit.get("resumen"),
@@ -113,15 +125,17 @@ def jev_data(run_dir: Path, source: str, version: str) -> dict | None:
     for model, lang, mode_key in combos:
         rs = [r for (m, la, mo, _, _), r in results.items() if (m, la, mo) == (model, lang, mode_key)]
         mode, qtype = split(mode_key)
-        variants.append({
-            "key": vkey(model, lang, mode_key),
-            "model": JEV_MODEL_LABELS.get(model, model),
-            "lang": lang,
-            "mode": mode,
-            "type": qtype,
-            "cost_usd": round(sum(r["cost_usd"] for r in rs), 6),
-            "latency_ms": round(sum(r["latency_ms"] for r in rs) / len(rs)),
-        })
+        variants.append(
+            {
+                "key": vkey(model, lang, mode_key),
+                "model": JEV_MODEL_LABELS.get(model, model),
+                "lang": lang,
+                "mode": mode,
+                "type": qtype,
+                "cost_usd": round(sum(r["cost_usd"] for r in rs), 6),
+                "latency_ms": round(sum(r["latency_ms"] for r in rs) / len(rs)),
+            }
+        )
 
     # Las instrucciones no dependen del modelo de Jev; si alguna vez difieren, la clave lleva el modelo delante.
     texts: dict[tuple, dict[str, str]] = {}
@@ -150,7 +164,9 @@ def jev_data(run_dir: Path, source: str, version: str) -> dict | None:
             if (stem, crit) != (p["stem"], p["criterion"]):
                 continue
             if by_model:
-                texts_pair.update({f"{JEV_MODEL_LABELS.get(m, m)}|{qtype}|{lang}|{mode}": t for m, t in per_model.items()})
+                texts_pair.update(
+                    {f"{JEV_MODEL_LABELS.get(m, m)}|{qtype}|{lang}|{mode}": t for m, t in per_model.items()}
+                )
             else:
                 texts_pair[f"{qtype}|{lang}|{mode}"] = next(iter(per_model.values()))
         prompts.setdefault(p["stem"], {})[str(p["criterion"])] = texts_pair
@@ -172,8 +188,12 @@ def jev_data(run_dir: Path, source: str, version: str) -> dict | None:
         "pairs": out_pairs,
         "prompts": prompts,
         "prompts_by_model": by_model,
-        "options": {lang: [{"id": k, "desc": v} for k, v in opts.items()] for lang, opts in q.get("choice_options", {}).items()},
-        "outcomes": {lang: [{"id": k, "desc": v} for k, v in opts.items()] for lang, opts in q.get("outcomes", {}).items()},
+        "options": {
+            lang: [{"id": k, "desc": v} for k, v in opts.items()] for lang, opts in q.get("choice_options", {}).items()
+        },
+        "outcomes": {
+            lang: [{"id": k, "desc": v} for k, v in opts.items()] for lang, opts in q.get("outcomes", {}).items()
+        },
     }
 
 
@@ -185,8 +205,11 @@ def main() -> None:
     parser.add_argument("--label", default="actual")
     parser.add_argument("--compare", action="append", default=[], help='"etiqueta=carpeta_resultados"')
     parser.add_argument("--verdict", choices=["severity", "v2.6"], default="severity")
-    parser.add_argument("--jev-source", default="gemini-3-8-flash",
-                        help="modelo cuyos rechazos revisó Jev (lee <out>/jev/<source>, de jev_review.py)")
+    parser.add_argument(
+        "--jev-source",
+        default="gemini-3-8-flash",
+        help="modelo cuyos rechazos revisó Jev (lee <out>/jev/<source>, de jev_review.py)",
+    )
     args = parser.parse_args()
 
     rows = real_calls.load_rows(args.metadata)
@@ -226,7 +249,11 @@ def main() -> None:
             "transcript": [[t["start_ms"] // 1000, t["channel"], t["text"]] for t in call["transcript"]],
             "results": {},
         }
-        options = {} if args.verdict == "v2.6" else {"holds": call["metadata"]["holds_sec"], "minor": real_calls.MINOR_CRITERIA}
+        options = (
+            {}
+            if args.verdict == "v2.6"
+            else {"holds": call["metadata"]["holds_sec"], "minor": real_calls.MINOR_CRITERIA}
+        )
         for label, res_dir, full in versions:
             entry["results"][label] = {
                 m: read_result(res_dir, m, path.stem, row, full, options) for m in models if (res_dir / m).exists()

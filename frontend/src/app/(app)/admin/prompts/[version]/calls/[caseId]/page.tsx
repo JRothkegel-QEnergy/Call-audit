@@ -16,7 +16,7 @@ type Search = {
   dir?: string;
   rechazado?: string;
   qubyt?: string;
-  revisor?: string;
+  evaluator?: string;
 };
 
 export default function PromptCasePage({

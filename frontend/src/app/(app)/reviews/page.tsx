@@ -25,17 +25,17 @@ export default function ReviewsPage() {
   const { refresh } = useNavCounts();
   const approvals = useAsync(() => api.listPendingApprovals(), []);
   const [lane, setLane] = useState<"clean" | "flagged">("clean");
-  const [auditor, setAuditor] = useState("");
+  const [evaluator, setEvaluator] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const all = useMemo(() => (approvals.data ?? []).filter((a) => !auditor || a.auditorId === auditor), [approvals.data, auditor]);
+  const all = useMemo(() => (approvals.data ?? []).filter((a) => !evaluator || a.evaluatorId === evaluator), [approvals.data, evaluator]);
   const clean = all.filter((a) => a.flags.length === 0);
   const flagged = all.filter((a) => a.flags.length > 0);
-  const auditors = useMemo(() => {
+  const evaluators = useMemo(() => {
     const m = new Map<string, string>();
-    for (const a of approvals.data ?? []) m.set(a.auditorId, a.auditorName);
+    for (const a of approvals.data ?? []) m.set(a.evaluatorId, a.evaluatorName);
     return [...m.entries()];
   }, [approvals.data]);
 
@@ -86,9 +86,9 @@ export default function ReviewsPage() {
         actions={<ExportButton />}
       />
       <div className="mb-3 flex flex-wrap gap-2">
-        <select className="control" aria-label="Auditor" value={auditor} onChange={(e) => setAuditor(e.target.value)}>
-          <option value="">Auditor: todos</option>
-          {auditors.map(([id, name]) => (
+        <select className="control" aria-label="Evaluador" value={evaluator} onChange={(e) => setEvaluator(e.target.value)}>
+          <option value="">Evaluador: todos</option>
+          {evaluators.map(([id, name]) => (
             <option key={id} value={id}>
               {name}
             </option>
@@ -139,7 +139,7 @@ export default function ReviewsPage() {
                         <span className="sr-only">Seleccionar</span>
                       </th>
                       <th>Llamada</th>
-                      <th>Auditor</th>
+                      <th>Evaluador</th>
                       <th>Fecha</th>
                       <th>Decisión</th>
                       <th>Tiempo de revisión</th>
@@ -156,7 +156,7 @@ export default function ReviewsPage() {
                             {a.callId}
                           </a>
                         </td>
-                        <td>{a.auditorName}</td>
+                        <td>{a.evaluatorName}</td>
                         <td className="tabular">{shortDateTime(a.submittedAt)}</td>
                         <td>
                           <CallVerdictBadge verdict={a.finalVerdict} />
@@ -175,7 +175,7 @@ export default function ReviewsPage() {
               <thead>
                 <tr>
                   <th>Llamada</th>
-                  <th>Auditor</th>
+                  <th>Evaluador</th>
                   <th>Señal</th>
                   <th>Razón de la corrección</th>
                   <th>Tiempo de revisión</th>
@@ -187,7 +187,7 @@ export default function ReviewsPage() {
                   return (
                     <tr key={a.caseId} className="clickable" tabIndex={0} onClick={open} onKeyDown={(e) => e.key === "Enter" && open()}>
                       <td className="tabular font-semibold">{a.callId}</td>
-                      <td>{a.auditorName}</td>
+                      <td>{a.evaluatorName}</td>
                       <td>
                         <span className="inline-flex flex-wrap gap-1">
                           {a.flags.map((f) => (
@@ -226,8 +226,8 @@ function BatchDialog({
   busy: boolean;
   onConfirm: () => void;
 }) {
-  const byAuditor = new Map<string, number>();
-  for (const a of selection) byAuditor.set(a.auditorName, (byAuditor.get(a.auditorName) ?? 0) + 1);
+  const byEvaluator = new Map<string, number>();
+  for (const a of selection) byEvaluator.set(a.evaluatorName, (byEvaluator.get(a.evaluatorName) ?? 0) + 1);
   const nc = selection.filter((a) => a.finalVerdict === "non_compliant").length;
   return (
     <Dialog
@@ -247,7 +247,7 @@ function BatchDialog({
         <span>
           {plural(selection.length, "caso", "casos")} · {nc} No cumple · {selection.length - nc} Cumple
         </span>
-        {[...byAuditor.entries()].map(([name, n]) => (
+        {[...byEvaluator.entries()].map(([name, n]) => (
           <span key={name} className="help">
             {name}: {n}
           </span>

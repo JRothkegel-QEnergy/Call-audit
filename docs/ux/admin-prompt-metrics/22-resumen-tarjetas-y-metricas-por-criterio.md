@@ -261,7 +261,7 @@ Pedido (Johannes, textual): «Abajo del logo de qubyt poner -> "Auditoria inteli
 - **AE10** fuera «Atajos de teclado» y «Preferencias» del menú (todos los roles), la página `/settings`, el diálogo de atajos y
   el «?» global. Se desactivan todos los atajos de teclado (calibrador, detalle de llamada incl. flechas ←/→ del audio,
   patrones) con `SHORTCUTS_ENABLED=false` (reversible); se ocultan los `<Kbd>` y el checkbox «atajos» del caso. La
-  `welcome-card` (cola del auditor) se elimina: su único contenido eran atajos. Se mantienen Enter en filas enfocadas y
+  `welcome-card` (cola del evaluador) se elimina: su único contenido eran atajos. Se mantienen Enter en filas enfocadas y
   flechas en tablist/segmented (teclado nativo, WCAG 2.1.1). La velocidad del audio queda en 1,5x por defecto y se sigue
   cambiando desde el reproductor. Nota: quitar atajos de una tecla también cumple WCAG 2.1.4.
 

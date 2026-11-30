@@ -63,15 +63,15 @@ def flow(case: Case) -> str:
     return str(raw).strip().capitalize() if raw else "Sin flujo"
 
 
-def auditor_fails(review: Review, ai_fails: set[int]) -> set[int]:
-    """Motivos No cumple según la revisión del auditor. Un motivo que no aparece en la revisión mantiene lo que dijo
-    la IA: el auditor solo registra los motivos que confirmó, corrigió o agregó."""
+def evaluator_fails(review: Review, ai_fails: set[int]) -> set[int]:
+    """Motivos No cumple según la revisión del evaluador. Un motivo que no aparece en la revisión mantiene lo que dijo
+    la IA: el evaluador solo registra los motivos que confirmó, corrigió o agregó."""
     reviewed = {int(i["criterionId"]): i.get("verdict") for i in review.items or []}
     kept = {cid for cid in ai_fails if cid not in reviewed}
     return kept | {cid for cid, verdict in reviewed.items() if verdict == FAIL}
 
 
-def to_call(case: Case, run: ModelRun, review: Review | None = None, auditor: str | None = None) -> Call:
+def to_call(case: Case, run: ModelRun, review: Review | None = None, evaluator: str | None = None) -> Call:
     findings = run.findings or []
     fails = {int(f["criterionId"]) for f in findings if f.get("verdict") == FAIL}
     evidence = {
@@ -79,10 +79,10 @@ def to_call(case: Case, run: ModelRun, review: Review | None = None, auditor: st
         for f in findings
         if f.get("verdict") == FAIL and (f.get("evidence") or {}).get("startMs") is not None
     }
-    # D-31: «Según el auditor». Si un auditor revisó la llamada en la app, manda su revisión; si no, la planilla.
+    # D-31: «Según el evaluador». Si un evaluador revisó la llamada en la app, manda su revisión; si no, la planilla.
     if review is not None:
-        reference, ref_fails = "auditor", frozenset(auditor_fails(review, fails))
-        ref_verdict, evaluator = review.final_verdict, auditor
+        reference, ref_fails = "evaluator", frozenset(evaluator_fails(review, fails))
+        ref_verdict, evaluator = review.final_verdict, evaluator
     elif case.external_item_fails is not None:
         reference, ref_fails = "sheet", frozenset(int(x) for x in case.external_item_fails)
         ref_verdict = case.external_verdict
@@ -128,7 +128,7 @@ def current_calls(session: Session, period_days: int) -> tuple[list[Call], dict[
     }
     names = {u.id: u.name for u in session.scalars(select(User))}
     calls = [
-        to_call(c, r, reviews.get(c.id), names.get(reviews[c.id].auditor_id) if c.id in reviews else None)
+        to_call(c, r, reviews.get(c.id), names.get(reviews[c.id].evaluator_id) if c.id in reviews else None)
         for c, r in pairs
     ]
     return calls, runs
@@ -172,7 +172,7 @@ def build(session: Session, config: Config | None = None, reports_dir: Path | No
         f"{t}|{f}": criteria_rows(filtered(calls, t, f), blocks, config) for t in (ALL, *types) for f in (ALL, *flows)
     }
     sheet_dates = [c.call_date for c in calls if c.reference == "sheet"]
-    reference = {"auditor": sum(c.reference == "auditor" for c in calls), "sheet": len(sheet_dates)}
+    reference = {"evaluator": sum(c.reference == "evaluator" for c in calls), "sheet": len(sheet_dates)}
     snapshot = AnalysisSnapshot(
         is_current=False,
         period_from=min(c.call_date for c in calls),

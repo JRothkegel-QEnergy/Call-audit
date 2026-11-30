@@ -140,7 +140,7 @@ def own_version(evaluation: Any) -> str | None:
 def effective(record: DisagreementVerification | None, reviewer: str, agree: bool = False) -> tuple[str | None, bool]:
     """Salida vigente del registro frente a la planilla de hoy, y si quedó vieja (la planilla cambió). En un criterio en
     acuerdo (`agree`) se lee como «los dos tienen razón» o «los dos se equivocaron»; en un desacuerdo, como error de
-    Qubyt o del revisor. Así un registro hecho en otra versión se rotula bien en esta."""
+    Qubyt o del evaluador. Así un registro hecho en otra versión se rotula bien en esta."""
     if record is None:
         return None, False
     stale = record.reviewer_fail_at != (reviewer == FAIL)
@@ -166,7 +166,7 @@ def calibration_of(record: DisagreementVerification | None, reviewer: str) -> st
 
 def rejected_chips(row: dict, records: dict) -> list[dict]:
     """Chips de la columna «Criterios rechazados» (23, AB3-AB4): `qubyt` (solo Qubyt rechaza, azul), `reviewer` (solo el
-    revisor, amarillo; incluye los que Qubyt dejó sin veredicto y el revisor rechaza), `both` (los dos, verde) y
+    evaluador, amarillo; incluye los que Qubyt dejó sin veredicto y el evaluador rechaza), `both` (los dos, verde) y
     `calibrated` (los dos aprobaban y la calibración dijo No cumple, gris). Cada uno con su `calibration`."""
     out = []
     for item in row["items"]:
@@ -185,7 +185,7 @@ def rejected_chips(row: dict, records: dict) -> list[dict]:
 
 def final_verdict(chips: list[dict]) -> str:
     """Veredicto final de la llamada tras la calibración (23 §7, AE15): No cumple si algún criterio quedó No cumple (el
-    registro del calibrador o, sin registro, el rechazo coincidente de Qubyt y el revisor); si no, Cumple."""
+    registro del calibrador o, sin registro, el rechazo coincidente de Qubyt y el evaluador); si no, Cumple."""
     failed = any(c["calibration"] == FAIL or (c["calibration"] is None and c["kind"] == "both") for c in chips)
     return FAIL if failed else "compliant"
 
@@ -244,8 +244,8 @@ def tray_facets(
     ai_verdict: str | None,
     reviewer_verdict: str | None,
 ) -> tuple[set[str], dict[str, Any]]:
-    """Filtros de las bandejas del calibrador (21 Z1 A, 23 AB3): criterio rechazado (por Qubyt, por el revisor o por los
-    dos: los chips de `rejected_chips`), veredicto de Qubyt y veredicto del revisor.
+    """Filtros de las bandejas del calibrador (21 Z1 A, 23 AB3): criterio rechazado (de Qubyt, del evaluador o de los
+    dos: los chips de `rejected_chips`), veredicto de Qubyt y veredicto del evaluador.
 
     Devuelve las llamadas que pasan los tres filtros y los conteos de cada uno, calculados sin ese mismo filtro."""
     rows, _ = evaluation_rows(session, evaluation)
@@ -414,7 +414,7 @@ def segment_calls(
         case = cases.get(it["caseId"])
         it["callDate"] = case.call_date if case else ""
         it["typification"] = typification_out(case) if case else None
-        # Evaluador de la planilla («Revisor» en Revisadas, 21 Z3 A).
+        # Evaluador de la planilla («Evaluador» en Revisadas, 21 Z3 A).
         it["evaluator"] = (case.call_metadata or {}).get("external_evaluator") if case else None
     return {
         "version": evaluation.version,
@@ -524,7 +524,7 @@ def case_comparison(
                     "verdict": ai,
                     "comment": finding.get("comment") or None,
                     "evidence": evidence,
-                    # Motivo 18: motivos de renuncia que sugiere la IA (prompt v2.8+), como en la vista del auditor.
+                    # Motivo 18: motivos de renuncia que sugiere la IA (prompt v2.8+), como en la vista del evaluador.
                     "suggestedReasons": finding.get("suggestedReasons") or [],
                 },
                 "reviewerFail": reviewer == FAIL,
@@ -579,7 +579,7 @@ def record(
     verdict: str | None = None,
 ) -> DisagreementVerification:
     """`verdict` (veredicto de calibración, 23): el veredicto correcto del criterio; si viene, el `outcome` se deriva
-    (§2: igual al revisor → `ai_error` / `both_right`; distinto → `reviewer_error` / `both_wrong`)."""
+    (§2: igual al evaluador → `ai_error` / `both_right`; distinto → `reviewer_error` / `both_wrong`)."""
     if verdict is not None and verdict not in (PASS, FAIL):
         raise ValueError("bad_verdict")
     if outcome is None and verdict is None:

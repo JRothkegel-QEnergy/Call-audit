@@ -2,9 +2,9 @@
 revisión" (veredicto, ¿acertó cada IA?, notas) en un CSV junto a cada dashboard.
 
 Uso (desde "Qubico Develop", para que los audios y los dashboards queden bajo la raíz):
-    python call-audit/scripts/prompt_bench/review_server.py [--port 8765] [--root .] [--revisor NOMBRE]
+    python call-audit/scripts/prompt_bench/review_server.py [--port 8765] [--root .] [--evaluador NOMBRE]
 
-Con --revisor, cada persona guarda en su propio revision_capa2_<nombre>.csv; merge_reviews.py los junta.
+Con --evaluador, cada persona guarda en su propio revision_capa2_<nombre>.csv; merge_reviews.py los junta.
 
 API (solo 127.0.0.1):
     GET /api/review?dir=<carpeta del dashboard, relativa a la raíz>   → {"rows": [...]} leído de revision_capa2.csv
@@ -39,7 +39,7 @@ def review_filename(reviewer: str | None) -> str:
     slug = unicodedata.normalize("NFKD", reviewer).encode("ascii", "ignore").decode().lower()
     slug = re.sub(r"[^a-z0-9]+", "-", slug).strip("-")
     if not slug:
-        raise SystemExit("--revisor tiene que tener letras o números")
+        raise SystemExit("--evaluador tiene que tener letras o números")
     return f"revision_capa2_{slug}.csv"
 
 
@@ -106,10 +106,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--revisor", help="tu nombre: guarda tu revisión en revision_capa2_<nombre>.csv")
+    parser.add_argument("--evaluador", help="tu nombre: guarda tu revisión en revision_capa2_<nombre>.csv")
     parser.add_argument("--open", action="store_true", help="abre el dashboard de la raíz en el navegador")
     args = parser.parse_args()
-    ReviewHandler.review_file = review_filename(args.revisor)
+    ReviewHandler.review_file = review_filename(args.evaluator)
     root = args.root.resolve()
     handler = partial(ReviewHandler, directory=str(root))
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)

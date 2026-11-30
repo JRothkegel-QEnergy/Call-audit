@@ -1,6 +1,6 @@
 # Call Audit · Frontend (dummy)
 
-Front de Call Audit para el auditor y el supervisor, construido según el diseño aprobado en
+Front de Call Audit para el evaluador y el supervisor, construido según el diseño aprobado en
 `docs/ux/call-audit/` (fases 0–8). Hoy funciona **sin backend**: los datos son 100 % sintéticos y viven
 en el navegador (`sessionStorage`), para probar los flujos.
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Abrir http://localhost:3000 y entrar con «entrar como auditora» o «entrar como supervisor».
+Abrir http://localhost:3000 y entrar con «entrar como evaluadora» o «entrar como supervisor».
 En la sidebar, **Opciones de la demo** permite reiniciar los datos y simular errores de red.
 
 ## Estructura
@@ -21,10 +21,10 @@ src/
   app/
     login/, privacy/            acceso y textos legales en lenguaje claro
     (app)/                      pantallas con sesión (sidebar por rol)
-      queue/                    Cola (auditor) · Cola completa en lectura (supervisor)
-      calls/[id]/               Detalle de llamada: modos auditor, supervisor y lectura
-      my-reviews/               Mis revisiones (auditor)
-      dashboard/, alerts/, reviews/, agents/, dashboard/criteria/, auditors/   supervisor
+      queue/                    Cola (evaluador) · Cola completa en lectura (supervisor)
+      calls/[id]/               Detalle de llamada: modos evaluador, supervisor y lectura
+      my-reviews/               Mis revisiones (evaluador)
+      dashboard/, alerts/, reviews/, agents/, dashboard/criteria/, evaluadores/   supervisor
       discrepancies/            Discrepancias con la planilla (supervisor, Cambio 09 y 17)
       settings/                 Preferencias (atajos de una tecla, velocidad del audio)
   components/
@@ -57,9 +57,9 @@ Pendientes técnicos que afectan al contrato (ver `docs/ux/call-audit/08-alta-fi
 Ver `docs/ux/call-audit/09-cambio-auditoria-ia.md`.
 - **Notas** por caso y por motivo (tecla N), con autor y fecha, y aviso si el texto parece traer un RUT.
 - **Panel «Modelo X · Prompt vY»**: resumen de la corrida, datos enviados, prompt enviado y respuesta JSON.
-  Lo ven el supervisor y los auditores con el permiso `view_model_io` (la auditora de la demo lo tiene).
+  Lo ven el supervisor y los evaluadores con el permiso `view_model_io` (la evaluadora de la demo lo tiene).
 - **Veredicto del cliente** (`ESTADO_CALIDAD`) opcional: por llamada, y por motivo si algún día viene.
-  Solo lo recibe el supervisor; el auditor nunca lo ve (D-24). El mock lo quita en las respuestas al auditor;
+  Solo lo recibe el supervisor; el evaluador nunca lo ve (D-24). El mock lo quita en las respuestas al evaluador;
   **el backend real debe hacer lo mismo** (H-58).
 - **Discrepancias** (`/discrepancies`, supervisor): ramas Solo la IA detectó · Omitidos por la IA · IA dudosa ·
   Coinciden, clasificación «La IA acertó / se equivocó» y seguimiento «Por presentar al cliente».

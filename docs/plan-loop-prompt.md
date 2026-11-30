@@ -1,7 +1,7 @@
 # Plan · Loop de mejora del prompt (capa 2)
 
 > Borrador del 2026-11-11. Pedido del jefe de Johannes: bajar a casi cero los desacuerdos atribuibles al prompt o a
-> los criterios (rojo: IA Sí / Revisor No; amarillo: IA No / Revisor Sí), automatizando la iteración en la que la IA
+> los criterios (rojo: IA Sí / Evaluador No; amarillo: IA No / Evaluador Sí), automatizando la iteración en la que la IA
 > de análisis revisa los desacuerdos y propone reglas. El gráfico que lo muestra está en
 > `docs/ux/admin-prompt-metrics/01-mosaico-brief.md`.
 
@@ -15,7 +15,7 @@
   entrenamiento no se veían y el análisis aprendía de un pedazo, sin las llamadas con veredicto bien y motivos mal.
 - **Análisis también en validación (D1):** sirve solo para atribuir la causa de cada desacuerdo (azul). Sus
   propuestas de regla se descartan, para no contaminar validación.
-- **Color de cada desacuerdo (D2):** azul solo si todos los patrones que lo incluyen tienen la causa `auditor`. Lo
+- **Color de cada desacuerdo (D2):** azul solo si todos los patrones que lo incluyen tienen la causa `evaluator`. Lo
   demás va a rojo o amarillo según la dirección.
 
 ## Una vuelta

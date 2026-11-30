@@ -5,14 +5,14 @@
   este documento salen de ahí; aquí solo se decide **dónde y cómo** se muestran.
 - **Tipo:** cambio sobre diseño aprobado (N-R1..N-R9 de `05`, F1-F5 de `06`). Un gate: decisiones R1-R5.
 - **Restricciones que se mantienen:** cabecera común de KPIs, pocos gráficos (no se agrega ninguno), cada cifra con su
-  base ("n de N") y clic a sus llamadas, colores E3, orden de historia aciertos → errores del revisor → qué corregir /
+  base ("n de N") y clic a sus llamadas, colores E3, orden de historia aciertos → errores del evaluador → qué corregir /
   calibrar. Sin IA pagada: todo sale de datos ya guardados.
 - **No se toca:** `09-info-llamada-y-tipificacion.md` (encabezado de la revisión y tipificación, otro diseñador).
 
 ## 1. Diagnóstico
 
 El Resumen actual responde solo P1 (cabecera + mosaico) y a medias P3 y P4 (KPI azul sin su confianza; tabla por motivo
-ordenada por el total, que mezcla lo que se corrige en el prompt con lo que se calibra con el revisor). No responde P2
+ordenada por el total, que mezcla lo que se corrige en el prompt con lo que se calibra con el evaluador). No responde P2
 (¿mejoró?), P5 (¿cuánto tiene propuesta y qué gano?) ni P6 (¿qué calibrar?). Lo que falta no son más gráficos: son
 **frases con cifra** al lado de lo que ya está. Además hay un bug de cuadre (187 en el Resumen frente a 203 en Patrones)
 que hay que cerrar antes de agregar cifras.
@@ -25,7 +25,7 @@ B1  P1  ¿Qué tan bien está?        Cabecera de KPIs, metas en dos lecturas   
 B2  P2  ¿Mejoró?                   Franja "Frente a v2.14" (1 línea + 2 enlaces)     (nuevo)
 B3  P3  ¿Cuánto le creemos al azul? Línea de verificación bajo el KPI azul            (nuevo)
 B4      Mosaico por llamada + barra por motivo                                        (se mantiene)
-B5  P4+P5 | P6  Dos columnas: "Corregir en el prompt" | "Calibrar con el revisor"     (nuevo, sin gráficos)
+B5  P4+P5 | P6  Dos columnas: "Corregir en el prompt" | "Calibrar con el evaluador"     (nuevo, sin gráficos)
 B6      ¿En qué motivos? con selector A corregir / A calibrar / Todo                  (ajuste)
 ```
 
@@ -39,7 +39,7 @@ dos columnas de tarjetas.
 ```
 Rechazos no detectados                         Meta ≤ 20 %   [✗ No cumple]
 47,3 %  · 52 de 110 rechazadas
-Sin el posible error del revisor: 11,8 % · 13 de 110   [✓ Cumpliría]  ⓘ depende del azul (1 de 59 verificada)
+Sin el posible error del evaluador: 11,8 % · 13 de 110   [✓ Cumpliría]  ⓘ depende del azul (1 de 59 verificada)
 ```
 
 - La cifra grande es siempre el **total** (la comparación firme, según el analista). El "a corregir" va como sublínea,
@@ -67,10 +67,10 @@ Frente a v2.14: 7 llamadas pasan a coincidir · 9 dejan de coincidir → no dist
 
 ### B3 · Confianza del azul (P3)
 
-Bajo la tarjeta "Posible error del revisor", una línea y un botón:
+Bajo la tarjeta "Posible error del evaluador", una línea y un botón:
 
 ```
-Posible error del revisor  26,8 % · 59 de 220
+Posible error del evaluador  26,8 % · 59 de 220
 Verificado a mano: 1 de 59 llamadas (1 confirmada).  [Verificar una muestra de 30 ›]
 Cambió de color en 49 de 158 desacuerdos repetidos entre los 3 últimos análisis (31 %).  ⓘ
 ```
@@ -88,9 +88,9 @@ Sin cambios de forma. La barra "Desacuerdos por motivo" pasa a sumar exactamente
 
 Dos tarjetas lado a lado (apiladas bajo `md`), cada una con 3 cifras en frase y un top 5 de motivos en filas (no gráfico).
 
-| Corregir en el prompt (rojo + amarillo) | Calibrar con el revisor (azul) |
+| Corregir en el prompt (rojo + amarillo) | Calibrar con el evaluador (azul) |
 |---|---|
-| **77 desacuerdos** · 37 solo el revisor lo marca + 40 solo la IA lo marca | **110 desacuerdos** de 187 (58,8 %) |
+| **77 desacuerdos** · 37 solo el evaluador lo marca + 40 solo la IA lo marca | **110 desacuerdos** de 187 (58,8 %) |
 | **Disperso:** 5 motivos suman el 50 %; 13 el 80 % (de 25 con alguno) | **Concentrado:** M18 Tipificación suma el 38 %; M18 + M15 + M6, el 60 % |
 | **Crónico:** 59 de 77 (77 %) ya estaban en v2.13 y v2.14 · 11 nuevos | **Con propuesta de calibración:** 110 de 110 · 15 propuestas por decidir |
 | **Con regla propuesta:** 22 de 77 (29 %) · 53 en observaciones · 2 sin patrón | |
@@ -107,12 +107,12 @@ Dos tarjetas lado a lado (apiladas bajo `md`), cada una con 3 cifras en frase y 
 - Esto reemplaza al antiguo «¿Dónde se arregla?» (quitado en N-R7): vuelve, pero **recalculado sobre la base del Resumen
   (187)** y separado por color. Las tarjetas de avance (por decidir / aceptadas / resueltas) **no vuelven** (mezclan
   universos y no dicen nada de calidad).
-- El "azul por revisor" (un revisor 10/20, no concluyente) **no va al Resumen**; si se quiere, va a la pestaña
+- El "azul por evaluador" (un evaluador 10/20, no concluyente) **no va al Resumen**; si se quiere, va a la pestaña
   Evaluadores con n e IC, rotulado como pista para elegir qué verificar.
 
 ### B6 · ¿En qué motivos? (ajuste)
 
-- Selector segmentado arriba de la tabla: **A corregir en el prompt** (default) · **A calibrar con el revisor** · **Todo**.
+- Selector segmentado arriba de la tabla: **A corregir en el prompt** (default) · **A calibrar con el evaluador** · **Todo**.
   Ordena por la columna correspondiente. Hoy arriba quedan M18, M6 y M15, que son casi todo azul.
 - Columna nueva **"Ya estaba"** (crónicos del motivo, en la vista "A corregir").
 - Se mantiene el clic por celda a las llamadas del motivo y color.
@@ -145,17 +145,17 @@ Todo se calcula con `agreement.call_rows`, patrones y verificaciones ya guardada
 
 | Lugar | Texto |
 |---|---|
-| Sublínea de meta | "Sin el posible error del revisor: {x} % · {n} de {N} · Cumpliría / No cumpliría" |
+| Sublínea de meta | "Sin el posible error del evaluador: {x} % · {n} de {N} · Cumpliría / No cumpliría" |
 | Nota de confianza | "Depende del azul: {v} de {N} llamadas verificadas" |
 | Franja P2 (no significativo) | "Frente a {vAnterior}: {b} llamadas pasan a coincidir · {c} dejan de coincidir → no distinguible con {n} llamadas." |
 | Franja P2 (significativo) | "Frente a {vAnterior}: mejora distinguible ({b} pasan a coincidir, {c} dejan de coincidir)." |
 | Título columna 1 | "Corregir en el prompt" |
-| Título columna 2 | "Calibrar con el revisor" |
+| Título columna 2 | "Calibrar con el evaluador" |
 | Crónico | "{n} de {N} ya estaban en {v-2} y {v-1}" |
 | Techo | "Si aceptas las {k} reglas: como mucho +{m} llamadas ({a} % → {b} %), dentro del margen" |
 | Botón muestra | "Verificar una muestra de 30" · progreso: "{x} de 30 verificadas" |
 
-Vocabulario de `../call-audit/06-ux-writing.md` §8 (revisor, posible error del revisor, desacuerdo, coincide).
+Vocabulario de `../call-audit/06-ux-writing.md` §8 (evaluador, posible error del evaluador, desacuerdo, coincide).
 
 ## 6. Accesibilidad (revisión rápida)
 
@@ -180,6 +180,6 @@ patrón `MetricHelp` (Popover, clic/toque/teclado).
 |---|---|---|---|
 | R1 | Motivo 1 y fuente única | **Fuera** de las cifras de Discrepancias, igual que la prueba del prompt (base 187). Todo el Resumen sale de `agreement`; Patrones muestra M1 en un grupo aparte rotulado | Dentro: se suma M1 a `agreement` en toda la app (cambia también las cifras de la prueba del prompt y de Calidad de la IA) |
 | R2 | Evolución | Franja de 1 línea en el Resumen (pareada contra la anterior, con McNemar) + serie completa en Calidad de la IA | Solo un enlace a Calidad de la IA |
-| R3 | Metas | Dos lecturas: total como cifra principal y "sin el posible error del revisor" como sublínea en condicional | Solo el total; el "a corregir" va en el "?" |
+| R3 | Metas | Dos lecturas: total como cifra principal y "sin el posible error del evaluador" como sublínea en condicional | Solo el total; el "a corregir" va en el "?" |
 | R4 | Verificación del azul | Muestra fija de 30 azules estratificada, con botón y progreso "x de 30" en el Resumen. Necesito saber quién la hace y cuándo (pregunta 4 del analista) | Sin muestra: solo el progreso sobre las 59 |
 | R5 | Orden de implementación | Una entrega, con la fuente única (R1) como primer commit y su criterio de aceptación (§3) antes de agregar cifras | Dos entregas: primero fuente única + B1, B3, B5 y B6 (datos de una prueba); después P2, persistencia y estabilidad (cruces entre versiones) |
