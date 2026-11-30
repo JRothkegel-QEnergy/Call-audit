@@ -6,7 +6,6 @@ import { ShortcutsDialog } from "@/components/dialogs/shortcuts-dialog";
 import { LoadingState } from "@/components/ui/states";
 import type { Role } from "@/lib/api/types";
 import { useSession } from "@/lib/session";
-import { isRealMode } from "@/lib/api";
 import { NavCountsProvider } from "./nav-counts";
 import { SidebarNav } from "./sidebar-nav";
 
@@ -16,14 +15,14 @@ import { SidebarNav } from "./sidebar-nav";
  */
 const COMMON = ["/calls/", "/settings"];
 const ALLOWED: Record<Role, string[]> = {
-  auditor: ["/queue", "/my-reviews", ...COMMON],
+  evaluator: ["/queue", "/my-reviews", ...COMMON],
+  // D-50: Calidad del servicio, por ahora, solo para Qubico; el supervisor no entra a /analysis.
   supervisor: [
-    "/analysis",
     "/dashboard",
     "/alerts",
     "/reviews",
     "/agents",
-    "/auditors",
+    "/evaluators",
     "/queue",
     "/catalog",
     ...COMMON,
@@ -45,20 +44,19 @@ function matchesPrefix(pathname: string, prefix: string) {
 export function homeFor(role: Role) {
   if (role === "qubico_admin" || role === "qubico_viewer") return "/admin/stats";
   if (role === "qubico_verifier") return "/verification";
-  // D-20/D-41: en modo real el supervisor entra a Calidad del servicio → Ejecutivos; Inicio sigue en el menú.
-  if (role === "supervisor") return isRealMode ? "/analysis/agents" : "/dashboard";
+  // D-50: Calidad del servicio todavía no se muestra al supervisor; entra a Inicio.
+  if (role === "supervisor") return "/dashboard";
   return "/queue";
 }
 
 /**
- * Las vistas del supervisor que dependían de revisiones confirmadas en la app (vacías hoy) llevan a
- * Calidad del servicio (F-4), también en la demo (pedido 2026-11-19).
+ * Las vistas antiguas del supervisor sin datos (D-49) llevan a Inicio mientras Calidad del servicio no se le muestra
+ * (D-50), en la demo y en modo real.
  */
 const REAL_MODE_REDIRECTS: [RegExp, (m: RegExpMatchArray) => string][] = [
-  [/^\/agents\/([^/]+)$/, (m) => `/analysis/agents/${m[1]}`],
-  [/^\/agents\/?$/, () => "/analysis/agents"],
-  [/^\/dashboard\/criteria\/?$/, () => "/analysis"],
-  [/^\/auditors(\/.*)?$/, () => "/analysis"],
+  [/^\/agents(\/.*)?$/, () => "/dashboard"],
+  [/^\/dashboard\/criteria\/?$/, () => "/dashboard"],
+  [/^\/evaluadores(\/.*)?$/, () => "/dashboard"],
 ];
 
 function realModeRedirect(role: Role, pathname: string): string | null {
@@ -72,7 +70,7 @@ function realModeRedirect(role: Role, pathname: string): string | null {
 }
 
 export const ROLE_LABEL: Record<Role, string> = {
-  auditor: "Auditor",
+  evaluator: "Evaluador",
   supervisor: "Supervisor",
   qubico_admin: "Administrador Qubico",
   qubico_viewer: "Lectura Qubico",

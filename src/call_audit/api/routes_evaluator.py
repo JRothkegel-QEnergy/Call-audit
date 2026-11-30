@@ -1,4 +1,4 @@
-"""Sesión, pauta y flujo del auditor: cola, caso, revisión, escalamiento y notas."""
+"""Sesión, pauta y flujo del evaluador: cola, caso, revisión, escalamiento y notas."""
 
 from datetime import UTC, datetime
 from typing import Annotated, Literal
@@ -88,7 +88,7 @@ def queue_rows(
     cases = session.scalars(select(Case).where(Case.status.in_(OPEN_STATUSES))).all()
     rows = []
     for case in cases:
-        if case.assigned_auditor_id and case.assigned_auditor_id != user.id:
+        if case.assigned_evaluator_id and case.assigned_evaluator_id != user.id:
             continue
         row = out.case_summary(case, rubric, user)
         if agent_id and row["agent"]["id"] != agent_id:
@@ -123,7 +123,7 @@ def list_queue(
     reviewed = session.scalar(
         select(func.count())
         .select_from(Review)
-        .where(Review.auditor_id == user.id, Review.submitted_at >= start_of_today())
+        .where(Review.evaluator_id == user.id, Review.submitted_at >= start_of_today())
     )
     # total = toda la cola, sin filtros (igual que el mock): el front muestra "n de total".
     total = (
@@ -165,8 +165,8 @@ def list_agents(session: DbSession, _: CurrentUser, query: str = ""):
 @router.get("/cases/{case_id}")
 def case_detail(case_id: str, session: DbSession, user: CurrentUser, rubric: RubricDep):
     case = get_case(session, case_id)
-    # Al abrir un caso de la cola, el auditor lo toma (igual que el mock): nadie más lo revisa en paralelo.
-    if user.role == "auditor" and case.status in OPEN_STATUSES and case.locked_by_id is None:
+    # Al abrir un caso de la cola, el evaluador lo toma (igual que el mock): nadie más lo revisa en paralelo.
+    if user.role == "evaluator" and case.status in OPEN_STATUSES and case.locked_by_id is None:
         case.status, case.locked_by_id = "in_review", user.id
         session.commit()
     review = session.scalar(select(Review).where(Review.case_id == case.id))
@@ -203,7 +203,7 @@ def submit_review(case_id: str, body: ReviewIn, session: DbSession, user: Curren
     if case.status not in OPEN_STATUSES:
         raise HTTPException(409, "El caso ya tiene una revisión enviada")
     review = session.scalar(select(Review).where(Review.case_id == case.id)) or Review(case_id=case.id)
-    review.auditor_id = user.id
+    review.evaluator_id = user.id
     review.items = [i.model_dump(exclude_none=True) for i in body.items]
     review.bad_transcript_turns = body.badTranscriptTurns
     review.final_verdict = final_verdict(body.items)
@@ -259,7 +259,7 @@ def escalate_case(case_id: str, body: EscalateIn, session: DbSession, user: Curr
 @router.get("/my-reviews")
 def my_reviews(session: DbSession, user: CurrentUser):
     rows = []
-    for r in session.scalars(select(Review).where(Review.auditor_id == user.id)):
+    for r in session.scalars(select(Review).where(Review.evaluator_id == user.id)):
         case = session.get(Case, r.case_id)
         note = ""
         if case.status == "reopened":
@@ -304,7 +304,7 @@ def my_reviews(session: DbSession, user: CurrentUser):
 @router.get("/stats/day")
 def day_stats(session: DbSession, user: CurrentUser):
     reviews = session.scalars(
-        select(Review).where(Review.auditor_id == user.id, Review.submitted_at >= start_of_today())
+        select(Review).where(Review.evaluator_id == user.id, Review.submitted_at >= start_of_today())
     ).all()
     corrected = sum(any(i["action"] in ("corrected", "added") for i in r.items) for r in reviews)
     audio = sum(session.get(Case, r.case_id).duration_ms for r in reviews) // 1000

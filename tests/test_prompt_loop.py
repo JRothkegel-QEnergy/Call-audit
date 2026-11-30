@@ -84,7 +84,7 @@ def test_one_round(loop_db: sessionmaker[Session], admin: User) -> None:  # noqa
         assert prompt_evaluation.latest(session, base) is None
         assert session.get(PromptVersion, base).status == "active"
 
-    # 2. Análisis de esa prueba: el motivo 12 en 1002 (la IA marca, el revisor no).
+    # 2. Análisis de esa prueba: el motivo 12 en 1002 (la IA marca, el evaluador no).
     assert prompt_loop.advance(loop_db) == "vuelta 1: esperando el análisis de entrenamiento"
     discrepancy_runs.process_pending(
         loop_db,
@@ -141,10 +141,10 @@ def test_one_round(loop_db: sessionmaker[Session], admin: User) -> None:  # noqa
         assert len(session.scalars(select(PromptEvaluation).where(PromptEvaluation.version == new)).all()) == 1
     prompt_evaluation.process_pending(loop_db, caller=layer2)
 
-    # 5. Análisis de causa en validación: 1003 tiene el motivo 30 que solo marcó el revisor, y el análisis lo
-    # atribuye al auditor.
+    # 5. Análisis de causa en validación: 1003 tiene el motivo 30 que solo marcó el evaluador, y el análisis lo
+    # atribuye al evaluador.
     assert prompt_loop.advance(loop_db) == "vuelta 1: esperando el análisis de causa"
-    discrepancy_runs.process_pending(loop_db, caller=Analysis(pattern(30, "1003", "auditor", "Calibrar.")))
+    discrepancy_runs.process_pending(loop_db, caller=Analysis(pattern(30, "1003", "evaluator", "Calibrar.")))
     assert prompt_loop.advance(loop_db) == "terminado"
 
     with loop_db() as session:
@@ -174,7 +174,7 @@ def test_one_round(loop_db: sessionmaker[Session], admin: User) -> None:  # noqa
 
         result = agreement.for_evaluation(session, val)
         assert result["causeAnalysis"]["status"] == "done"
-        # 1003: el revisor rechazó y la IA también (por el 12) → acuerdo por llamada. Por motivo, el 30 es azul.
+        # 1003: el evaluador rechazó y la IA también (por el 12) → acuerdo por llamada. Por motivo, el 30 es azul.
         assert result["byCall"] == {**agreement.empty(), "n": 1, "agree": 1, "approved": 0, "rejected": 1}
         item = result["byCallCriterion"]
         assert (item["reviewer"], item["reviewerFn"], item["promptFn"], item["promptFp"]) == (1, 1, 0, 0)
@@ -184,9 +184,9 @@ def test_one_round(loop_db: sessionmaker[Session], admin: User) -> None:  # noqa
 def test_compute_colors_and_totals() -> None:
     criteria = [12, 30]
     results = [
-        # IA aprueba, revisor rechaza por el 30: FN; el 30 es azul → la llamada es azul.
+        # IA aprueba, evaluador rechaza por el 30: FN; el 30 es azul → la llamada es azul.
         {"caseId": "a", "verdict": "compliant", "external": "non_compliant", "externalFails": [30]},
-        # IA rechaza por el 12, revisor aprueba: FP del prompt (el 12 no está atribuido).
+        # IA rechaza por el 12, evaluador aprueba: FP del prompt (el 12 no está atribuido).
         {"caseId": "b", "verdict": "non_compliant", "external": "compliant", "externalFails": [], "failCriteria": [12]},
         # IA dudosa en el 12.
         {
@@ -206,13 +206,13 @@ def test_compute_colors_and_totals() -> None:
     assert item["n"] == 6 and (item["agree"], item["undecided"], item["reviewerFn"], item["promptFp"]) == (3, 1, 1, 1)
 
 
-def test_blue_needs_every_pattern_to_blame_the_auditor() -> None:
+def test_blue_needs_every_pattern_to_blame_the_evaluator() -> None:
     def p(cid: int, cause: str, calls: list[str], observation: bool = False) -> DiscrepancyPattern:
         return DiscrepancyPattern(
             criterion_id=cid, is_observation=observation, data={"cause": cause}, cases=[{"callId": c} for c in calls]
         )
 
-    patterns = [p(30, "auditor", ["A", "B"]), p(30, "rule_text", ["B"]), p(12, "auditor", ["C"], observation=True)]
+    patterns = [p(30, "evaluator", ["A", "B"]), p(30, "rule_text", ["B"]), p(12, "evaluator", ["C"], observation=True)]
     assert agreement.blue_cases(patterns) == {(30, "A")}
 
 

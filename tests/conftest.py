@@ -43,25 +43,25 @@ def db(tmp_path: Path) -> Iterator[sessionmaker[Session]]:
 def users(db: sessionmaker[Session]) -> dict[str, User]:
     hasher = PasswordHasher()
     accounts = {
-        "auditor": User(
-            email="auditora@ejemplo.cl",
-            name="Auditora",
-            role="auditor",
+        "evaluator": User(
+            email="evaluadora@ejemplo.cl",
+            name="Evaluadora",
+            role="evaluator",
             permissions=[],
             password_hash=hasher.hash(PASSWORD),
         ),
-        "auditor_io": User(
+        "evaluator_io": User(
             email="externa@ejemplo.cl",
             name="Externa",
-            role="auditor",
-            permissions=["view_model_io"],
+            role="evaluator",
+            permissions=[],
             password_hash=hasher.hash(PASSWORD),
         ),
         "supervisor": User(
             email="super@ejemplo.cl",
             name="Supervisor",
             role="supervisor",
-            permissions=["view_model_io"],
+            permissions=[],
             password_hash=hasher.hash(PASSWORD),
         ),
     }
@@ -96,7 +96,7 @@ def bench_dir(tmp_path: Path) -> tuple[Path, dict[str, dict]]:
     (out / "prompts").mkdir()
     model_dir = out / "results" / "modelo-a"
     model_dir.mkdir(parents=True)
-    (out / "prompts" / "system.txt").write_text("Eres un auditor (sintético).", encoding="utf-8")
+    (out / "prompts" / "system.txt").write_text("Eres un evaluador (sintético).", encoding="utf-8")
     (out / "prompts" / "prompt_version.txt").write_text("9.9\n", encoding="utf-8")
     rows = {}
     for recording, (call_id, external, criteria, holds) in CALLS.items():

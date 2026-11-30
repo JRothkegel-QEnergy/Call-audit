@@ -26,7 +26,7 @@ export function AnalysisFrame({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <>
-      <PageHeader title="Calidad del servicio" description="Cómo se cumple la pauta según la IA y según el auditor." />
+      <PageHeader title="Calidad del servicio" description="Cómo se cumple la pauta según Qubyt y según el evaluador." />
       {loaded.status === "error" ? (
         <ErrorState what="los datos de calidad del servicio" onRetry={() => void loaded.reload()} />
       ) : !loaded.data ? (

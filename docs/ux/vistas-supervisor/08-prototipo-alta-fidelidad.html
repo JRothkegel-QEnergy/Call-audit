@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calidad del servicio · alta fidelidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens: subconjunto de docs/ux/call-audit/08-tokens.css (sin cambios) + mapeo de esta sección */
+:root{
+  --ink-900:#1b1f24;--neutral-800:#3a4048;--neutral-700:#545b66;--neutral-600:#6e7682;--neutral-500:#8a929c;--neutral-300:#d6dbe0;--neutral-200:#e2e6ea;--neutral-100:#f3f5f7;--neutral-50:#f5f7f8;--white:#fff;
+  --teal-800:#0b4843;--teal-700:#0b5953;--teal-600:#0f766e;--teal-100:#e7f4f2;
+  --amber-800:#6b4808;--amber-600:#c08a1e;--amber-100:#fdf5e4;
+  --series-1:#2a78d6;--series-2:#c4501f;
+  --background:var(--neutral-50);--foreground:var(--ink-900);--card:var(--white);--muted:var(--neutral-100);--muted-foreground:var(--neutral-700);
+  --border:var(--neutral-200);--input:var(--neutral-500);--ring:var(--teal-600);--primary:var(--teal-600);--accent:var(--teal-100);--accent-foreground:var(--teal-800);
+  --source-ai-fg:var(--neutral-700);--source-ai-border:var(--neutral-500);
+  --font-sans:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --radius-md:6px;--radius-lg:8px;--radius-full:999px;--shadow-sm:0 1px 2px rgb(20 30 40/6%),0 1px 3px rgb(20 30 40/4%);
+  /* Mapeo de la sección (no son tokens nuevos de la paleta) */
+  --analysis-ai:var(--series-1);--analysis-sheet:var(--series-2);
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans);background:var(--background);color:var(--foreground)}
+a{color:var(--teal-700)}
+a:hover{color:var(--teal-800)}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:2px}
+.proto{background:var(--ink-900);color:#fff;padding:6px 16px;font-size:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.proto label{display:flex;gap:6px;align-items:center}
+.proto select{font-size:12px;min-height:24px;padding:2px 6px}
+.shell{display:flex;min-height:calc(100vh - 34px)}
+nav.side{width:232px;flex:none;background:var(--card);border-right:1px solid var(--border);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+nav.side .logo{font-weight:700;font-size:16px;padding:4px 10px 14px;letter-spacing:.2px}
+nav.side a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);text-decoration:none;color:var(--neutral-800);font-weight:500}
+nav.side a:hover{background:var(--muted)}
+nav.side a[aria-current="page"]{background:var(--accent);color:var(--accent-foreground);font-weight:600}
+nav.side svg{width:16px;height:16px;flex:none}
+main{flex:1;min-width:0;padding:24px 28px 64px;max-width:1240px}
+main:focus{outline:none}
+h1{font-size:24px;font-weight:700;margin:0 0 2px;letter-spacing:-.2px}
+h2{font-size:17px;font-weight:600;margin:22px 0 10px}
+h3{font-size:15px;font-weight:600;margin:20px 0 8px}
+.desc{color:var(--muted-foreground);margin:0 0 12px}
+.band{display:inline-flex;gap:6px 10px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:6px 10px;font-size:13px;color:var(--neutral-800);margin-bottom:6px}
+.band b{font-weight:600;color:var(--foreground)}
+.band .dot{color:var(--neutral-500)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:14px 0 16px;flex-wrap:wrap}
+.tabs a{padding:9px 12px;text-decoration:none;color:var(--neutral-700);border-bottom:2px solid transparent;font-weight:500;margin-bottom:-1px}
+.tabs a:hover{color:var(--foreground)}
+.tabs a[aria-selected="true"]{color:var(--foreground);border-color:var(--primary);font-weight:600}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.filters label{display:flex;flex-direction:column;font-size:12px;font-weight:500;color:var(--neutral-700);gap:4px}
+select,button{font:inherit;color:var(--foreground);background:var(--card);border:1px solid var(--input);border-radius:var(--radius-md);padding:6px 10px;min-height:36px;max-width:100%}
+button.link{border:none;background:none;color:var(--teal-700);text-decoration:underline;padding:8px 4px;cursor:pointer;min-height:24px}
+.crumbs{font-size:13px;color:var(--neutral-700);margin-bottom:8px}
+.crumbs a{color:var(--neutral-700)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+tbody tr:last-child>*{border-bottom:none}
+thead th{font-size:12px;color:var(--neutral-700);font-weight:600;background:var(--card);vertical-align:bottom}
+thead th small{display:block;font-weight:400;color:var(--neutral-700)}
+th.grp{background:var(--muted);font-size:13px;font-weight:600;color:var(--foreground)}
+tbody th[scope=row]{font-weight:400;min-width:260px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.low>*{background:var(--neutral-50)}
+.sort{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center;font-weight:600}
+.sort:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.pair{display:inline-flex;flex-direction:column;gap:3px;width:96px;vertical-align:middle;margin-left:10px}
+.bar{height:6px;border-radius:3px}
+.bar.ai{background:var(--analysis-ai)}
+.bar.sheet{border:1.5px solid var(--analysis-sheet);background:repeating-linear-gradient(45deg,transparent 0 3px,var(--analysis-sheet) 3px 4px)}
+/* Chips de fuente: misma convención que SourceBadge (IA punteado, planilla sólido) */
+.src{display:inline-flex;align-items:center;gap:4px;height:20px;font-size:12px;font-weight:500;border:1px dashed var(--source-ai-border);border-radius:var(--radius-full);padding:0 8px;color:var(--source-ai-fg);white-space:nowrap;background:var(--card)}
+.src.sheet{border-style:solid;border-color:var(--neutral-500)}
+.src svg{width:12px;height:12px}
+.key{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.key.ai{background:var(--analysis-ai)}
+.key.sheet{border:1.5px solid var(--analysis-sheet);background:repeating-linear-gradient(45deg,transparent 0 3px,var(--analysis-sheet) 3px 4px)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;border-radius:var(--radius-full);padding:2px 8px;border:1px solid var(--neutral-300);background:var(--neutral-100);color:var(--neutral-800);white-space:nowrap}
+.badge.warn{background:var(--amber-100);color:var(--amber-800);border-color:var(--amber-600)}
+.badge svg{width:12px;height:12px}
+.cell{display:inline-flex;align-items:center;justify-content:flex-end;min-width:24px;min-height:24px;padding:2px 4px;font-weight:500}
+.help{font-size:13px;color:var(--neutral-700);margin:10px 2px 0;max-width:920px;padding-left:18px}
+.help li{margin:2px 0}
+.note{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--neutral-500);border-radius:var(--radius-md);padding:10px 12px;margin:10px 0;max-width:920px}
+.note.warn{background:var(--amber-100);color:var(--amber-800);border-color:var(--amber-600);border-left-color:var(--amber-600)}
+.note.info{border-left-color:var(--primary)}
+.empty{background:var(--card);border:1px dashed var(--neutral-500);border-radius:var(--radius-lg);padding:32px;text-align:center;color:var(--neutral-700)}
+.empty p{margin:0 0 6px}
+.anno{font-size:12px;color:var(--neutral-700);border:1px dashed var(--neutral-500);border-radius:var(--radius-md);padding:6px 10px;margin:14px 0 0;max-width:920px;background:var(--card)}
+body:not(.show-anno) .anno{display:none}
+.pill{font-size:12px;color:var(--neutral-700);font-weight:400}
+.player{padding:14px;margin:10px 0}
+.track{height:8px;background:var(--neutral-200);border-radius:4px;position:relative;margin:10px 0}
+.track i{position:absolute;top:-4px;width:3px;height:16px;background:var(--primary);border-radius:2px}
+details{margin-top:12px}
+details summary{cursor:pointer;padding:6px 0;font-weight:500;color:var(--teal-700)}
+article.md{padding:20px 24px;max-width:840px}
+article.md h2{margin-top:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.row-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 4px}
+.stat{padding:12px 14px;min-width:170px}
+.stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--neutral-700)}
+@media (max-width:760px){nav.side{display:none}main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="proto" role="region" aria-label="Controles del prototipo">
+  <strong>Alta fidelidad · prototipo, no es la app</strong>
+  <label>Rol <select id="p-role"><option value="supervisor">Supervisor (Verónica)</option><option value="qubico">Qubico (admin / viewer)</option></select></label>
+  <label>Simular <select id="p-sim"><option value="">Datos de la base local</option><option value="nosnap">S-01 Sin foto</option><option value="nosheet">S-02 Sin planilla</option><option value="mixed">S-07 Corridas distintas</option></select></label>
+  <label><input type="checkbox" id="p-force"> Mostrar Ejecutivos sin volumen suficiente</label>
+  <label><input type="checkbox" id="p-anno"> Anotaciones</label>
+  <span>Corrida v2.10 de la base local, 100 llamadas. Nombres, IDs y evaluadores sintéticos.</span>
+</div>
+<div class="shell">
+  <nav class="side" aria-label="Navegación principal" id="side"></nav>
+  <main id="app" tabindex="-1"></main>
+</div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<script>
+const DATA = {"meta": {"run": "v2.10", "model": "gemini-3-8-flash", "n": 100, "sheetN": 100, "dates": ["2026-10-01", "2026-10-05"]}, "names": {"1": "Deja en espera por tiempo excesivo", "2": "Descripción del seguro corresponde a otro seguro", "3": "Excede 3 objeciones máximo para retención", "4": "No indica ninguna característica del seguro a renunciar", "5": "No informa que la permanencia la maneja cliente ante consulta directa", "6": "No maneja información del producto o coberturas", "7": "No realiza derivación correcta", "8": "No responde de forma directa al cliente", "9": "Renuncia seguro irrenunciable en este canal", "10": "Su atención no se ajusta a la política de BancoEstado", "11": "Descalifica a los pares, a BancoEstado o a la competencia", "12": "Induce a renuncia", "13": "No indica número de seguro en protocolo de cierre", "14": "No realiza ningún intento de retención del seguro retenible", "15": "No se informa medio de pago en protocolo de cierre", "16": "Realiza retención de seguro sin intención de renuncia", "17": "Retiene seguro no retenible", "18": "Tipifica motivo de renuncia incorrecto", "19": "Tipifica renuncia y por grabación es retención", "20": "Tipifica renuncia de seguro no mencionado", "21": "Tipifica renuncia que corresponde a otro seguro", "22": "Tipifica retención de seguro no mencionado", "23": "Tipifica retención que corresponde a otro seguro", "24": "Tipifica retención y por grabación es renuncia", "25": "No tipifica todas las gestiones", "26": "No se impactan todas las gestiones solicitadas por el cliente", "27": "Entrega información a tercero, sin retomar protocolo de cierre con el titular", "28": "Niega devolución de primas", "29": "No realiza protocolo de cierre", "30": "No reitera protocolo de cierre ante respuesta no permitida", "31": "No valida correctamente al cliente (RUT, nombre, fecha de nacimiento)", "32": "Predispone al cliente para la aceptación del seguro", "33": "No valida correctamente al cliente (email, fono)"}, "blocks": [{"id": "A", "name": "Acreditación y protocolo de cierre", "criteria": [31, 33, 29, 30, 13, 15, 27]}, {"id": "B", "name": "Conocimiento del producto", "criteria": [4, 2, 6, 5, 28]}, {"id": "C", "name": "Gestión de la retención", "criteria": [14, 17, 9, 16, 3, 12, 32, 7, 26]}, {"id": "D", "name": "Trato", "criteria": [1, 8, 11, 10]}, {"id": "E", "name": "Tipificación", "criteria": [18, 19, 24, 20, 21, 22, 23, 25]}], "calls": [{"id": "L-0001", "agent": "Ignacio Fuentes", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 640, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0002", "agent": "Florencia Aguilar", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 517, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [3], "t": {}}, {"id": "L-0003", "agent": "Catalina Silva", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 470, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [30], "t": {}}, {"id": "L-0004", "agent": "Martina Vargas", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 736, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0005", "agent": "Fernanda Núñez", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 653, "iaVerdict": "uncertain", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0006", "agent": "Cristóbal Flores", "type": "Incendio Hogar", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 1043, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0007", "agent": "Catalina Silva", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 462, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [6], "t": {}}, {"id": "L-0008", "agent": "Sebastián Araya", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 747, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [18], "sheet": [6], "t": {"18": 172}}, {"id": "L-0009", "agent": "Antonia Castillo", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 978, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [6, 8], "t": {}}, {"id": "L-0010", "agent": "Lucas Figueroa", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 613, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0011", "agent": "Sofía Carrasco", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 650, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [6, 8], "sheet": [6, 8, 32], "t": {"6": 91, "8": 91}}, {"id": "L-0012", "agent": "Diego Soto", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 422, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [11], "sheet": [], "t": {"11": 301}}, {"id": "L-0013", "agent": "Tomás Espinoza", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 397, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0014", "agent": "Nicolás Herrera", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 1168, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [1, 2], "sheet": [], "t": {"1": 274, "2": 579}}, {"id": "L-0015", "agent": "Amanda Leiva", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 711, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0016", "agent": "Renata Sepúlveda", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 510, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0017", "agent": "Francisca Muñoz", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 361, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [18], "sheet": [], "t": {"18": 36}}, {"id": "L-0018", "agent": "Tomás Espinoza", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 426, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0019", "agent": "Gonzalo Riquelme", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 619, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [3, 31], "sheet": [6, 32], "t": {"3": 362, "31": 176}}, {"id": "L-0020", "agent": "Simón Vidal", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 1006, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [18], "sheet": [], "t": {"18": 228}}, {"id": "L-0021", "agent": "Antonia Castillo", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 379, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [18], "t": {}}, {"id": "L-0022", "agent": "Emilia Ramírez", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 501, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [18, 33], "t": {}}, {"id": "L-0023", "agent": "Francisca Muñoz", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 323, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [18], "sheet": [18, 30], "t": {"18": 15}}, {"id": "L-0024", "agent": "Sofía Carrasco", "type": "Vida y salud", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 832, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [3, 8], "t": {}}, {"id": "L-0025", "agent": "Renata Sepúlveda", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 928, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0026", "agent": "Emilia Ramírez", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 550, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [3], "t": {}}, {"id": "L-0027", "agent": "Simón Vidal", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 335, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [18], "sheet": [14, 16], "t": {"18": 140}}, {"id": "L-0028", "agent": "Camila Reyes", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 932, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [16, 25], "sheet": [], "t": {"16": 734, "25": 875}}, {"id": "L-0029", "agent": "Macarena Ortiz", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 590, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [18], "sheet": [], "t": {"18": 32}}, {"id": "L-0030", "agent": "Martina Vargas", "type": "Vida y salud", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 970, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0031", "agent": "Tomás Espinoza", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 534, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0032", "agent": "Isidora Lagos", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 1092, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [2], "sheet": [], "t": {"2": 396}}, {"id": "L-0033", "agent": "Benjamín Tapia", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 770, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [1], "sheet": [], "t": {"1": 438}}, {"id": "L-0034", "agent": "Renata Sepúlveda", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 781, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0035", "agent": "Constanza Vera", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 640, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [18], "t": {}}, {"id": "L-0036", "agent": "Agustín Peña", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 363, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0037", "agent": "Felipe Contreras", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 944, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [32], "t": {}}, {"id": "L-0038", "agent": "Cristóbal Flores", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 569, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [11, 28], "sheet": [], "t": {"11": 222, "28": 192}}, {"id": "L-0039", "agent": "Cristóbal Flores", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 502, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0040", "agent": "Gonzalo Riquelme", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 494, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [1], "sheet": [1], "t": {"1": 143}}, {"id": "L-0041", "agent": "Ignacio Fuentes", "type": "Vida y salud", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 491, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [32], "sheet": [], "t": {"32": 291}}, {"id": "L-0042", "agent": "Matías Pérez", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 607, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [3], "sheet": [], "t": {"3": 333}}, {"id": "L-0043", "agent": "Felipe Contreras", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 1174, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [5, 11], "sheet": [3, 18], "t": {"5": 560, "11": 1000}}, {"id": "L-0044", "agent": "Francisca Muñoz", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 347, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [18, 31], "sheet": [6, 18], "t": {"18": 26, "31": 36}}, {"id": "L-0045", "agent": "Simón Vidal", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 576, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [18, 33], "sheet": [], "t": {"18": 15, "33": 83}}, {"id": "L-0046", "agent": "Joaquín Campos", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 623, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [32], "sheet": [], "t": {"32": 517}}, {"id": "L-0047", "agent": "Catalina Silva", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 431, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0048", "agent": "Andrés Salinas", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 545, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0049", "agent": "Benjamín Tapia", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 668, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [1, 6], "sheet": [], "t": {"1": 134, "6": 461}}, {"id": "L-0050", "agent": "Trinidad Saavedra", "type": "Vida y salud", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 1734, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0051", "agent": "Bastián Medina", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 460, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [6], "sheet": [], "t": {"6": 227}}, {"id": "L-0052", "agent": "Josefa Morales", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 769, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [1], "sheet": [], "t": {"1": 118}}, {"id": "L-0053", "agent": "Rodrigo Cáceres", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 612, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [1], "sheet": [], "t": {"1": 146}}, {"id": "L-0054", "agent": "Sebastián Araya", "type": "Vida y salud", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 481, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0055", "agent": "Maximiliano Guzmán", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 365, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [2], "sheet": [33], "t": {"2": 182}}, {"id": "L-0056", "agent": "Maximiliano Guzmán", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 568, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [1, 2, 18], "sheet": [4], "t": {"1": 96, "2": 234, "18": 157}}, {"id": "L-0057", "agent": "Josefa Morales", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 813, "iaVerdict": "uncertain", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0058", "agent": "Gonzalo Riquelme", "type": "Incendio Hogar", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 648, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [1], "sheet": [3, 6, 32], "t": {"1": 83}}, {"id": "L-0059", "agent": "Matías Pérez", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 400, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0060", "agent": "Amanda Leiva", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 669, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [18], "t": {}}, {"id": "L-0061", "agent": "Diego Soto", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 443, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0062", "agent": "Felipe Contreras", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 1163, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [10], "sheet": [10], "t": {"10": 861}}, {"id": "L-0063", "agent": "Vicente Bravo", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 724, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0064", "agent": "Ignacio Fuentes", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 376, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [30], "t": {}}, {"id": "L-0065", "agent": "Paula Sandoval", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 634, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0066", "agent": "Diego Soto", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 541, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [33], "sheet": [], "t": {"33": 63}}, {"id": "L-0067", "agent": "Agustín Peña", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 245, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0068", "agent": "Pablo Navarro", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 675, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0069", "agent": "Valentina Díaz", "type": "Vida y salud", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 471, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [33], "sheet": [18], "t": {"33": 58}}, {"id": "L-0070", "agent": "Tomás Espinoza", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 1094, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [1], "sheet": [3], "t": {"1": 59}}, {"id": "L-0071", "agent": "Javier Rojas", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 447, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [2, 6], "sheet": [6], "t": {"2": 240, "6": 246}}, {"id": "L-0072", "agent": "Maximiliano Guzmán", "type": "Vida y salud", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 868, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [18], "sheet": [], "t": {"18": 26}}, {"id": "L-0073", "agent": "Martina Vargas", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 1262, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [2], "sheet": [], "t": {"2": 374}}, {"id": "L-0074", "agent": "Lucas Figueroa", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 717, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [1, 27], "sheet": [1], "t": {"1": 378, "27": 13}}, {"id": "L-0075", "agent": "Martín Valenzuela", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 710, "iaVerdict": "non_compliant", "sheetVerdict": "compliant", "ia": [3], "sheet": [], "t": {"3": 330}}, {"id": "L-0076", "agent": "Daniela Torres", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 561, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0077", "agent": "Valentina Díaz", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 475, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0078", "agent": "Gonzalo Riquelme", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 581, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [1], "sheet": [30], "t": {"1": 176}}, {"id": "L-0079", "agent": "Amanda Leiva", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 609, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0080", "agent": "Rodrigo Cáceres", "type": "Vida y salud", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 793, "iaVerdict": "compliant", "sheetVerdict": "compliant", "ia": [], "sheet": [], "t": {}}, {"id": "L-0081", "agent": "Fernanda Núñez", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 326, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [15], "t": {}}, {"id": "L-0082", "agent": "Javier Rojas", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 828, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [18], "sheet": [8], "t": {"18": 170}}, {"id": "L-0083", "agent": "Martín Valenzuela", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 1547, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [18], "t": {}}, {"id": "L-0084", "agent": "Francisca Muñoz", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-01", "dur": 314, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [16, 28], "sheet": [6], "t": {"16": 13, "28": 205}}, {"id": "L-0085", "agent": "Catalina Silva", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-02", "dur": 562, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [6, 8], "t": {}}, {"id": "L-0086", "agent": "Nicolás Herrera", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-02", "dur": 884, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [1], "sheet": [8, 29], "t": {"1": 234}}, {"id": "L-0087", "agent": "Francisca Muñoz", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-02", "dur": 288, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [18], "sheet": [18], "t": {"18": 101}}, {"id": "L-0088", "agent": "Trinidad Saavedra", "type": "Vida y salud", "flow": "Intencion de renuncia", "date": "2026-10-02", "dur": 842, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [13], "t": {}}, {"id": "L-0089", "agent": "Gonzalo Riquelme", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-02", "dur": 437, "iaVerdict": "uncertain", "sheetVerdict": "non_compliant", "ia": [], "sheet": [30], "t": {}}, {"id": "L-0090", "agent": "Antonia Castillo", "type": "Sale Seguro", "flow": "Intencion de renuncia", "date": "2026-10-02", "dur": 319, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [18], "sheet": [18], "t": {"18": 71}}, {"id": "L-0091", "agent": "Matías Pérez", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-02", "dur": 374, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [24, 26], "sheet": [6], "t": {"24": 310, "26": 17}}, {"id": "L-0092", "agent": "Trinidad Saavedra", "type": "Vida y salud", "flow": "Intencion de renuncia", "date": "2026-10-02", "dur": 947, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [1, 18], "sheet": [1], "t": {"1": 165, "18": 59}}, {"id": "L-0093", "agent": "Carla Gallardo", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-02", "dur": 487, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [32], "t": {}}, {"id": "L-0094", "agent": "Javier Rojas", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-02", "dur": 1126, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [8, 16, 18], "t": {}}, {"id": "L-0095", "agent": "Rodrigo Cáceres", "type": "Vida y salud", "flow": "Intencion de renuncia", "date": "2026-10-05", "dur": 1145, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [6], "sheet": [6], "t": {"6": 774}}, {"id": "L-0096", "agent": "Ignacio Fuentes", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-05", "dur": 909, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [3, 8], "t": {}}, {"id": "L-0097", "agent": "Catalina Silva", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-05", "dur": 341, "iaVerdict": "compliant", "sheetVerdict": "non_compliant", "ia": [], "sheet": [18], "t": {}}, {"id": "L-0098", "agent": "Bárbara Alvarado", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-05", "dur": 1316, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [6], "sheet": [6], "t": {"6": 815}}, {"id": "L-0099", "agent": "Catalina Silva", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-05", "dur": 674, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [11], "sheet": [18, 32], "t": {"11": 126}}, {"id": "L-0100", "agent": "Javiera Pizarro", "type": "Accidentes personales", "flow": "Intencion de renuncia", "date": "2026-10-05", "dur": 769, "iaVerdict": "non_compliant", "sheetVerdict": "non_compliant", "ia": [5, 24, 26], "sheet": [33], "t": {"5": 192, "24": 701, "26": 14}}]};
+/* Configuración del script de la foto (D-21, D-27): valores por defecto */
+const CFG = {U:15, EQUAL:2, LOW:10, PAGE:50, MIN_AGENTS:5, PERIOD_DAYS:90};
+const DATA_EXPLAINED = {25: "Parte de la diferencia viene de los datos de la gestión: el sistema registra una fila por grabación aunque en la llamada se gestionen varios seguros. No refleja solo el trabajo del ejecutivo."};
+const EVALS = ["Evaluadora A","Evaluador B","Evaluadora C","Evaluador D","Evaluadora E"], W=[36,28,20,11,5];
+DATA.calls.forEach(c=>{let h=0;for(const ch of c.id)h=(h*31+ch.charCodeAt(0))%100;let acc=0,k=0;for(;k<W.length;k++){acc+=W[k];if(h<acc)break}c.evaluator=EVALS[Math.min(k,4)]});
+const SNAP = {asOf:"05-oct", sheetUntil:"05-oct", lastProcessed:"17-nov 09:12", run:DATA.meta.run, mixedRun:"v3.0"};
+const REPORTS = [
+ {slug:"patrones-menor-rechazo",title:"Qué hacen distinto los ejecutivos con menos rechazo",date:"2026-11-16",run:"v3.0",audience:"company",
+  body:`<p><em>Ejemplo de informe generado con Claude (contenido de la reunión del 16-nov). Hallazgos para revisar, no evaluaciones individuales.</em></p>
+<h3>Resumen</h3><p>Los ejecutivos con menor tasa de rechazo comparten cinco prácticas.</p>
+<ol><li><b>Siguen el guion estrictamente</b>, sobre todo en la acreditación y el cierre. <a href="#/criteria/29">Ver en Motivos</a></li>
+<li><b>Validan la información</b> del cliente antes de avanzar. <a href="#/criteria/31">Ver en Motivos</a></li>
+<li><b>Indagan mientras el sistema carga</b>, en vez de dejar silencios.</li>
+<li><b>Piden confirmación del resumen de cierre.</b> <a href="#/criteria/30">Ver en Motivos</a></li>
+<li><b>Rechazan respuestas no válidas</b> y reiteran la pregunta.</li></ol>`},
+ {slug:"lectura-evaluadores",title:"Evaluadores: lectura preliminar",date:"2026-11-16",run:"v2.10",audience:"internal",
+  body:`<p>Solo Qubico. Notas para preparar la reunión: dónde la planilla se aparta de la IA, por evaluador y por motivo.</p>`}
+];
+/* Íconos: trazos de Lucide (ISC), inline */
+const I = {
+ sparkles:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+ building:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></svg>',
+ alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>',
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+ cog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>'
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct=(a,b)=>b?Math.round(100*a/b):null;
+const fmtP=v=>v==null?"—":v+" %";
+const pts=v=>v==null?"—":(v>0?"+":v<0?"−":"±")+Math.abs(v)+" pts";
+const mmss=s=>s==null?"0:00":Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const V={compliant:"Cumple",non_compliant:"No cumple",uncertain:"Dudosa"};
+const SRC_AI=`<span class="src">${I.sparkles}Según la IA</span>`, SRC_SHEET=`<span class="src sheet">${I.building}Según la planilla</span>`;
+let role="supervisor",sim="",force=false;
+function params(){const h=location.hash.slice(1)||"/criteria";const [p,q]=h.split("?");return {path:p.split("/").filter(Boolean),q:new URLSearchParams(q||"")}}
+function link(path,q){const s=new URLSearchParams();for(const [k,v] of Object.entries(q||{}))if(v!=null&&v!=="")s.set(k,v);const qs=s.toString();return "#"+path+(qs?"?"+qs:"")}
+function filtered(q){return DATA.calls.filter(c=>(!q.get("type")||c.type===q.get("type"))&&(!q.get("flow")||c.flow===q.get("flow")))}
+const hasSheet=()=>sim!=="nosheet";
+const allIds=()=>DATA.blocks.flatMap(b=>b.criteria);
+const blockOf=id=>DATA.blocks.find(b=>b.criteria.includes(id));
+const crit=id=>"Motivo "+id+" · "+DATA.names[id];
+function base(q){const o={};for(const k of ["type","flow"])if(q.get(k))o[k]=q.get(k);return o}
+/* ---- cálculos de la foto ---- */
+function byCriterion(calls){
+  const n=calls.length,out={};
+  for(const id of allIds()){
+    const ia=calls.filter(c=>c.ia.includes(id)).length, sh=calls.filter(c=>c.sheet.includes(id)).length;
+    const mis=calls.filter(c=>c.ia.includes(id)!==c.sheet.includes(id)).length;
+    const iaP=pct(ia,n), shP=hasSheet()?pct(sh,n):null;
+    out[id]={id,iaP,shP,gap:shP==null?null:shP-iaP,mismatch:hasSheet()?pct(mis,n):null,mismatchN:mis,status:status(id,calls)};
+  }return out}
+function evaluatorStats(calls,id){const g={};for(const c of calls)(g[c.evaluator]??=[]).push(c);
+  return Object.entries(g).map(([name,cs])=>{const so=cs.filter(c=>c.sheet.includes(id)&&!c.ia.includes(id)).length,io=cs.filter(c=>c.ia.includes(id)&&!c.sheet.includes(id)).length;return {name,n:cs.length,dis:pct(so+io,cs.length),sev:pct(so-io,cs.length)}})}
+function status(id,calls){if(DATA_EXPLAINED[id])return "data";if(!hasSheet())return "na";
+  const ev=evaluatorStats(calls,id).filter(e=>e.n>=CFG.LOW);if(!ev.length)return "consistent";
+  return ev.filter(e=>e.dis>CFG.U).length>ev.length/2?"divergent":"consistent"}
+const STATUS={consistent:'<span class="badge">Parejo</span>',divergent:`<span class="badge warn">${I.alert}Se marca distinto</span>`,data:`<span class="badge">${I.info}Explicado por los datos</span>`,na:'<span class="pill">—</span>'};
+/* ---- piezas comunes ---- */
+function flows(){return [...new Set(DATA.calls.map(c=>c.flow))].sort()}
+function band(){
+  const oneFlow=flows().length===1?`<span class="dot">·</span>Flujo: ${esc(flows()[0])}`:"";
+  const runs=sim==="mixed"?`por llamada: corrida ${SNAP.mixedRun} <span class="dot">·</span> por motivo: corrida ${SNAP.run}`:`corrida ${SNAP.run}`;
+  return `<div class="band" role="note"><b>Datos al ${SNAP.asOf}</b><span class="dot">·</span>últimos ${CFG.PERIOD_DAYS} días<span class="dot">·</span>${runs}<span class="dot">·</span>${hasSheet()?"planilla hasta "+SNAP.sheetUntil:"sin planilla"}${oneFlow}</div>`+
+   (sim==="mixed"?`<p class="pill" style="margin:0 0 6px">Las cifras por llamada y por motivo vienen de versiones distintas de la IA.</p>`:"")}
+function header(withBand=true){return `<h1>Calidad del servicio</h1><p class="desc">Cómo se cumple la pauta según la IA y según la planilla de calidad.</p>${withBand?band():""}`}
+function tabs(active){const t=[["criteria","Motivos"],["agents","Ejecutivos"]].concat(role==="qubico"?[["evaluators","Evaluadores"]]:[]).concat([["reports","Informes"]]);
+  return `<nav class="tabs" aria-label="Vistas de Calidad del servicio">${t.map(([k,l])=>`<a href="#/${k}" ${k===active?'aria-current="page" aria-selected="true"':'aria-selected="false"'}>${l}</a>`).join("")}</nav>`}
+function filtersBar(q,extra=""){
+  const types=[...new Set(DATA.calls.map(c=>c.type))].sort(); const fl=flows(); const any=q.get("type")||q.get("flow");
+  return `<div class="filters">${extra}
+  <label>Tipo de seguro<select data-f="type"><option value="">Todos</option>${types.map(t=>`<option ${q.get("type")===t?"selected":""}>${esc(t)}</option>`).join("")}<option value="Desgravamen" ${q.get("type")==="Desgravamen"?"selected":""}>Desgravamen</option></select></label>
+  ${fl.length>1?`<label>Flujo<select data-f="flow"><option value="">Todos</option>${fl.map(t=>`<option ${q.get("flow")===t?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`:""}
+  ${any?`<button class="link" data-clear>Quitar filtros</button>`:""}</div>`}
+function emptyFilter(q){return `<div class="empty"><p>No hay llamadas con ${esc(q.get("type")||"todos los tipos")} en esta foto.</p><button class="link" data-clear>Quitar filtros</button></div>`}
+function pair(a,s){const w=v=>Math.max(2,Math.min(100,(v||0)*4));return `<span class="pair" aria-hidden="true"><span class="bar ai" style="width:${w(a)}%"></span>${s==null?"":`<span class="bar sheet" style="width:${w(s)}%"></span>`}</span>`}
+function numLink(v,path,q,label){return v==null||v==="—"?"—":`<a class="cell" href="${link(path,q)}" aria-label="${esc(label||v)}">${v}</a>`}
+/* ---- Motivos (C-01: No coinciden) ---- */
+function viewCriteria(q){
+  const calls=filtered(q); if(!calls.length)return header()+tabs("criteria")+filtersBar(q)+emptyFilter(q);
+  const st=byCriterion(calls); const key=hasSheet()?"mismatch":"iaP";
+  const flagged=Object.values(st).filter(s=>s.mismatch!=null&&s.mismatch>=10);
+  let rows="";
+  for(const b of DATA.blocks){
+    const ids=[...b.criteria].sort((a,c)=>{const A=st[a],C=st[c];if((A.status==="data")!==(C.status==="data"))return A.status==="data"?1:-1;return (C[key]??0)-(A[key]??0)||a-c});
+    rows+=`<tr><th class="grp" colspan="6" scope="colgroup">${esc(b.name)}</th></tr>`;
+    for(const id of ids){const s=st[id],bq=base(q);
+      rows+=`<tr><th scope="row"><a href="${link("/criteria/"+id,bq)}">${esc(crit(id))}</a>${s.status==="data"?`<div class="pill" style="margin-top:2px">${esc(DATA_EXPLAINED[id])}</div>`:""}</th>
+      <td class="num">${hasSheet()?numLink(fmtP(s.mismatch),"/calls",{...bq,criterion:id,source:"mismatch"},`Motivo ${id}: ${s.mismatch} % de llamadas no coinciden. Ver llamadas`):"—"}</td>
+      <td class="num">${numLink(fmtP(s.iaP),"/calls",{...bq,criterion:id,source:"ai"},`Motivo ${id}: ${s.iaP} % según la IA. Ver llamadas`)}</td>
+      <td class="num">${hasSheet()?numLink(fmtP(s.shP),"/calls",{...bq,criterion:id,source:"sheet"},`Motivo ${id}: ${s.shP} % según la planilla. Ver llamadas`):"—"}</td>
+      <td class="num">${pts(s.gap)}${pair(s.iaP,s.shP)}</td><td>${STATUS[s.status]}</td></tr>`}}
+  return header()+tabs("criteria")+filtersBar(q)+
+  `<h2>${hasSheet()?(flagged.length?`En ${flagged.length} motivos la IA y la planilla no coinciden en 10 % de las llamadas o más`:"La IA y la planilla coinciden en casi todos los motivos"):"Motivos según la IA"}</h2>
+  ${hasSheet()?"":`<div class="note info" role="note">Esta foto no trae planilla de calidad. Se muestra solo lo que marcó la IA.</div>`}
+  <div class="card wrap"><table><caption class="sr">Motivos por bloque${q.get("type")?", "+esc(q.get("type")):""}, ordenados por No coinciden</caption><thead><tr><th scope="col">Motivo</th>
+  <th class="num" scope="col" aria-sort="descending">No coinciden ↓<small>% de llamadas</small></th>
+  <th class="num" scope="col">${SRC_AI}<small>% de llamadas · base ${calls.length}</small></th>
+  <th class="num" scope="col">${SRC_SHEET}<small>% de llamadas · base ${hasSheet()?calls.length:0}</small></th>
+  <th class="num" scope="col">Diferencia<small>pts · <span class="key ai"></span>IA <span class="key sheet"></span>planilla</small></th><th scope="col">Criterio</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <ul class="help">
+   <li><b>No coinciden:</b> % de llamadas donde la IA y la planilla marcan distinto este motivo.</li>
+   <li><b>Según la IA / según la planilla:</b> % de llamadas con el motivo en No cumple (base: ${calls.length} con corrida / ${hasSheet()?calls.length:0} evaluadas).</li>
+   <li><b>Diferencia:</b> planilla menos IA. Puede ser ±0 aunque no coincidan en qué llamadas.</li>
+   <li><b>Se marca distinto:</b> la mayoría de los evaluadores no coincide con la IA en este motivo; conviene revisar cómo está definido.</li></ul>
+  <div class="anno">C-01, D-26: orden por No coinciden dentro de cada bloque. C-04: Flujo con un solo valor pasa a la banda. Umbral "Se marca distinto" U = ${CFG.U} pts (D-21).</div>`}
+function viewCriterion(id,q){
+  const calls=filtered(q),bq=base(q); if(!DATA.names[id])return notFound();
+  if(!calls.length)return header()+tabs("criteria")+filtersBar(q)+emptyFilter(q);
+  const s=byCriterion(calls)[id]; const types=[...new Set(DATA.calls.map(c=>c.type))].sort();
+  const grid=types.map(t=>{const cs=calls.filter(c=>c.type===t);const ia=cs.filter(c=>c.ia.includes(id)).length,sh=cs.filter(c=>c.sheet.includes(id)).length,mis=cs.filter(c=>c.ia.includes(id)!==c.sheet.includes(id)).length;const low=cs.length&&cs.length<CFG.LOW;
+    return `<tr class="${low?"low":""}"><th scope="row">${esc(t)}${low?' <span class="pill">· pocas llamadas</span>':""}</th><td class="num">${cs.length}</td><td class="num">${hasSheet()&&cs.length?numLink(fmtP(pct(mis,cs.length)),"/calls",{...bq,type:t,criterion:id,source:"mismatch"}):"—"}</td><td class="num">${cs.length?numLink(fmtP(pct(ia,cs.length)),"/calls",{...bq,type:t,criterion:id,source:"ai"}):"—"}</td><td class="num">${hasSheet()&&cs.length?numLink(fmtP(pct(sh,cs.length)),"/calls",{...bq,type:t,criterion:id,source:"sheet"}):"—"}</td></tr>`}).join("");
+  const gate=agentsGate(calls);
+  const dev=gate.ok?agentRows(calls,id).filter(a=>!a.low&&a.dev>CFG.EQUAL).slice(0,5):[];
+  return `<div class="crumbs"><a href="${link("/criteria",bq)}">Calidad del servicio</a> › <a href="${link("/criteria",bq)}">Motivos</a> › Motivo ${id}</div>`+header()+tabs("criteria")+filtersBar(q)+
+  `<div class="row-title"><h2 style="margin:8px 0">${esc(crit(id))}</h2>${STATUS[s.status]}</div><p class="pill" style="margin:0 0 8px">Bloque ${esc(blockOf(id).name)}</p>
+  ${DATA_EXPLAINED[id]?`<div class="note info" role="note">${esc(DATA_EXPLAINED[id])}</div>`:""}
+  <div class="stats">
+   <div class="card stat"><div class="v">${hasSheet()?numLink(fmtP(s.mismatch),"/calls",{...bq,criterion:id,source:"mismatch"}):"—"}</div><div class="l">No coinciden · ${s.mismatchN} llamadas</div></div>
+   <div class="card stat"><div class="v">${numLink(fmtP(s.iaP),"/calls",{...bq,criterion:id,source:"ai"})}</div><div class="l">${SRC_AI}</div></div>
+   <div class="card stat"><div class="v">${hasSheet()?numLink(fmtP(s.shP),"/calls",{...bq,criterion:id,source:"sheet"}):"—"}</div><div class="l">${SRC_SHEET}</div></div>
+   <div class="card stat"><div class="v">${pts(s.gap)}</div><div class="l">Diferencia (planilla − IA)</div></div></div>
+  <h3>Dónde se concentra</h3><div class="card wrap"><table><caption class="sr">Motivo ${id} por tipo de seguro</caption><thead><tr><th scope="col">Tipo de seguro</th><th class="num" scope="col">Llamadas</th><th class="num" scope="col">No coinciden</th><th class="num" scope="col">${SRC_AI}</th><th class="num" scope="col">${SRC_SHEET}</th></tr></thead><tbody>${grid}</tbody></table></div>
+  <h3>Ejecutivos que se desvían en este motivo</h3>
+  ${!gate.ok?`<p class="pill">Todavía no hay llamadas suficientes por ejecutivo para comparar.</p>`:dev.length?`<ul>${dev.map(a=>`<li><a href="${link("/agents/"+encodeURIComponent(a.name),{...bq,criterion:id})}">${esc(a.name)}</a> · ${pts(a.dev)} sobre el equipo, según la IA</li>`).join("")}</ul><p><a href="${link("/agents",{...bq,criterion:id})}">Ver todos los ejecutivos en este motivo</a></p>`:`<p class="pill">Ningún ejecutivo se aleja más de ${CFG.EQUAL} pts del equipo.</p>`}`}
+/* ---- Ejecutivos (C-02: umbral de volumen) ---- */
+function agentsGate(calls){const g={};for(const c of calls)g[c.agent]=(g[c.agent]||0)+1;const enough=Object.values(g).filter(n=>n>=CFG.LOW).length;return {ok:force||enough>=CFG.MIN_AGENTS,enough,total:Object.keys(g).length}}
+function agentRows(calls,id){const g={};for(const c of calls)(g[c.agent]??=[]).push(c);
+  const has=c=>id?c.ia.includes(id):c.ia.length>0,hasS=c=>id?c.sheet.includes(id):c.sheet.length>0;const team=pct(calls.filter(has).length,calls.length);
+  const rows=Object.entries(g).map(([name,cs])=>{const iaP=pct(cs.filter(has).length,cs.length);return {name,n:cs.length,iaP,shP:hasSheet()?pct(cs.filter(hasS).length,cs.length):null,dev:iaP-team,low:cs.length<CFG.LOW}});
+  rows.sort((a,b)=>(a.low-b.low)||(b.dev-a.dev)||a.name.localeCompare(b.name));return rows}
+function devText(d){return Math.abs(d)<=CFG.EQUAL?"Igual que el equipo":(d>0?"+"+d+" pts sobre el equipo":"−"+Math.abs(d)+" pts bajo el equipo")}
+function viewAgents(q){
+  const calls=filtered(q),id=q.get("criterion")?+q.get("criterion"):null,bq=base(q);
+  const sel=`<label>Motivo<select data-f="criterion"><option value="">Todos los motivos</option>${allIds().sort((a,b)=>a-b).map(i=>`<option value="${i}" ${id===i?"selected":""}>${esc(crit(i))}</option>`).join("")}</select></label>`;
+  if(!calls.length)return header()+tabs("agents")+filtersBar(q,sel)+emptyFilter(q);
+  const gate=agentsGate(calls);
+  if(!gate.ok)return header()+tabs("agents")+`<div class="empty"><p><b>Todavía no hay llamadas suficientes por ejecutivo para comparar.</b></p><p>Para que la comparación sea justa, se necesitan al menos ${CFG.MIN_AGENTS} ejecutivos con ${CFG.LOW} llamadas o más en el periodo. Hoy hay ${gate.enough} de ${gate.total}.</p><p><a href="${link("/criteria",bq)}">Ver Motivos</a></p></div>
+   <div class="anno">C-02, D-27: umbral configurable en el script (MIN_AGENTS = ${CFG.MIN_AGENTS}, LOW = ${CFG.LOW}). Usa la casilla de arriba para ver la tabla igual.</div>`;
+  const rows=agentRows(calls,id),page=+(q.get("page")||1),shown=rows.slice((page-1)*CFG.PAGE,page*CFG.PAGE);
+  return header()+tabs("agents")+filtersBar(q,sel)+
+  (id===25?`<div class="note info" role="note">${esc(DATA_EXPLAINED[25])} Por eso este motivo no se usa para ordenar ejecutivos por defecto.</div>`:"")+
+  `<div class="card wrap"><table><caption class="sr">Ejecutivos${id?", motivo "+id:""}, ordenados por desvío frente al equipo</caption><thead><tr><th scope="col">Ejecutivo</th><th class="num" scope="col">Llamadas<small>con corrida / evaluadas</small></th>
+  <th class="num" scope="col">${SRC_AI}<small>${id?"% de sus llamadas":"con algún No cumple, % de sus llamadas"}</small></th><th class="num" scope="col">${SRC_SHEET}<small>% de sus llamadas</small></th><th class="num" scope="col" aria-sort="descending">Frente al equipo ↓<small>según la IA</small></th></tr></thead><tbody>
+  ${shown.map(r=>`<tr class="${r.low?"low":""}"><th scope="row"><a href="${link("/agents/"+encodeURIComponent(r.name),{...bq,criterion:id})}">${esc(r.name)}</a>${r.low?' <span class="pill">· pocas llamadas</span>':""}</th><td class="num">${r.n} / ${hasSheet()?r.n:0}</td>
+  <td class="num">${numLink(fmtP(r.iaP),"/calls",{...bq,agent:r.name,criterion:id,source:"ai"})}</td><td class="num">${hasSheet()?numLink(fmtP(r.shP),"/calls",{...bq,agent:r.name,criterion:id,source:"sheet"}):"—"}</td><td class="num">${devText(r.dev)}</td></tr>`).join("")}</tbody></table></div>
+  ${pager(rows.length,page,"/agents",q)}
+  <ul class="help"><li><b>Llamadas:</b> con corrida / evaluadas en la planilla.</li><li><b>Frente al equipo:</b> diferencia con el promedio de todos los ejecutivos${id?" en este motivo":""}, según la IA.</li><li>No es un ranking: sirve para elegir qué llamadas escuchar.</li></ul>`}
+function pager(n,page,path,q){if(n<=CFG.PAGE)return "";const last=Math.ceil(n/CFG.PAGE),o=Object.fromEntries(q);return `<p class="pill">${page>1?`<a href="${link(path,{...o,page:page-1})}">Anterior</a> · `:""}Filas ${(page-1)*CFG.PAGE+1}–${Math.min(n,page*CFG.PAGE)} de ${n}${page<last?` · <a href="${link(path,{...o,page:page+1})}">Siguiente</a>`:""}</p>`}
+function viewAgent(name,q){
+  const calls=filtered(q),mine=calls.filter(c=>c.agent===name),bq=base(q),all=q.get("all")==="1";
+  if(!mine.length)return notFound("No encontramos a este ejecutivo con los filtros actuales.");
+  const team=byCriterion(calls),me=byCriterion(mine);
+  let ids=allIds().filter(i=>i!==25).map(i=>({i,dev:me[i].iaP-team[i].iaP})).sort((a,b)=>b.dev-a.dev||a.i-b.i);
+  if(!all)ids=ids.slice(0,10);else ids.push({i:25,dev:me[25].iaP-team[25].iaP});
+  const cid=q.get("criterion")?+q.get("criterion"):null,list=cid?mine.filter(c=>c.ia.includes(cid)||c.sheet.includes(cid)):mine;
+  return `<div class="crumbs"><a href="${link("/criteria",bq)}">Calidad del servicio</a> › <a href="${link("/agents",{...bq,criterion:cid})}">Ejecutivos</a> › ${esc(name)}</div>`+header()+tabs("agents")+
+  `<h2>${esc(name)}</h2><p class="pill">${mine.length} llamadas con corrida · ${hasSheet()?mine.length:0} evaluadas${mine.length<CFG.LOW?" · pocas llamadas":""}</p>
+  <h3>${all?"Los 33 motivos":"Motivos donde más se aleja del equipo"}</h3>
+  <div class="card wrap"><table><thead><tr><th scope="col">Motivo</th><th class="num" scope="col">${SRC_AI}</th><th class="num" scope="col">${SRC_SHEET}</th><th class="num" scope="col">Frente al equipo<small>según la IA</small></th></tr></thead><tbody>
+  ${ids.map(({i,dev})=>`<tr><th scope="row">${esc(crit(i))}${i===25?` <span class="badge">${I.info}Explicado por los datos</span>`:""}</th><td class="num">${fmtP(me[i].iaP)}</td><td class="num">${hasSheet()?fmtP(me[i].shP):"—"}</td><td class="num">${devText(dev)}</td></tr>`).join("")}</tbody></table></div>
+  <p><a href="${link("/agents/"+encodeURIComponent(name),{...bq,criterion:cid,all:all?"":"1"})}">${all?"Ver solo los 10 con más desvío":"Ver los 33 motivos"}</a></p>
+  <h3>Sus llamadas${cid?" · Motivo "+cid:""}</h3>${callTable(list,cid,{from:"agent",agent:name,...bq,criterion:cid})}`}
+/* ---- Evaluadores (C-05: unidades) ---- */
+function viewEvaluators(q){
+  if(role!=="qubico")return notFound();
+  const calls=filtered(q),ids=allIds(); if(!calls.length)return header()+tabs("evaluators")+filtersBar(q)+emptyFilter(q);
+  const g={};for(const c of calls)(g[c.evaluator]??=[]).push(c);
+  const rows=Object.entries(g).map(([name,cs])=>{let so=0,io=0;for(const c of cs)for(const i of ids){const s=c.sheet.includes(i),a=c.ia.includes(i);if(s&&!a)so++;if(a&&!s)io++}return {name,n:cs.length,dis:+((so+io)/cs.length).toFixed(2),sev:+((so-io)/cs.length).toFixed(2)}});
+  const mean=rows.reduce((a,r)=>a+r.dis*r.n,0)/calls.length; rows.sort((a,b)=>(a.n<CFG.LOW)-(b.n<CFG.LOW)||b.dis-a.dis);
+  const f=v=>v.toFixed(2).replace(".",",");
+  return header()+tabs("evaluators")+`<div class="note info" role="note">Solo la ven personas de Qubico. En este prototipo los evaluadores son sintéticos: la base local no trae evaluador; las marcas son reales.</div>`+filtersBar(q)+
+  `<div class="card wrap"><table><caption class="sr">Evaluadores de la planilla</caption><thead><tr><th scope="col">Evaluador</th><th class="num" scope="col">Llamadas evaluadas</th><th class="num" scope="col" aria-sort="descending">Marca distinto que la IA ↓<small>motivos por llamada, promedio</small></th><th class="num" scope="col">Más estricto o permisivo<small>motivos por llamada, promedio</small></th><th class="num" scope="col">Frente al equipo<small>motivos por llamada</small></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr class="${r.n<CFG.LOW?"low":""}"><th scope="row"><a href="#/evaluators/${encodeURIComponent(r.name)}">${esc(r.name)}</a>${r.n<CFG.LOW?' <span class="pill">· pocas llamadas</span>':""}</th><td class="num">${r.n}</td><td class="num">${f(r.dis)}</td>
+  <td class="num">${Math.abs(r.sev)<0.05?"Parejo":r.sev>0?"Más estricto (+"+f(r.sev)+")":"Más permisivo (−"+f(Math.abs(r.sev))+")"}</td><td class="num">${(r.dis-mean>=0?"+":"−")+f(Math.abs(r.dis-mean))}</td></tr>`).join("")}</tbody></table></div>
+  <ul class="help"><li><b>Marca distinto que la IA:</b> en cuántos motivos, en promedio por llamada, él y la IA no coinciden.</li><li><b>Más estricto o permisivo:</b> si cuando no coinciden suele marcar No cumple (estricto) o Cumple (permisivo).</li><li>Un evaluador estricto pero parejo no es un problema; uno que marca distinto en casos parecidos sí.</li></ul>`}
+function viewEvaluator(name,q){
+  if(role!=="qubico")return notFound();
+  const mine=filtered(q).filter(c=>c.evaluator===name); if(!mine.length)return notFound();
+  const kappa=i=>{let a=0,b=0,c=0,d=0;for(const x of mine){const s=x.sheet.includes(i),ia=x.ia.includes(i);if(s&&ia)a++;else if(s)b++;else if(ia)c++;else d++}const n=mine.length,po=(a+d)/n,pe=((a+b)*(a+c)+(c+d)*(b+d))/(n*n);return (pe===1||a+b+c===0)?null:((po-pe)/(1-pe)).toFixed(2).replace(".",",")};
+  const rows=allIds().map(i=>{const e=evaluatorStats(mine,i)[0];return {i,dis:e.dis,sev:e.sev,k:kappa(i)}}).sort((a,b)=>b.dis-a.dis||a.i-b.i).slice(0,10);
+  return `<div class="crumbs"><a href="#/criteria">Calidad del servicio</a> › <a href="#/evaluators">Evaluadores</a> › ${esc(name)}</div>`+header()+tabs("evaluators")+
+  `<h2>${esc(name)}</h2><p class="pill">${mine.length} llamadas evaluadas${mine.length<CFG.LOW?" · pocas llamadas":""}</p><div class="card wrap"><table><thead><tr><th scope="col">Motivo</th><th class="num" scope="col">Marca distinto que la IA<small>% de sus llamadas</small></th><th class="num" scope="col">Más estricto o permisivo<small>pts de sus llamadas</small></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><th scope="row">${esc(crit(r.i))}</th><td class="num">${numLink(fmtP(r.dis),"/calls",{criterion:r.i,evaluator:name,source:"mismatch"})}</td><td class="num">${pts(r.sev)}</td></tr>`).join("")}</tbody></table></div>
+  <details><summary>Detalle técnico: acuerdo con la IA por motivo (kappa de Cohen)</summary><p class="pill">1 = acuerdo total, 0 = el que se espera por azar. "—" cuando ninguno de los dos marcó el motivo.</p>
+  <div class="card wrap"><table style="min-width:280px"><tbody>${rows.map(r=>`<tr><th scope="row">Motivo ${r.i}</th><td class="num">${r.k??"—"}</td></tr>`).join("")}</tbody></table></div></details>`}
+/* ---- Informes ---- */
+function viewReports(){const list=REPORTS.filter(r=>role==="qubico"||r.audience==="company");
+  return header()+tabs("reports")+(list.length?`<div class="card wrap"><table><thead><tr><th scope="col">Informe</th><th scope="col">Fecha</th><th scope="col">Corrida</th>${role==="qubico"?'<th scope="col">Audiencia</th>':""}</tr></thead><tbody>
+  ${list.map(r=>`<tr><th scope="row"><a href="#/reports/${r.slug}">${esc(r.title)}</a></th><td>${r.date}</td><td>${r.run}</td>${role==="qubico"?`<td><span class="badge">${r.audience==="company"?"Empresa":"Interno"}</span></td>`:""}</tr>`).join("")}</tbody></table></div>`:`<div class="empty"><p>Todavía no hay informes publicados.</p></div>`)}
+function viewReport(slug){const r=REPORTS.find(x=>x.slug===slug&&(role==="qubico"||x.audience==="company"));if(!r)return notFound("No encontramos este informe.");
+  return `<div class="crumbs"><a href="#/criteria">Calidad del servicio</a> › <a href="#/reports">Informes</a></div>`+header()+tabs("reports")+
+  (r.run!==SNAP.run?`<div class="note info" role="note">Este informe usa la corrida ${r.run}; las cifras de la sección son de la ${SNAP.run}.</div>`:"")+
+  `<article class="card md"><h2>${esc(r.title)}</h2><p class="pill">${r.date} · corrida ${r.run}${role==="qubico"?" · "+(r.audience==="company"?"Empresa":"Interno"):""}</p>${r.body}</article>`}
+/* ---- Llamadas (C-07 chip de fuente, C-08 volver reconstruido) ---- */
+const SRC_LABEL={ai:"No cumple según la IA",sheet:"No cumple según la planilla",mismatch:"La IA y la planilla no coinciden"};
+function callTable(list,cid,origin){
+  if(!list.length)return `<div class="empty"><p>No hay llamadas para esta cifra.</p></div>`;
+  return `<div class="card wrap"><table><thead><tr><th scope="col">Llamada</th><th scope="col">Fecha</th><th scope="col">Ejecutivo</th><th scope="col">Tipo de seguro</th><th scope="col">Veredicto ${SRC_AI}</th><th scope="col">${SRC_SHEET}</th>${cid?'<th scope="col">Evidencia de la IA</th>':""}</tr></thead><tbody>
+  ${list.map(c=>{const t=cid?c.t[String(cid)]:null;return `<tr><th scope="row"><a href="${link("/call/"+c.id,{...origin,criterion:cid,t:t??""})}">${c.id}</a></th><td>${c.date}</td><td>${esc(c.agent)}</td><td>${esc(c.type)}</td><td>${V[c.iaVerdict]}</td><td>${hasSheet()?V[c.sheetVerdict]:"—"}</td>${cid?`<td>${t!=null?"min "+mmss(t):'<span class="pill">sin evidencia de la IA</span>'}</td>`:""}</tr>`}).join("")}</tbody></table></div>`}
+function originLink(o){
+  if(o.from==="agent")return {href:link("/agents/"+encodeURIComponent(o.agent),{type:o.type,flow:o.flow,criterion:o.criterion}),label:o.agent};
+  if(o.from==="calls")return {href:link("/calls",{type:o.type,flow:o.flow,criterion:o.criterion,source:o.source,agent:o.agent,evaluator:o.evaluator}),label:(o.criterion?"Motivo "+o.criterion+" · ":"")+(SRC_LABEL[o.source]||"")};
+  return {href:"#/criteria",label:"Motivos"}}
+function viewCalls(q){
+  let cs=filtered(q);const cid=q.get("criterion")?+q.get("criterion"):null,src=q.get("source")||"ai";
+  if(q.get("agent"))cs=cs.filter(c=>c.agent===q.get("agent"));if(q.get("evaluator"))cs=cs.filter(c=>c.evaluator===q.get("evaluator"));
+  const hit=c=>src==="mismatch"?(cid?c.ia.includes(cid)!==c.sheet.includes(cid):true):(cid?(src==="ai"?c.ia:c.sheet).includes(cid):(src==="ai"?c.ia:c.sheet).length>0);
+  cs=cs.filter(hit);const page=+(q.get("page")||1);
+  const o=Object.fromEntries(q);delete o.page;
+  const back=cid?link("/criteria/"+cid,base(q)):q.get("agent")?link("/agents/"+encodeURIComponent(q.get("agent")),base(q)):link("/criteria",base(q));
+  const ctx=[cid?"Motivo "+cid:null,q.get("agent"),q.get("evaluator"),q.get("type"),q.get("flow")].filter(Boolean);
+  return `<div class="crumbs"><a href="#/criteria">Calidad del servicio</a> › <a href="${back}">${cid?"Motivo "+cid:q.get("agent")?esc(q.get("agent")):"Motivos"}</a> › Llamadas</div>`+header()+
+  `<div class="row-title"><h2 style="margin:8px 0">${cs.length} llamadas${ctx.length?" · "+ctx.map(esc).join(" · "):""}</h2>${src==="ai"?SRC_AI:src==="sheet"?SRC_SHEET:'<span class="badge">La IA y la planilla no coinciden</span>'}</div>
+  ${callTable(cs.slice((page-1)*CFG.PAGE,page*CFG.PAGE),cid,{from:"calls",...o})}${pager(cs.length,page,"/calls",q)}`}
+function viewCall(id,q){
+  const c=DATA.calls.find(x=>x.id===id);if(!c)return notFound();
+  const cid=q.get("criterion")?+q.get("criterion"):null,t=q.get("t")?+q.get("t"):null,o=originLink(Object.fromEntries(q));
+  return `<div class="note info" role="note">Vienes de Calidad del servicio · ${esc(o.label)}. <a href="${o.href}">Volver</a></div>
+  <h1>Llamada ${c.id}</h1><p class="desc">${c.date} · ${esc(c.agent)} · ${esc(c.type)} · ${Math.round(c.dur/60)} min</p>
+  ${cid&&t==null?`<div class="note warn" role="note">La planilla marcó este motivo; la IA no encontró evidencia en la transcripción.</div>`:""}
+  <div class="card player"><b>Audio</b> · parte en ${mmss(t)}<div class="track" aria-hidden="true"><i style="left:${t?Math.min(98,100*t/c.dur):0}%"></i></div><span class="pill">Maqueta: el detalle real es /calls/[id] con su reproductor y transcripción.</span></div>
+  ${cid?`<p>${SRC_AI} ${c.ia.includes(cid)?"No cumple":"Cumple"} &nbsp; ${SRC_SHEET} ${c.sheet.includes(cid)?"No cumple":"Cumple"} · ${esc(crit(cid))}</p>`:""}
+  <div class="anno">C-08: "Volver" se arma con los parámetros de origen (from, criterion, source, filtros), así funciona aunque se abra por enlace directo.</div>`}
+function notFound(msg="No encontramos esta página."){return `<div class="empty"><p>${msg}</p><p><a href="#/criteria">Ir a Calidad del servicio</a></p></div>`}
+function side(){
+  const sup=[["#/home","Inicio",I.home],["#/criteria","Calidad del servicio",I.chart],["#/x","Alertas",I.bell],["#/x","Revisiones",I.check],["#/x","Cola",I.list]];
+  const adm=[["#/x","Estadísticas",I.chart],["#/x","Análisis de discrepancias",I.list],["#/criteria","Calidad del servicio",I.chart],["#/x","Procesamiento",I.cog],["#/x","Prompt",I.list],["#/x","Cuentas",I.cog],["#/x","Discrepancias",I.list]];
+  const {path}=params(),inS=["criteria","agents","evaluators","reports","calls","call"].includes(path[0]);
+  $("#side").innerHTML=`<div class="logo">qubico</div>`+(role==="qubico"?adm:sup).map(([h,l,i])=>`<a href="${h}" ${(l==="Calidad del servicio"&&inS)||(l==="Inicio"&&path[0]==="home")?'aria-current="page"':""}>${i}<span>${l}</span></a>`).join("")}
+function render(){
+  const {path,q}=params();side();let html;
+  if(sim==="nosnap"&&path[0]!=="home")html=header(false)+`<div class="empty"><p><b>Todavía no hay datos de calidad del servicio.</b></p><p>Aparecerán cuando se procese la próxima corrida o planilla. La última se procesó el ${SNAP.lastProcessed}.</p></div><div class="anno">C-09: S-01 con la fecha de la última corrida procesada, si existe.</div>`;
+  else switch(path[0]){
+    case "criteria":html=path[1]?viewCriterion(+path[1],q):viewCriteria(q);break;
+    case "agents":html=path[1]?viewAgent(decodeURIComponent(path[1]),q):viewAgents(q);break;
+    case "evaluators":html=path[1]?viewEvaluator(decodeURIComponent(path[1]),q):viewEvaluators(q);break;
+    case "reports":html=path[1]?viewReport(path[1]):viewReports();break;
+    case "calls":html=viewCalls(q);break;
+    case "call":html=viewCall(path[1],q);break;
+    case "home":html=`<h1>Inicio</h1><p class="desc">Fuera del alcance. En modo real el supervisor aterriza en Calidad del servicio (D-20).</p>`;break;
+    default:html=notFound("Pantalla fuera del alcance del prototipo.");}
+  $("#app").innerHTML=html;$("#app").focus({preventScroll:true});window.scrollTo(0,0)}
+function go(h){history.pushState(null,"",h);render()}
+document.addEventListener("change",e=>{const f=e.target.dataset.f;if(!f)return;const {path,q}=params();if(e.target.value)q.set(f,e.target.value);else q.delete(f);q.delete("page");go("#/"+path.join("/")+(q.toString()?"?"+q:""));setTimeout(()=>{$("#live").textContent="Filtros aplicados"},50)});
+document.addEventListener("click",e=>{if(e.target.closest("[data-clear]")){const {path}=params();go("#/"+path.join("/"));return}
+  const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.getAttribute("href"))}});
+$("#p-role").onchange=e=>{role=e.target.value;render()};
+$("#p-sim").onchange=e=>{sim=e.target.value;render()};
+$("#p-force").onchange=e=>{force=e.target.checked;render()};
+$("#p-anno").onchange=e=>{document.body.classList.toggle("show-anno",e.target.checked)};
+addEventListener("hashchange",render);addEventListener("popstate",render);render();
+</script>
+</body>
+</html>

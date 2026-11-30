@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           <li>no copiar, descargar ni compartir audios, transcripciones o datos de clientes fuera de los canales autorizados;</li>
           <li>mantener tu cuenta personal e intransferible.</li>
         </ul>
-        <p className="mb-0">Los hallazgos de la IA son propuestas: las decisiones las toman las personas.</p>
+        <p className="mb-0">Los hallazgos de Qubyt son propuestas: las decisiones las toman las personas.</p>
       </section>
 
       <section className="card mb-6" id="cookies">

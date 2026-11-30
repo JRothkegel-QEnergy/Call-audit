@@ -567,7 +567,7 @@ export function DeviationStrip({
   );
 }
 
-// ---- Pesas IA vs auditor (E-4, FE-3) ----
+// ---- Pesas IA vs evaluador (E-4, FE-3) ----
 
 export function Dumbbell({ ai, sheet, max = 100, width = 120 }: { ai: number; sheet: number | null; max?: number; width?: number }) {
   const x = (v: number) => 6 + ((width - 12) * Math.min(v, max)) / Math.max(max, 1);
@@ -588,13 +588,13 @@ export function DumbbellLegend() {
         <svg width={12} height={12} aria-hidden>
           <circle cx={6} cy={6} r={4.5} fill="var(--analysis-ai)" />
         </svg>
-        Según la IA
+        Según Qubyt
       </span>
       <span className="inline-flex items-center gap-1.5">
         <svg width={12} height={12} aria-hidden>
           <circle cx={6} cy={6} r={4} fill="#fff" stroke="var(--analysis-sheet)" strokeWidth={2} />
         </svg>
-        Según el auditor
+        Según el evaluador
       </span>
     </>
   );
@@ -607,7 +607,7 @@ export interface LineSeries {
   color: string;
   values: (number | null)[];
   dashed?: boolean;
-  /** Punto con borde y relleno blanco (auditor) o por «pocas llamadas». */
+  /** Punto con borde y relleno blanco (evaluador) o por «pocas llamadas». */
   hollow?: boolean;
   low?: boolean[];
 }

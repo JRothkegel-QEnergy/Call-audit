@@ -14,7 +14,7 @@
 
 | # | Decisión | Origen |
 |---|---|---|
-| D-80 | Arriba, la vista responde "¿cuánto es del prompt y cuánto del auditor, y en qué motivos?": cifras clave + barra de acción + barras por motivo | Johannes (P1 A) |
+| D-80 | Arriba, la vista responde "¿cuánto es del prompt y cuánto del evaluador, y en qué motivos?": cifras clave + barra de acción + barras por motivo | Johannes (P1 A) |
 | D-81 | Se exponen en la API `who_is_right`, `concentration`, `side_effects`, `expected_fix`, `tentative` y `unexplained_cases` | Johannes (P2 A) |
 | D-82 | Mapa de prioridad de patrones, plegado por defecto y usable como filtro | Johannes (P3 A) |
 | D-83 | Barras por motivo por defecto, con "Ver como tabla" (tabla actual completa) | Johannes (P4 A) |
@@ -33,11 +33,11 @@ Es un cambio sobre un diseño aprobado (Cambio 16), sin CUJ nuevo, sin sección 
 
 | # | Hallazgo | Efecto | Tipo |
 |---|---|---|---|
-| 1 | **"Quién tiene más razón" no llega a la vista.** El prompt v1.1/v1.2 decide por patrón `who_is_right` (ia · auditor · ambiguo), que es lo que define la acción (auditor → regla del prompt; IA → calibrar). Se guarda en `discrepancy_patterns.data`, pero `pattern_out` no lo envía y el front no lo tiene en `DiscrepancyPattern` | Lo más importante del análisis hay que deducirlo leyendo la explicación de cada tarjeta | Contenido (requiere backend) |
-| 2 | Tampoco llegan `concentration` (ejecutivos o auditor donde se concentra), `side_effects` (casos que coinciden y podrían romperse), `expected_fix` (casos que la propuesta corregiría), `tentative` ni `unexplained_cases` | No se ve el riesgo ni el beneficio de aceptar una propuesta | Contenido (requiere backend) |
+| 1 | **"Quién tiene más razón" no llega a la vista.** El prompt v1.1/v1.2 decide por patrón `who_is_right` (ia · evaluador · ambiguo), que es lo que define la acción (evaluador → regla del prompt; IA → calibrar). Se guarda en `discrepancy_patterns.data`, pero `pattern_out` no lo envía y el front no lo tiene en `DiscrepancyPattern` | Lo más importante del análisis hay que deducirlo leyendo la explicación de cada tarjeta | Contenido (requiere backend) |
+| 2 | Tampoco llegan `concentration` (ejecutivos o evaluador donde se concentra), `side_effects` (casos que coinciden y podrían romperse), `expected_fix` (casos que la propuesta corregiría), `tentative` ni `unexplained_cases` | No se ve el riesgo ni el beneficio de aceptar una propuesta | Contenido (requiere backend) |
 | 3 | La tabla por motivo es una pared de números: 9 columnas, sin forma visual. La relación más útil (de más vs. se le pasa, y su tamaño frente al total) hay que calcularla de cabeza | Lectura lenta; no salta a la vista que 3–4 motivos concentran la mayoría | Visual |
 | 4 | Los patrones son una lista larga de tarjetas de texto ordenadas por impacto, sin resumen. No hay forma de ver "cuántos casos explica cada tipo de acción" ni "cuánto he resuelto" | No se responde rápido "¿qué hago primero?" ni "¿cuánto avancé?" | Visual |
-| 5 | Vocabulario del prompt v1.0.0 todavía visible: filtro Tipo con "Pregunta a la empresa" y "Pedido de datos", lista "Preguntas a la empresa" en Seguimiento, y filtro Causa con **8 botones** (6 causas de v1.1+ y 2 de v1.0.0). Desde v1.2.0 solo hay `prompt_rule` y `calibrate_auditor` | Ruido: opciones que en el análisis vigente salen vacías | Limpieza |
+| 5 | Vocabulario del prompt v1.0.0 todavía visible: filtro Tipo con "Pregunta a la empresa" y "Pedido de datos", lista "Preguntas a la empresa" en Seguimiento, y filtro Causa con **8 botones** (6 causas de v1.1+ y 2 de v1.0.0). Desde v1.2.0 solo hay `prompt_rule` y `calibrate_evaluator` | Ruido: opciones que en el análisis vigente salen vacías | Limpieza |
 | 6 | El detalle del patrón muestra los casos en tabla de texto; la mirada que manda ("¿la revisión manual le da razón a quién?") es una columna más | Correcto pero sin síntesis visual del patrón | Visual (menor) |
 | 7 | Ya existen piezas visuales reutilizables en Calidad de la IA (Cambio 15): barras y matriz hechas con CSS, sin librería de gráficos, y la paleta `--series-1..6` validada en contraste | Se puede hacer más visual sin dependencia nueva | Oportunidad |
 
@@ -46,16 +46,16 @@ Es un cambio sobre un diseño aprobado (Cambio 16), sin CUJ nuevo, sin sección 
 ## 3. Problema y objetivo
 
 - **P-19.1** Para saber qué hacer primero hay que leer la tabla y todas las tarjetas. No hay una lectura de 10 segundos.
-- **P-19.2** La decisión central del análisis (quién tiene más razón, y por lo tanto si se arregla en el prompt o calibrando al auditor) no está en pantalla (hallazgo 1).
+- **P-19.2** La decisión central del análisis (quién tiene más razón, y por lo tanto si se arregla en el prompt o calibrando al evaluador) no está en pantalla (hallazgo 1).
 - **P-19.3** No se ve el avance: cuántos de los desacuerdos ya tienen una propuesta aceptada, incluida en una versión o calibrada.
 - **P-19.4** Al aceptar no se ve el costo/beneficio: cuántos casos corrige y cuántos podría romper (hallazgo 2).
 
-**Objetivo:** que el admin, al abrir la pestaña, entienda en una mirada (a) dónde están los desacuerdos, (b) cuánto es del prompt y cuánto del auditor, y (c) qué patrón atacar primero, sin perder el detalle actual, que queda debajo.
+**Objetivo:** que el admin, al abrir la pestaña, entienda en una mirada (a) dónde están los desacuerdos, (b) cuánto es del prompt y cuánto del evaluador, y (c) qué patrón atacar primero, sin perder el detalle actual, que queda debajo.
 
 **Requisitos tentativos** (se cierran con P1–P5):
 - **R-19.1** Un resumen visual arriba de la tabla con 3–4 cifras clave y un gráfico de "quién tiene más razón" sobre los casos analizados.
 - **R-19.2** La tabla por motivo pasa a ser un gráfico de barras divergentes (Solo la IA detectó ← | → Omitidos por la IA), con los números en texto y la tabla completa disponible ("Ver como tabla").
-- **R-19.3** La tarjeta de patrón muestra "Tiene más razón: auditor / IA / ambiguo" como dato principal, una barra de casos (corregiría / podría cambiar) y la concentración, si la hay.
+- **R-19.3** La tarjeta de patrón muestra "Tiene más razón: evaluador / IA / ambiguo" como dato principal, una barra de casos (corregiría / podría cambiar) y la concentración, si la hay.
 - **R-19.4** Una vista de prioridad de patrones (casos × confianza) que se pueda usar como filtro.
 - **R-19.5** Limpieza de vocabulario v1.0.0: ocultar tipos y causas que no aparecen en el análisis mostrado.
 
@@ -64,7 +64,7 @@ Es un cambio sobre un diseño aprobado (Cambio 16), sin CUJ nuevo, sin sección 
 | Idea | Qué responde | Veredicto |
 |---|---|---|
 | **A · Barras divergentes por motivo** (izquierda: Solo la IA detectó; derecha: Omitidos por la IA; marca gris de coincidencias; orden por desacuerdos) | ¿Dónde y en qué dirección? | **Recomendada.** Reemplaza la pared de números; mismos datos del paso 1, sin IA |
-| **B · Barra 100 % "¿Quién tiene más razón?"** sobre los casos analizados: El auditor (→ regla del prompt) · La IA (→ calibrar) · Ambiguo · Sin patrón (observaciones + sin explicar). También por motivo, dentro de la barra de A | ¿Es del prompt o del auditor? | **Recomendada.** Es la respuesta que hoy falta (P-19.2). Requiere exponer `who_is_right` |
+| **B · Barra 100 % "¿Quién tiene más razón?"** sobre los casos analizados: El evaluador (→ regla del prompt) · La IA (→ calibrar) · Ambiguo · Sin patrón (observaciones + sin explicar). También por motivo, dentro de la barra de A | ¿Es del prompt o del evaluador? | **Recomendada.** Es la respuesta que hoy falta (P-19.2). Requiere exponer `who_is_right` |
 | **C · Cifras clave** (casos en desacuerdo · % explicado por patrones · casos que corregirían las reglas pendientes · avance de Seguimiento) | ¿Cuánto hay y cuánto avancé? | **Recomendada**, máximo 4 cifras |
 | **D · Mapa de prioridad** en cuatro cuadrantes (muchos/pocos casos × confianza alta/baja), con los patrones como fichas; clic filtra la lista | ¿Qué patrón primero? | Recomendada como opción (P3). Un gráfico de dispersión real se descarta: se lee mal con 50+ puntos y es difícil de hacer accesible |
 | **E · Embudo de avance** (casos → en patrón → con propuesta → aceptada → incluida/calibrada) | ¿Cuánto resolví? | Variante de C; se puede hacer como una barra apilada en Seguimiento |
@@ -81,7 +81,7 @@ Corrida vigente Gemini 3.8 Flash · v2.10 · Último análisis 05-11 18:40 · So
  1.385 casos en desacuerdo │ 78 % explicado por patrones │ 410 casos se corregirían con reglas pendientes │ 3 de 12 propuestas resueltas
 
 ¿Quién tiene más razón?  (casos analizados)
- [■■■■■■■■■■■■ El auditor 52 % → regla del prompt][▒▒▒▒▒▒ La IA 26 % → calibrar][░░░ Ambiguo 8 %][   Sin patrón 14 %]
+ [■■■■■■■■■■■■ El evaluador 52 % → regla del prompt][▒▒▒▒▒▒ La IA 26 % → calibrar][░░░ Ambiguo 8 %][   Sin patrón 14 %]
 
 ¿Dónde están los desacuerdos?                                   [ Ver como tabla ]
                          Solo la IA detectó ◄──┼──► Omitidos por la IA
@@ -94,7 +94,7 @@ Corrida vigente Gemini 3.8 Flash · v2.10 · Último análisis 05-11 18:40 · So
 ## 5. Preguntas y decisiones para Johannes
 
 **P1 · ¿Qué tiene que responder la vista en los primeros 10 segundos?** (define qué va arriba)
-- **A (recomendada):** "¿Cuánto es del prompt y cuánto del auditor, y en qué motivos?" → cifras clave (C) + barra "¿Quién tiene más razón?" (B) + barras divergentes por motivo (A).
+- **A (recomendada):** "¿Cuánto es del prompt y cuánto del evaluador, y en qué motivos?" → cifras clave (C) + barra "¿Quién tiene más razón?" (B) + barras divergentes por motivo (A).
 - B: "¿Qué patrón ataco primero?" → mapa de prioridad (D) arriba y lo demás debajo.
 - C: "¿Cuánto avancé?" → embudo de avance (E) arriba.
 
@@ -125,7 +125,7 @@ Corrida vigente Gemini 3.8 Flash · v2.10 · Último análisis 05-11 18:40 · So
 |---|---|
 | H-132 | La vista la usan todos los `qubico_admin` (D-87) en escritorio ≥ 1280 px (H-106); no se presenta a la empresa tal cual, así que no hace falta modo presentación ni exportar imágenes |
 | H-133 | Los gráficos se hacen con HTML/CSS (o SVG simple), como Calidad de la IA, sin librería de gráficos nueva |
-| H-134 | Colores: "El auditor tiene más razón" y "La IA tiene más razón" usan dos `--series-*` validados, nunca verde/rojo (no hay "bueno/malo": ambos piden una acción); el texto y el patrón de relleno los distinguen sin color |
+| H-134 | Colores: "El evaluador tiene más razón" y "La IA tiene más razón" usan dos `--series-*` validados, nunca verde/rojo (no hay "bueno/malo": ambos piden una acción); el texto y el patrón de relleno los distinguen sin color |
 | H-135 | Las cifras de "quién tiene más razón" cuentan casos (no patrones): un patrón de 88 casos pesa más que uno de 3 |
 | H-136 | "Sin patrón" junta observaciones y `unexplained_cases`; se muestra para no inflar la sensación de que todo está explicado |
 | H-137 | El resumen visual solo considera el análisis mostrado; si está desactualizado (H-111), el aviso se repite junto a las cifras |
@@ -173,7 +173,7 @@ Cambia el orden de §7.2 del Cambio 16; los bloques marcados **nuevo** son el Ca
 | 7 | Patrones (filtros + tarjetas) | Tarjeta con mini barra de casos y, en v1.1+, más razón, corregiría, podría cambiar y concentración |
 | 8 | Observaciones · Cómo leer este análisis (sin cambios; la ayuda suma cómo leer los gráficos) | |
 
-Estado en la URL (se suma a §7.1 del Cambio 16): `view=chart|table` (por defecto `chart`), `quad=start|check|quick|later`, `action=prompt_rule|calibrate_auditor|company|none|observation|unpatterned`, `right=auditor|ia|ambiguo`.
+Estado en la URL (se suma a §7.1 del Cambio 16): `view=chart|table` (por defecto `chart`), `quad=start|check|quick|later`, `action=prompt_rule|calibrate_evaluator|company|none|observation|unpatterned`, `right=evaluador|ia|ambiguo`.
 
 ### 7.3 Wireframe · pestaña Análisis con el análisis v1.0.0
 
@@ -193,8 +193,8 @@ Resumen
 └───────────────────┴────────────────────────┴────────────────────────┴────────────────────────┘
 
 ¿Dónde se arregla?  casos de los 28 motivos analizados, según la propuesta de cada patrón
-[████ Regla del prompt 18 %][▓▓▓▓▓ Calibrar al auditor 22 %][▒▒▒▒▒▒▒ Depende de la empresa 26 %][░ Sin propuesta 2 %][· Observación 3 %][  Sin patrón 29 %]
- Regla del prompt 231 · Calibrar al auditor 283 · Depende de la empresa 334 · Sin propuesta 26 · Observación 38 · Sin patrón 373
+[████ Regla del prompt 18 %][▓▓▓▓▓ Calibrar al evaluador 22 %][▒▒▒▒▒▒▒ Depende de la empresa 26 %][░ Sin propuesta 2 %][· Observación 3 %][  Sin patrón 29 %]
+ Regla del prompt 231 · Calibrar al evaluador 283 · Depende de la empresa 334 · Sin propuesta 26 · Observación 38 · Sin patrón 373
 ¿Quién tiene más razón?  Sin dato en este análisis: el prompt de análisis v1.0.0 no lo decide.
                          Aparece al correr un análisis nuevo.
 
@@ -228,7 +228,7 @@ Patrones · ordenados por impacto
 ⓘ Este análisis usó el prompt de análisis v1.0.0: no trae quién tiene más razón, casos que
   corregiría, posibles efectos ni concentración. Aparecen al correr un análisis nuevo.
 Causa: (Todas) (Criterio del prompt) (Evaluador de la planilla) (Transcripción) (Dato faltante)
-Tipo:  (Todos) (Regla del prompt) (Calibrar con el auditor) (Pregunta a la empresa) (Pedido de datos a la empresa)
+Tipo:  (Todos) (Regla del prompt) (Calibrar con el evaluador) (Pregunta a la empresa) (Pedido de datos a la empresa)
 Estado: [Pendientes ▾]   Motivo 18 ✕   [Quitar filtros]
 
 ┌ 2 · Motivo 18 · Cuando el cliente da dos razones, la IA acepta cualquiera
@@ -237,7 +237,7 @@ Estado: [Pendientes ▾]   Motivo 18 ✕   [Quitar filtros]
 │ La planilla exige la razón principal; la IA acepta la tipificación si calza con cualquiera.
 │ Evidencia: llamada 231063 · «es que me quedé sin pega y aparte no lo uso»
 │ Propuesta · Regla del prompt: "Si el cliente da más de un motivo, la tipificación debe…"
-│ 3 casos con desacuerdo entre revisores: van a calibración.
+│ 3 casos con desacuerdo entre evaluadores: van a calibración.
 │ [ Aceptar ]  [ Descartar ]  [ Ver casos (21) ]
 └──────────────────────────────────────────────────────────────────────────────────────────────
 ```
@@ -247,25 +247,25 @@ Estado: [Pendientes ▾]   Motivo 18 ✕   [Quitar filtros]
 - **Explicado por patrones:** casos distintos (llamada × motivo) que están en un patrón (no observación), sobre los casos enviados al análisis en los motivos analizados (fp + fn + IA dudosa). Sub-línea: "{a} de {b} casos analizados".
 - **Por decidir:** propuestas en estado Pendiente (sin observaciones) y sus casos.
 - **Aceptadas ya resueltas:** Incluida en vX + Preguntada + Calibrada, sobre todas las aceptadas (sin descartadas). Sub-línea con las que esperan. Clic → Seguimiento.
-- **¿Dónde se arregla?:** cada caso analizado cuenta una vez; si está en dos patrones, cuenta para el de mejor prioridad (rango menor). Segmentos: Regla del prompt · Calibrar con el auditor · **Depende de la empresa** (pregunta o pedido de datos; solo aparece si el análisis los tiene, D-84) · Sin propuesta (patrón sin propuesta) · Observación · Sin patrón. Clic en un segmento filtra la lista de patrones por ese tipo (Observación abre el plegable; Sin patrón muestra la línea de §7.6).
+- **¿Dónde se arregla?:** cada caso analizado cuenta una vez; si está en dos patrones, cuenta para el de mejor prioridad (rango menor). Segmentos: Regla del prompt · Calibrar con el evaluador · **Depende de la empresa** (pregunta o pedido de datos; solo aparece si el análisis los tiene, D-84) · Sin propuesta (patrón sin propuesta) · Observación · Sin patrón. Clic en un segmento filtra la lista de patrones por ese tipo (Observación abre el plegable; Sin patrón muestra la línea de §7.6).
 
 ### 7.4 Diferencias con un análisis v1.1 o posterior
 
 ```
 ¿Dónde se arregla?  casos de los 29 motivos analizados, según la propuesta de cada patrón
-[████ Regla del prompt 41 %][▓▓▓▓ Calibrar con el auditor 30 %][░ Sin propuesta 9 %][· Observación 4 %][  Sin patrón 16 %]
+[████ Regla del prompt 41 %][▓▓▓▓ Calibrar con el evaluador 30 %][░ Sin propuesta 9 %][· Observación 4 %][  Sin patrón 16 %]
 
 ¿Quién tiene más razón?  según el análisis, no es una medición
-[████ El auditor 43 %][▓▓▓▓ La IA 33 %][▒ Ambiguo 8 %][  Sin patrón 16 %]
+[████ El evaluador 43 %][▓▓▓▓ La IA 33 %][▒ Ambiguo 8 %][  Sin patrón 16 %]
 ```
 
 Tarjeta de patrón, líneas que se suman (entre la mini barra y la explicación):
 
 ```
-│ Más razón: el auditor · según el análisis          [Tentativo]   ← solo si tentative
+│ Más razón: el evaluador · según el análisis          [Tentativo]   ← solo si tentative
 │ Si se acepta: corregiría 17 de 21 casos [■■■■■■■■■■■■■■■■■□□□□]
 │ Podría cambiar: 2 casos donde ambos marcan No cumple (231870, 230991).
-│ Concentración: 12 de 21 casos son del auditor A-03.
+│ Concentración: 12 de 21 casos son del evaluador A-03.
 ```
 
 Sin "podría cambiar" o sin concentración en el JSON (vacío): esa línea no aparece. En el detalle del patrón, la tabla de casos suma la columna **Corregiría** (Sí / —) y el filtro "Lo corregiría". "Depende de la empresa" y las causas v1.0.0 desaparecen de filtros y barra (D-84).
@@ -327,10 +327,10 @@ La lista "Preguntas a la empresa" se muestra solo si tiene elementos (con el an�
 | **Depende de la empresa** | Propuestas de pregunta o pedido de datos a la empresa | Solo análisis v1.0.0 (D-84) |
 | **Sin patrón** | Caso analizado que no quedó en ningún patrón ni observación | Incluye `unexplained_cases` en v1.1+ |
 | **Explicado por patrones** | Caso analizado que quedó en un patrón con 3 o más casos | Las observaciones no cuentan |
-| **Más razón (según el análisis)** | Qué lado tiene más razón para la IA de análisis: el auditor, la IA o ambiguo | No es una medición (D-86); nunca "correcto" / "incorrecto" |
+| **Más razón (según el análisis)** | Qué lado tiene más razón para la IA de análisis: el evaluador, la IA o ambiguo | No es una medición (D-86); nunca "correcto" / "incorrecto" |
 | **Corregiría** | Casos del patrón que dejarían de estar en desacuerdo si se aplica la propuesta, según el análisis | `expected_fix` |
 | **Podría cambiar** | Casos donde hoy coinciden y la propuesta podría cambiar la marca, según el análisis | `side_effects` |
-| **Concentración** | Ejecutivos o auditor donde se juntan los casos del patrón | `concentration`; solo para el admin (D-87) |
+| **Concentración** | Ejecutivos o evaluador donde se juntan los casos del patrón | `concentration`; solo para el admin (D-87) |
 | **Tentativo** | Patrón que el análisis marca como hipótesis | `tentative` |
 
 En "Cómo leer este análisis" se suma: "Las barras cuentan casos (llamada × motivo), no patrones. «Según el análisis» quiere decir que lo decidió la IA de análisis y nadie lo ha verificado."
@@ -339,7 +339,7 @@ En "Cómo leer este análisis" se suma: "Las barras cuentan casos (llamada × mo
 
 - **Cada gráfico es un `figure` con `figcaption`** y su equivalente en texto: la barra de acción y la de más razón llevan debajo la lista de segmentos con el número; las barras por motivo tienen "Ver como tabla"; el mapa de prioridad lista las fichas como texto.
 - **No solo color (1.4.1):** ■ en un patrón y ▨ sin patrón son relleno sólido y rayado; dirección por posición (izquierda/derecha) y rótulo; segmentos separados por 2 px de fondo y con etiqueta de texto cuando caben (si no, en la lista de abajo). Contraste de cada segmento con el fondo ≥ 3:1 (1.4.11).
-- **Colores:** dirección con `--series-1` (Solo la IA detectó) y `--series-2` (Omitidos), los mismos de C15 en otro contexto, sin significado de bueno/malo; acción con `--series-3` (Regla del prompt), `--series-4` (Calibrar), gris neutro (Depende de la empresa), rayado (Sin propuesta), punteado (Observación), sin relleno (Sin patrón). Más razón: `--series-5` (El auditor), `--series-6` (La IA), gris (Ambiguo). Nunca verde/rojo (H-134).
+- **Colores:** dirección con `--series-1` (Solo la IA detectó) y `--series-2` (Omitidos), los mismos de C15 en otro contexto, sin significado de bueno/malo; acción con `--series-3` (Regla del prompt), `--series-4` (Calibrar), gris neutro (Depende de la empresa), rayado (Sin propuesta), punteado (Observación), sin relleno (Sin patrón). Más razón: `--series-5` (El evaluador), `--series-6` (La IA), gris (Ambiguo). Nunca verde/rojo (H-134).
 - **Interacción:** cada fila de motivo, segmento y cuadrante es un `button` con `aria-pressed` cuando filtra, y nombre accesible completo (p. ej. "Motivo 18: 36 solo la IA detectó, 69 omitidos por la IA, 80 en un patrón, 25 sin patrón. Ver sus patrones"). Las barras dibujadas van `aria-hidden`. Al filtrar, el foco pasa al título "Patrones" (como "Ver patrones" hoy) y `aria-live` anuncia "{n} patrones".
 - **Mapa:** `role="group"` por cuadrante con su nombre; las fichas son enlaces al `article` del patrón; tamaño ≥ 24 × 24 px (2.5.8).
 - **Teclado:** orden de tabulación de arriba abajo; Gráfico/Tabla es un `seg` con `aria-pressed`.
@@ -349,10 +349,10 @@ En "Cómo leer este análisis" se suma: "Las barras cuentan casos (llamada × mo
 
 Sin migración: lo de v1.1+ ya está en `discrepancy_patterns.data`.
 
-- **`pattern_out`** (`src/call_audit/discrepancy_runs.py`): suma `whoIsRight` (`"auditor" | "ia" | "ambiguo" | null`), `concentration` (`string | null`, vacío → null), `sideEffects` (`string | null`), `expectedFix` (`string[] | null`), `tentative` (`boolean | null`) y `kindCounts` (`{ fp, fn, uncertain }`, cruce de los casos con el paso 1). Una clave ausente en `data` va como `null` = "sin dato"; nunca `false` ni `[]` inventados.
+- **`pattern_out`** (`src/call_audit/discrepancy_runs.py`): suma `whoIsRight` (`"evaluador" | "ia" | "ambiguo" | null`), `concentration` (`string | null`, vacío → null), `sideEffects` (`string | null`), `expectedFix` (`string[] | null`), `tentative` (`boolean | null`) y `kindCounts` (`{ fp, fn, uncertain }`, cruce de los casos con el paso 1). Una clave ausente en `data` va como `null` = "sin dato"; nunca `false` ni `[]` inventados.
 - **`DiscrepancyAnalysisRun`**: `capabilities: { whoIsRight: boolean; expectedFix: boolean; sideEffects: boolean; concentration: boolean; unexplained: boolean }`, según si las claves aparecen en los patrones de ese análisis (más robusto que comparar la versión del prompt).
 - **`DiscrepancyCriterionRow`**: `explained: { fp: number; fn: number; uncertain: number } | null` (casos del motivo en un patrón; `null` si el motivo no se analizó) y `analyzedCases: number | null`.
-- **`DiscrepancyOverview`**: `summary: { disagreements; criteriaWithDisagreements; criteriaNotAnalyzed; analyzedCases; explainedCases; byAction: { prompt_rule; calibrate_auditor; company; none; observation; unpatterned }; byWhoIsRight: { auditor; ia; ambiguo; unpatterned } | null; pendingProposals; pendingCases; staleCases }` y `followUp: { accepted; resolved; discarded }`. `company` = `client_question` + `data_request`.
+- **`DiscrepancyOverview`**: `summary: { disagreements; criteriaWithDisagreements; criteriaNotAnalyzed; analyzedCases; explainedCases; byAction: { prompt_rule; calibrate_evaluator; company; none; observation; unpatterned }; byWhoIsRight: { evaluador; ia; ambiguo; unpatterned } | null; pendingProposals; pendingCases; staleCases }` y `followUp: { accepted; resolved; discarded }`. `company` = `client_question` + `data_request`.
 - **`DiscrepancyCase`** (detalle): `expectedFix: boolean | null`.
 - **Regla de conteo:** caso = llamada × motivo, distinto; si está en varios patrones, cuenta para el de menor rango. Va en el backend para que las cifras del resumen, la barra y el mapa sumen lo mismo.
 - **Filtros (D-84):** el front arma las opciones de Causa y Tipo desde los patrones del análisis mostrado, no desde `CAUSE`/`PROPOSAL` completos.

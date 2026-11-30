@@ -101,8 +101,11 @@ def match(
     pol = digits(policy)
     if len(pol) >= 3:
         by_policy = [
-            p for p in catalog["products"]
-            if p.get("id") and same_company(p) and pol in {digits(x) for x in re.split(r"[,/]|\s(?=MUS|Salesforce)", str(p.get("policies") or ""))}
+            p
+            for p in catalog["products"]
+            if p.get("id")
+            and same_company(p)
+            and pol in {digits(x) for x in re.split(r"[,/]|\s(?=MUS|Salesforce)", str(p.get("policies") or ""))}
         ]
         if len(by_policy) > 1:  # una póliza puede cubrir varios planes (ej. Pescador 1 y 2): desempata la prima
             by_premium = [p for p in by_policy if premium_matches(p, premium)]
@@ -140,7 +143,9 @@ def main() -> None:
 
     import openpyxl
 
-    catalog = json.loads((Path(__file__).resolve().parents[2] / "data" / "catalog" / "products.json").read_text(encoding="utf-8"))
+    catalog = json.loads(
+        (Path(__file__).resolve().parents[2] / "data" / "catalog" / "products.json").read_text(encoding="utf-8")
+    )
     rows = openpyxl.load_workbook(sys.argv[1], read_only=True).active.iter_rows(values_only=True)
     header = next(rows)
     company_col = next(i for i, h in enumerate(header) if h and normalize(h).startswith("COMPA"))
@@ -160,8 +165,13 @@ def match_row(row: dict, catalog: dict, insurer=None) -> tuple[dict | None, floa
     if insurer is None:
         insurer = next((v for k, v in row.items() if k and normalize(k).startswith("COMPA")), None)
     return match(
-        str(row["NOMBRE_DEL_SEGURO"]).strip(), insurer, row.get("TIPO_SEGURO"), catalog,
-        policy=row.get("NUM_POLIZA"), premium=row.get("PRIMA_SEGURO"), plan=row.get("PLAN"),
+        str(row["NOMBRE_DEL_SEGURO"]).strip(),
+        insurer,
+        row.get("TIPO_SEGURO"),
+        catalog,
+        policy=row.get("NUM_POLIZA"),
+        premium=row.get("PRIMA_SEGURO"),
+        plan=row.get("PLAN"),
     )
 
 

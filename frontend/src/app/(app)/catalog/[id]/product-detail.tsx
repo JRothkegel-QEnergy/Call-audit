@@ -68,7 +68,7 @@ export function ProductDetailView({ id }: { id: string }) {
             </div>
             {p.status === "archived" && (
               <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted px-3 py-2" role="status">
-                Este seguro está archivado: la IA no lo usa en validaciones nuevas.
+                Este seguro está archivado: Qubyt no lo usa en validaciones nuevas.
                 <Button
                   size="sm"
                   onClick={async () => {
@@ -123,7 +123,7 @@ export function ProductDetailView({ id }: { id: string }) {
               open={archiveOpen}
               onOpenChange={setArchiveOpen}
               title={`¿Archivar «${p.product.name}»?`}
-              description="La IA deja de usarlo en validaciones nuevas. Las llamadas ya validadas lo siguen mostrando. Puedes reactivarlo cuando quieras."
+              description="Qubyt deja de usarlo en validaciones nuevas. Las llamadas ya validadas lo siguen mostrando. Puedes reactivarlo cuando quieras."
               footer={
                 <>
                   <Button

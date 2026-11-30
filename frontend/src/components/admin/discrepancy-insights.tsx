@@ -42,7 +42,7 @@ export function EvolutionLine({ ins, version, listVersion }: { ins: DiscrepancyI
         <Link href={listHref(listVersion, "changed", null, { vs: e.version })}>Ver las {int(e.toAgree + e.fromAgree)} que cambian ›</Link>
       )}
       {" · "}
-      <Link href="/admin/stats?tab=quality">Ver la evolución en Calidad de la IA ›</Link>
+      <Link href="/admin/stats?tab=quality">Ver la evolución en Calidad de Qubyt ›</Link>
     </p>
   );
 }
@@ -54,7 +54,7 @@ export function BlueTrust({ ins, a, listVersion }: { ins: DiscrepancyInsights; a
   const s = ins.sample;
   const st = ins.stability;
   return (
-    <section className="card grid gap-1 p-3 text-[13px]" aria-label="Confianza en el posible error del revisor">
+    <section className="card grid gap-1 p-3 text-[13px]" aria-label="Confianza en el posible error del evaluador">
       <p className="m-0 flex flex-wrap items-center gap-1.5">
         <Swatch part="reviewer" />
         <b>¿Cuánto le creemos al azul?</b> Verificado a mano: {int(v?.reviewed ?? 0)} de {int(a.byCall.reviewer)} llamadas ({int(v?.confirmed ?? 0)}{" "}
@@ -67,7 +67,7 @@ export function BlueTrust({ ins, a, listVersion }: { ins: DiscrepancyInsights; a
       </p>
       {s.reviewed > 0 && (
         <p className="m-0">
-          Muestra: {int(s.confirmed)} de {int(s.reviewed)} revisadas son error del revisor ({pct(s.confirmed, s.reviewed)} %).
+          Muestra: {int(s.confirmed)} de {int(s.reviewed)} revisadas son error del evaluador ({pct(s.confirmed, s.reviewed)} %).
         </p>
       )}
       {st && st.repeated > 0 && (
@@ -75,7 +75,7 @@ export function BlueTrust({ ins, a, listVersion }: { ins: DiscrepancyInsights; a
           Cambió de color en {int(st.changed)} de {int(st.repeated)} desacuerdos repetidos entre los análisis de v{st.versions.join(", v")} y esta versión (
           {pct(st.changed, st.repeated)} %).
           <MetricHelp title="Estabilidad del azul">
-            El color azul lo decide la IA de análisis. Si un mismo desacuerdo cambia de color entre un análisis y otro, la cifra no es firme hasta
+            El color azul lo decide Qubyt. Si un mismo desacuerdo cambia de color entre un análisis y otro, la cifra no es firme hasta
             verificarla a mano.
           </MetricHelp>
         </p>
@@ -105,7 +105,7 @@ function Top({ c, listVersion, part }: { c: Concentration; listVersion: string |
   );
 }
 
-/** B5 · Dos columnas: qué corregir en el prompt (rojo + amarillo) y qué calibrar con el revisor (azul). */
+/** B5 · Dos columnas: qué corregir en el prompt (rojo + amarillo) y qué calibrar con el evaluador (azul). */
 export function FixColumns({
   ins,
   listVersion,
@@ -113,7 +113,7 @@ export function FixColumns({
 }: {
   ins: DiscrepancyInsights;
   listVersion: string | null;
-  onPatterns: (filter: "prompt_rule" | "calibrate_auditor") => void;
+  onPatterns: (filter: "prompt_rule" | "calibrate_evaluator") => void;
 }) {
   const p = ins.promptSide;
   const r = ins.reviewerSide;
@@ -129,7 +129,7 @@ export function FixColumns({
           Corregir en el prompt
         </h3>
         <p className="m-0">
-          <b>{int(p.n)} desacuerdos</b> · {int(p.fn)} solo el revisor lo marca + {int(p.fp)} solo la IA lo marca
+          <b>{int(p.n)} desacuerdos</b> · {int(p.fn)} solo el evaluador lo marca + {int(p.fp)} solo Qubyt lo marca
         </p>
         <p className="m-0">
           <b>{p.concentration.to50 != null && p.concentration.to50 <= 3 ? "Concentrado" : "Disperso"}:</b> {p.concentration.to50 ?? "—"} criterios suman el 50 %;{" "}
@@ -174,10 +174,10 @@ export function FixColumns({
       <section className="card grid content-start gap-1.5 p-3 text-[13px]" aria-labelledby="fix-reviewer">
         <h3 id="fix-reviewer" className="m-0 flex items-center gap-1.5 text-sm font-semibold">
           <Swatch part="reviewer" />
-          Calibrar con el revisor
+          Calibrar con el evaluador
         </h3>
         <p className="m-0">
-          <b>{int(r.n)} desacuerdos</b> de {int(ins.disagreements)} ({pct(r.n, ins.disagreements)} %) · posible error del revisor
+          <b>{int(r.n)} desacuerdos</b> de {int(ins.disagreements)} ({pct(r.n, ins.disagreements)} %) · posible error del evaluador
         </p>
         {r.concentration.top.length > 0 && (
           <p className="m-0">
@@ -201,7 +201,7 @@ export function FixColumns({
         <Top c={r.concentration} listVersion={listVersion} part="reviewer" />
         <p className="m-0 flex flex-wrap gap-x-3">
           {listVersion && <Link href={listHref(listVersion, "reviewer")}>Ver las llamadas ›</Link>}
-          <button type="button" className="underline" onClick={() => onPatterns("calibrate_auditor")}>
+          <button type="button" className="underline" onClick={() => onPatterns("calibrate_evaluator")}>
             Ver las propuestas en Patrones ›
           </button>
         </p>

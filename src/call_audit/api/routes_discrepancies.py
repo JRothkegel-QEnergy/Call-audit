@@ -31,6 +31,7 @@ def overview(session: DbSession, _: AdminReader, analysis: str | None = None):
         source = session.get(PromptEvaluation, shown.source_evaluation_id)
         out["analysis"]["sourceVersion"] = source.version if source else None
         out["analysis"]["sourceSplit"] = source.split if source else None
+        out["analysis"]["sourcePurpose"] = source.purpose if source else None
     quality = verification.quality_for_analysis(session, shown)
     if quality and quality.get("evaluationId"):
         ev = session.get(PromptEvaluation, quality["evaluationId"])

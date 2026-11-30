@@ -16,7 +16,7 @@
 |---|---|---|
 | D-92 | Cinco pestañas en una fila: Resumen (por defecto), Patrones, Evaluadores, Seguimiento e Historial. Reemplaza H-115 | Johannes (Q1 A) |
 | D-93 | Patrones se revisa con panel lateral de motivos, avance por motivo y "Siguiente motivo". "Todos los motivos" conserva la lista por impacto, de a 10 | Johannes (Q2 A) |
-| D-94 | Aceptar una observación la deja en Seguimiento, en "Para calibrar con el auditor", con texto editable. Descartar exige motivo. Nunca puede volverse regla del prompt. Ajusta R-16.3 | Johannes (Q3 A) |
+| D-94 | Aceptar una observación la deja en Seguimiento, en "Para calibrar con el evaluador", con texto editable. Descartar exige motivo. Nunca puede volverse regla del prompt. Ajusta R-16.3 | Johannes (Q3 A) |
 | D-95 | En bloque solo se descartan observaciones de un motivo, con un único motivo de descarte. Los patrones se deciden uno a uno | Johannes (Q4 A) |
 | D-96 | Tabla por evaluador con los nombres de §7, total y tasa ("23 · 1,5 por llamada") y fila fija "Todos los evaluadores" | Johannes (Q5 A) |
 | D-97 | La fila "Sin evaluador en la planilla" se muestra atenuada, al final y fuera de "Todos los evaluadores". Tras la reimportación son 100 de 1.100 llamadas: las de octubre, cuya planilla no trae la columna | Johannes (dato); diseñador (especificación) |
@@ -314,7 +314,7 @@ Sin librerías ni tokens nuevos. Se reusan `.tabs`, `.seg`, `.chip`, `.card`, `.
 - **Ajustes:** `CriteriaChart` recibe límite de filas; las fichas de `PriorityMap` navegan al motivo; `pattern-detail.tsx` cambia el volver; `ai-quality.tsx` cambia "Ver por qué" y usa `Pager`; `ShortcutsDialog` suma la sección.
 - **Backend:** ninguno para estructura, paginación y tabla. Las observaciones requieren el ajuste de §13.1, sin migración (`ProposalDecision` ya va por `pattern_id`) y sin corridas de IA.
 - **Por verificar al implementar:** que el panel quede fijo dentro del layout actual y que las tarjetas tengan buen ancho a 1280 px con la sidebar abierta.
-- **Detectado, fuera de alcance:** "¿Quién tiene más razón?" dice "El auditor" para referirse al evaluador de la planilla, y las listas de Seguimiento y los casos del detalle no se paginan. Se pueden tomar después.
+- **Detectado, fuera de alcance:** "¿Quién tiene más razón?" dice "El evaluador" para referirse al evaluador de la planilla, y las listas de Seguimiento y los casos del detalle no se paginan. Se pueden tomar después.
 
 ## 12. Preguntas para Johannes (respondidas: todas A, ver §0)
 
@@ -329,7 +329,7 @@ Sin librerías ni tokens nuevos. Se reusan `.tabs`, `.seg`, `.chip`, `.card`, `.
 - C: modo asistente, un motivo por pantalla con Anterior y Siguiente, sin panel. Enfoca más, pero no deja ver el conjunto ni saltar a un motivo.
 
 **Q3 · ¿Qué significa aceptar una observación?** Hoy no se pueden aceptar ni descartar. Son casos sueltos (1 o 2 casos) y casi siempre solo traen un texto, sin propuesta concreta. Hoy hay 83.
-- **A (recomendada):** Aceptar la deja en Seguimiento, en "Para calibrar con el auditor", con su texto editable. Descartar pide motivo, igual que los patrones, y el próximo análisis lo recibe. No puede transformarse en regla del prompt, porque 1 o 2 casos no alcanzan como evidencia (el mínimo aprobado es 3). Requiere un ajuste chico de backend.
+- **A (recomendada):** Aceptar la deja en Seguimiento, en "Para calibrar con el evaluador", con su texto editable. Descartar pide motivo, igual que los patrones, y el próximo análisis lo recibe. No puede transformarse en regla del prompt, porque 1 o 2 casos no alcanzan como evidencia (el mínimo aprobado es 3). Requiere un ajuste chico de backend.
 - B: como A, pero al aceptar eliges si va a calibrar o a regla del prompt, escribiendo tú la regla. Más flexible, pero abre la puerta a cambiar el prompt con muy poca evidencia.
 - C: solo un botón "Revisada", sin pasar a Seguimiento. Es lo más simple, pero lo que valga la pena no queda registrado en ninguna parte.
 
@@ -353,7 +353,7 @@ Sin migración, sin IA y sin subir versión del prompt de análisis. Una observa
 |---|---|
 | Texto base | Helper `observation_text(data)`: `proposal.text` → `explanation` → `title`, el primero no vacío |
 | `pattern_out` | Campo nuevo `observationText: string \| null`, con valor solo si `isObservation` |
-| `pattern_out.proposal` en observaciones | `null` si no hay decisión o está en `pending`, para no presentarla como propuesta de la IA. Con cualquier otro estado: `{ type: "calibrate_auditor", action: null, find: null, text: observationText, editedText }`. **El tipo es siempre `calibrate_auditor`**, aunque `data.proposal.type` diga otra cosa |
+| `pattern_out.proposal` en observaciones | `null` si no hay decisión o está en `pending`, para no presentarla como propuesta de la IA. Con cualquier otro estado: `{ type: "calibrate_evaluator", action: null, find: null, text: observationText, editedText }`. **El tipo es siempre `calibrate_evaluator`**, aunque `data.proposal.type` diga otra cosa |
 | `decide()` | Se quita `raise ValueError("observation")`. El original para `edited_text` es `observation_text` en observaciones. Motivo obligatorio y `pending` quedan igual |
 | `set_follow_up()` | En observaciones, `asked_client` responde 409 `observation_status`. `calibrated` y `accepted` funcionan |
 | `accepted_rules()` (`prompt_followup.py`) | **Agregar `and not p.is_observation`.** Sin esto, una observación aceptada cuyo `data.proposal.type` sea `prompt_rule` podría entrar a una versión. Con el filtro responde `not_accepted`, como cualquier id inválido |

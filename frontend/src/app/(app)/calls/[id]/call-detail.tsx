@@ -132,8 +132,8 @@ function CallWorkspace({
     if (role === "supervisor") return data.status === "awaiting_approval" ? "supervisor" : "readonly";
     const lockedByOther = data.lockedBy && data.lockedBy.id !== user!.id;
     if (lockedByOther) return "readonly";
-    if (["pending", "in_review", "reopened"].includes(data.status)) return "auditor";
-    if (data.status === "awaiting_approval" && data.review?.auditorId === user!.id) return "auditor";
+    if (["pending", "in_review", "reopened"].includes(data.status)) return "evaluator";
+    if (data.status === "awaiting_approval" && data.review?.evaluatorId === user!.id) return "evaluator";
     return "readonly";
   }, [role, data, user]);
 
@@ -141,8 +141,8 @@ function CallWorkspace({
 
   // ---- Estado de la revisión ----
   const [work, setWork] = useState<Record<number, ItemWork>>(() => {
-    // Si el auditor edita una revisión ya enviada, se precarga lo que decidió.
-    if (mode !== "auditor" || !data.review) return {};
+    // Si el evaluador edita una revisión ya enviada, se precarga lo que decidió.
+    if (mode !== "evaluator" || !data.review) return {};
     return Object.fromEntries(
       data.review.items
         .filter((i) => i.action === "confirmed" || i.action === "corrected")
@@ -181,19 +181,20 @@ function CallWorkspace({
   const [notes, setNotes] = useState<Note[]>(data.notes);
   const [noteOpenFor, setNoteOpenFor] = useState<number | null>(null);
   const [caseNoteOpen, setCaseNoteOpen] = useState(false);
-  // El supervisor y el admin ven el panel del modelo y los datos del cliente (D-24, Cambio 12).
+  // El supervisor y el admin ven los datos del cliente (D-24, Cambio 12).
   const seesClient = role === "supervisor" || isAdminRole(role);
-  const canSeeModel = seesClient || user!.permissions.includes("view_model_io");
+  // Modelo y prompt: solo Qubico (Cambio 21).
+  const canSeeModel = isAdminRole(role);
   const run = data.modelRuns[0];
   const [saving, setSaving] = useState(false);
 
   // Supervisor: modo edición de la decisión (C-08)
   const [editing, setEditing] = useState(false);
-  const auditorVerdicts = useMemo(
+  const evaluatorVerdicts = useMemo(
     () => Object.fromEntries((data.review?.items ?? []).map((i) => [i.criterionId, i.verdict === "non_compliant" ? "non_compliant" : "compliant"])) as Record<number, "compliant" | "non_compliant">,
     [data.review],
   );
-  const [supEdit, setSupEdit] = useState<Record<number, "compliant" | "non_compliant">>(auditorVerdicts);
+  const [supEdit, setSupEdit] = useState<Record<number, "compliant" | "non_compliant">>(evaluatorVerdicts);
 
   // Audio real desde S3 (modo http) o reloj simulado (demo sin archivo de audio).
   const { unavailable: audioUnavailable } = useAudio({
@@ -235,7 +236,7 @@ function CallWorkspace({
   }, [firstFocus]);
 
   // ---- Derivados ----
-  const pending = mode === "auditor" ? pendingUncertain(data.findings, work) : 0;
+  const pending = mode === "evaluator" ? pendingUncertain(data.findings, work) : 0;
   const resultVerdict: CallVerdict = useMemo(() => {
     const all = rubric.blocks.flatMap((b) => b.criterionIds).map((cid) => finalVerdictOf(findingFor(data.findings, cid), work[cid], added));
     if (all.includes("non_compliant")) return "non_compliant";
@@ -251,12 +252,12 @@ function CallWorkspace({
   const back = service
     ? ([service.back, "Calidad del servicio"] as const)
     : fromQuality
-    ? (["/admin/stats?tab=quality", "Calidad de la IA"] as const)
+    ? (["/admin/stats?tab=quality", "Calidad de Qubyt"] as const)
     : fromAnalysis
       ? ([`/admin/discrepancies/patterns/${encodeURIComponent(analysisPattern!)}`, "el patrón"] as const)
       : (BACK[from ?? ""] ?? (isAdminRole(role) ? BACK.discrepancies : role === "supervisor" ? BACK.reviews : BACK.queue));
 
-  // ---- Acciones del auditor ----
+  // ---- Acciones del evaluador ----
   const goNext = async (message: string) => {
     try {
       const next = await api.takeNextCase();
@@ -275,7 +276,7 @@ function CallWorkspace({
   };
 
   const save = async () => {
-    if (pending || saving || mode !== "auditor") return;
+    if (pending || saving || mode !== "evaluator") return;
     setSaving(true);
     try {
       await api.submitReview(data.id, {
@@ -351,17 +352,17 @@ function CallWorkspace({
         setCurrentMs((ms) => Math.max(0, ms - 5000));
       } else if (key === "ArrowRight") {
         setCurrentMs((ms) => Math.min(s.data.durationMs, ms + 5000));
-      } else if (s.mode === "auditor" && key === "c" && single && s.focusId != null) {
+      } else if (s.mode === "evaluator" && key === "c" && single && s.focusId != null) {
         if (findingFor(s.data.findings, s.focusId).verdict !== "uncertain") choose(s.focusId, "confirm");
-      } else if (s.mode === "auditor" && key === "x" && single && s.focusId != null) {
+      } else if (s.mode === "evaluator" && key === "x" && single && s.focusId != null) {
         // C-03: lleva el foco al control de veredicto sin preseleccionar.
         document.querySelector<HTMLButtonElement>(`#seg-${s.focusId} button:not([data-choice="confirm"])`)?.focus();
       } else if (key === "n" && single && s.focusId != null) {
         e.preventDefault();
         setNoteOpenFor(s.focusId);
-      } else if (s.mode === "auditor" && key === "e" && single) {
+      } else if (s.mode === "evaluator" && key === "e" && single) {
         setDialog("escalate");
-      } else if (s.mode === "auditor" && key === "Enter" && e.target === document.body && !s.pending) {
+      } else if (s.mode === "evaluator" && key === "Enter" && e.target === document.body && !s.pending) {
         void save();
       }
     };
@@ -374,7 +375,7 @@ function CallWorkspace({
   // ---- Render ----
   const statusText = caseStatusLabel(data.status, role, {
     lockedByMe: data.lockedBy?.id === user!.id,
-    lockedByName: data.lockedBy?.name ?? data.review?.auditorName,
+    lockedByName: data.lockedBy?.name ?? data.review?.evaluatorName,
   });
 
   return (
@@ -402,7 +403,7 @@ function CallWorkspace({
         <span className="text-[13px] text-muted-foreground">Decisión del motor</span>
         <CallVerdictBadge verdict={data.engineVerdict} />
         <StatusBadge tone={mode === "supervisor" ? "teal" : "neutral"} locked={mode === "readonly" && data.status === "in_review"}>
-          {mode === "supervisor" && data.review ? `Por aprobar · ${data.review.auditorName}` : statusText}
+          {mode === "supervisor" && data.review ? `Por aprobar · ${data.review.evaluatorName}` : statusText}
         </StatusBadge>
         <Button variant="ghost" className="ml-auto xl:hidden" onClick={() => setSheetDrawer(true)}>
           <PanelRight size={14} aria-hidden />
@@ -442,7 +443,7 @@ function CallWorkspace({
 
       <div className="banner my-2.5" role="note">
         <Info size={14} aria-hidden />
-        <span>Hallazgos generados por IA, pendientes de revisión humana. No constituyen una sanción.</span>
+        <span>Hallazgos generados por Qubyt, pendientes de revisión humana. No constituyen una sanción.</span>
       </div>
 
       {isAdminRole(role) && (
@@ -451,7 +452,7 @@ function CallWorkspace({
         </div>
       )}
 
-      {mode === "readonly" && role === "auditor" && data.lockedBy && data.lockedBy.id !== user!.id && (
+      {mode === "readonly" && role === "evaluator" && data.lockedBy && data.lockedBy.id !== user!.id && (
         <div className="banner mb-2.5" role="status" style={{ borderLeftColor: "var(--amber-600)" }}>
           <span>
             <b>Lo está revisando {data.lockedBy.name}.</b> Lo ves en solo lectura.
@@ -485,7 +486,7 @@ function CallWorkspace({
           currentMs={currentMs}
           evidence={focusEvidence}
           badTurns={badTurns}
-          readOnly={mode !== "auditor"}
+          readOnly={mode !== "evaluator"}
           onSeek={setCurrentMs}
           onMarkBad={(idx) => {
             setBadTurns((b) => (b.includes(idx) ? b : [...b, idx]));
@@ -502,7 +503,7 @@ function CallWorkspace({
           focusId={focusId}
           currentMs={currentMs}
           onlyActionable={onlyActionable}
-          auditorItems={mode !== "auditor" ? data.review?.items : undefined}
+          evaluatorItems={mode !== "evaluator" ? data.review?.items : undefined}
           externalItemVerdicts={seesClient ? data.externalItemVerdicts : null}
           notes={notes}
           currentUserId={user!.id}
@@ -590,7 +591,7 @@ function CallWorkspace({
       </section>
 
       {/* Barra de acciones fija abajo */}
-      {mode === "auditor" && (
+      {mode === "evaluator" && (
         <div className="sticky bottom-3 z-[6] mt-3 flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 shadow-md">
           <span className="flex flex-1 flex-wrap items-center gap-2.5" aria-live="polite">
             Veredicto resultante <CallVerdictBadge verdict={resultVerdict} />
@@ -616,7 +617,7 @@ function CallWorkspace({
       {mode === "supervisor" && data.review && (
         <div className="sticky bottom-3 z-[6] mt-3 flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 shadow-md">
           <span className="flex flex-1 flex-wrap items-center gap-2.5">
-            Revisión de {data.review.auditorName} · {durationText(data.review.reviewSeconds)} · Veredicto del auditor <CallVerdictBadge verdict={data.review.finalVerdict} />
+            Revisión de {data.review.evaluatorName} · {durationText(data.review.reviewSeconds)} · Veredicto del evaluador <CallVerdictBadge verdict={data.review.finalVerdict} />
             {editing && <StatusBadge tone="ink">Editando la decisión</StatusBadge>}
           </span>
           {editing ? (
@@ -624,7 +625,7 @@ function CallWorkspace({
               <Button
                 onClick={() => {
                   setEditing(false);
-                  setSupEdit(auditorVerdicts);
+                  setSupEdit(evaluatorVerdicts);
                 }}
               >
                 Cancelar
@@ -653,6 +654,7 @@ function CallWorkspace({
           open={modelOpen}
           onOpenChange={setModelOpen}
           run={run}
+          showModel
           rubricId={data.rubricId}
           onCriterion={(cid) => {
             setOnlyActionable(false);
@@ -675,12 +677,12 @@ function CallWorkspace({
         <ReopenDialog
           open={dialog === "reopen"}
           onOpenChange={(o) => setDialog(o ? "reopen" : null)}
-          reviewerId={data.review.auditorId}
-          onConfirm={async (auditorId, comment) => {
-            await api.reopenCase(data.id, { auditorId, comment });
+          reviewerId={data.review.evaluatorId}
+          onConfirm={async (evaluatorId, comment) => {
+            await api.reopenCase(data.id, { evaluatorId, comment });
             setDialog(null);
             refresh();
-            toast("Caso reabierto. Le avisamos al auditor.");
+            toast("Caso reabierto. Le avisamos al evaluador.");
             router.push("/reviews");
           }}
         />
@@ -696,7 +698,7 @@ function CallWorkspace({
           });
           setDialog(null);
           refresh();
-          toast("Decisión cambiada. Se conserva la del auditor.");
+          toast("Decisión cambiada. Se conserva la del evaluador.");
           router.push("/reviews");
         }}
       />
@@ -705,9 +707,9 @@ function CallWorkspace({
 }
 
 const SERVICE_SOURCE: Record<string, string> = {
-  ai: "No cumple según la IA",
-  sheet: "No cumple según el auditor",
-  mismatch: "La IA y el auditor no coinciden",
+  ai: "No cumple según Qubyt",
+  sheet: "No cumple según el evaluador",
+  mismatch: "Qubyt y el evaluador no coinciden",
 };
 
 /** Banner de origen desde Calidad del servicio (C-08), con el aviso cuando la IA no encontró evidencia. */
@@ -734,9 +736,9 @@ function ServiceBanner({
       </div>
       {service.criterion != null && !aiFails && (
         <div className="banner" role="note" style={{ background: "var(--amber-100)", borderLeftColor: "var(--amber-600)" }}>
-          El auditor marcó este criterio; la IA no encontró evidencia en la transcripción.
+          El evaluador marcó este criterio; Qubyt no encontró evidencia en la transcripción.
           {service.reference && (
-            <span className="help">{service.reference === "auditor" ? "(revisión en la app)" : "(de la planilla)"}</span>
+            <span className="help">{service.reference === "evaluator" ? "(revisión en la app)" : "(de la planilla)"}</span>
           )}
         </div>
       )}

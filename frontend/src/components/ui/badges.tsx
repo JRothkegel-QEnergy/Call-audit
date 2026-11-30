@@ -76,7 +76,7 @@ export function SourceBadge({ source }: { source: "ai" | "human" | "queue" | "cl
   if (source === "queue") return <span className="src">Cola</span>;
   return (
     <span className="src" title="Dato aún sin revisión humana">
-      Según IA
+      Según Qubyt
     </span>
   );
 }

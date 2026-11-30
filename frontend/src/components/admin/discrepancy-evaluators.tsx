@@ -33,17 +33,17 @@ const COLUMNS: { key: Exclude<SortKey, "name">; label: string; full: string; uni
   { key: "verdict", label: "Veredicto No cumple", full: "Veredicto No cumple", unit: "% de llamadas" },
   { key: "match", label: "Calce de llamada", full: "Calce de llamada", unit: "% de llamadas" },
   { key: "motives", label: "No cumple marcados", full: "Criterios No cumple marcados", unit: "prom. por llamada" },
-  { key: "fp", label: "Solo la IA lo marca", full: "Solo la IA lo marca", unit: "desacuerdos" },
-  { key: "fn", label: "Solo el revisor lo marca", full: "Solo el revisor lo marca", unit: "desacuerdos" },
+  { key: "fp", label: "Solo Qubyt lo marca", full: "Solo Qubyt lo marca", unit: "desacuerdos" },
+  { key: "fn", label: "Solo el evaluador lo marca", full: "Solo el evaluador lo marca", unit: "desacuerdos" },
 ];
 
 const HELP: [string, string][] = [
   ["Llamadas evaluadas", "Sus llamadas con corrida vigente y marca por criterio en la planilla."],
   ["Veredicto No cumple", "De sus llamadas, en qué porcentaje dejó el veredicto de llamada No cumple (en la planilla figura como RECHAZADA)."],
-  ["Calce de llamada", "De sus llamadas, en qué porcentaje la IA dio el mismo veredicto de llamada que la planilla."],
+  ["Calce de llamada", "De sus llamadas, en qué porcentaje Qubyt dio el mismo veredicto de llamada que la planilla."],
   ["Criterios No cumple marcados", "Cuántos criterios marca No cumple, en promedio, en cada llamada que evalúa."],
-  ["Solo la IA detectó", "La IA marcó No cumple en ese criterio y el evaluador no."],
-  ["Omitidos por la IA", "El evaluador marcó No cumple en ese criterio y la IA no."],
+  ["Solo Qubyt detectó", "Qubyt marcó No cumple en ese criterio y el evaluador no."],
+  ["Omitidos por Qubyt", "El evaluador marcó No cumple en ese criterio y Qubyt no."],
 ];
 
 function CaseCell({ total, calls }: { total: number; calls: number }) {
@@ -128,7 +128,7 @@ export function EvaluatorsTab({ data, params, setParams }: { data: DiscrepancyOv
         <h2 id="evaluators-title" className="m-0 text-lg font-semibold">
           Por evaluador de la planilla
         </h2>
-        <p className="help m-0">Un evaluador que marca mucho más o menos que el resto, con la IA pareja, apunta a una diferencia del evaluador, no del prompt.</p>
+        <p className="help m-0">Un evaluador que marca mucho más o menos que el resto, con Qubyt parejo, apunta a una diferencia del evaluador, no del prompt.</p>
       </div>
       <div className="overflow-x-auto">
         <table className="tbl flat">
@@ -178,7 +178,7 @@ export function EvaluatorsTab({ data, params, setParams }: { data: DiscrepancyOv
       </div>
       <Pager label="Evaluadores" page={page} size={PAGE_SIZE} total={sorted.length} onChange={(p) => setParams({ evalPage: p === 1 ? null : String(p) })} />
       {missing && <p className="m-0 text-sm">{int(missing.calls)} llamadas no traen evaluador en la planilla y no entran en Todos los evaluadores.</p>}
-      <p className="m-0 text-sm">Un desacuerdo es un criterio de una llamada en que la IA y el revisor no marcan lo mismo. Una llamada puede aportar varios, por eso estas columnas pueden superar a Llamadas evaluadas.</p>
+      <p className="m-0 text-sm">Un desacuerdo es un criterio de una llamada en que Qubyt y el evaluador no marcan lo mismo. Una llamada puede aportar varios, por eso estas columnas pueden superar a Llamadas evaluadas.</p>
       <dl className="m-0 grid gap-x-4 gap-y-1 text-sm md:grid-cols-[minmax(12rem,auto)_1fr]">
         {HELP.map(([term, text]) => (
           <div key={term} className="contents">

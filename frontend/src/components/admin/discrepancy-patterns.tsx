@@ -50,7 +50,7 @@ export function PatternsTab(props: {
   if (!props.data.analysis) {
     return (
       <p className="help m-0">
-        Todavía no hay análisis con IA. <Link href="/admin/discrepancies?tab=summary">Ir a Resumen</Link>
+        Todavía no hay análisis con Qubyt. <Link href="/admin/discrepancies?tab=summary">Ir a Resumen</Link>
       </p>
     );
   }
@@ -83,7 +83,7 @@ function Review({
   const quad = (Object.keys(QUADRANT_LABEL) as Quadrant[]).find((q) => q === params.get("quad")) ?? null;
   const rawAction = (Object.keys(ACTION_LABEL) as ActionGroup[]).find((k) => k === params.get("action")) ?? null;
   const action = rawAction === "unpatterned" ? null : rawAction;
-  const right = (["auditor", "ia", "ambiguo"] as WhoIsRight[]).find((k) => k === params.get("right")) ?? null;
+  const right = (["evaluador", "ia", "ambiguo"] as WhoIsRight[]).find((k) => k === params.get("right")) ?? null;
   const status = params.get("status") ?? "pending";
   const listKind = params.get("kind") === "obs" ? "obs" : "patterns";
   const narrowed = !!(cause || type || quad || action || right);
@@ -298,8 +298,8 @@ function Review({
       {/* Lo que salió del Resumen (05-numeros-propuesta.md §4.2): cuánto explican los patrones y dónde se arregla. */}
       <section className="card grid gap-2" aria-label="Qué explican los patrones">
         <p className="m-0 text-sm">
-          La IA de análisis revisó {int(data.summary.analyzedCases)} desacuerdos por criterio
-          {data.summary.sameSource ? "" : " y dudas de la IA"} ({analysisUniverse(a).text}) y agrupó {int(data.summary.explainedCases)} ({data.summary.analyzedCases ? Math.round((100 * data.summary.explainedCases) / data.summary.analyzedCases) : 0} %) en{" "}
+          Qubyt revisó {int(data.summary.analyzedCases)} desacuerdos por criterio
+          {data.summary.sameSource ? "" : " y dudas de Qubyt"} ({analysisUniverse(a).text}) y agrupó {int(data.summary.explainedCases)} ({data.summary.analyzedCases ? Math.round((100 * data.summary.explainedCases) / data.summary.analyzedCases) : 0} %) en{" "}
           {int(patterns.filter((p) => !p.isObservation).length)} patrones; {int(data.summary.byAction.unpatterned)} quedaron sin patrón.
           {data.summary.sameSource && !!data.summary.layer1Cases && (
             <span className="help">
@@ -360,8 +360,8 @@ function Review({
               </h2>
               {criterion && (
                 <p className="help m-0">
-                  {criterion.fp} solo la IA detectó · {criterion.fn} omitidos por la IA
-                  {noPatternCases != null ? ` · ${plural(noPatternCases, "desacuerdo", "desacuerdos")} sin patrón` : ""} · <Link href="/admin/stats?tab=quality">Ver en Calidad de la IA →</Link>
+                  {criterion.fp} solo Qubyt detectó · {criterion.fn} omitidos por Qubyt
+                  {noPatternCases != null ? ` · ${plural(noPatternCases, "desacuerdo", "desacuerdos")} sin patrón` : ""} · <Link href="/admin/stats?tab=quality">Ver en Calidad de Qubyt →</Link>
                 </p>
               )}
               {criterion?.summary && <p className="m-0 text-sm">{criterion.summary}</p>}
@@ -402,7 +402,7 @@ function Review({
                 </p>
               ) : list.length === 0 ? (
                 <p className="help m-0">
-                  {pool.length ? `Ningún ${listKind === "obs" ? "elemento" : "patrón"} con estos filtros.` : "La IA no encontró patrones: los desacuerdos parecen aislados."}
+                  {pool.length ? `Ningún ${listKind === "obs" ? "elemento" : "patrón"} con estos filtros.` : "Qubyt no encontró patrones: los desacuerdos parecen aislados."}
                   {filtered && (
                     <>
                       {" "}
@@ -434,7 +434,7 @@ function Review({
             </>
           ) : motive == null ? (
             <p className="help m-0">
-              {narrowed ? "Ningún patrón con estos filtros." : "La IA no encontró patrones: los desacuerdos parecen aislados."}
+              {narrowed ? "Ningún patrón con estos filtros." : "Qubyt no encontró patrones: los desacuerdos parecen aislados."}
               {narrowed && (
                 <>
                   {" "}
@@ -462,7 +462,7 @@ function Review({
                 )}
               </div>
             ) : (
-              <p className="help m-0">La IA no encontró un patrón: los desacuerdos parecen aislados.</p>
+              <p className="help m-0">Qubyt no encontró un patrón: los desacuerdos parecen aislados.</p>
             )
           ) : (
             <>
@@ -505,7 +505,7 @@ function Review({
                       </Button>
                     )}
                   </div>
-                  <p className="help m-0">Menos de 3 desacuerdos: alcanzan para calibrar con el auditor, no para cambiar el prompt.</p>
+                  <p className="help m-0">Menos de 3 desacuerdos: alcanzan para calibrar con el evaluador, no para cambiar el prompt.</p>
                   <div className="card grid gap-1">
                     <Paged key={`o-${motive}`} items={observations} label="Observaciones">
                       {(page_) => page_.map((p) => <ObservationRow key={p.id} {...itemProps(p)} />)}

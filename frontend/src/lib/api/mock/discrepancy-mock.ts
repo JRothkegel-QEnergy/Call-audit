@@ -164,8 +164,8 @@ const state = {
     },
   ] as DiscrepancyAnalysisRun[],
   summaries: {
-    25: "Casi todos los desacuerdos vienen de que la IA no recibe la tipificación de cada gestión.",
-    18: "La IA acepta la tipificación si calza con cualquiera de las razones; la planilla exige la principal.",
+    25: "Casi todos los desacuerdos vienen de que Qubyt no recibe la tipificación de cada gestión.",
+    18: "Qubyt acepta la tipificación si calza con cualquiera de las razones; la planilla exige la principal.",
     1: "Las esperas anunciadas de 30 a 60 s son la mayoría de los desacuerdos: el umbral no está definido.",
     6: "No se ve un patrón claro: los desacuerdos parecen casos aislados.",
     32: "La planilla marca con distinto criterio llamadas parecidas.",
@@ -177,8 +177,8 @@ state.patterns = [
   pattern({
     id: "p-25-1",
     criterionId: 25,
-    title: "La IA marca «no tipifica todas las gestiones» sin recibir la tipificación de cada gestión",
-    explanation: "La metadata trae una sola fila por grabación. Cuando se gestionó más de un seguro, la IA ve una sola tipificación y supone que faltó el resto.",
+    title: "Qubyt marca «no tipifica todas las gestiones» sin recibir la tipificación de cada gestión",
+    explanation: "La metadata trae una sola fila por grabación. Cuando se gestionó más de un seguro, Qubyt ve una sola tipificación y supone que faltó el resto.",
     cause: "missing_data",
     confidence: 0.85,
     cases: makeCases(18, "fp", 1),
@@ -188,7 +188,7 @@ state.patterns = [
   pattern({
     id: "p-18-1",
     criterionId: 18,
-    title: "Cuando el cliente da dos razones, la IA acepta la tipificación si calza con cualquiera",
+    title: "Cuando el cliente da dos razones, Qubyt acepta la tipificación si calza con cualquiera",
     explanation: "La planilla exige el motivo de renuncia principal. La regla del prompt no dice cuál elegir cuando hay más de uno.",
     direction: "fn",
     cause: "criterion",
@@ -203,7 +203,7 @@ state.patterns = [
   pattern({
     id: "p-1-1",
     criterionId: 1,
-    title: "Esperas anunciadas de 30 a 60 s cuentan como excesivas para la IA",
+    title: "Esperas anunciadas de 30 a 60 s cuentan como excesivas para Qubyt",
     explanation: "El código marca las esperas sobre 30 s; la planilla no las marca si el ejecutivo avisó.",
     cause: "criterion",
     confidence: 0.75,
@@ -222,12 +222,12 @@ state.patterns = [
     cause: "evaluator",
     confidence: 0.45,
     cases: makeCases(6, "fn", 4),
-    proposal: { type: "calibrate_auditor", text: "Revisar con el evaluador si ofrecer una sola alternativa basta para cumplir el criterio 32.", editedText: null },
+    proposal: { type: "calibrate_evaluator", text: "Revisar con el evaluador si ofrecer una sola alternativa basta para cumplir el criterio 32.", editedText: null },
   }),
   pattern({
     id: "p-6-1",
     criterionId: 6,
-    title: "La IA marca información errónea cuando el ejecutivo redondea la prima",
+    title: "Qubyt marca información errónea cuando el ejecutivo redondea la prima",
     cause: "criterion",
     confidence: 0.35,
     cases: makeCases(4, "fp", 5),
@@ -343,7 +343,7 @@ function summarize(shown: DiscrepancyAnalysisRun | null | undefined, patterns: M
   const ordered = [...patterns].sort((a, b) => Number(a.isObservation) - Number(b.isObservation) || a.rank - b.rank);
   const best = new Map<string, MockPattern>();
   for (const p of ordered) for (const c of p.cases) if (!best.has(`${p.criterionId}:${c.callId}`)) best.set(`${p.criterionId}:${c.callId}`, p);
-  const byAction: DiscrepancySummary["byAction"] = { prompt_rule: 0, calibrate_auditor: 0, company: 0, none: 0, observation: 0, unpatterned: 0 };
+  const byAction: DiscrepancySummary["byAction"] = { prompt_rule: 0, calibrate_evaluator: 0, company: 0, none: 0, observation: 0, unpatterned: 0 };
   const explained = new Map<number, { fp: number; fn: number; uncertain: number }>();
   let analyzedCases = 0;
   for (const c of CRITERIA) {
@@ -491,7 +491,7 @@ export const discrepancyMock: DiscrepancyApi = {
         if (p.isObservation) p.proposal = null;
       } else {
         const edited = input.text?.trim();
-        if (p.isObservation) p.proposal = { type: "calibrate_auditor", action: null, find: null, text: p.observationText ?? "", editedText: p.proposal?.editedText ?? null };
+        if (p.isObservation) p.proposal = { type: "calibrate_evaluator", action: null, find: null, text: p.observationText ?? "", editedText: p.proposal?.editedText ?? null };
         if (p.proposal && input.decision === "accepted") p.proposal.editedText = edited && edited !== p.proposal.text ? edited : null;
         p.decision = {
           by: currentUser()?.name ?? "Admin Demo",
@@ -514,7 +514,7 @@ export const discrepancyMock: DiscrepancyApi = {
       for (const p of rows) {
         if (p.status !== "pending") continue;
         p.status = "discarded";
-        p.proposal = { type: "calibrate_auditor", action: null, find: null, text: p.observationText ?? "", editedText: null };
+        p.proposal = { type: "calibrate_evaluator", action: null, find: null, text: p.observationText ?? "", editedText: null };
         p.decision = {
           by: currentUser()?.name ?? "Admin Demo",
           at: new Date().toISOString(),

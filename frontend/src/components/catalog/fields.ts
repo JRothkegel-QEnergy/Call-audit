@@ -134,7 +134,7 @@ export const TABLES: TableField[] = [
   {
     key: "extraInfo",
     label: "Información adicional",
-    help: "Lo del Excel que no calza en otro campo, tal cual. Se guarda y se muestra; la IA no lo usa al validar.",
+    help: "Lo del Excel que no calza en otro campo, tal cual. Se guarda y se muestra; Qubyt no lo usa al validar.",
     columns: [
       { key: "title", label: "Título" },
       { key: "text", label: "Texto", multiline: true },

@@ -33,7 +33,7 @@ import type {
   VerificationOutcome,
   VerificationScope,
 } from "@/lib/api/admin-types";
-import type { CaseDetail, Evidence, Finding, Rubric, Typification } from "@/lib/api/types";
+import { isAdminRole, type CaseDetail, type Evidence, type Finding, type Rubric, type Typification } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { mmss, shortDate, shortDateTime } from "@/lib/format";
 import { useSession } from "@/lib/session";
@@ -81,6 +81,11 @@ const isTyping = (t: EventTarget | null) => {
   return !!el && (["input", "textarea", "select"].includes(el.tagName.toLowerCase()) || el.isContentEditable);
 };
 
+/** Cambio 21: versión, prompt e «IA» solo los ve el admin; el verificador ve «Qubyt». */
+function useIsAdmin() {
+  return isAdminRole(useSession().user?.role);
+}
+
 function CaseReview({
   version,
   initial,
@@ -94,6 +99,7 @@ function CaseReview({
   rubric: Rubric;
   scope: VerificationScope;
 }) {
+  const admin = useIsAdmin();
   const router = useRouter();
   const { user } = useSession();
   const [cmp, setCmp] = useState(initial);
@@ -287,7 +293,7 @@ function CaseReview({
   });
 
   const p = cmp.position;
-  // La sección de la ficha que importa sigue al criterio en foco (C3), como en la vista del auditor.
+  // La sección de la ficha que importa sigue al criterio en foco (C3), como en la vista del evaluador.
   const focusId = agreeFocus ?? toVerify[focus]?.criterionId ?? null;
   const relevantSection =
     focusId == null ? undefined : CUSTOMER_CRITERIA.has(focusId) ? "customer" : rubric.criteria[focusId]?.productSheetSection;
@@ -318,7 +324,9 @@ function CaseReview({
           {call.agent.name} · {call.products.join(", ") || "sin seguro"} · {mmss(cmp.durationMs)} min
         </p>
         <TypificationLine t={call.typification} className="m-0 block" />
-        <p className="help m-0">v{cmp.version} ({full ? "corrida completa" : "prueba de validación"})</p>
+        <p className="help m-0">
+          {admin ? `v${cmp.version} (${full ? "corrida completa" : "prueba de validación"})` : full ? "Corrida completa" : "Prueba de validación"}
+        </p>
         {full && cmp.assignment && (
           <p className="m-0 flex flex-wrap items-center gap-2">
             {isAdmin && cmp.verifiers ? (
@@ -340,7 +348,7 @@ function CaseReview({
         )}
         <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>
-            IA v{cmp.version}: <span className={VERDICT_CLASS[cmp.aiVerdict]}>{VERDICT[cmp.aiVerdict]}</span>
+            Qubyt{admin && ` v${cmp.version}`}: <span className={VERDICT_CLASS[cmp.aiVerdict]}>{VERDICT[cmp.aiVerdict]}</span>
           </span>
           <span>
             Planilla: <span className={VERDICT_CLASS[cmp.reviewer.verdict]}>{VERDICT[cmp.reviewer.verdict]}</span>
@@ -364,7 +372,7 @@ function CaseReview({
       )}
 
       {!cmp.findingsAvailable && (
-        <div className="banner mb-2.5">Esta prueba no guardó los comentarios ni las citas de la IA. Se muestran solo los veredictos por criterio.</div>
+        <div className="banner mb-2.5">Esta prueba no guardó los comentarios ni las citas de Qubyt. Se muestran solo los veredictos por criterio.</div>
       )}
 
       <AudioPlayer
@@ -386,7 +394,7 @@ function CaseReview({
         }}
       />
 
-      {/* Ficha del seguro como en la vista del auditor (07-ficha-en-caso.md, C1): tercera columna desde 1536 px: a 1280 las tarjetas por verificar no caben (H-24). */}
+      {/* Ficha del seguro como en la vista del evaluador (07-ficha-en-caso.md, C1): tercera columna desde 1536 px: a 1280 las tarjetas por verificar no caben (H-24). */}
       <div
         className={cn(
           "grid items-start gap-3 lg:grid-cols-[4fr_3.5fr]",
@@ -426,7 +434,7 @@ function CaseReview({
                   </p>
                 ) : (
                   <>
-                    <p className="help m-0">La IA y la planilla coinciden en todos los criterios. Si estás de acuerdo, márcala sin observaciones.</p>
+                    <p className="help m-0">Qubyt y la planilla coinciden en todos los criterios. Si estás de acuerdo, márcala sin observaciones.</p>
                     {canWrite && (
                       <Button variant="primary" className="justify-self-start" disabled={reviewBusy} onClick={() => void markReviewed(true)}>
                         Sin observaciones
@@ -556,6 +564,7 @@ function CriterionCard({
   onSave: (outcome: VerificationOutcome, note: string | null) => void;
   onListen: (quote: string, startMs: number | null) => void;
 }) {
+  const admin = useIsAdmin();
   const v = c.verification;
   const current = v && !v.stale ? v.outcome : null;
   const undecided = c.kind === "undecided";
@@ -571,7 +580,7 @@ function CriterionCard({
     >
       <h3 className="m-0 text-sm font-semibold">
         Criterio {c.criterionId}
-        {c.blue && <span className="help font-normal"> · posible error del revisor</span>}
+        {c.blue && <span className="help font-normal"> · posible error del evaluador</span>}
         {filtered && <span className="chip ml-2 align-middle text-xs">Criterio filtrado</span>}
       </h3>
       <p className="help m-0">Criterio: {c.description}</p>
@@ -640,7 +649,7 @@ function CriterionCard({
         <p className="help m-0">
           Registrado por {v.by}
           {v.at ? ` el ${shortDateTime(v.at)}` : ""}
-          {v.versionAt !== version ? ` desde v${v.versionAt}` : ""}
+          {v.versionAt !== version ? (admin ? ` desde v${v.versionAt}` : " en una revisión anterior") : ""}
           {v.seenFirst ? " · con la explicación a la vista" : ""}
         </p>
       )}
@@ -649,14 +658,18 @@ function CriterionCard({
         (showExplanation ? (
           c.analysis ? (
             <p className="m-0 rounded bg-muted p-2">
-              Según la IA de análisis: <b>{c.analysis.title}</b>. {c.analysis.explanation} <span className="help">Causa: {CAUSE[c.analysis.cause] ?? c.analysis.cause}</span>
+              Según Qubyt: <b>{c.analysis.title}</b>. {c.analysis.explanation}{" "}
+              <span className="help">
+                Causa:{" "}
+                {!admin && c.analysis.cause === "rule_text" ? "Regla de Qubyt" : (CAUSE[c.analysis.cause] ?? c.analysis.cause)}
+              </span>
             </p>
           ) : (
-            <p className="help m-0">La IA de análisis no agrupó este desacuerdo en un patrón.</p>
+            <p className="help m-0">Qubyt no agrupó este desacuerdo en un patrón.</p>
           )
         ) : (
           <p className="help m-0">
-            Explicación de la IA de análisis: se muestra al registrar, para no influir en tu decisión.{" "}
+            Explicación de Qubyt: se muestra al registrar, para no influir en tu decisión.{" "}
             {canWrite ? (
               <button type="button" className="underline" onClick={onReveal}>
                 Mostrar explicación ahora
@@ -685,10 +698,11 @@ function CriterionEvidence({
   typification: Typification | null | undefined;
   onListen: (quote: string, startMs: number | null) => void;
 }) {
+  const admin = useIsAdmin();
   return (
     <>
       <p className="m-0">
-        Qubyt v{version}: <span className={VERDICT_CLASS[c.ai.verdict]}>{VERDICT[c.ai.verdict]}</span>
+        Qubyt{admin && ` v${version}`}: <span className={VERDICT_CLASS[c.ai.verdict]}>{VERDICT[c.ai.verdict]}</span>
       </p>
       {c.ai.evidence.length === 0 ? (
         <p className="help m-0">
@@ -750,6 +764,7 @@ function AgreeCriterion({
   onUndo: () => void;
   onListen: (quote: string, startMs: number | null) => void;
 }) {
+  const admin = useIsAdmin();
   const v = c.verification;
   const current = v && !v.stale ? v.outcome : null;
   const [noteOpen, setNoteOpen] = useState(!!v?.note);
@@ -820,7 +835,7 @@ function AgreeCriterion({
             Registrado por {v.by}
             {v.at ? ` el ${shortDateTime(v.at)}` : ""}
             {v.versionAt !== version
-              ? ` desde v${v.versionAt}: ${outcomeLabel(v.outcome, false)}`
+              ? `${admin ? ` desde v${v.versionAt}` : " en una revisión anterior"}: ${outcomeLabel(v.outcome, false)}`
               : ""}
           </p>
         )}

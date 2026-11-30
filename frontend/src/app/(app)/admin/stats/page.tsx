@@ -19,7 +19,7 @@ const PERIODS: { value: StatsPeriod; label: string }[] = [
   { value: "30d", label: "Últimos 30 días" },
 ];
 const TABS = [
-  ["quality", "Calidad de la IA"],
+  ["quality", "Calidad de Qubyt"],
   ["cost", "Costo"],
 ] as const;
 
@@ -39,7 +39,7 @@ export default function AdminStatsPage() {
 function QualityTab() {
   const quality = useAsync(() => api.getAiQuality(), []);
   return (
-    <AsyncView state={quality} what="la calidad de la IA">
+    <AsyncView state={quality} what="la calidad de Qubyt">
       {(q) => <AiQualityView data={q} onRefresh={() => quality.reload({ silent: true })} />}
     </AsyncView>
   );

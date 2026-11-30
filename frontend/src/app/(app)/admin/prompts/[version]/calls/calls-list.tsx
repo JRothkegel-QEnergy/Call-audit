@@ -25,6 +25,8 @@ import type { CallList, CallVerification, SegmentCall, SegmentCalls } from "@/li
 import { shortDate } from "@/lib/format";
 import { useAsync } from "@/lib/use-async";
 import { scopeFromParams, scopeQuery, verificationHref } from "@/lib/verification-scope";
+import { isAdminRole } from "@/lib/api/types";
+import { useSession } from "@/lib/session";
 
 const scopeLabel = (assignee: string | null) =>
   assignee === "me" ? "asignadas a ti" : assignee === "unassigned" ? "sin asignar" : assignee && assignee !== "all" ? "de esta persona" : "de la corrida completa";
@@ -58,7 +60,7 @@ const FILTERS: [StatusFilter, string][] = [
   ["all", "Todas"],
   ["pending", "Pendientes"],
   ["confirmed", "Confirmadas"],
-  ["ai_wrong", "La IA se equivocó"],
+  ["ai_wrong", "Qubyt se equivocó"],
   ["inconclusive", "No concluyentes"],
 ];
 
@@ -70,6 +72,8 @@ function CallsList({ version, data }: { version: string; data: SegmentCalls }) {
   const scope = scopeFromParams(params);
   const full = scope.source === "full";
   const motivo = data.criterion;
+  // Cambio 21: la versión solo la ve el admin; el verificador entra por aquí sin ser admin.
+  const admin = isAdminRole(useSession().user?.role);
   const byCall = params.get("orden") === "llamada";
   const set = (key: string, value: string | null) => {
     const next = new URLSearchParams(params.toString());
@@ -122,7 +126,7 @@ function CallsList({ version, data }: { version: string; data: SegmentCalls }) {
         <ChevronLeft size={14} aria-hidden /> {full ? "Volver a Verificación" : `Volver a v${version}`}
       </Link>
       <AdminHeader
-        title={`${listTitle(segment, motivo, { vs: data.vs, sample: data.sample })} · v${version}`}
+        title={`${listTitle(segment, motivo, { vs: data.vs, sample: data.sample })}${admin ? ` · v${version}` : ""}`}
         description={`${items.length} llamadas de ${data.n} ${full ? scopeLabel(scope.assignee) : "de validación"} · ${
           motivo != null ? `con desacuerdo en el criterio ${motivo}` : SEGMENT_SUPPORT[segment]
         }`}
@@ -152,7 +156,7 @@ function CallsList({ version, data }: { version: string; data: SegmentCalls }) {
               <div className="h-full bg-primary" style={{ width: `${(100 * s.reviewed) / s.calls}%` }} />
             </div>
             <p className="m-0 text-sm tabular">
-              {s.reviewed} de {s.calls} revisadas · Confirmadas {s.confirmed} · La IA se equivocó {s.aiWrong} · No concluyentes{" "}
+              {s.reviewed} de {s.calls} revisadas · Confirmadas {s.confirmed} · Qubyt se equivocó {s.aiWrong} · No concluyentes{" "}
               {s.inconclusive} · Pendientes {s.pending}
             </p>
             {line && <p className="m-0 text-sm font-semibold">{line}</p>}
@@ -162,7 +166,7 @@ function CallsList({ version, data }: { version: string; data: SegmentCalls }) {
                 cambian.
               </p>
             )}
-            {s.seenFirst > 0 && <p className="help m-0">{s.seenFirst} registros se hicieron con la explicación de la IA a la vista.</p>}
+            {s.seenFirst > 0 && <p className="help m-0">{s.seenFirst} registros se hicieron con la explicación de Qubyt a la vista.</p>}
             <div>
               {firstPending ? (
                 <Button variant="primary" onClick={() => router.push(caseHref(firstPending.caseId))}>
@@ -237,7 +241,7 @@ function CallsList({ version, data }: { version: string; data: SegmentCalls }) {
                 </th>
                 <th scope="col">Llamada</th>
                 <th scope="col">Fecha</th>
-                <th scope="col">IA</th>
+                <th scope="col">Qubyt</th>
                 <th scope="col">Planilla</th>
                 <th scope="col">Tipificó</th>
                 {segment === "changed" && <th scope="col">Cambio</th>}
@@ -275,7 +279,7 @@ function CallsList({ version, data }: { version: string; data: SegmentCalls }) {
                         <span
                           key={d.criterionId}
                           className={d.criterionId === motivo ? "chip border-2 border-foreground font-bold" : "chip"}
-                          title={d.kind === "undecided" ? "La IA quedó dudosa" : d.kind === "fn" ? "La IA aprueba, la planilla rechaza" : "La IA rechaza, la planilla aprueba"}
+                          title={d.kind === "undecided" ? "Qubyt quedó en duda" : d.kind === "fn" ? "Qubyt aprueba, la planilla rechaza" : "Qubyt rechaza, la planilla aprueba"}
                         >
                           M{d.criterionId}
                           {d.criterionId === motivo && <span className="sr-only"> (criterio filtrado)</span>}

@@ -25,7 +25,7 @@ export default function EvaluatorPage() {
   const rubric = useRubric();
   const f = { type: p.type, flow: p.flow };
   const detail = useAsync(() => api.getAnalysisEvaluator(name, f), [name, p.type, p.flow]);
-  // La fila del auditor en la lista trae «más estricto o permisivo» y «frente al equipo» por llamada.
+  // La fila del evaluador en la lista trae «más estricto o permisivo» y «frente al equipo» por llamada.
   const rows = useAsync(() => api.listAnalysisEvaluators(f), [p.type, p.flow]);
   const matrix = useAsync(() => api.getAnalysisEvaluatorMatrix(f), [p.type, p.flow]);
   if (detail.status === "error" && detail.error.message === "not_found") return <EmptyState title="No encontramos esta página." />;
@@ -35,9 +35,9 @@ export default function EvaluatorPage() {
   return (
     <>
       <p className="mb-2 mt-0 text-[13px]">
-        <Link href={withFilters("/analysis/evaluators", f)}>← Auditores</Link>
+        <Link href={withFilters("/analysis/evaluators", f)}>← Evaluadores</Link>
       </p>
-      <AsyncView state={detail} what="el auditor">
+      <AsyncView state={detail} what="el evaluador">
         {(d) => {
           const row = rows.status === "success" ? rows.data.find((r) => r.name === d.name) : undefined;
           const team = matrix.status === "success" ? matrix.data.team.disagreementPerCall : null;
@@ -58,13 +58,13 @@ export default function EvaluatorPage() {
           return (
             <>
               <h2 className="mb-1 mt-0 text-lg font-semibold">{d.name}</h2>
-              <p className="help mb-3 mt-0">Solo la ven personas de Qubico. Marcar distinto que la IA no es un error: la IA es el punto de comparación, no la respuesta correcta.</p>
+              <p className="help mb-3 mt-0">Solo la ven personas de Qubico. Marcar distinto que Qubyt no es un error: Qubyt es el punto de comparación, no la respuesta correcta.</p>
 
               <KpiCards
                 items={[
                   { label: "Llamadas revisadas", value: d.evaluated, hint: `en los últimos ${meta.periodDays} días` },
                   {
-                    label: "Marca distinto que la IA",
+                    label: "Marca distinto que Qubyt",
                     value: mine == null ? "—" : dec(mine, 2),
                     hint: `criterios por llamada${team != null ? ` · equipo ${dec(team, 2)}` : ""}`,
                   },
@@ -87,9 +87,9 @@ export default function EvaluatorPage() {
                 title={
                   apart
                     ? `Donde más se aparta del equipo: Criterio ${first.criterionId}, ${Math.round(first.disagreementPct)} % frente a ${Math.round(first.teamDisagreementPct)} %`
-                    : "Se aparta de la IA en la misma medida que el equipo en todos los criterios"
+                    : "Se aparta de Qubyt en la misma medida que el equipo en todos los criterios"
                 }
-                subtitle="% de sus llamadas en que no coincide con la IA, frente al promedio de los auditores."
+                subtitle="% de sus llamadas en que no coincide con Qubyt, frente al promedio de los evaluadores."
                 legend={
                   <>
                     <span className="inline-flex items-center gap-1.5">
@@ -104,7 +104,7 @@ export default function EvaluatorPage() {
                 }
               >
                 <DotVsTeam
-                  label={`${d.name}: % de llamadas en que no coincide con la IA por criterio, frente al equipo. ${shown
+                  label={`${d.name}: % de llamadas en que no coincide con Qubyt por criterio, frente al equipo. ${shown
                     .map((c) => `Criterio ${c.criterionId}: ${Math.round(c.disagreementPct)} % frente a ${Math.round(c.teamDisagreementPct)} %`)
                     .join("; ")}.`}
                   rows={shown.map((c) => ({
@@ -119,7 +119,7 @@ export default function EvaluatorPage() {
                       <>
                         <b>Criterio {c.criterionId}</b> {crit(c.criterionId)}
                         <br />
-                        No coincide con la IA en {c.mismatchCalls} de {c.evaluated} llamadas ({Math.round(c.disagreementPct)} %)
+                        No coincide con Qubyt en {c.mismatchCalls} de {c.evaluated} llamadas ({Math.round(c.disagreementPct)} %)
                         <br />
                         Equipo: {Math.round(c.teamDisagreementPct)} %{c.mismatchCalls ? " · Clic para ver las llamadas" : ""}
                       </>
@@ -131,7 +131,7 @@ export default function EvaluatorPage() {
               <ChartFigure
                 className="mb-4"
                 title="Hacia dónde se inclina en cada criterio"
-                subtitle="Cuando no coincide con la IA, ¿marca No cumple (más estricto) o Cumple (más permisivo)? En puntos, mismos criterios y orden que arriba."
+                subtitle="Cuando no coincide con Qubyt, ¿marca No cumple (más estricto) o Cumple (más permisivo)? En puntos, mismos criterios y orden que arriba."
               >
                 <DivergingBars
                   equal={equal}
@@ -173,7 +173,7 @@ export default function EvaluatorPage() {
                       ? `Se mantiene en ${dec(lastOk.disagreementPerCall, 2)} criterios por llamada en los últimos ${meta.periodDays} días`
                       : `Cómo ha cambiado: de ${dec(firstOk.disagreementPerCall, 2)} a ${dec(lastOk.disagreementPerCall, 2)} criterios por llamada`
                 }
-                subtitle="Criterios por llamada en que no coincide con la IA, en tramos de 30 días."
+                subtitle="Criterios por llamada en que no coincide con Qubyt, en tramos de 30 días."
               >
                 {meta.periods.length === 0 ? (
                   <p className="help m-0">La evolución aparece cuando la foto cubre 60 días o más.</p>
@@ -210,7 +210,7 @@ export default function EvaluatorPage() {
                     <tr>
                       <th scope="col">Criterio</th>
                       <th scope="col" aria-sort="descending">
-                        Marca distinto que la IA<span className="block font-normal">% de sus llamadas</span>
+                        Marca distinto que Qubyt<span className="block font-normal">% de sus llamadas</span>
                       </th>
                       <th scope="col">Equipo</th>
                       <th scope="col">Más estricto o permisivo</th>
@@ -226,7 +226,7 @@ export default function EvaluatorPage() {
                         <td className="num">
                           <MetricLink
                             href={c.mismatchCalls ? callsHref(c.criterionId) : null}
-                            label={`Criterio ${c.criterionId}: ${pct0(c.disagreementPct)} marca distinto que la IA. Ver llamadas`}
+                            label={`Criterio ${c.criterionId}: ${pct0(c.disagreementPct)} marca distinto que Qubyt. Ver llamadas`}
                           >
                             {pct0(c.disagreementPct)}
                           </MetricLink>{" "}
@@ -242,7 +242,7 @@ export default function EvaluatorPage() {
                 </table>
               </div>
               <details className="card mt-4">
-                <summary className="cursor-pointer font-semibold">Detalle técnico: acuerdo con la IA por criterio (kappa de Cohen)</summary>
+                <summary className="cursor-pointer font-semibold">Detalle técnico: acuerdo con Qubyt por criterio (kappa de Cohen)</summary>
                 <p className="help">1 = acuerdo total, 0 = el que se espera por azar. «—» cuando no se puede calcular.</p>
                 <ul className="m-0 grid list-none grid-cols-2 gap-1 p-0 tabular sm:grid-cols-4">
                   {[...d.criteria]

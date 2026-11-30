@@ -93,7 +93,7 @@ export function AgentDetailView({ id }: { id: string }) {
                         <tr key={c.caseId}>
                           <td className="tabular">{c.callId}</td>
                           <td>
-                            IA: <CallVerdictBadge verdict={c.engineVerdict} />
+                            Qubyt: <CallVerdictBadge verdict={c.engineVerdict} />
                           </td>
                         </tr>
                       ))}

@@ -99,12 +99,12 @@
   --div-neg-1: #cfbdef;
   --div-neg-2: #7656bf;
 
-  /* ---------- Dominio: mosaico de acuerdo IA vs revisor (docs/ux/admin-prompt-metrics/02 §4) ---------- */
-  --agree-bg: #0f7a55;            /* Coincide con el revisor · blanco encima 5,34:1 */
-  --prompt-fn-bg: var(--red-700); /* IA Sí / Revisor No · blanco encima 6,64:1 */
-  --prompt-fp-bg: #e8b931;        /* IA No / Revisor Sí · ink-900 encima 9:1 */
+  /* ---------- Dominio: mosaico de acuerdo IA vs evaluador (docs/ux/admin-prompt-metrics/02 §4) ---------- */
+  --agree-bg: #0f7a55;            /* Coincide con el evaluador (planilla) · blanco encima 5,34:1 */
+  --prompt-fn-bg: var(--red-700); /* IA Sí / Evaluador No · blanco encima 6,64:1 */
+  --prompt-fp-bg: #e8b931;        /* IA No / Evaluador Sí · ink-900 encima 9:1 */
   --prompt-fp-border: #8a6200;    /* 5,49:1 vs blanco (1.4.11) */
-  --reviewer-bg: #2a6fc4;         /* Inconsistencia del revisor · con rayado 45° (blanco 25 %) */
+  --reviewer-bg: #2a6fc4;         /* Inconsistencia del evaluador · con rayado 45° (blanco 25 %) */
   --undecided-bg: var(--neutral-300);
   --undecided-border: var(--neutral-500);
   /* Acuerdo en motivos (docs/ux/admin-prompt-metrics/15 §10): zoom del verde, sin rayado */

@@ -113,7 +113,7 @@ def test_periods_are_three_spans_of_30_days_back_from_the_end() -> None:
     assert compute.periods_of("2026-11-17", 45) == []
 
 
-def test_evaluator_matrix_marks_criteria_most_auditors_disagree_on() -> None:
+def test_evaluator_matrix_marks_criteria_most_evaluators_disagree_on() -> None:
     config = compute.Config(low=2, u=15)
     # Eva y Ana no coinciden con la IA en el motivo 7 en la mitad de sus llamadas; Leo tiene pocas llamadas.
     calls = [
@@ -221,17 +221,28 @@ def qubico(snapshot_db: sessionmaker[Session]) -> User:
     return user
 
 
-def test_api_without_snapshot_is_404(client: TestClient, users: dict[str, User]) -> None:
+def test_api_without_snapshot_is_404(client: TestClient, users: dict[str, User], monkeypatch) -> None:
+    from call_audit.api import routes_analysis
+
+    monkeypatch.setattr(routes_analysis, "READERS", ("supervisor", *routes_analysis.QUBICO))
     login(client, users["supervisor"])
     assert client.get("/api/analysis/criteria").status_code == 404
     assert client.get("/api/analysis/status").json()["hasSnapshot"] is False
 
 
-def test_api_roles_and_reads(client: TestClient, users: dict[str, User], snapshot_db, qubico: User) -> None:
-    login(client, users["auditor"])
+def test_api_roles_and_reads(
+    client: TestClient, users: dict[str, User], snapshot_db, qubico: User, monkeypatch
+) -> None:
+    from call_audit.api import routes_analysis
+
+    login(client, users["evaluator"])
+    assert client.get("/api/analysis/snapshot").status_code == 403
+    # D-50: por ahora la sección es solo de Qubico.
+    login(client, users["supervisor"])
     assert client.get("/api/analysis/snapshot").status_code == 403
 
-    login(client, users["supervisor"])
+    # Con la sección abierta al supervisor (como antes de D-50), siguen las reglas por pestaña.
+    monkeypatch.setattr(routes_analysis, "READERS", ("supervisor", *routes_analysis.QUBICO))
     meta = client.get("/api/analysis/snapshot").json()
     assert meta["runs"]["perCall"] == meta["runs"]["perCriterion"]
     # D-41: Motivos, por ahora, solo para Qubico.
@@ -276,8 +287,8 @@ def test_new_snapshot_replaces_current(snapshot_db: sessionmaker[Session]) -> No
         assert sum(s.is_current for s in snapshots) == 1
 
 
-def test_auditor_review_wins_over_sheet(snapshot_db: sessionmaker[Session], users: dict[str, User]) -> None:
-    """D-31: si un auditor revisó la llamada en la app, su revisión es la referencia; si no, la planilla."""
+def test_evaluator_review_wins_over_sheet(snapshot_db: sessionmaker[Session], users: dict[str, User]) -> None:
+    """D-31: si un evaluador revisó la llamada en la app, su revisión es la referencia; si no, la planilla."""
     from call_audit.analysis.snapshot import calls_of
     from call_audit.persistence.models import Review
 
@@ -286,7 +297,7 @@ def test_auditor_review_wins_over_sheet(snapshot_db: sessionmaker[Session], user
         session.add(
             Review(
                 case_id=case.id,
-                auditor_id=users["auditor"].id,
+                evaluator_id=users["evaluator"].id,
                 items=[{"criterionId": 12, "action": "corrected", "verdict": "compliant"}],
                 final_verdict="compliant",
             )
@@ -294,21 +305,21 @@ def test_auditor_review_wins_over_sheet(snapshot_db: sessionmaker[Session], user
     with snapshot_db() as session, session.begin():
         snapshot = build(session)
         assert snapshot is not None
-        assert snapshot.payload["reference"] == {"auditor": 1, "sheet": 2}
+        assert snapshot.payload["reference"] == {"evaluator": 1, "sheet": 2}
         calls = {c.call_id: c for c in calls_of(session, snapshot)}
     reviewed = calls["1003"]
-    assert reviewed.reference == "auditor"
-    assert reviewed.sheet_fails == frozenset()  # el auditor corrigió el 12 a Cumple
-    assert reviewed.evaluator == "Auditora" and reviewed.sheet_verdict == "compliant"
+    assert reviewed.reference == "evaluator"
+    assert reviewed.sheet_fails == frozenset()  # el evaluador corrigió el 12 a Cumple
+    assert reviewed.evaluator == "Evaluadora" and reviewed.sheet_verdict == "compliant"
     assert {c.reference for k, c in calls.items() if k != "1003"} == {"sheet"}
 
 
-def test_auditor_fails_keeps_ai_for_unreviewed_criteria() -> None:
-    from call_audit.analysis.snapshot import auditor_fails
+def test_evaluator_fails_keeps_ai_for_unreviewed_criteria() -> None:
+    from call_audit.analysis.snapshot import evaluator_fails
     from call_audit.persistence.models import Review
 
     review = Review(items=[{"criterionId": 3, "verdict": "compliant"}, {"criterionId": 9, "verdict": "non_compliant"}])
-    assert auditor_fails(review, {3, 30}) == {30, 9}
+    assert evaluator_fails(review, {3, 30}) == {30, 9}
 
 
 def test_renunciation_reasons_come_from_the_prompt(client: TestClient, users: dict[str, User]) -> None:

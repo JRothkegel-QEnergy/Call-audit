@@ -95,7 +95,7 @@ def bucket(p: DiscrepancyPattern | None) -> str:
 
 
 def insights(session: Session, ev: PromptEvaluation) -> dict[str, Any] | None:
-    rows, patterns = verification.evaluation_rows(session, ev)
+    rows, patterns = verification.evaluation_rows(session, ev, with_code=False)
     if not rows:
         return None
     mine = items(rows)
@@ -120,7 +120,7 @@ def insights(session: Session, ev: PromptEvaluation) -> dict[str, Any] | None:
     pending_calibration = [
         p
         for p in ordered
-        if not p.is_observation and discrepancy_runs.action_of(p) == "calibrate_auditor" and pending(p)
+        if not p.is_observation and discrepancy_runs.action_of(p) == "calibrate_evaluator" and pending(p)
     ]
 
     # Techo de aceptar las reglas pendientes (P5): llamadas rojas o amarillas cuyos desacuerdos sin azul caen todos en
@@ -136,7 +136,7 @@ def insights(session: Session, ev: PromptEvaluation) -> dict[str, Any] | None:
 
     # --- Evolución (B2), crónicos (B5) y estabilidad del azul (B3) contra las pruebas anteriores ---
     prev = previous_tests(session, ev)
-    prev_rows = [verification.evaluation_rows(session, p)[0] for p in prev]
+    prev_rows = [verification.evaluation_rows(session, p, with_code=False)[0] for p in prev]
     evolution = None
     if prev_rows:
         before = {r["callId"]: r["segment"] == "agree" for r in prev_rows[0]}
@@ -201,7 +201,7 @@ def insights(session: Session, ev: PromptEvaluation) -> dict[str, Any] | None:
         "reviewerSide": {
             "n": len(blue),
             "concentration": concentration(per_blue),
-            "withCalibration": blue_cover.get("calibrate_auditor", 0),
+            "withCalibration": blue_cover.get("calibrate_evaluator", 0),
             "pendingCalibration": len(pending_calibration),
         },
         "byAction": dict(by_action),

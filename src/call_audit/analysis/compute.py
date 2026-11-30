@@ -83,7 +83,7 @@ class Call:
     ai_evidence_ms: dict[int, int]
     ai_verdict: str
     sheet_verdict: str | None
-    # De dónde sale la referencia humana («Según el auditor», D-31): "auditor" si hay revisión en la app; si no,
+    # De dónde sale la referencia humana («Según el evaluador», D-31): "evaluador" si hay revisión en la app; si no,
     # "sheet" (la planilla de la metadata). None: ninguna de las dos.
     reference: str | None = None
 
@@ -362,7 +362,7 @@ def evaluator_detail(
 
 
 def evaluator_matrix(calls: list[Call], blocks: dict[int, str], config: Config) -> dict[str, Any]:
-    """Mapa auditor × motivo (A-2): % de las llamadas de cada auditor en que no coincide con la IA."""
+    """Mapa evaluador × motivo (A-2): % de las llamadas de cada evaluador en que no coincide con la IA."""
     team = reviewed(calls)
     rows = []
     for r in evaluator_rows(calls, config):
@@ -379,7 +379,7 @@ def evaluator_matrix(calls: list[Call], blocks: dict[int, str], config: Config) 
     enough = [r for r in rows if not r["lowSample"]]
     criteria = []
     for i, cid in enumerate(CRITERIA):
-        # «Se marca distinto»: la mayoría de los auditores con suficientes llamadas en U o más (D-06/D-21).
+        # «Se marca distinto»: la mayoría de los evaluadores con suficientes llamadas en U o más (D-06/D-21).
         high = sum(r["cells"][i]["disagreementPct"] >= config.u for r in enough)
         criteria.append(
             {

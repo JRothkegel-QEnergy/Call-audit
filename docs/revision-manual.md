@@ -6,7 +6,7 @@ Cómo revisar en equipo la validación de la capa 2 sobre las 100 llamadas reale
 - El **dashboard** (`dashboard.html`, con las transcripciones) se envía por un canal interno de la empresa. Nunca por git ni por correo personal: tiene datos reales.
 - Los **audios** se escuchan directo desde S3 con enlaces que vencen en 7 días. No se descargan.
 
-## Para revisores
+## Para evaluadores
 
 ### 1. Instalar (una vez)
 
@@ -37,7 +37,7 @@ call-audit/
 - **Mac o Linux:** desde la carpeta `call-audit`, corre esto con tu nombre:
 
   ```bash
-  python3 scripts/prompt_bench/review_server.py --root revision --revisor ana-perez --open
+  python3 scripts/prompt_bench/review_server.py --root revision --evaluador ana-perez --open
   ```
 
 Si el navegador no se abre solo, entra a <http://127.0.0.1:8765/dashboard.html>. Deja la ventana negra abierta mientras revisas; para terminar, ciérrala o aprieta Ctrl+C.
@@ -76,6 +76,6 @@ Se hace una vez por tanda, desde la carpeta `Qubico Develop`.
    python call-audit/scripts/prompt_bench/merge_reviews.py <carpeta>
    ```
 
-   Deja `<carpeta>/revision_consolidada.csv`, con una fila por revisor y llamada.
+   Deja `<carpeta>/revision_consolidada.csv`, con una fila por evaluador y llamada.
 
 Para renovar los enlaces, repite el paso 4 y reenvía el dashboard. Las revisiones ya hechas siguen sirviendo.

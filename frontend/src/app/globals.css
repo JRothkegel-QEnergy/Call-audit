@@ -503,6 +503,18 @@
     background: var(--ink-900);
     color: #fff;
   }
+  /* Incumple: tinte rojo suave en reposo, rojo lleno al elegirlo. */
+  .seg button[data-verdict="non_compliant"] {
+    background: var(--red-100);
+    color: var(--red-700);
+  }
+  .seg button[data-verdict="non_compliant"]:hover {
+    background: var(--red-200);
+  }
+  .seg button[data-verdict="non_compliant"][aria-pressed="true"] {
+    background: var(--red-700);
+    color: #fff;
+  }
 
   .quote {
     border-left: 3px solid var(--amber-600);

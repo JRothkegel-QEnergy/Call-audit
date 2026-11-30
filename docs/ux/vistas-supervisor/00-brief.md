@@ -16,7 +16,7 @@ La corredora hoy evalúa la calidad con un **veredicto binario por llamada** (pl
 | P-01 | Los evaluadores de la corredora tienen **sesgos evidentes y criterios dispersos**: ante situaciones parecidas marcan distinto | Conclusión del equipo, reunión 16-nov; tabla por evaluador en `/admin/discrepancies` (Cambio 20 §7) |
 | P-02 | El veredicto de llamada es una **regla aritmética sobre los 33 motivos**. Mirar solo aprueba/rechaza esconde *qué* motivo falla y si el motivo mismo está mal definido | Agustín, reunión 16-nov |
 | P-03 | Hay motivos con desacuerdo estructural que no son culpa del ejecutivo: el 25 (la metadata trae una fila por grabación aunque se gestionen varios seguros) y el 18 (tipificación del motivo de renuncia) | Métricas v2.10/v3.0 |
-| P-04 | La supervisora no tiene dónde ver el desempeño por ejecutivo, por tipo de llamada ni por motivo con datos reales: `/agents`, el cruce motivo × ejecutivo y `/auditors` muestran "Estas estadísticas todavía no están disponibles" en modo real | Código: `UnavailableStats` en `agents/page.tsx`, `dashboard/criteria/page.tsx`, `auditors/page.tsx` |
+| P-04 | La supervisora no tiene dónde ver el desempeño por ejecutivo, por tipo de llamada ni por motivo con datos reales: `/agents`, el cruce motivo × ejecutivo y `/evaluadores` muestran "Estas estadísticas todavía no están disponibles" en modo real | Código: `UnavailableStats` en `agents/page.tsx`, `dashboard/criteria/page.tsx`, `evaluadores/page.tsx` |
 | P-05 | El análisis más valioso (qué hacen distinto los ejecutivos con menos rechazo: guion estricto, validar información, indagar durante la carga del sistema, pedir confirmación del resumen de cierre, rechazar respuestas no válidas) existe solo como análisis hecho por fuera con Claude, sin lugar en el producto | Reunión 16-nov |
 | P-06 | Calcular cruces en vivo sobre ~100.000 llamadas no escala con la arquitectura actual | Johannes, reunión 16-nov |
 
@@ -32,7 +32,7 @@ La corredora hoy evalúa la calidad con un **veredicto binario por llamada** (pl
 |---|---|---|
 | K-01 | Verónica, en la reunión presencial, identifica sin ayuda al menos un motivo defectuoso y un ejecutivo a revisar | Sí [SUPUESTO] |
 | K-02 | Tiempo de carga de cualquier vista con 100.000 llamadas | < 2 s (lee precomputado, nunca recalcula) [SUPUESTO] |
-| K-03 | Cada cifra muestra su fuente (IA vigente / planilla / auditor), su corrida y la fecha del cálculo | 100 % |
+| K-03 | Cada cifra muestra su fuente (IA vigente / planilla / evaluador), su corrida y la fecha del cálculo | 100 % |
 | K-04 | Desde cualquier cifra se llega a las llamadas que la componen | ≤ 2 clics |
 | K-05 | Después de la reunión, la corredora pide seguir usando las vistas o pide una nueva | Sí [SUPUESTO] |
 
@@ -43,7 +43,7 @@ La corredora hoy evalúa la calidad con un **veredicto binario por llamada** (pl
 | ID | Requisito | Origen |
 |---|---|---|
 | R-01 | **Por ejecutivo:** comparar tasas de falla entre ejecutivos, filtradas por motivo | Vista 1 de la reunión |
-| R-02 | **Por evaluador (auditor humano de la planilla):** rigor estadístico, sesgos y dispersión de criterio | Vista 2 |
+| R-02 | **Por evaluador (evaluador humano de la planilla):** rigor estadístico, sesgos y dispersión de criterio | Vista 2 |
 | R-03 | **Por tipo de llamada** | Vista 3 (definición pendiente, pregunta 3) |
 | R-04 | **Por motivo (33):** el motivo como unidad de análisis, para detectar motivos defectuosos | Vista 4, Agustín |
 | R-05 | **Informes estáticos generados con Claude** fuera del producto y publicados en él (p. ej. patrones de los ejecutivos con menos rechazo) | Vista 5 |
@@ -63,15 +63,15 @@ La corredora hoy evalúa la calidad con un **veredicto binario por llamada** (pl
 
 | Pedido | Lo que ya existe | Brecha |
 |---|---|---|
-| R-01 Por ejecutivo | `/agents` y `/agents/[id]` (HU-SUP-03): lista con cumplimiento final y top 3 motivos, ficha con evolución. `/dashboard/criteria`: heatmap motivo × ejecutivo | En modo real **no muestran datos** (`UnavailableStats`). Se basan en hallazgos confirmados por auditores dentro de la app, que hoy casi no existen; no usan la IA vigente ni la planilla. No filtran por motivo |
-| R-02 Por evaluador | `/admin/discrepancies`, tabla por evaluador (Cambio 20 §7): llamadas evaluadas, % No cumple, calce de llamada, motivos marcados por llamada, solo la IA / omitidos | **Solo para `qubico_admin`** y medido contra la IA. `/auditors` es otra cosa: productividad de los auditores de la app (casos/día, tiempo), sin datos en modo real. No hay medida de dispersión ni de sesgo por motivo |
+| R-01 Por ejecutivo | `/agents` y `/agents/[id]` (HU-SUP-03): lista con cumplimiento final y top 3 motivos, ficha con evolución. `/dashboard/criteria`: heatmap motivo × ejecutivo | En modo real **no muestran datos** (`UnavailableStats`). Se basan en hallazgos confirmados por evaluadores dentro de la app, que hoy casi no existen; no usan la IA vigente ni la planilla. No filtran por motivo |
+| R-02 Por evaluador | `/admin/discrepancies`, tabla por evaluador (Cambio 20 §7): llamadas evaluadas, % No cumple, calce de llamada, motivos marcados por llamada, solo la IA / omitidos | **Solo para `qubico_admin`** y medido contra la IA. `/evaluadores` es otra cosa: productividad de los evaluadores de la app (casos/día, tiempo), sin datos en modo real. No hay medida de dispersión ni de sesgo por motivo |
 | R-03 Por tipo de llamada | Nada. La metadata trae `FLUJO` y `TIPO_SEGURO` (`ingestion/customer.py`) y la tipificación trae el motivo de renuncia | Vista nueva + definir la dimensión |
 | R-04 Por motivo | `/dashboard/criteria` (ranking de incumplimientos, sin datos reales en el cruce), Calidad de la IA en `/admin/stats` (calce IA vs planilla por motivo, solo admin), Análisis de discrepancias por motivo (solo admin) | Falta la mirada "¿este motivo está bien definido?": desacuerdo entre fuentes, dispersión entre evaluadores, peso del motivo en el veredicto. Visible para la supervisora |
 | R-05 Informes de Claude | Nada. El precedente es el informe del golden set, un Markdown fuera de la app (brief de `admin-presentation`) | Contenedor para informes publicados (formato por decidir) |
 | R-06 Alertas de ambigüedad | `/alerts` existe, pero es para incumplimientos críticos y escalamientos | Tipo de alerta nuevo o vista aparte; definir "situación equivalente" |
 | R-07 Referente | Nada | Decisión de producto previa (ver H-07) |
 | R-08 Precomputado | Calidad de la IA y Análisis de discrepancias ya trabajan "por corrida" | Mecanismo de foto por corrida que alimente todas las vistas |
-| — Supervisora como usuaria | El rol `supervisor` existe con dashboard, ejecutivos, alertas, discrepancias | **Verónica hoy entra con rol Auditor** (D-22 de call-audit: "Vero y el equipo externo entran como Auditor… no ven Discrepancias"). Hay que cambiar su rol o crear un permiso (pregunta 1) |
+| — Supervisora como usuaria | El rol `supervisor` existe con dashboard, ejecutivos, alertas, discrepancias | **Verónica hoy entra con rol Evaluador** (D-22 de call-audit: "Vero y el equipo externo entran como Evaluador… no ven Discrepancias"). Hay que cambiar su rol o crear un permiso (pregunta 1) |
 
 **Lectura:** cerca de la mitad de lo pedido son vistas que **ya existen como cascarón** (ejecutivo, motivo) y que en modo real están vacías porque dependían del flujo de revisión en la app. La otra mitad (evaluador, tipo de llamada, informes, ambigüedad) es nueva o vive hoy solo en el admin. La relación con `admin-presentation` (vista para socios, pendiente en Fase 0) es de vecindad: aquella cuenta el avance del proyecto; esta muestra la calidad del servicio de la corredora. No se fusionan, pero pueden compartir gráficos.
 

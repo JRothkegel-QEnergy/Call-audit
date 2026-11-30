@@ -191,7 +191,7 @@ export function QueueView() {
               <th>Dudosos</th>
               <th>Duración</th>
               <th>En cola</th>
-              {readOnly && <th>Auditor</th>}
+              {readOnly && <th>Evaluador</th>}
             </tr>
           </thead>
           <tbody>
@@ -215,7 +215,7 @@ export function QueueView() {
                   <td>
                     <span className="inline-flex gap-1.5">
                       {r.sampleCompliant ? (
-                        <StatusBadge tone="teal" title="Llamada que la IA marcó como Cumple, incluida al azar para controlar la calidad de la IA.">
+                        <StatusBadge tone="teal" title="Llamada que Qubyt marcó como Cumple, incluida al azar para controlar la calidad de Qubyt.">
                           Muestra cumple
                         </StatusBadge>
                       ) : (
@@ -231,7 +231,7 @@ export function QueueView() {
                   <td className="num">
                     {minutesAgo(r.queuedAt)}{" "}
                     {lockedByOther && (
-                      <StatusBadge locked>{caseStatusLabel("in_review", "auditor", { lockedByName: r.lockedBy!.name })}</StatusBadge>
+                      <StatusBadge locked>{caseStatusLabel("in_review", "evaluator", { lockedByName: r.lockedBy!.name })}</StatusBadge>
                     )}
                   </td>
                   {readOnly && <td>{r.lockedBy?.name ?? "—"}</td>}

@@ -5,7 +5,7 @@ import { Button, Kbd } from "@/components/ui/button";
 
 const KEY = "call-audit-welcome-dismissed";
 
-/** Tarjeta de bienvenida del auditor, sin tour (H-43). Se muestra una vez por navegador. */
+/** Tarjeta de bienvenida del evaluador, sin tour (H-43). Se muestra una vez por navegador. */
 export function WelcomeCard() {
   const [show, setShow] = useState(false);
   useEffect(() => {

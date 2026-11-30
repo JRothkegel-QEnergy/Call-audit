@@ -313,7 +313,7 @@ function ReadSpec({
                   Formato de respuesta sin herramientas
                 </summary>
                 <p className="help m-0 mt-1">
-                  Se agrega al final cuando la IA responde sin la herramienta
+                  Se agrega al final cuando Qubyt responde sin la herramienta
                   registrar_auditoria.
                 </p>
                 <div className="mt-2">

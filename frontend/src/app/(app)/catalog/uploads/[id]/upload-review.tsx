@@ -13,22 +13,24 @@ import { Dialog } from "@/components/ui/dialog";
 import { AsyncView, EmptyState } from "@/components/ui/states";
 import { api } from "@/lib/api";
 import type { CatalogProduct, CatalogUpload, UploadItem, UploadWarning } from "@/lib/api/catalog-types";
+import { isAdminRole } from "@/lib/api/types";
 import { shortDateTime } from "@/lib/format";
 import { useAsync } from "@/lib/use-async";
+import { useSession } from "@/lib/session";
 
 const DATA_TYPE = { rut: "RUT", email: "correo", phone: "teléfono" } as const;
 
 function warningText(w: UploadWarning, items: UploadItem[]): string {
   switch (w.kind) {
     case "possible_duplicate":
-      return `Posible duplicado: comparte ${w.via === "policy" ? `la póliza ${w.value}` : `el nombre en sistema «${w.value}»`} con «${w.productName}» de ${w.insurer ?? "Sin aseguradora"}. Si son seguros distintos, puedes guardarlo; revisa los nombres en sistema para que la IA los distinga.`;
+      return `Posible duplicado: comparte ${w.via === "policy" ? `la póliza ${w.value}` : `el nombre en sistema «${w.value}»`} con «${w.productName}» de ${w.insurer ?? "Sin aseguradora"}. Si son seguros distintos, puedes guardarlo; revisa los nombres en sistema para que Qubyt los distinga.`;
     case "repeated_in_file": {
       const other = items.find((i) => i.id === w.otherItemId);
       return `Este Excel trae dos veces «${other?.proposed.name ?? ""}» de ${other?.proposed.insurer ?? "Sin aseguradora"}. Guarda uno y descarta el otro.`;
     }
     case "missing_required":
       return w.field === "identifier"
-        ? "Sin nombre en sistema ni n° de póliza, la IA no podrá encontrar este seguro en las llamadas."
+        ? "Sin nombre en sistema ni n° de póliza, Qubyt no podrá encontrar este seguro en las llamadas."
         : w.field === "name"
           ? "Falta el nombre del seguro."
           : "Falta la categoría.";
@@ -61,6 +63,7 @@ function decisionText(item: UploadItem): string {
 
 export function UploadReview({ id }: { id: string }) {
   const router = useRouter();
+  const { user } = useSession();
   const upload = useAsync(() => api.getCatalogUpload(id), [id]);
   const [selected, setSelected] = useState<string | null>(null);
   const [batchOpen, setBatchOpen] = useState(false);
@@ -89,13 +92,13 @@ export function UploadReview({ id }: { id: string }) {
                 <h1 className="m-0 text-[22px] font-semibold leading-7">{u.fileName}</h1>
                 <p className="m-0 mt-1 text-muted-foreground">
                   Subido por {u.uploadedBy.name} · {shortDateTime(u.uploadedAt)} · {UPLOAD_STATUS[u.status]}
-                  {u.model && ` · Modelo ${u.model} · Prompt de extracción v${u.extractionPromptVersion}`}
+                  {u.model && isAdminRole(user?.role) && ` · Modelo ${u.model} · Prompt de extracción v${u.extractionPromptVersion}`}
                 </p>
               </div>
 
               {u.status === "processing" && (
                 <p aria-live="polite" className="rounded-lg border border-border bg-accent px-3 py-2">
-                  La IA está leyendo el Excel. Esta página se actualiza sola.
+                  Qubyt está leyendo el Excel. Esta página se actualiza sola.
                 </p>
               )}
               {u.status === "failed" && (
@@ -238,7 +241,7 @@ export function UploadReview({ id }: { id: string }) {
                       onClick={async () => {
                         try {
                           await api.createUploadItemsBatch(id, eligible.slice(0, 50).map((i) => i.id));
-                          toast(`Guardamos ${Math.min(eligible.length, 50)} seguros. La IA los usa desde la próxima validación.`);
+                          toast(`Guardamos ${Math.min(eligible.length, 50)} seguros. Qubyt los usa desde la próxima validación.`);
                         } catch {
                           toast.error("No pudimos guardar el lote. Revisa los seguros uno por uno.");
                         }
@@ -331,7 +334,7 @@ function ItemReview({
     try {
       await api.updateUploadItem(upload.id, item.id, draft).catch(() => undefined);
       const done = await api.decideUploadItem(upload.id, item.id, { action, fieldChoices: action === "update" ? choices : undefined });
-      if (done.decision?.action === "created") toast(`Guardamos «${draft.name}». La IA lo usa desde la próxima validación.`);
+      if (done.decision?.action === "created") toast(`Guardamos «${draft.name}». Qubyt lo usa desde la próxima validación.`);
       if (done.decision?.action === "updated")
         toast(`Guardamos la versión ${done.decision.version} de «${draft.name}». Las llamadas ya validadas mantienen la versión con que se validaron.`);
       onChanged();

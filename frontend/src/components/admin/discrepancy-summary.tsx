@@ -164,11 +164,11 @@ export function SummaryTab({
         <summary className="cursor-pointer font-medium">Cómo leer este análisis</summary>
         <p className="mb-0">
           <b>Llamadas</b> y <b>desacuerdos por criterio</b> son dos unidades distintas. Una llamada tiene un veredicto (Cumple o No cumple); un
-          desacuerdo por criterio es un criterio de una llamada en que la IA y el revisor no marcan lo mismo. Una llamada puede tener varios, y una llamada
+          desacuerdo por criterio es un criterio de una llamada en que Qubyt y el evaluador no marcan lo mismo. Una llamada puede tener varios, y una llamada
           en que el veredicto coincide puede tener alguno.
         </p>
         <p className="mb-0">
-          La duda de la IA no es desacuerdo: se cuenta aparte, como «sin decisión». Las cifras de arriba salen de la última prueba de versión sobre las
+          La duda de Qubyt no es desacuerdo: se cuenta aparte, como «sin decisión». Las cifras de arriba salen de la última prueba de versión sobre las
           llamadas de validación, las mismas de su pestaña Prueba. Los patrones salen de otro grupo de llamadas (entrenamiento) para no medir una versión
           con las mismas llamadas de donde salieron sus reglas.
         </p>
@@ -176,7 +176,7 @@ export function SummaryTab({
           Los patrones son hallazgos para revisar: nada cambia el prompt hasta que una persona sube una versión nueva. Un patrón con menos de 3 desacuerdos
           queda como observación. Si la planilla y la revisión manual Qubico no coinciden, el desacuerdo va a calibración y no al prompt
           {data.manualCases ? ` (${int(data.manualCases)} desacuerdos tienen revisión manual Qubico)` : ""}. «Según el análisis» quiere decir que lo
-          decidió una IA de análisis y nadie lo ha verificado.
+          decidió Qubyt y nadie lo ha verificado.
         </p>
       </details>
 
@@ -207,27 +207,27 @@ function Bridge({ a, version }: { a: Agreement; version: string | null }) {
   const br = a.bridge;
   const verdictDiffers = br ? br.promptFn + br.promptFp + br.reviewer : 0;
   const parts = [
-    { key: "promptFn" as const, label: "Solo el revisor lo marca", value: items.promptFn },
-    { key: "promptFp" as const, label: "Solo la IA lo marca", value: items.promptFp },
-    { key: "reviewer" as const, label: "Posible error del revisor", value: items.reviewer },
+    { key: "promptFn" as const, label: "Solo el evaluador lo marca", value: items.promptFn },
+    { key: "promptFp" as const, label: "Solo Qubyt lo marca", value: items.promptFp },
+    { key: "reviewer" as const, label: "Posible error del evaluador", value: items.reviewer },
   ];
   return (
     <section className="card grid gap-3" aria-labelledby="bridge-h">
       <h3 id="bridge-h" className="m-0 text-sm font-semibold">
         Desacuerdos por criterio
         <MetricHelp title="Desacuerdos por criterio">
-          Un desacuerdo por criterio es un criterio de una llamada en que la IA y el revisor no marcan lo mismo. Rojo: el revisor marcó el criterio y la IA no.
-          Amarillo: la IA lo marcó y el revisor no. Azul: la IA de análisis cree que se equivocó el revisor.
+          Un desacuerdo por criterio es un criterio de una llamada en que Qubyt y el evaluador no marcan lo mismo. Rojo: el evaluador marcó el criterio y Qubyt no.
+          Amarillo: Qubyt lo marcó y el evaluador no. Azul: Qubyt cree que se equivocó el evaluador.
         </MetricHelp>
       </h3>
       <p className="m-0 text-sm">
-        En las {int(a.byCall.n)} llamadas hay <b>{int(total)} desacuerdos por criterio</b> en <b>{int(crits)} criterios</b>. Además, la IA quedó sin decisión en{" "}
+        En las {int(a.byCall.n)} llamadas hay <b>{int(total)} desacuerdos por criterio</b> en <b>{int(crits)} criterios</b>. Además, Qubyt quedó sin decisión en{" "}
         {int(undecidedCrits)} criterios de alguna llamada; esos no cuentan como desacuerdo.
         {br && br.calls > 0 && (
           <>
             {" "}
             Los {int(total)} están en {int(br.calls)} llamadas: {int(verdictDiffers)} en desacuerdo de veredicto, {int(br.agree)} que coinciden en el
-            veredicto pero difieren en algún criterio{br.undecided ? ` y ${int(br.undecided)} sin decisión de la IA` : ""}.
+            veredicto pero difieren en algún criterio{br.undecided ? ` y ${int(br.undecided)} sin decisión de Qubyt` : ""}.
           </>
         )}
         {version && total > 0 && (
@@ -274,7 +274,7 @@ function Bridge({ a, version }: { a: Agreement; version: string | null }) {
 type View = "prompt" | "reviewer" | "all";
 const VIEW_LABEL: [View, string][] = [
   ["prompt", "A corregir en el prompt"],
-  ["reviewer", "A calibrar con el revisor"],
+  ["reviewer", "A calibrar con el evaluador"],
   ["all", "Todo"],
 ];
 const viewValue = (c: AgreementCriterion, view: View) => {
@@ -328,7 +328,7 @@ function ByCriterion({
         ))}
       </div>
       <p className="help m-0">
-        {view === "prompt" ? "Rojo + amarillo" : view === "reviewer" ? "Posible error del revisor" : "Desacuerdos por criterio"} · suman {int(total)} en{" "}
+        {view === "prompt" ? "Rojo + amarillo" : view === "reviewer" ? "Posible error del evaluador" : "Desacuerdos por criterio"} · suman {int(total)} en{" "}
         {int(rows.length)} criterios{version ? " · Clic en un criterio para ver sus llamadas" : ""}
       </p>
       <div className="overflow-x-auto">
@@ -340,13 +340,13 @@ function ByCriterion({
                 <span className="sr-only">Barra</span>
               </th>
               <th scope="col" className="num">
-                Solo el revisor lo marca
+                Solo el evaluador lo marca
               </th>
               <th scope="col" className="num">
-                Solo la IA lo marca
+                Solo Qubyt lo marca
               </th>
               <th scope="col" className="num">
-                Posible error del revisor
+                Posible error del evaluador
               </th>
               <th scope="col" className="num">
                 Total

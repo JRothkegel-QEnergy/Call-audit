@@ -10,8 +10,9 @@ import { ListChecks } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ItemVerdictBadge } from "@/components/ui/badges";
 import { api } from "@/lib/api";
-import type { RenunciationReasons, SuggestedReason, Typification, Verdict } from "@/lib/api/types";
+import { isAdminRole, type RenunciationReasons, type SuggestedReason, type Typification, type Verdict } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { useSession } from "@/lib/session";
 import { QuoteWarning } from "./suggested-reasons";
 import { typificationLabel } from "./typification";
 
@@ -81,6 +82,8 @@ export function RenunciationReasonsDialog({
   onOpenChange: (v: boolean) => void;
   call?: RenunciationCall;
 }) {
+  // El prompt solo se nombra a Qubico (Cambio 21).
+  const admin = isAdminRole(useSession().user?.role);
   const [data, setData] = useState<RenunciationReasons | null>(null);
   const [failed, setFailed] = useState(false);
   const [showList, setShowList] = useState(!call);
@@ -134,9 +137,9 @@ export function RenunciationReasonsDialog({
                   {call.typification ? typificationLabel(call.typification, { short: true }) : "No informado en el lote"}
                 </p>
               </Section>
-              <Section title="Sugiere la IA">
+              <Section title="Sugiere Qubyt">
                 {call.verdict === "compliant" ? (
-                  <p className="m-0 text-[13px]">La IA considera que el motivo tipificado calza con lo que dijo el cliente.</p>
+                  <p className="m-0 text-[13px]">Qubyt considera que el motivo tipificado calza con lo que dijo el cliente.</p>
                 ) : suggested.length ? (
                   <ol className="m-0 grid list-decimal gap-1 pl-5 text-[13px]">
                     {suggested.map((s) => (
@@ -148,7 +151,7 @@ export function RenunciationReasonsDialog({
                     ))}
                   </ol>
                 ) : (
-                  <p className="help m-0">Esta corrida no trae sugerencias de la IA.</p>
+                  <p className="help m-0">Esta corrida no trae sugerencias de Qubyt.</p>
                 )}
               </Section>
             </>
@@ -193,7 +196,7 @@ export function RenunciationReasonsDialog({
             </Section>
           )}
 
-          <p className="help m-0">Lista oficial de la corredora{data ? ` · regla según el prompt ${data.promptVersion}` : ""}</p>
+          <p className="help m-0">Lista oficial de la corredora{admin && data ? ` · regla según el prompt ${data.promptVersion}` : ""}</p>
           <div>
             <RadixDialog.Close className="btn">Cerrar</RadixDialog.Close>
           </div>

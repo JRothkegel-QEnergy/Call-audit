@@ -13,7 +13,7 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   title: "Call Audit · Qubico",
-  description: "Auditoría de llamadas con IA: la IA propone hallazgos y las personas revisan y deciden.",
+  description: "Auditoría de llamadas con Qubyt: Qubyt propone hallazgos y las personas revisan y deciden.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

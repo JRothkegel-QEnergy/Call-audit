@@ -45,9 +45,9 @@ en `.deploy/`, que está ignorado por git.
    Repetir con `--out ../transcripts/layer2_real_100_v2.7_r2 --label "v2.7 corrida 2"`, sin `--current-model` ni `--reviews`.
 6. **Cuentas** (L-33: la contraseña inicial va por un canal distinto del correo y se rota al cerrar la calibración):
    ```bash
-   DATABASE_URL=... uv run python -m call_audit.admin create-user --email <correo> --name "<nombre>" --role auditor --model-io
+   DATABASE_URL=... uv run python -m call_audit.admin create-user --email <correo> --name "<nombre>" --role evaluador
    ```
-   Tu cuenta va primero, con `--role supervisor --model-io`; `--reviews` la necesita.
+   Tu cuenta va primero, con `--role supervisor`; `--reviews` la necesita.
    El primer **Administrador Qubico** también se crea por consola (`--role qubico_admin`); desde ahí las demás cuentas se invitan por correo desde **Cuentas** en la app.
    Para que salgan los correos de invitación y de contraseña nueva, en `.deploy/server.env`:
    ```

@@ -48,7 +48,9 @@ export default function DashboardPage() {
           <>
             {prompt?.changedInApp && prompt.since && (
               <div className="banner mb-3" role="status">
-                <span>Desde el {shortDate(prompt.since)} se usa el prompt v{prompt.version}.</span>
+                <span>
+                  Qubyt se actualizó el {shortDate(prompt.since)}.
+                </span>
               </div>
             )}
             {newAlerts > 0 && (

@@ -468,7 +468,7 @@ def import_model_run(
 def import_reviews(session: Session, csv_path: Path, reviewer_email: str) -> int:
     """Carga la auditoría manual del dashboard (revision_capa2.csv) como clasificación del árbol de discrepancias:
     si la IA difiere del cliente, mi veredicto dice si la IA acertó o se equivocó. La nota va a la clasificación,
-    que solo ve el supervisor. Los casos siguen pendientes para los auditores."""
+    que solo ve el supervisor. Los casos siguen pendientes para los evaluadores."""
     reviewer = session.scalar(select(User).where(User.email == reviewer_email))
     if reviewer is None:
         raise SystemExit(f"No existe el usuario {reviewer_email}: créalo con python -m call_audit.admin create-user")

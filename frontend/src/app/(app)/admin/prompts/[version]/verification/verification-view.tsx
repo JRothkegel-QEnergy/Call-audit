@@ -93,7 +93,7 @@ export function VerificationView({ version }: { version: string }) {
       )}
       <AdminHeader
         title={`Verificación · v${version}`}
-        description="Cada llamada de la corrida completa, revisada por una persona: quién tenía razón en cada criterio en que la IA y la planilla no coinciden."
+        description="Cada llamada de la corrida completa, revisada por una persona: quién tenía razón en cada criterio en que Qubyt y la planilla no coinciden."
       />
       {isAdmin && (
         <FullRunPanel
@@ -267,7 +267,7 @@ function Overview({
           isVerifier={isVerifier}
         />
         <span className="help">
-          {int(data.n)} llamadas · {data.model}
+          {int(data.n)} llamadas{isVerifier ? "" : ` · ${data.model}`}
         </span>
         {data.n > 0 && (
           <Link
@@ -296,7 +296,7 @@ function Overview({
             a={data.agreement}
             linked
             scope={scope}
-            title={`Acuerdo con el revisor · v${version} · corrida completa`}
+            title={`Acuerdo con el evaluador (planilla) · v${version} · corrida completa`}
           />
         </>
       ) : (

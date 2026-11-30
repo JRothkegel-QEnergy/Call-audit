@@ -27,6 +27,7 @@ from call_audit import (
     prompt_followup,
     prompt_loop,
     prompt_registry,
+    qubyt_text,
     verification,
 )
 from call_audit.api import serializers as out
@@ -37,6 +38,7 @@ from call_audit.persistence.models import (
     AsrFailure,
     Case,
     CatalogUpload,
+    DiscrepancyPattern,
     ModelRun,
     PipelineRun,
     PromptEvaluation,
@@ -50,9 +52,9 @@ from call_audit.rubric import load_rubric
 
 router = APIRouter(prefix="/api")
 SettingsDep = Annotated[Settings, Depends(get_settings)]
-Role = Literal["auditor", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"]
+Role = Literal["evaluator", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"]
 PERMISSIONS = {
-    "auditor": {"view_model_io"},
+    "evaluator": set(),
     "supervisor": {"manage_catalog"},
     "qubico_admin": set(),
     "qubico_viewer": set(),
@@ -604,6 +606,13 @@ def agreement_case(
             data = verification.case_comparison(session, evaluation, "", case_id, None)
         except LookupError as exc:
             raise HTTPException(404, str(exc)) from exc
+    if not qubyt_text.is_admin(user.role):
+        # Cambio 21: el verificador no ve modelo, versión de prompt ni "IA" en los textos que escribió la IA.
+        data["model"] = None
+        for c in data["criteria"]:
+            if c.get("analysis"):
+                c["analysis"]["title"] = qubyt_text.as_qubyt(c["analysis"]["title"])
+                c["analysis"]["explanation"] = qubyt_text.as_qubyt(c["analysis"]["explanation"])
     row = assignments.assignment_map(session, [case_id]).get(case_id)
     data["assignment"] = assignments.assignment_out(row, user)
     data["canRecord"] = assignments.can_record(session, user, case_id) if full else user.role == "qubico_admin"
@@ -997,16 +1006,7 @@ def quote_rate(runs: list[ModelRun]) -> float:
     return round(100 * sum(e.get("quoteValidated") is False for e in evidence) / len(evidence), 1) if evidence else 0.0
 
 
-def full_run_results(session: Session, evaluation: PromptEvaluation, split: str | None) -> list[dict]:
-    """Los resultados de una corrida completa que caen en el set de medición (validación): la corrida completa pasa
-    también por entrenamiento, y medir ahí inflaría la mejora (call_audit.golden_split)."""
-    results = evaluation.results or []
-    if split is None:
-        return results
-    ids = [r["caseId"] for r in results]
-    cases = session.scalars(select(Case).where(Case.id.in_(ids))) if ids else []
-    keep = {c.id for c in cases if golden_split.split_of(c) == split}
-    return [r for r in results if r["caseId"] in keep]
+full_run_results = verification.full_run_results
 
 
 def full_run_progress(session: Session, evaluation: PromptEvaluation, split: str | None) -> dict:
@@ -1021,10 +1021,9 @@ def full_run_progress(session: Session, evaluation: PromptEvaluation, split: str
     return {"done": len(full_run_results(session, evaluation, split)), "total": total}
 
 
-def full_run_block(session: Session, evaluation: PromptEvaluation, split: str | None) -> dict | None:
-    results = full_run_results(session, evaluation, split)
-    stored = all("findings" in r or r.get("error") for r in results)
-    return agreement.for_results(session, results, None, stored)
+def full_run_block(session: Session, evaluation: PromptEvaluation) -> dict | None:
+    """En validación y con el azul del análisis de causa de la corrida (el mismo que ve Verificación)."""
+    return verification.full_run_agreement(session, evaluation)
 
 
 @router.get("/admin/quality")
@@ -1065,7 +1064,7 @@ def admin_quality(session: DbSession, _: AdminReader):
         if ev.purpose == "full" and ev.status in ("done", "queued", "running"):
             # La corrida en curso también entra, medida en las llamadas de validación que ya terminaron.
             in_progress = ev.status != "done"
-            block = full_run_block(session, ev, split)
+            block = full_run_block(session, ev)
             if in_progress:
                 full_running = {
                     "version": ev.version,
@@ -1149,7 +1148,7 @@ def admin_quality_grid(series: str, session: DbSession, _: AdminReader):
         ev = session.get(PromptEvaluation, series.removeprefix("test:"))
         if ev is None or ev.status != "done":
             raise HTTPException(404, "not_found")
-        rows, _patterns = verification.evaluation_rows(session, ev)
+        rows, _patterns = verification.evaluation_rows(session, ev, with_code=False)
         latest = prompt_evaluation.latest(session, ev.version)
         version = ev.version if latest is not None and latest.id == ev.id else None
     elif series.startswith("full:"):
@@ -1159,7 +1158,13 @@ def admin_quality_grid(series: str, session: DbSession, _: AdminReader):
         results = full_run_results(session, ev, prompt_evaluation.eval_split(session))
         ids = [r["caseId"] for r in results]
         call_ids = dict(session.execute(select(Case.id, Case.call_id).where(Case.id.in_(ids))).all()) if ids else {}
-        rows = agreement.call_rows(results, call_ids, set(), golden_split.layer2_criteria())
+        cause = agreement.attribution_of(session, ev)
+        patterns = (
+            list(session.scalars(select(DiscrepancyPattern).where(DiscrepancyPattern.analysis_id == cause.id)))
+            if cause is not None and cause.status == "done"
+            else []
+        )
+        rows = agreement.call_rows(results, call_ids, agreement.blue_cases(patterns), golden_split.layer2_criteria())
         version = None
     else:
         raise HTTPException(404, "not_found")
@@ -1306,7 +1311,7 @@ def activity(session: DbSession, _: AdminReader, limit: int = 500):
             "at": iso(r.created_at),
             "actorId": r.user_id,
             "actorName": r.user.name if r.user else r.user_id,
-            "actorRole": r.user.role if r.user else "auditor",
+            "actorRole": r.user.role if r.user else "evaluator",
             "action": r.action,
             "target": r.target,
             "details": r.details or "",

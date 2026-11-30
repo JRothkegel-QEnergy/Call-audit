@@ -11,7 +11,7 @@ decision:
   # no confirmada por el cliente.
   minor_proposal: [2, 3, 16, 18, 25, 28, 30, 32]
   # Motivo 1 en código: espera más larga del ejecutivo (holds_sec) contra este umbral. La nota del cliente dice
-  # "más de 30 s"; el auditor aprobó hasta 35 s en las llamadas reales. TBD (client-open-questions n.º 3).
+  # "más de 30 s"; el evaluador aprobó hasta 35 s en las llamadas reales. TBD (client-open-questions n.º 3).
   hold_limit_sec: 35
 
 blocks:

@@ -32,12 +32,12 @@ def test_requires_session(client: TestClient) -> None:
 
 
 def test_rejects_wrong_password(client: TestClient, users: dict[str, User]) -> None:
-    response = client.post("/api/auth/login", json={"email": users["auditor"].email, "password": "otra"})
+    response = client.post("/api/auth/login", json={"email": users["evaluator"].email, "password": "otra"})
     assert response.status_code == 401
 
 
 def test_queue_puts_rejections_first(client: TestClient, users: dict[str, User]) -> None:
-    login(client, users["auditor"])
+    login(client, users["evaluator"])
     rows = client.get("/api/queue").json()["rows"]
     assert [r["engineVerdict"] for r in rows] == ["non_compliant", "non_compliant", "compliant"]
     filtered = client.get("/api/queue", params={"engineVerdict": "compliant"}).json()
@@ -54,8 +54,8 @@ def test_agent_name_is_shown_as_first_and_last_name() -> None:
     assert agent_name("ROBERTO.ZUÑIGA") == "Roberto Zuñiga"
 
 
-def test_auditor_never_sees_client_verdict_or_model_io(client: TestClient, users: dict[str, User]) -> None:
-    login(client, users["auditor"])
+def test_evaluator_never_sees_client_verdict_or_model_runs(client: TestClient, users: dict[str, User]) -> None:
+    login(client, users["evaluator"])
     case = client.get(f"/api/cases/{case_id(client, '1002')}").json()
     assert case["externalQualityVerdict"] is None
     assert case["externalComment"] is None
@@ -64,13 +64,16 @@ def test_auditor_never_sees_client_verdict_or_model_io(client: TestClient, users
     assert client.get("/api/discrepancies").status_code == 403
 
 
-def test_model_io_permission_shows_prompt_and_raw_response(client: TestClient, users: dict[str, User]) -> None:
-    login(client, users["auditor_io"])
+def test_only_qubico_sees_prompt_and_raw_response(client: TestClient, users: dict[str, User], admin: User) -> None:
+    for role in ("evaluator", "supervisor"):
+        login(client, users[role])
+        assert client.get(f"/api/cases/{case_id(client, '1002')}").json()["modelRuns"] == []
+        client.post("/api/auth/logout")
+    login(client, admin)
     case = client.get(f"/api/cases/{case_id(client, '1002')}").json()
     run = case["modelRuns"][0]
-    assert run["promptSections"][0]["text"] == "Eres un auditor (sintético)."
+    assert run["promptSections"][0]["text"] == "Eres un evaluador (sintético)."
     assert run["rawResponse"]["resumen"] == "Sintético"
-    assert case["externalQualityVerdict"] is None
 
 
 def test_supervisor_sees_client_verdict(client: TestClient, users: dict[str, User]) -> None:
@@ -81,7 +84,7 @@ def test_supervisor_sees_client_verdict(client: TestClient, users: dict[str, Use
 
 
 def test_review_flow_until_approval(client: TestClient, users: dict[str, User]) -> None:
-    login(client, users["auditor"])
+    login(client, users["evaluator"])
     next_id = client.post("/api/queue/next", json={}).json()["caseId"]
     assert client.get(f"/api/cases/{next_id}").json()["status"] == "in_review"
     items = [{"criterionId": 30, "action": "corrected", "verdict": "compliant", "correctionReason": "Otro"}]
@@ -101,12 +104,12 @@ def test_review_flow_until_approval(client: TestClient, users: dict[str, User]) 
 
 
 def test_notes_by_finding_only_editable_by_author(client: TestClient, users: dict[str, User]) -> None:
-    login(client, users["auditor"])
+    login(client, users["evaluator"])
     cid = case_id(client, "1002")
     note = client.post(
         f"/api/cases/{cid}/notes", json={"scope": "finding", "criterionId": 30, "text": " Revisar "}
     ).json()
-    assert note["text"] == "Revisar" and note["authorRole"] == "auditor"
+    assert note["text"] == "Revisar" and note["authorRole"] == "evaluator"
     assert client.post(f"/api/cases/{cid}/notes", json={"scope": "finding", "text": "x"}).status_code == 422
     login(client, users["supervisor"])
     assert client.patch(f"/api/notes/{note['id']}", json={"text": "otra"}).status_code == 403
@@ -138,16 +141,16 @@ def test_presentation_only_for_ai_correct(client: TestClient, admin: User) -> No
     assert client.post(f"/api/discrepancies/{cid}/presentation", json={"presented": True}).status_code == 409
 
 
-def test_opening_a_case_locks_it_for_the_auditor(client: TestClient, users: dict[str, User]) -> None:
-    login(client, users["auditor"])
+def test_opening_a_case_locks_it_for_the_evaluator(client: TestClient, users: dict[str, User]) -> None:
+    login(client, users["evaluator"])
     cid = case_id(client, "1001")
     case = client.get(f"/api/cases/{cid}").json()
     assert case["status"] == "in_review"
-    assert case["lockedBy"]["name"] == "Auditora"
+    assert case["lockedBy"]["name"] == "Evaluadora"
 
 
 def test_escalated_case_shows_in_my_reviews(client: TestClient, users: dict[str, User]) -> None:
-    login(client, users["auditor"])
+    login(client, users["evaluator"])
     cid = case_id(client, "1003")
     assert client.post(f"/api/cases/{cid}/escalate", json={"reason": "Duda de criterio"}).status_code == 204
     row = client.get("/api/my-reviews").json()[0]
@@ -164,7 +167,7 @@ def test_stats_not_in_v0_are_empty_and_actions_501(client: TestClient, users: di
 def test_criteria_stats_count_only_confirmed_findings(client: TestClient, users: dict[str, User]) -> None:
     login(client, users["supervisor"])
     assert client.get("/api/criteria/stats").json() == []
-    login(client, users["auditor"])
+    login(client, users["evaluator"])
     cid = case_id(client, "1003")
     items = [{"criterionId": 12, "action": "confirmed", "verdict": "non_compliant"}]
     assert client.post(f"/api/cases/{cid}/review", json={"items": items}).status_code == 204

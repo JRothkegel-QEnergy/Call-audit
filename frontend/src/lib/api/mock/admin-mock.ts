@@ -77,7 +77,7 @@ const MODELS = [
 ];
 
 const BASE_PROMPT = [
-  "Eres un auditor de calidad de llamadas de retención de seguros (texto sintético de la demo).",
+  "Eres un evaluador de calidad de llamadas de retención de seguros (texto sintético de la demo).",
   "1. Un motivo incumple solo si hay evidencia explícita en la transcripción.",
   "2. Si la evidencia es ambigua, marca el criterio como dudoso.",
 ].join("\n");
@@ -85,7 +85,7 @@ const BASE_PROMPT = [
 const metrics = (match: number, extra = 0): EvaluationMetrics => ({
   references: [
     { kind: "client", n: 100, matchRate: match, uncertainRate: 6 - extra, aiOnlyFail: 21 - 3 * extra, aiMissedFail: 9, unvalidatedQuoteRate: 3.1 },
-    { kind: "app_auditors", n: 42, matchRate: match + 8, uncertainRate: 5, aiOnlyFail: 6, aiMissedFail: 3, unvalidatedQuoteRate: 2.4 },
+    { kind: "app_evaluators", n: 42, matchRate: match + 8, uncertainRate: 5, aiOnlyFail: 6, aiMissedFail: 3, unvalidatedQuoteRate: 2.4 },
   ],
   costPerCallUsd: 0.0041 + extra * 0.0002,
   latencyMsP50: 1700,
@@ -182,8 +182,8 @@ const state = {
   accounts: [
     { id: "u-adm-1", name: "Admin Qubico (demo)", email: "admin@qubico-ejemplo.cl", role: "qubico_admin", status: "active", loginMethod: "password", permissions: [], lastLoginAt: "2026-10-22T08:10:00", createdBy: "Script inicial", createdAt: "2026-10-01T09:00:00" },
     { id: "u-sup-1", name: "Jorge Lagos", email: "jorge.lagos@empresa-ejemplo.cl", role: "supervisor", status: "active", loginMethod: "password", permissions: ["manage_catalog"], lastLoginAt: "2026-10-21T17:40:00", createdBy: "Admin Qubico (demo)", createdAt: "2026-10-02T10:00:00" },
-    { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "auditor", status: "active", loginMethod: "password", permissions: ["view_model_io"], lastLoginAt: "2026-10-22T08:30:00", createdBy: "Jorge Lagos", createdAt: "2026-10-03T09:00:00" },
-    { id: "u-aud-3", name: "Sofía Reyes", email: "sofia.reyes@empresa-ejemplo.cl", role: "auditor", status: "invite_expired", loginMethod: "password", permissions: [], lastLoginAt: null, createdBy: "Jorge Lagos", createdAt: "2026-10-15T15:00:00" },
+    { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "evaluator", status: "active", loginMethod: "password", permissions: [], lastLoginAt: "2026-10-22T08:30:00", createdBy: "Jorge Lagos", createdAt: "2026-10-03T09:00:00" },
+    { id: "u-aud-3", name: "Sofía Reyes", email: "sofia.reyes@empresa-ejemplo.cl", role: "evaluator", status: "invite_expired", loginMethod: "password", permissions: [], lastLoginAt: null, createdBy: "Jorge Lagos", createdAt: "2026-10-15T15:00:00" },
   ] as UserAccount[],
   prompts: [
     { meta: meta("2.9", "retired", "Criterio de Johannes para el criterio 32.", { activatedAt: "2026-10-20T09:00:00", retiredAt: "2026-10-22T09:00:00" }), content: BASE_PROMPT, history: [], run: { status: "done", startedAt: 0, total: 100, metrics: metrics(68) } },
@@ -396,12 +396,12 @@ const MOCK_FAILURES: AsrFailure[] = [
 
 export const adminMock: AdminApi = {
   getInvite: (token) =>
-    wait((): InviteInfo => (token === "vencido" ? { state: "expired", expiresAt: "2026-10-20T10:00:00" } : { state: "valid", kind: "invite", name: "Persona Invitada", email: "invitada@empresa-ejemplo.cl", role: "auditor", invitedBy: "Jorge Lagos", expiresAt: iso(new Date(Date.now() + 72 * 3600_000)) })),
+    wait((): InviteInfo => (token === "vencido" ? { state: "expired", expiresAt: "2026-10-20T10:00:00" } : { state: "valid", kind: "invite", name: "Persona Invitada", email: "invitada@empresa-ejemplo.cl", role: "evaluator", invitedBy: "Jorge Lagos", expiresAt: iso(new Date(Date.now() + 72 * 3600_000)) })),
   acceptInvite: (_token, input) =>
     wait(() => {
       if (input.password.length < 12) throw new ApiError("short_password");
       if (!input.acceptTerms) throw new ApiError("terms_required");
-      return { id: "u-aud-new", name: "Persona Invitada", email: "invitada@empresa-ejemplo.cl", role: "auditor", permissions: [] } as User;
+      return { id: "u-aud-new", name: "Persona Invitada", email: "invitada@empresa-ejemplo.cl", role: "evaluator", permissions: [] } as User;
     }),
   forgotPassword: () => wait(() => undefined),
 

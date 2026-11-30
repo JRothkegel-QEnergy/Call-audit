@@ -61,13 +61,13 @@ export function withFilters(path: string, f: { type?: string; flow?: string }, e
 
 // ---- Encabezado de la sección ----
 
-/** D-31: la referencia es el auditor; la banda dice cuántas llamadas vienen de la app y cuántas de la planilla. */
+/** D-31: la referencia es el evaluador; la banda dice cuántas llamadas vienen de la app y cuántas de la planilla. */
 function referenceText(meta: AnalysisSnapshotMeta) {
   const parts = [
-    meta.reference.auditor ? `${meta.reference.auditor} revisadas en la app` : null,
+    meta.reference.evaluator ? `${meta.reference.evaluator} revisadas en la app` : null,
     meta.reference.sheet ? `${meta.reference.sheet} de la planilla${meta.sheetUntil ? ` hasta ${shortDate(meta.sheetUntil)}` : ""}` : null,
   ].filter(Boolean);
-  return parts.length ? ` · auditor: ${parts.join(" · ")}` : "";
+  return parts.length ? ` · evaluador: ${parts.join(" · ")}` : "";
 }
 
 export function SnapshotBand({ meta }: { meta: AnalysisSnapshotMeta }) {
@@ -86,9 +86,9 @@ export function SnapshotBand({ meta }: { meta: AnalysisSnapshotMeta }) {
         {referenceText(meta)}
         {meta.filters.flows.length === 1 ? ` · flujo ${meta.filters.flows[0]}` : ""}
       </span>
-      {mixed && <span className="help">Las cifras por llamada y por criterio vienen de versiones distintas de la IA.</span>}
-      {!meta.reference.auditor && !meta.reference.sheet && (
-        <span className="help">Esta foto no trae revisiones del auditor ni planilla de calidad. Se muestra solo lo que marcó la IA.</span>
+      {mixed && <span className="help">Las cifras por llamada y por criterio vienen de versiones distintas de Qubyt.</span>}
+      {!meta.reference.evaluator && !meta.reference.sheet && (
+        <span className="help">Esta foto no trae revisiones del evaluador ni planilla de calidad. Se muestra solo lo que marcó Qubyt.</span>
       )}
     </div>
   );
@@ -98,7 +98,7 @@ const TABS = [
   // D-41: Criterios, por ahora, solo para Qubico; el supervisor entra por Ejecutivos.
   { href: "/analysis/criteria", label: "Criterios", qubicoOnly: true },
   { href: "/analysis/agents", label: "Ejecutivos" },
-  { href: "/analysis/evaluators", label: "Auditores", qubicoOnly: true },
+  { href: "/analysis/evaluators", label: "Evaluadores", qubicoOnly: true },
   { href: "/analysis/reports", label: "Informes" },
 ];
 
@@ -196,25 +196,25 @@ export function SourceChip({ source }: { source: AnalysisSource }) {
     return (
       <span className="src border-solid">
         <UserCheck size={12} aria-hidden />
-        Según el auditor
+        Según el evaluador
       </span>
     );
   if (source === "mismatch")
     return (
       <span className="src border-solid">
         <TriangleAlert size={12} aria-hidden />
-        La IA y el auditor no coinciden
+        Qubyt y el evaluador no coinciden
       </span>
     );
   return (
     <span className="src">
       <Sparkles size={12} aria-hidden />
-      Según la IA
+      Según Qubyt
     </span>
   );
 }
 
-/** Barras pareadas IA / auditor (decorativas: el valor va en texto al lado). */
+/** Barras pareadas IA / evaluador (decorativas: el valor va en texto al lado). */
 export function PairedBars({ ai, sheet, max = 100 }: { ai: number; sheet: number | null; max?: number }) {
   const w = (v: number) => `${Math.max(2, Math.min(100, (100 * v) / Math.max(max, 1)))}%`;
   return (
@@ -239,7 +239,7 @@ const STATUS: Record<CriterionStatus, { label: string; tone: string; icon?: type
   consistent: { label: "Parejo", tone: "st" },
   divergent: { label: "Se marca distinto", tone: "vt vt-doubt", icon: TriangleAlert },
   data_explained: { label: "Explicado por los datos", tone: "st", icon: Info },
-  na: { label: "Sin auditor", tone: "st" },
+  na: { label: "Sin evaluador", tone: "st" },
 };
 
 export function CriterionStatusBadge({ status }: { status: CriterionStatus }) {

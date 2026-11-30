@@ -185,7 +185,7 @@ def test_check_file_rejects_before_spending() -> None:
 def manager(catalog: sessionmaker[Session], users: dict[str, User]) -> User:
     with catalog() as session, session.begin():
         user = session.get(User, users["supervisor"].id)
-        user.permissions = ["view_model_io", "manage_catalog"]
+        user.permissions = ["manage_catalog"]
     return users["supervisor"]
 
 
@@ -264,7 +264,7 @@ def test_edit_conflicts_and_permissions(
     assert [p["id"] for p in api.get("/api/catalog/products").json()] == [other["id"]]
     assert api.get("/api/catalog/products?query=11111100&status=all").json()[0]["id"] == "P01"
     with catalog() as session, session.begin():
-        session.get(User, users["supervisor"].id).permissions = ["view_model_io"]
+        session.get(User, users["supervisor"].id).permissions = []
     assert api.get("/api/catalog/products").status_code == 403
 
 

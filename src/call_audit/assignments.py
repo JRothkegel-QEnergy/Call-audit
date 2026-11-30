@@ -83,7 +83,7 @@ def is_reviewed(item: dict, assignment: VerificationAssignment | None) -> bool:
 
 
 def discrepancy_of(item: dict) -> str:
-    """Tipo de discrepancia de la llamada para el filtro W6 A. «Posible error del revisor» cae en el lado de su
+    """Tipo de discrepancia de la llamada para el filtro W6 A. «Posible error del evaluador» cae en el lado de su
     veredicto (la misma regla que las listas `fn`/`fp`), para no sesgar al verificador."""
     seg = item["segment"]
     if seg == "promptFn" or (seg == "reviewer" and item["reviewerVerdict"] == verification.FAIL):

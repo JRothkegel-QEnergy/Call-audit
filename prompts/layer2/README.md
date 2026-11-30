@@ -44,3 +44,17 @@ En los motivos de la pauta, `official` es el texto oficial y `criterion` la acla
 6. Commitea `prompt.yaml` junto con los generados: el diff de `system.txt` muestra el cambio real del prompt.
 
 `render.py`, `run.py` y `real_calls.py` leen el prompt de acá, y `run.py` guarda `prompt_version` en cada `.meta.json`.
+
+## Revisar y editar a mano por motivo (planilla)
+
+Para revisar los motivos en equipo sin tocar YAML (Weekly 2026-11-16: criterios de máximo 3 líneas):
+
+1. Descarga el `prompt.yaml` de la versión base (Admin › Prompts › vX › Exportar) y arma la planilla:
+   `uv run python -m call_audit.prompt_sheet export --base prompt.yaml --out motivos_vX.xlsx`
+2. Súbela al Drive. Cada uno edita las columnas amarillas de la hoja «Motivos» (criterio propuesto, origen, por qué,
+   comentarios, responsable) y pasa a «Aprobado» lo que el equipo da por bueno. La hoja «Reglas generales» muestra las
+   reglas del prompt que también mencionan cada motivo.
+3. Descarga la planilla y arma la versión nueva (solo entra lo «Aprobado» que cambia algo; el resto del archivo no se toca):
+   `uv run python -m call_audit.prompt_sheet apply --base prompt.yaml --sheet motivos_vX.xlsx --out prompt_vX.Y.yaml`
+4. Sube `prompt_vX.Y.yaml` en Admin › Prompts › Nueva versión. La app lo valida (versión, history de cada cambio) y queda
+   como borrador para probar.

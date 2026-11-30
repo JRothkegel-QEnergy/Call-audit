@@ -1,8 +1,8 @@
 """Filas de la base → formas de frontend/src/lib/api/types.ts (camelCase).
 
 Las reglas de visibilidad del diseño se aplican aquí, en el backend, y no en el front:
-- D-24: el auditor nunca recibe el veredicto ni el comentario del cliente.
-- D-22: el prompt y la respuesta del modelo solo van a cuentas con el permiso view_model_io.
+- D-24: el evaluador nunca recibe el veredicto ni el comentario del cliente.
+- Cambio 21: el prompt y la respuesta del modelo solo van a Qubico (admin y lectura); reemplaza a D-22.
 """
 
 import json
@@ -27,6 +27,7 @@ def iso(value: datetime | None) -> str | None:
 
 
 # Roles que ven el veredicto y el comentario del cliente y el panel del modelo (D-24, Cambio 12).
+QUBICO_ADMIN = ("qubico_admin", "qubico_viewer")
 SEES_CLIENT = ("supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier")
 
 
@@ -91,7 +92,7 @@ def case_summary(case: Case, rubric: Rubric, viewer: User) -> dict:
         "queuedAt": iso(case.queued_at),
         "status": case.status,
         "lockedBy": {"id": case.locked_by.id, "name": case.locked_by.name} if case.locked_by else None,
-        "assignedAuditorId": case.assigned_auditor_id,
+        "assignedEvaluatorId": case.assigned_evaluator_id,
         "hasCritical": any(f["criterionId"] in rubric.criteria and rubric.is_critical(f["criterionId"]) for f in bad),
         "externalQualityVerdict": case.external_verdict if viewer.role in SEES_CLIENT else None,
     }
@@ -140,8 +141,8 @@ def note_out(note: Note) -> dict:
 def review_out(review: Review) -> dict:
     return {
         "caseId": review.case_id,
-        "auditorId": review.auditor_id,
-        "auditorName": review.auditor.name,
+        "evaluatorId": review.evaluator_id,
+        "evaluatorName": review.evaluator.name,
         "items": review.items,
         "badTranscriptTurns": review.bad_transcript_turns,
         "finalVerdict": review.final_verdict,
@@ -251,7 +252,8 @@ def case_detail(
     run = current_run(case)
     is_supervisor = viewer.role in SEES_CLIENT
     runs: list[dict] = []
-    if "view_model_io" in viewer.permissions:
+    # Cambio 21: el prompt, el modelo y su respuesta solo los ve Qubico (admin y lectura), nunca el cliente.
+    if viewer.role in QUBICO_ADMIN:
         # La vigente primero (types.ts: "la primera es la vigente").
         ordered = sorted(case.runs, key=lambda r: (not r.is_current, r.model, r.run_label))
         runs = [

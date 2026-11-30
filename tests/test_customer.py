@@ -12,7 +12,10 @@ from sqlalchemy.orm import Session, sessionmaker
 from call_audit.ingestion import customer
 from call_audit.persistence.models import Case, User
 from tests.conftest import login
+from tests.test_api import admin as admin_user
 from tests.test_api import case_id
+
+admin = admin_user  # fixture de test_api
 
 
 @pytest.mark.parametrize(
@@ -103,22 +106,27 @@ def test_enrich_sheet_is_idempotent() -> None:
     assert customer.enrich_sheet(sheet, row, has_product=False)["categoryMismatch"] == []
 
 
-def test_detail_has_customer_for_every_role_but_not_in_model_input(client: TestClient, users: dict[str, User]) -> None:
-    for role in ("auditor_io", "supervisor"):
-        login(client, users[role])
+def test_detail_has_customer_for_every_role_but_not_in_model_input(
+    client: TestClient,
+    users: dict[str, User],
+    admin: User,  # noqa: F811 (fixture)
+) -> None:
+    for viewer in (users["supervisor"], admin):
+        login(client, viewer)
         case = client.get(f"/api/cases/{case_id(client, '1002')}").json()
         assert case["customer"]["fullName"] == "Persona Inventada"
         assert case["customer"]["rut"] == "11.111.111-1"
         assert case["customer"]["phone"] == "+56 9 8765 4321"
         assert case["customer"]["email"] is None
         # El modelo nunca recibió estos datos: el panel del modelo no los muestra.
-        fields = {r["field"] for s in case["modelRuns"][0]["inputData"] for r in s["rows"]}
-        assert not fields & {"full_name", "rut", "birth_date", "email", "phone", "RUT", "NOMBRE"}
         client.post("/api/auth/logout")
+    # Solo Qubico ve el panel del modelo (Cambio 21); ahí sale la entrada anonimizada.
+    fields = {r["field"] for s in case["modelRuns"][0]["inputData"] for r in s["rows"]}
+    assert not fields & {"full_name", "rut", "birth_date", "email", "phone", "RUT", "NOMBRE"}
 
 
-def test_auditor_never_gets_client_verdict_or_comment(client: TestClient, users: dict[str, User]) -> None:
-    login(client, users["auditor"])
+def test_evaluator_never_gets_client_verdict_or_comment(client: TestClient, users: dict[str, User]) -> None:
+    login(client, users["evaluator"])
     case = client.get(f"/api/cases/{case_id(client, '1002')}").json()
     assert case["customer"] is not None
     assert case["externalComment"] is None

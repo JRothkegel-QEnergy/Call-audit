@@ -32,8 +32,8 @@ interface Props {
   focusId: number | null;
   currentMs: number;
   onlyActionable: boolean;
-  /** Revisión del auditor (modo supervisor): para la vista de diferencias IA → Auditor. */
-  auditorItems?: ItemReview[];
+  /** Revisión del evaluador (modo supervisor): para la vista de diferencias IA → Evaluador. */
+  evaluatorItems?: ItemReview[];
   supervisorEdit?: Record<number, "compliant" | "non_compliant">;
   editing?: boolean;
   onOnlyActionable: (v: boolean) => void;
@@ -124,7 +124,7 @@ export function RubricChecklist(props: Props) {
         );
       })}
 
-      {mode === "auditor" && <AddFinding rubric={rubric} currentMs={props.currentMs} onAdd={props.onAdd} />}
+      {mode === "evaluator" && <AddFinding rubric={rubric} currentMs={props.currentMs} onAdd={props.onAdd} />}
     </section>
   );
 }
@@ -211,20 +211,20 @@ function FindingItem(props: Props & { criterionId: number }) {
     );
   }
 
-  // Cumple sin foco: resumen corto, sin acción (D-18), con el porqué de la IA (Cambio 12). El auditor ve 2 líneas y el
+  // Cumple sin foco: resumen corto, sin acción (D-18), con el porqué de la IA (Cambio 12). El evaluador ve 2 líneas y el
   // resto al "Revisar"; supervisor y solo lectura no tienen "Revisar", así que lo ven entero.
   if (!needs && !focused) {
     const why = f.comment ? (
-      <p className={cn("m-0 mt-0.5 text-sm text-muted-foreground", mode === "auditor" && "line-clamp-2")}>
+      <p className={cn("m-0 mt-0.5 text-sm text-muted-foreground", mode === "evaluator" && "line-clamp-2")}>
         <span className="font-medium">Por qué:</span> {f.comment}
       </p>
     ) : null;
     return wrap(
-      mode === "auditor" ? (
+      mode === "evaluator" ? (
         <>
           {why}
           <div className="mb-1 mt-1.5 text-xs text-muted-foreground">
-            La IA propone: Cumple ·{" "}
+            Qubyt propone: Cumple ·{" "}
             <span title="Si no lo cambias, queda como aceptado sin cambios al guardar.">aceptado sin cambios al guardar</span> ·{" "}
             <a
               href="#"
@@ -277,17 +277,17 @@ function FindingItem(props: Props & { criterionId: number }) {
   const comment =
     f.verdict === "uncertain" ? (
       <details>
-        <summary className="help cursor-pointer">Ver comentario de la IA</summary>
+        <summary className="help cursor-pointer">Ver comentario de Qubyt</summary>
         <p className="my-1">{f.comment}</p>
       </details>
     ) : (
-      <p className="my-1 text-[13px]">IA: {f.comment}</p>
+      <p className="my-1 text-[13px]">Qubyt: {f.comment}</p>
     );
 
   const body = (
     <>
       <div className="mb-1 mt-1.5 text-xs text-muted-foreground">
-        La IA propone: {ITEM_VERDICT[f.verdict].label} · Confianza {Math.round(f.confidence * 100)} %
+        Qubyt propone: {ITEM_VERDICT[f.verdict].label} · Confianza {Math.round(f.confidence * 100)} %
       </div>
       {f.verdict === "uncertain" ? (
         <>
@@ -306,17 +306,17 @@ function FindingItem(props: Props & { criterionId: number }) {
   );
 
   if (mode === "supervisor" || mode === "readonly") {
-    const ai = props.auditorItems?.find((i) => i.criterionId === id);
+    const ai = props.evaluatorItems?.find((i) => i.criterionId === id);
     const client = props.externalItemVerdicts ? props.externalItemVerdicts.find((x) => x.criterionId === id) : undefined;
     return wrap(
       <>
         {body}
         {(ai || props.externalItemVerdicts) && (
           <div className="mt-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-sm border border-neutral-300 bg-[var(--neutral-50)] px-2 py-0.5 text-xs">
-            IA: {ITEM_VERDICT[f.verdict].label}
+            Qubyt: {ITEM_VERDICT[f.verdict].label}
             {ai && (
               <>
-                {" "}→ Auditor:{" "}
+                {" "}→ Evaluador:{" "}
                 {ai.action === "corrected"
                   ? `${ITEM_VERDICT[ai.verdict].label} · ${ai.correctionReason ?? "corrigió"}`
                   : ai.action === "confirmed"
@@ -356,14 +356,17 @@ function FindingItem(props: Props & { criterionId: number }) {
     );
   }
 
-  // Modo auditor
+  // Modo evaluador
   if (w?.done) {
     return wrap(
       <>
         {body}
         <div className="mt-2 flex items-center gap-2 text-[13px] font-medium text-accent-foreground">
           <Check size={14} aria-hidden />
-          {w.choice === "confirm" ? "Confirmado por ti" : `Corregido por ti: ${ITEM_VERDICT[w.choice].label}`} ·{" "}
+          {w.choice === "confirm"
+            ? `${ITEM_VERDICT[f.verdict].label} · confirmado por ti`
+            : `${ITEM_VERDICT[w.choice].label} · corregido por ti`}{" "}
+          ·{" "}
           <a
             href="#"
             onClick={(e) => {
@@ -378,19 +381,28 @@ function FindingItem(props: Props & { criterionId: number }) {
     );
   }
 
-  const options: { key: ItemWork["choice"]; label: string; kbd?: string }[] = [
-    ...(f.verdict !== "uncertain" ? [{ key: "confirm" as const, label: "Confirmar", kbd: "C" }] : []),
-    ...(["compliant", "non_compliant"] as const).filter((v) => v !== f.verdict).map((v) => ({ key: v, label: ITEM_VERDICT[v].label })),
-  ];
+  // Siempre [Cumple] [Incumple]; el que coincide con la propuesta de la IA equivale a confirmar (atajo C).
+  const options = (["compliant", "non_compliant"] as const).map((v) => ({
+    key: (v === (f.verdict === "not_applicable" ? "compliant" : f.verdict) ? "confirm" : v) as ItemWork["choice"],
+    verdict: v,
+    label: ITEM_VERDICT[v].label,
+  }));
 
   return wrap(
     <>
       {body}
       <div className="seg mt-2" role="group" aria-label={`Decisión sobre el criterio ${id}`} id={`seg-${id}`}>
         {options.map((o) => (
-          <button key={o.key} type="button" data-choice={o.key} aria-pressed={w?.choice === o.key} onClick={() => props.onChoose(id, o.key)}>
+          <button
+            key={o.verdict}
+            type="button"
+            data-choice={o.key}
+            data-verdict={o.verdict}
+            aria-pressed={w?.choice === o.key}
+            aria-keyshortcuts={o.key === "confirm" ? "C" : undefined}
+            onClick={() => props.onChoose(id, o.key)}
+          >
             {o.label}
-            {o.kbd && <Kbd>{o.kbd}</Kbd>}
           </button>
         ))}
       </div>
@@ -478,7 +490,7 @@ function AddFinding({ rubric, currentMs, onAdd }: { rubric: Rubric; currentMs: n
     <div className="p-3">
       <Button onClick={toggle} aria-expanded={open}>
         <Plus size={14} aria-hidden />
-        Agregar hallazgo que la IA no detectó
+        Agregar hallazgo que Qubyt no detectó
       </Button>
       {open && (
         <div className="mt-2 grid gap-2 rounded-md border border-border bg-[var(--neutral-50)] p-2.5">

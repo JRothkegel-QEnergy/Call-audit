@@ -42,6 +42,8 @@ DEFAULT_TYPIFICATION = "RETENCION"  # se asume cuando el Excel no trae TIPIFICAC
 
 def unevaluable_for(row: dict) -> set[int]:
     return set() if clean(row.get("TIPIFICACION")) else UNEVALUABLE
+
+
 SPEAKERS = {"EJECUTIVO": "AGENTE", "CLIENTE": "CLIENTE"}
 MIN_GAP_SEC = 10
 # Volumen de referencia (docs/context.md) para proyectar el costo mensual.
@@ -69,7 +71,9 @@ class Anonymizer:
         self.phone = re.sub(r"\D", "", str(row.get("FONO_CONTACTO") or ""))[-8:]
         tokens = " ".join(str(row.get(k) or "") for k in ("NOMBRE", "PATERNO", "MATENRO")).split()
         self.name_prefixes = {
-            norm(t)[: max(4, len(t) - 1)] for t in tokens if len(t) >= 4 and norm(t) not in ("SINAPELLIDO", "DELOS", "DELAS")
+            norm(t)[: max(4, len(t) - 1)]
+            for t in tokens
+            if len(t) >= 4 and norm(t) not in ("SINAPELLIDO", "DELOS", "DELAS")
         }
         birth = row.get("FECHA_NACIMIENTO")
         self.birth_year = str(birth.year) if birth else None
@@ -149,7 +153,9 @@ def patch_catalog(row: dict) -> tuple[str | None, float, str]:
         return {
             "id": None,
             "name": "sin ficha en el catálogo",
-            "insurer": next((clean(v) for k, v in row.items() if k and catalog_match.normalize(k).startswith("COMPA")), ""),
+            "insurer": next(
+                (clean(v) for k, v in row.items() if k and catalog_match.normalize(k).startswith("COMPA")), ""
+            ),
             "category": "RETENIBLE" if retainable else "NO_RETENIBLE",
             "premium_type": "sin_dato",
         }
@@ -216,7 +222,11 @@ def announced_holds(segments: list[dict]) -> list[tuple[float, float, int]]:
         if SPEAKERS.get(str(seg.get("speaker", "")).upper()) != "AGENTE" or not HOLD_ANNOUNCE.search(str(seg["text"])):
             continue
         back = next(
-            (j for j in range(i + 1, len(segments)) if SPEAKERS.get(str(segments[j].get("speaker", "")).upper()) == "AGENTE"),
+            (
+                j
+                for j in range(i + 1, len(segments))
+                if SPEAKERS.get(str(segments[j].get("speaker", "")).upper()) == "AGENTE"
+            ),
             None,
         )
         if back is None:
@@ -232,7 +242,9 @@ def update_holds(args, index: list[dict]) -> None:
     for c in index:
         path = args.out / "calls" / f"{c['stem']}.json"
         call = json.loads(path.read_text(encoding="utf-8"))
-        segments = json.loads((args.asr_dir / c["recording"] / f"{args.asr_model}.json").read_text(encoding="utf-8"))["segments"]
+        segments = json.loads((args.asr_dir / c["recording"] / f"{args.asr_model}.json").read_text(encoding="utf-8"))[
+            "segments"
+        ]
         old, call["metadata"]["holds_sec"] = call["metadata"]["holds_sec"], executive_holds(segments)
         if old != call["metadata"]["holds_sec"]:
             print(f"{c['stem']}: {old} -> {call['metadata']['holds_sec']}")
@@ -278,7 +290,14 @@ def build_call(
                 }
             ],
             # assumed: el pipeline puso RETENCION porque el lote no traía la tipificación (09-info-llamada, T4 A).
-            "typification": [{"mus_a_neto": mus, "outcome": typified or "NO INFORMADA", "reason": clean(row["MOTIVO RENUNCIA"]), "assumed": bool(row.get("_TIPIFICACION_ASUMIDA"))}],
+            "typification": [
+                {
+                    "mus_a_neto": mus,
+                    "outcome": typified or "NO INFORMADA",
+                    "reason": clean(row["MOTIVO RENUNCIA"]),
+                    "assumed": bool(row.get("_TIPIFICACION_ASUMIDA")),
+                }
+            ],
         },
         "transcript": [],
     }
@@ -333,12 +352,21 @@ def build(args, rows: dict) -> list[dict]:
         bench_dir = args.asr_dir / name
         summary = json.loads((bench_dir / "_summary.json").read_text(encoding="utf-8"))
         seconds = next(x["audio_seconds"] for x in summary if x.get("audio_seconds"))
-        call, user = build_call(name, rows[name], bench_dir / f"{args.asr_model}.json", seconds, catalog, (sheet[0], sheet[1]), args.anonymize
+        call, user = build_call(
+            name,
+            rows[name],
+            bench_dir / f"{args.asr_model}.json",
+            seconds,
+            catalog,
+            (sheet[0], sheet[1]),
+            args.anonymize,
         )
         stem = f"call_{call['call_id']}"
         (prompts / f"{stem}.txt").write_text(user, encoding="utf-8")
         (args.out / "calls").mkdir(exist_ok=True)
-        (args.out / "calls" / f"{stem}.json").write_text(json.dumps(call, ensure_ascii=False, indent=1), encoding="utf-8")
+        (args.out / "calls" / f"{stem}.json").write_text(
+            json.dumps(call, ensure_ascii=False, indent=1), encoding="utf-8"
+        )
         index.append({"stem": stem, "recording": name, "audio_seconds": seconds})
         print(f"ok {stem}")
     (args.out / "calls.json").write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -353,7 +381,7 @@ def run_models(args, index: list[dict]) -> None:
     bench.PROMPTS_DIR = args.out / "prompts"
     bench.RESULTS_DIR = args.out / "results"
     bench.USE_FALLBACK = getattr(args, "fallback", False)
-    system =(bench.PROMPTS_DIR / "system.txt").read_text(encoding="utf-8")
+    system = (bench.PROMPTS_DIR / "system.txt").read_text(encoding="utf-8")
     configs = {c["name"]: c for c in tomllib.loads(bench.CONFIG.read_text(encoding="utf-8"))["models"]}
 
     on_done = getattr(args, "on_done", None)  # avance por llamada del pipeline de la app (Cambio 14)
@@ -373,7 +401,7 @@ def run_models(args, index: list[dict]) -> None:
 
 
 # Motivo 1 en código: la espera más larga de holds_sec contra este umbral. La nota del cliente dice "más de 30 s".
-# Hasta el 2026-10-19 era 35 s porque el auditor del cliente aprobó silencios de 31 a 35 s en el Excel; Johannes
+# Hasta el 2026-10-19 era 35 s porque el evaluador del cliente aprobó silencios de 31 a 35 s en el Excel; Johannes
 # decidió seguir la pauta (30 s) tras su auditoría manual, que rechazó esperas de 31 y 33 s (230760, 230698).
 # Mismo valor que hold_limit_sec de rubrics/bancoestado_retention/v1.0.1.yaml.
 HOLD_LIMIT_SEC = 30
@@ -411,9 +439,14 @@ def verdict_options(args, out_dir: Path, stem: str, model: str | None = None) ->
     return options
 
 
-def verdict(audit: dict, unevaluable: set[int], holds: list[int] | None = None,
-            minor: set[int] = frozenset(), overrides: dict[int, str] | None = None,
-            hold_limit: int = HOLD_LIMIT_SEC) -> tuple[str, list[int], list[int]]:
+def verdict(
+    audit: dict,
+    unevaluable: set[int],
+    holds: list[int] | None = None,
+    minor: set[int] = frozenset(),
+    overrides: dict[int, str] | None = None,
+    hold_limit: int = HOLD_LIMIT_SEC,
+) -> tuple[str, list[int], list[int]]:
     """APROBADA / RECHAZADA / DUDOSA. Con holds, el motivo 1 sale del código y no del LLM. Todo motivo incumplido
     rechaza; si son solo de `minor`, el rechazo es leve (ver minor_only) y el dashboard lo marca para revisar. Un
     motivo de `minor` indeterminado no deja la llamada DUDOSA. `overrides` reemplaza el estado de esos motivos (2 y 6
@@ -421,9 +454,13 @@ def verdict(audit: dict, unevaluable: set[int], holds: list[int] | None = None,
     Sin holds, minor ni overrides, se comporta como hasta v2.6."""
     crit = [c for c in audit.get("criterios", []) if c.get("id") not in unevaluable]
     if holds is not None:
-        crit = [c for c in crit if c.get("id") != 1] + [{"id": 1, "estado": "incumple" if hold_finding(holds, hold_limit) else "cumple"}]
+        crit = [c for c in crit if c.get("id") != 1] + [
+            {"id": 1, "estado": "incumple" if hold_finding(holds, hold_limit) else "cumple"}
+        ]
     if overrides:
-        crit = [c for c in crit if c.get("id") not in overrides] + [{"id": k, "estado": v} for k, v in overrides.items()]
+        crit = [c for c in crit if c.get("id") not in overrides] + [
+            {"id": k, "estado": v} for k, v in overrides.items()
+        ]
     bad = sorted({c["id"] for c in crit if c.get("estado") == "incumple"})
     unsure = sorted({c["id"] for c in crit if c.get("estado") == "indeterminado"})
     if bad:
@@ -460,13 +497,19 @@ def report(args, rows: dict, index: list[dict]) -> Path:
             "models": {},
         }
         for m in models:
-            out, meta_path, err = results / m / f"{c['stem']}.json", results / m / f"{c['stem']}.meta.json", results / m / f"{c['stem']}.error.txt"
+            out, meta_path, err = (
+                results / m / f"{c['stem']}.json",
+                results / m / f"{c['stem']}.meta.json",
+                results / m / f"{c['stem']}.error.txt",
+            )
             meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
             item = {"cost": meta.get("cost_usd"), "latency": meta.get("latency_ms"), "usage": meta.get("usage")}
             if out.exists():
                 try:
                     audit = bench.extract_audit(out.read_text(encoding="utf-8"))
-                    v, bad, unsure = verdict(audit, unevaluable_for(row), **verdict_options(args, args.out, c["stem"], m))
+                    v, bad, unsure = verdict(
+                        audit, unevaluable_for(row), **verdict_options(args, args.out, c["stem"], m)
+                    )
                     for crit in audit.get("criterios", []):
                         for ev in crit.get("evidencia") or []:
                             ev["found"] = quote_found(ev.get("cita", ""), transcript)
@@ -478,9 +521,14 @@ def report(args, rows: dict, index: list[dict]) -> Path:
             entry["models"][m] = item
         calls.append(entry)
 
-    data = {"models": models, "calls": calls, "criteria": CRITERIA, "monthly_calls": MONTHLY_CALLS,
-            "unevaluable": sorted(set().union(*(unevaluable_for(rows[c["recording"]]) for c in index))),
-            "anonymized": args.anonymize}
+    data = {
+        "models": models,
+        "calls": calls,
+        "criteria": CRITERIA,
+        "monthly_calls": MONTHLY_CALLS,
+        "unevaluable": sorted(set().union(*(unevaluable_for(rows[c["recording"]]) for c in index))),
+        "anonymized": args.anonymize,
+    }
     template = (Path(__file__).parent / "real_calls_template.html").read_text(encoding="utf-8")
     page = template.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     out = args.out / "report.html"
@@ -506,10 +554,17 @@ def main() -> None:
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--anonymize", action="store_true", help="Enmascara RUT, fono, correo y nombre del cliente")
     parser.add_argument("--only", choices=["build", "run", "report", "holds"])
-    parser.add_argument("--verdict", choices=["severity", "v2.6"], default="severity",
-                        help="severity: motivo 1 desde holds_sec y motivos leves no rechazan; v2.6: regla anterior")
-    parser.add_argument("--claims", metavar="SUBDIR",
-                        help="usa la verificación de afirmaciones (<out>/SUBDIR, de verify_claims.py) para los motivos 2 y 6")
+    parser.add_argument(
+        "--verdict",
+        choices=["severity", "v2.6"],
+        default="severity",
+        help="severity: motivo 1 desde holds_sec y motivos leves no rechazan; v2.6: regla anterior",
+    )
+    parser.add_argument(
+        "--claims",
+        metavar="SUBDIR",
+        help="usa la verificación de afirmaciones (<out>/SUBDIR, de verify_claims.py) para los motivos 2 y 6",
+    )
     args = parser.parse_args()
     args.models = [m for m in args.models.split(",") if m]
 

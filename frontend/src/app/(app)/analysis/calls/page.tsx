@@ -7,9 +7,9 @@ import type { AnalysisSource } from "@/lib/api/analysis-types";
 import { useRubric } from "@/lib/rubric";
 
 const SOURCE_TEXT: Record<AnalysisSource, string> = {
-  ai: "No cumple según la IA",
-  sheet: "No cumple según el auditor",
-  mismatch: "La IA y el auditor no coinciden",
+  ai: "No cumple según Qubyt",
+  sheet: "No cumple según el evaluador",
+  mismatch: "Qubyt y el evaluador no coinciden",
 };
 
 export default function AnalysisCallsPage() {
@@ -31,7 +31,7 @@ export default function AnalysisCallsPage() {
     p.criterion ? SOURCE_TEXT[source] : null,
     p.type || null,
     p.flow || null,
-    evaluator ? `Auditor ${evaluator}` : null,
+    evaluator ? `Evaluador ${evaluator}` : null,
   ].filter(Boolean);
 
   return (

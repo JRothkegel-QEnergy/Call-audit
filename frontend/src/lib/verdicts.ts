@@ -27,23 +27,23 @@ export function caseStatusLabel(
     case "pending":
       return "Pendiente";
     case "in_review":
-      if (role === "auditor") return opts?.lockedByMe ? "En revisión por ti" : `En revisión por ${opts?.lockedByName ?? "otra persona"}`;
+      if (role === "evaluator") return opts?.lockedByMe ? "En revisión por ti" : `En revisión por ${opts?.lockedByName ?? "otra persona"}`;
       return `En revisión · ${opts?.lockedByName ?? ""}`.trim();
     case "awaiting_approval":
-      return role === "auditor" ? "Esperando aprobación" : "Por aprobar";
+      return role === "evaluator" ? "Esperando aprobación" : "Por aprobar";
     case "escalated":
       return "Escalado";
     case "reopened":
-      return role === "auditor" ? "Reabierto por el supervisor" : "Reabierto";
+      return role === "evaluator" ? "Reabierto por el supervisor" : "Reabierto";
     case "overridden":
-      return role === "auditor" ? "Cambiado por el supervisor" : "Cambiado y cerrado";
+      return role === "evaluator" ? "Cambiado por el supervisor" : "Cambiado y cerrado";
     case "closed":
       return "Cerrado";
   }
 }
 
 export const REVIEW_FLAG_LABEL: Record<ReviewFlag, string> = {
-  corrected_ai: "Corrigió a la IA",
+  corrected_ai: "Corrigió a Qubyt",
   contradicted_critical: "Contradijo en un crítico",
   fast_review: "Revisión rápida (menos de 60 s)",
   escalated: "Escaló el caso",

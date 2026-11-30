@@ -102,7 +102,7 @@ def test_invitation_by_email_creates_password_once(client: TestClient, admin: Us
 
 def test_resend_revokes_previous_link(client: TestClient, admin: User) -> None:
     login(client, admin)
-    client.post("/api/admin/accounts/invite", json={"name": "A", "email": "a@ejemplo.cl", "role": "auditor"})
+    client.post("/api/admin/accounts/invite", json={"name": "A", "email": "a@ejemplo.cl", "role": "evaluator"})
     first = token_from_last_email()
     account = next(a for a in client.get("/api/admin/accounts").json() if a["email"] == "a@ejemplo.cl")
     assert client.post(f"/api/admin/accounts/{account['id']}/resend").status_code == 204
@@ -117,9 +117,9 @@ def test_admin_cannot_deactivate_self_or_last_admin(client: TestClient, admin: U
     )
 
 
-def test_supervisor_invites_auditors_only(client: TestClient, users: dict[str, User]) -> None:
+def test_supervisor_invites_evaluators_only(client: TestClient, users: dict[str, User]) -> None:
     login(client, users["supervisor"])
-    assert client.post("/api/auditors/invite", json={"name": "B", "email": "b@ejemplo.cl"}).status_code == 204
+    assert client.post("/api/evaluators/invite", json={"name": "B", "email": "b@ejemplo.cl"}).status_code == 204
     assert mail.OUTBOX[-1].to == "b@ejemplo.cl"
 
 
@@ -128,7 +128,7 @@ def text_draft(client: TestClient, version: str) -> dict:
         "/api/admin/prompts",
         json={
             "source": "text",
-            "content": "Eres un auditor sintético. Evalúa los 33 motivos.",
+            "content": "Eres un evaluador sintético. Evalúa los 33 motivos.",
             "version": version,
             "model": MODEL,
             "changelog": "Prueba sintética",
@@ -250,7 +250,7 @@ def test_stats_have_no_people(client: TestClient, admin: User, imported: session
     assert "aiQuality" not in stats
     with imported() as session:
         assert session.get(PromptVersion, "9.9").status == "retired"
-    assert "auditor" not in json.dumps(stats).lower()
+    assert "evaluator" not in json.dumps(stats).lower()
 
 
 def run_on(case_id: str, day: int, error: str | None = None) -> ModelRun:
@@ -504,6 +504,72 @@ def test_quality_includes_full_run_on_validation(
     assert full["agreement"]["byCall"]["n"] == 2 and full["agreement"]["scope"]["total"] == 2
     grid = client.get(f"/api/admin/quality/grid?series=full:{ev_id}").json()
     assert sorted(c["segment"] for c in grid["calls"]) == ["agree", "promptFp"]
+
+
+def test_full_run_cause_analysis_reaches_stats_and_discrepancies(
+    client: TestClient, admin: User, imported: sessionmaker[Session]
+) -> None:
+    """El análisis de causa de la corrida completa (el de Verificación) pinta el azul también en Calidad de la IA y en
+    el Resumen de Discrepancias, medidos en validación: antes ambos decían «Causa sin analizar»."""
+    from call_audit.persistence.models import DiscrepancyAnalysis, DiscrepancyPattern
+
+    with imported() as session, session.begin():
+        cases = list(session.scalars(select(Case).order_by(Case.call_id)))
+        for c, split in zip(cases, ("val", "val", "train"), strict=False):
+            c.external_item_fails, c.external_verdict = [], "compliant"
+            c.call_metadata = {**(c.call_metadata or {}), "golden_split": split}
+        row = {"external": "compliant", "externalFails": [], "uncertainCriteria": [], "findings": []}
+        ev = PromptEvaluation(
+            version="9.17",
+            model=MODEL,
+            status="done",
+            purpose="full",
+            requested_by_id=admin.id,
+            case_ids=[c.id for c in cases],
+            done=len(cases),
+            results=[
+                {**row, "caseId": cases[0].id, "verdict": "non_compliant", "failCriteria": [2]},
+                {**row, "caseId": cases[1].id, "verdict": "compliant", "failCriteria": []},
+                {**row, "caseId": cases[2].id, "verdict": "non_compliant", "failCriteria": [2]},
+            ],
+        )
+        session.add(ev)
+        session.flush()
+        run = DiscrepancyAnalysis(
+            model=MODEL,
+            analysis_prompt_version="1",
+            status="done",
+            source_evaluation_id=ev.id,
+            purpose="attribution",
+            criteria=[2],
+            done_criteria=[2],
+            created_by_id=admin.id,
+            finished_at=datetime.now(UTC),
+        )
+        session.add(run)
+        session.flush()
+        session.add(
+            DiscrepancyPattern(
+                analysis_id=run.id,
+                criterion_id=2,
+                data={"cause": "evaluator"},
+                cases=[{"callId": cases[0].call_id}, {"callId": cases[2].call_id}],
+            )
+        )
+        ev_id = ev.id
+    login(client, admin)
+    full = next(s for s in client.get("/api/admin/quality").json()["series"] if s["id"] == f"full:{ev_id}")
+    by_call = full["agreement"]["byCall"]
+    assert (by_call["n"], by_call["reviewer"], by_call["promptFp"]) == (2, 1, 0)
+    assert full["agreement"]["causeAnalysis"]["status"] == "done"
+    grid = client.get(f"/api/admin/quality/grid?series=full:{ev_id}").json()
+    assert sorted(c["segment"] for c in grid["calls"]) == ["agree", "reviewer"]
+
+    overview = client.get("/api/admin/discrepancies").json()
+    assert overview["analysis"]["sourcePurpose"] == "full" and overview["analysis"]["sourceVersion"] == "9.17"
+    quality = overview["quality"]
+    assert quality["version"] == "9.17" and quality["evaluationId"] is None and not quality.get("missing")
+    assert quality["agreement"]["byCall"] == by_call
 
 
 def test_quality_includes_running_full_run(client: TestClient, admin: User, imported: sessionmaker[Session]) -> None:

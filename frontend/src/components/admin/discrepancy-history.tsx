@@ -17,7 +17,7 @@ export function HistoryTab() {
     <AsyncView state={runs} what="el historial de análisis">
       {(rows) =>
         rows.length === 0 ? (
-          <EmptyState title="Todavía no hay análisis con IA." />
+          <EmptyState title="Todavía no hay análisis con Qubyt." />
         ) : (
           <table className="tbl">
             <thead>

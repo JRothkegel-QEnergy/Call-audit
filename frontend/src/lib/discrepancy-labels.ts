@@ -11,20 +11,19 @@ import type {
 
 export const CAUSE: Record<DiscrepancyCause, string> = {
   rule_text: "Texto de la regla",
-  ai_application: "La IA aplica mal la regla",
-  auditor: "Auditor",
+  ai_application: "Qubyt aplica mal la regla",
+  evaluator: "Evaluador",
   motive_overlap: "Frontera entre criterios",
   // Causas del prompt de análisis v1.0.0, que siguen en los análisis guardados.
   criterion: "Regla de aplicación",
-  evaluator: "Evaluador de la planilla",
   transcript: "Transcripción",
   missing_data: "Dato faltante",
 };
 
 export const DIRECTION: Record<DiscrepancyDirection, string> = {
-  fp: "Solo la IA detectó",
-  fn: "Omitidos por la IA",
-  uncertain: "IA dudosa",
+  fp: "Solo Qubyt detectó",
+  fn: "Omitidos por Qubyt",
+  uncertain: "Qubyt en duda",
   mixed: "Mixto",
 };
 
@@ -32,7 +31,7 @@ export const PROPOSAL: Record<ProposalType, string> = {
   prompt_rule: "Regla del prompt",
   client_question: "Pregunta a la empresa",
   data_request: "Pedido de datos a la empresa",
-  calibrate_auditor: "Calibrar con el auditor",
+  calibrate_evaluator: "Calibrar con el evaluador",
 };
 
 export const ANALYSIS_STATUS: Record<DiscrepancyAnalysisStatus, string> = {
@@ -73,13 +72,18 @@ export const usd = (v: number) => `${v.toFixed(2).replace(".", ",")} USD`;
 /** Grupo de Seguimiento según el tipo de propuesta (D-70: las preguntas quedan solo acá). */
 export function followUpGroup(type: ProposalType | undefined): "prompt" | "client" | "calibrate" {
   if (type === "prompt_rule") return "prompt";
-  if (type === "calibrate_auditor") return "calibrate";
+  if (type === "calibrate_evaluator") return "calibrate";
   return "client";
 }
 
 /** Sobre qué llamadas corrió un análisis (06-ajustes-feedback.md §4.1). `separate`: sus patrones salen de otro grupo de
  * llamadas que las cifras del Resumen. */
 export function analysisUniverse(a: DiscrepancyAnalysisRun): { text: string; separate: boolean } {
+  if (a.purpose === "attribution" && a.sourcePurpose === "full")
+    return {
+      text: `análisis de causa de la corrida completa v${a.sourceVersion ?? "—"}, sobre todas sus llamadas. Las cifras de abajo son sus llamadas de validación`,
+      separate: false,
+    };
   if (a.purpose === "attribution")
     return { text: `análisis de causa de la prueba v${a.sourceVersion ?? "—"}, sobre sus llamadas de validación`, separate: false };
   if (a.purpose === "rules")

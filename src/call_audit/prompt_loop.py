@@ -2,7 +2,7 @@
 
 Una vuelta, sobre la versión de la vuelta:
 1. Prueba en entrenamiento, solo en las llamadas que la última versión conocida falló (veredicto distinto al del
-   revisor o dudoso). Sin vuelta anterior, la última conocida es la corrida vigente.
+   evaluador o dudoso). Sin vuelta anterior, la última conocida es la corrida vigente.
 2. Análisis de discrepancias de esa prueba (purpose "rules"): sus propuestas van a la bandeja de siempre.
 3. Pausa: el admin acepta reglas y crea la versión nueva desde Seguimiento (prompt_followup). El loop la reconoce
    porque sus propuestas quedan «Incluida en vX».
@@ -84,7 +84,7 @@ def stop(session: Session, loop: PromptLoop) -> None:
 
 def train_cases(session: Session) -> list[str]:
     """Todas las llamadas de entrenamiento con planilla: cada vuelta corre la versión nueva sobre las 660 completas.
-    Antes solo se corrían las que seguían en desacuerdo con el revisor, así que las regresiones en las que ya estaban
+    Antes solo se corrían las que seguían en desacuerdo con el evaluador, así que las regresiones en las que ya estaban
     bien no se veían y el análisis aprendía de un pedazo, con veredictos de versiones distintas (2026-11-13)."""
     return [case.id for case, _run in prompt_evaluation.calibration_cases(session, "train")]
 

@@ -34,7 +34,6 @@ const ERRORS: Record<string, string> = {
 
 /** Permiso extra que se puede dar por rol: el resto ya viene incluido en el rol. */
 const ROLE_PERMISSION: Partial<Record<Role, [Permission, string]>> = {
-  auditor: ["view_model_io", "Ver prompt y respuesta del modelo"],
   supervisor: ["manage_catalog", "Administrar seguros"],
 };
 
@@ -254,7 +253,7 @@ export default function AdminAccountsPage() {
 function InviteDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: (email: string) => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Role>("auditor");
+  const [role, setRole] = useState<Role>("evaluator");
   const [extra, setExtra] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -268,7 +267,7 @@ function InviteDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenCha
       const sent = email.trim();
       setName("");
       setEmail("");
-      setRole("auditor");
+      setRole("evaluator");
       setExtra(false);
       setError(null);
       setConfirmAdmin(false);
@@ -318,7 +317,7 @@ function InviteDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenCha
         </label>
         <fieldset className="m-0 rounded-md border border-border px-3 py-2">
           <legend className="px-1 text-[13px] font-medium">Rol</legend>
-          {(["auditor", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"] as Role[]).map((r) => (
+          {(["evaluator", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"] as Role[]).map((r) => (
             <label key={r} className="flex items-center gap-2">
               <input
                 type="radio"

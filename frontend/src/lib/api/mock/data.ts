@@ -5,7 +5,7 @@
 import type {
   Customer,
   Agent,
-  AuditorAccount,
+  EvaluatorAccount,
   CaseDetail,
   Criterion,
   ExternalVerdict,
@@ -136,15 +136,14 @@ export const RUBRIC: Rubric = {
 const CLIENT_NAME = "BancoEstado Corredores de Seguros";
 
 export const USERS: Record<User["role"], User> = {
-  // La auditora de la demo tiene `view_model_io`, como Vero y el equipo externo (D-22).
-  auditor: { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "auditor", permissions: ["view_model_io"], clientName: CLIENT_NAME },
+  evaluator: { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "evaluator", permissions: [], clientName: CLIENT_NAME },
   supervisor: { id: "u-sup-1", name: "Jorge Lagos", email: "jorge.lagos@empresa-ejemplo.cl", role: "supervisor", permissions: [], clientName: CLIENT_NAME },
   qubico_admin: { id: "u-adm-1", name: "Admin Qubico (demo)", email: "admin@qubico-ejemplo.cl", role: "qubico_admin", permissions: [], clientName: CLIENT_NAME },
   qubico_viewer: { id: "u-view-1", name: "Lectura Qubico (demo)", email: "lectura@qubico-ejemplo.cl", role: "qubico_viewer", permissions: [], clientName: CLIENT_NAME },
   qubico_verifier: { id: "u-ver-1", name: "Verificador (demo)", email: "verificador@qubico-ejemplo.cl", role: "qubico_verifier", permissions: [], clientName: CLIENT_NAME },
 };
 
-export const AUDITORS = [
+export const EVALUATORS = [
   { id: "u-aud-1", name: "Ana Pérez" },
   { id: "u-aud-2", name: "Luis Muñoz" },
   { id: "u-aud-3", name: "Sofía Reyes" },
@@ -159,7 +158,7 @@ export const AGENTS: Agent[] = [
   { id: "ag-106", name: "Camila Vargas", team: "Retención · equipo 3" },
 ];
 
-export const ACCOUNTS: AuditorAccount[] = [
+export const ACCOUNTS: EvaluatorAccount[] = [
   { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", status: "active", loginMethod: "password" },
   { id: "u-aud-2", name: "Luis Muñoz", email: "luis.munoz@empresa-ejemplo.cl", status: "active", loginMethod: "password" },
   { id: "u-aud-3", name: "Sofía Reyes", email: "sofia.reyes@empresa-ejemplo.cl", status: "invited", loginMethod: "password" },
@@ -459,7 +458,7 @@ function modelRun(id: string, callId: string, agent: Agent, sheets: ProductSheet
     promptSections: [
       {
         title: "System",
-        text: "Eres un auditor de calidad de llamadas de retención de seguros. Evalúas la transcripción contra la pauta de 33 criterios de no calidad. Respondes solo con JSON válido según el esquema. Cada hallazgo lleva una cita literal de la transcripción con su minuto. (Texto sintético de la demo.)",
+        text: "Eres un evaluador de calidad de llamadas de retención de seguros. Evalúas la transcripción contra la pauta de 33 criterios de no calidad. Respondes solo con JSON válido según el esquema. Cada hallazgo lleva una cita literal de la transcripción con su minuto. (Texto sintético de la demo.)",
       },
       {
         title: "Reglas de revisión",
@@ -529,7 +528,7 @@ export function makeCase(o: CaseOpts): CaseDetail {
     queuedAt: o.queuedAt,
     status: o.status,
     lockedBy: o.lockedBy ?? null,
-    assignedAuditorId: null,
+    assignedEvaluatorId: null,
     hasCritical: o.findings.some((f) => f.verdict === "non_compliant" && RUBRIC.criteria[f.criterionId].critical),
     externalQualityVerdict: o.external?.verdict ?? null,
     audioUrl: null,

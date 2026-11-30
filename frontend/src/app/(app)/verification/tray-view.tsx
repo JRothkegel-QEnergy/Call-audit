@@ -80,8 +80,8 @@ function TrayHeader({ tray, actions, sort = null, dir = null }: { tray: Tray; ac
 }
 
 const DISCREPANCY_OPTIONS: [Discrepancy, string][] = [
-  ["fn", "Qubyt aprueba, el revisor rechaza"],
-  ["fp", "Qubyt rechaza, el revisor aprueba"],
+  ["fn", "Qubyt aprueba, el evaluador rechaza en la planilla"],
+  ["fp", "Qubyt rechaza, el evaluador aprueba en la planilla"],
   ["undecided", "Qubyt en duda"],
   ["criteria", "Mismo veredicto, distintos criterios"],
   ["none", "Sin discrepancias"],

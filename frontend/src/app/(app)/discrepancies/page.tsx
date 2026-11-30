@@ -18,13 +18,13 @@ import { useAsync } from "@/lib/use-async";
 
 /** Ramas en el orden de las pestañas (09 §3.1): la prioritaria primero. */
 const BRANCHES: { key: DiscrepancyBranch; label: string; help: string }[] = [
-  { key: "ai_only_fail", label: "Solo la IA detectó", help: "La IA dice No cumple y la planilla dice Cumple. Clasifica si la IA tenía razón." },
-  { key: "ai_missed_fail", label: "Omitidos por la IA", help: "La IA dice Cumple y la planilla dice No cumple." },
-  { key: "ai_uncertain", label: "IA dudosa", help: "La IA no se decidió, con cualquier veredicto de la planilla." },
-  { key: "match", label: "Coinciden", help: "La IA y la planilla dan el mismo veredicto de llamada." },
+  { key: "ai_only_fail", label: "Solo Qubyt detectó", help: "Qubyt dice No cumple y la planilla dice Cumple. Clasifica si Qubyt tenía razón." },
+  { key: "ai_missed_fail", label: "Omitidos por Qubyt", help: "Qubyt dice Cumple y la planilla dice No cumple." },
+  { key: "ai_uncertain", label: "Qubyt en duda", help: "Qubyt no se decidió, con cualquier veredicto de la planilla." },
+  { key: "match", label: "Coinciden", help: "Qubyt y la planilla dan el mismo veredicto de llamada." },
 ];
 
-const CLASS_LABEL: Record<DiscrepancyClassification, string> = { ai_correct: "La IA acertó", ai_wrong: "La IA se equivocó" };
+const CLASS_LABEL: Record<DiscrepancyClassification, string> = { ai_correct: "Qubyt acertó", ai_wrong: "Qubyt se equivocó" };
 
 export default function DiscrepanciesPage() {
   const router = useRouter();
@@ -60,7 +60,7 @@ export default function DiscrepanciesPage() {
     <>
       <PageHeader
         title="Discrepancias con la planilla"
-        description="Compara la IA con la planilla de calidad en las llamadas que la traen."
+        description="Compara Qubyt con la planilla de calidad en las llamadas que la traen."
         actions={
           isRealMode ? undefined : (
             <Button onClick={() => toast("Estamos preparando el archivo. Te avisaremos cuando esté listo.")}>
@@ -85,9 +85,9 @@ export default function DiscrepanciesPage() {
               </div>
               <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
                 <Metric label="Coinciden" value={`${counts.match}`} hint={`${pct((counts.match / counts.total) * 100)} de coincidencia con la planilla`} />
-                <Metric label="Solo la IA detectó" value={`${counts.aiOnly}`} hint={`${counts.aiOnlyPending} sin clasificar`} strong />
-                <Metric label="Omitidos por la IA" value={`${counts.missed}`} />
-                <Metric label="IA dudosa" value={`${counts.uncertain}`} />
+                <Metric label="Solo Qubyt detectó" value={`${counts.aiOnly}`} hint={`${counts.aiOnlyPending} sin clasificar`} strong />
+                <Metric label="Omitidos por Qubyt" value={`${counts.missed}`} />
+                <Metric label="Qubyt en duda" value={`${counts.uncertain}`} />
               </div>
 
               <div className="tabs" role="tablist">
@@ -121,10 +121,10 @@ export default function DiscrepanciesPage() {
                       <th>Llamada</th>
                       <th>Fecha</th>
                       <th>Ejecutivo</th>
-                      <th>IA</th>
+                      <th>Qubyt</th>
                       <th>Planilla</th>
-                      <th>Auditor de la app</th>
-                      <th>Criterios de la IA que incumplen</th>
+                      <th>Evaluador de la app</th>
+                      <th>Criterios de Qubyt que incumplen</th>
                       {branch === "ai_only_fail" && <th>Clasificación</th>}
                       <th>Notas</th>
                     </tr>
@@ -151,7 +151,7 @@ export default function DiscrepanciesPage() {
                         <td>
                           <CallVerdictBadge verdict={r.clientVerdict} />
                         </td>
-                        <td>{r.appAuditorVerdict ? <CallVerdictBadge verdict={r.appAuditorVerdict} /> : "—"}</td>
+                        <td>{r.appEvaluatorVerdict ? <CallVerdictBadge verdict={r.appEvaluatorVerdict} /> : "—"}</td>
                         <td className="whitespace-normal">
                           {r.aiFailCriteria.length
                             ? r.aiFailCriteria.map((c) => (
@@ -185,7 +185,7 @@ export default function DiscrepanciesPage() {
                                 </Button>
                               </span>
                             ) : (
-                              <div className="seg" role="radiogroup" aria-label={`¿La IA tenía razón en ${r.callId}?`}>
+                              <div className="seg" role="radiogroup" aria-label={`¿Qubyt tenía razón en ${r.callId}?`}>
                                 {(["ai_correct", "ai_wrong"] as const).map((v) => (
                                   <button key={v} type="button" role="radio" aria-checked={false} onClick={() => setClassifying({ row: r, value: v })}>
                                     {CLASS_LABEL[v]}
@@ -272,7 +272,7 @@ function ClassifyDialog({
             loading={busy}
             onClick={async () => {
               if (!criteria.length) return setError("Elige al menos un criterio.");
-              if (wrong && !note.trim()) return setError("Explica qué entendió mal la IA. Sirve para ajustar el prompt.");
+              if (wrong && !note.trim()) return setError("Explica qué entendió mal Qubyt. Sirve para ajustar el prompt.");
               setBusy(true);
               try {
                 await api.classifyDiscrepancy(row.caseId, { classification: value, criterionIds: criteria, note: note.trim() || undefined });
@@ -305,7 +305,7 @@ function ClassifyDialog({
         ))}
       </fieldset>
       <label className="field">
-        {wrong ? "Explica qué entendió mal la IA. Sirve para ajustar el prompt." : "Nota (opcional)"}
+        {wrong ? "Explica qué entendió mal Qubyt. Sirve para ajustar el prompt." : "Nota (opcional)"}
         <textarea autoFocus className="control" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       <span className="help">No escribas RUT, nombres ni datos de salud del cliente.</span>

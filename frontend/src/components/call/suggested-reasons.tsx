@@ -18,7 +18,7 @@ export function SuggestedReasons({ reasons, plainQuotes = false }: { reasons: Su
   if (!reasons?.length) return null;
   return (
     <div className="mt-1.5">
-      <div className="text-xs font-semibold text-muted-foreground">Motivos de renuncia que sugiere la IA</div>
+      <div className="text-xs font-semibold text-muted-foreground">Motivos de renuncia que sugiere Qubyt</div>
       <ol className="m-0 mt-1 grid list-decimal gap-1 pl-5 text-[13px]">
         {reasons.map((s) => (
           <li key={s.reason}>

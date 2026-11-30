@@ -70,13 +70,13 @@ export default function AnalysisAgentPage() {
 
               <KpiCards
                 items={[
-                  { label: "Llamadas", value: a.calls, hint: `${a.evaluated} revisadas por un auditor` },
-                  { label: "Con algún No cumple, según la IA", value: pct0(a.aiPct), hint: `de ${a.calls} llamadas` },
-                  { label: "Según el auditor", value: pct0(a.sheetPct), hint: a.evaluated ? `de ${a.evaluated} revisadas` : "sin revisión del auditor" },
+                  { label: "Llamadas", value: a.calls, hint: `${a.evaluated} revisadas por un evaluador` },
+                  { label: "Con algún No cumple, según Qubyt", value: pct0(a.aiPct), hint: `de ${a.calls} llamadas` },
+                  { label: "Según el evaluador", value: pct0(a.sheetPct), hint: a.evaluated ? `de ${a.evaluated} revisadas` : "sin revisión del evaluador" },
                   {
                     label: "Frente al equipo",
                     value: Math.abs(a.deviationPts) <= equal ? "Igual" : `${signed(a.deviationPts)} pts`,
-                    hint: Math.abs(a.deviationPts) <= equal ? "que el equipo, según la IA" : `${a.deviationPts > 0 ? "sobre" : "bajo"} el equipo, según la IA`,
+                    hint: Math.abs(a.deviationPts) <= equal ? "que el equipo, según Qubyt" : `${a.deviationPts > 0 ? "sobre" : "bajo"} el equipo, según Qubyt`,
                   },
                 ]}
               />
@@ -84,13 +84,13 @@ export default function AnalysisAgentPage() {
               <ChartFigure
                 className="mb-4"
                 title={above ? `Más No cumple que el equipo en ${above} ${above === 1 ? "criterio" : "criterios"}` : "En ningún criterio se aleja del equipo"}
-                subtitle="Criterios donde más se aleja del equipo, según la IA, en puntos."
+                subtitle="Criterios donde más se aleja del equipo, según Qubyt, en puntos."
               >
                 <DivergingBars
                   equal={equal}
                   leftLabel="Menos No cumple que el equipo"
                   rightLabel="Más No cumple"
-                  label={`${a.name}: desvío frente al equipo por criterio, según la IA. ${d.criteria
+                  label={`${a.name}: desvío frente al equipo por criterio, según Qubyt. ${d.criteria
                     .map((c) => `Criterio ${c.criterionId}: ${signed(c.deviationPts)} pts`)
                     .join("; ")}.`}
                   rows={d.criteria.map((c) => ({
@@ -103,7 +103,7 @@ export default function AnalysisAgentPage() {
                       <>
                         <b>Criterio {c.criterionId}</b> {crit(c.criterionId)}
                         <br />
-                        Según la IA: {pct0(c.aiPct)} ({signed(c.deviationPts)} pts frente al equipo)
+                        Según Qubyt: {pct0(c.aiPct)} ({signed(c.deviationPts)} pts frente al equipo)
                         {c.aiPct ? (
                           <>
                             <br />
@@ -123,14 +123,14 @@ export default function AnalysisAgentPage() {
 
               <ChartFigure
                 className="mb-4"
-                title="Según la IA y según el auditor, en los mismos criterios"
+                title="Según Qubyt y según el evaluador, en los mismos criterios"
                 subtitle="% de sus llamadas con No cumple en cada criterio."
                 legend={<DumbbellLegend />}
               >
                 <div
                   role="img"
-                  aria-label={`${a.name}: % No cumple por criterio según la IA y según el auditor. ${d.criteria
-                    .map((c) => `Criterio ${c.criterionId}: IA ${Math.round(c.aiPct)} %, auditor ${c.sheetPct == null ? "sin revisión" : `${Math.round(c.sheetPct)} %`}`)
+                  aria-label={`${a.name}: % No cumple por criterio según Qubyt y según el evaluador. ${d.criteria
+                    .map((c) => `Criterio ${c.criterionId}: Qubyt ${Math.round(c.aiPct)} %, evaluador ${c.sheetPct == null ? "sin revisión" : `${Math.round(c.sheetPct)} %`}`)
                     .join("; ")}.`}
                 >
                   <div className="grid gap-1" aria-hidden>
@@ -139,7 +139,7 @@ export default function AnalysisAgentPage() {
                         <span className="truncate">{title(c.criterionId)}</span>
                         <Dumbbell ai={c.aiPct} sheet={c.sheetPct} max={max} width={320} />
                         <span className="whitespace-nowrap tabular">
-                          IA {pct0(c.aiPct)} · {c.sheetPct == null ? <span className="help">sin revisión del auditor</span> : `auditor ${pct0(c.sheetPct)}`}
+                          Qubyt {pct0(c.aiPct)} · {c.sheetPct == null ? <span className="help">sin revisión del evaluador</span> : `evaluador ${pct0(c.sheetPct)}`}
                         </span>
                       </div>
                     ))}
@@ -160,7 +160,7 @@ export default function AnalysisAgentPage() {
                 className="mb-4"
                 title={
                   trendOk && firstOk && lastOk
-                    ? `Cómo ha cambiado: de ${pct0(firstOk.aiPct)} a ${pct0(lastOk.aiPct)} de llamadas con algún No cumple, según la IA`
+                    ? `Cómo ha cambiado: de ${pct0(firstOk.aiPct)} a ${pct0(lastOk.aiPct)} de llamadas con algún No cumple, según Qubyt`
                     : "Cómo ha cambiado"
                 }
                 subtitle="% de llamadas con algún No cumple, en tramos de 30 días."
@@ -176,13 +176,13 @@ export default function AnalysisAgentPage() {
                     periods={meta.periods}
                     format={(v) => `${Math.round(v)} %`}
                     lowNote={d.trend.map((t) => t.lowSample)}
-                    label={`Evolución en 3 tramos de 30 días. Según la IA: ${d.trend.map((t) => pct0(t.aiPct)).join(", ")}. Según el auditor: ${d.trend
+                    label={`Evolución en 3 tramos de 30 días. Según Qubyt: ${d.trend.map((t) => pct0(t.aiPct)).join(", ")}. Según el evaluador: ${d.trend
                       .map((t) => pct0(t.sheetPct))
                       .join(", ")}. Equipo: ${d.trend.map((t) => pct0(t.teamAiPct)).join(", ")}.`}
                     series={[
-                      { label: "Según la IA", color: "var(--analysis-ai)", values: d.trend.map((t) => (t.calls ? t.aiPct : null)), low: d.trend.map((t) => t.lowSample) },
-                      { label: "Según el auditor", color: "var(--analysis-sheet)", hollow: true, values: d.trend.map((t) => t.sheetPct) },
-                      { label: "Equipo, según la IA", color: "var(--neutral-700)", dashed: true, values: d.trend.map((t) => t.teamAiPct) },
+                      { label: "Según Qubyt", color: "var(--analysis-ai)", values: d.trend.map((t) => (t.calls ? t.aiPct : null)), low: d.trend.map((t) => t.lowSample) },
+                      { label: "Según el evaluador", color: "var(--analysis-sheet)", hollow: true, values: d.trend.map((t) => t.sheetPct) },
+                      { label: "Equipo, según Qubyt", color: "var(--neutral-700)", dashed: true, values: d.trend.map((t) => t.teamAiPct) },
                     ]}
                   />
                 )}
@@ -195,8 +195,8 @@ export default function AnalysisAgentPage() {
                   <thead>
                     <tr>
                       <th scope="col">Criterio</th>
-                      <th scope="col">Según la IA</th>
-                      <th scope="col">Según el auditor</th>
+                      <th scope="col">Según Qubyt</th>
+                      <th scope="col">Según el evaluador</th>
                       <th scope="col" aria-sort="descending">
                         Frente al equipo ↓
                       </th>
@@ -217,7 +217,7 @@ export default function AnalysisAgentPage() {
                           <RenunciationReasonsButton criterionId={c.criterionId} />
                         </th>
                         <td className="num">
-                          <MetricLink href={c.aiPct ? callsHref(c.criterionId) : null} label={`Criterio ${c.criterionId}: ${pct0(c.aiPct)} según la IA. Ver llamadas`}>
+                          <MetricLink href={c.aiPct ? callsHref(c.criterionId) : null} label={`Criterio ${c.criterionId}: ${pct0(c.aiPct)} según Qubyt. Ver llamadas`}>
                             {pct0(c.aiPct)}
                           </MetricLink>
                         </td>

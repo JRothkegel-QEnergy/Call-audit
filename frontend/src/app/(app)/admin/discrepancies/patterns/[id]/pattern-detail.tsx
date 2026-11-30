@@ -15,7 +15,7 @@ import { useAsync } from "@/lib/use-async";
 type Filter = "all" | "manual" | "disagree" | "fix";
 
 const AI = { compliant: "Cumple", non_compliant: "No cumple", uncertain: "Dudosa", not_applicable: "No aplica" } as Record<string, string>;
-const SIDES = { ai: "da razón a la IA", excel: "da razón a la planilla", none: "no se alinea" } as const;
+const SIDES = { ai: "da razón a Qubyt", excel: "da razón a la planilla", none: "no se alinea" } as const;
 
 const disagree = (c: DiscrepancyCase) =>
   (c.manualVerdict === "compliant" || c.manualVerdict === "non_compliant") && (c.manualVerdict === "non_compliant") !== c.clientFail;
@@ -36,7 +36,7 @@ function PatternSynthesis({ p }: { p: DiscrepancyPatternDetail }) {
           <span style={{ background: "var(--series-5)", width: `${(100 * sides.excel) / total}%` }} />
         </span>
         <span className="inline-flex flex-wrap items-center gap-1.5">
-          <Swatch fill={{ background: "var(--series-6)" }} /> {sides.ai} dan razón a la IA ·
+          <Swatch fill={{ background: "var(--series-6)" }} /> {sides.ai} dan razón a Qubyt ·
           <Swatch fill={{ background: "var(--series-5)" }} /> {sides.excel} a la planilla
           {sides.none ? ` · ${sides.none} no se alinean` : ""} · {sides.missing} sin revisión
         </span>
@@ -52,7 +52,7 @@ function PatternSynthesis({ p }: { p: DiscrepancyPatternDetail }) {
           <>
             {p.whoIsRight && (
               <span className="inline-flex items-center gap-1.5">
-                <Swatch fill={{ background: p.whoIsRight === "auditor" ? "var(--series-5)" : p.whoIsRight === "ia" ? "var(--series-6)" : "var(--neutral-500)" }} />
+                <Swatch fill={{ background: p.whoIsRight === "evaluador" ? "var(--series-5)" : p.whoIsRight === "ia" ? "var(--series-6)" : "var(--neutral-500)" }} />
                 Más razón: <b>{WHO_LABEL[p.whoIsRight].toLowerCase()}</b> · según el análisis{p.tentative ? " · tentativo" : ""}
               </span>
             )}
@@ -117,7 +117,7 @@ function PatternDetail({ initial }: { initial: DiscrepancyPatternDetail }) {
             [
               ["all", "Todos"],
               ["manual", "Con revisión manual"],
-              ["disagree", "Desacuerdo entre revisores"],
+              ["disagree", "Desacuerdo entre evaluadores"],
               ...(hasFix ? ([["fix", "Lo corregiría"]] as const) : []),
             ] as const
           ).map(([k, label]) => (
@@ -133,10 +133,10 @@ function PatternDetail({ initial }: { initial: DiscrepancyPatternDetail }) {
             <tr>
               <th scope="col">Llamada</th>
               <th scope="col">Fecha</th>
-              <th scope="col">IA</th>
+              <th scope="col">Qubyt</th>
               <th scope="col">Planilla</th>
               <th scope="col">Revisión manual</th>
-              <th scope="col">Cita de la IA · comentario en la planilla</th>
+              <th scope="col">Cita de Qubyt · comentario en la planilla</th>
               {hasFix && <th scope="col">Corregiría</th>}
               <th scope="col">
                 <span className="sr-only">Abrir</span>
@@ -159,12 +159,12 @@ function PatternDetail({ initial }: { initial: DiscrepancyPatternDetail }) {
                 <td>{c.clientFail ? "No cumple" : "Cumple"}</td>
                 <td>
                   {c.manualVerdict ? `${AI[c.manualVerdict] ?? c.manualVerdict}${c.manualSidesWith ? ` · ${SIDES[c.manualSidesWith]}` : ""}` : "—"}
-                  {disagree(c) && <div className="help">Desacuerdo entre revisores</div>}
+                  {disagree(c) && <div className="help">Desacuerdo entre evaluadores</div>}
                 </td>
                 {/* .tbl no corta líneas: la cita sí, para no pisar las columnas siguientes. */}
                 <td className="min-w-[320px] max-w-[560px] py-2 whitespace-normal">
                   <div>
-                    IA: {c.aiQuote ? `«${c.aiQuote}»${c.aiQuoteMs != null ? ` (${mmss(c.aiQuoteMs)})` : ""}` : c.aiComment || "—"}
+                    Qubyt: {c.aiQuote ? `«${c.aiQuote}»${c.aiQuoteMs != null ? ` (${mmss(c.aiQuoteMs)})` : ""}` : c.aiComment || "—"}
                   </div>
                   <div className="help">Planilla: {c.clientComment ?? "sin comentario"}</div>
                 </td>

@@ -19,7 +19,7 @@ import { useAsync } from "@/lib/use-async";
 
 const STEPS = [
   { key: "reading", label: "Leyendo el Excel" },
-  { key: "extracting", label: "Extrayendo los seguros con IA" },
+  { key: "extracting", label: "Extrayendo los seguros con Qubyt" },
   { key: "matching", label: "Buscando seguros que ya existen" },
 ] as const;
 
@@ -51,7 +51,7 @@ export default function CatalogPage() {
     <>
       <PageHeader
         title="Seguros"
-        description="Fichas que usa la IA para validar las llamadas."
+        description="Fichas que usa Qubyt para validar las llamadas."
         actions={
           <Button variant="primary" onClick={() => setUploadOpen(true)}>
             <Upload size={14} aria-hidden />
@@ -360,7 +360,7 @@ function UploadDialog({
         <div className="grid gap-1.5">
           <p className="m-0">Excel .xlsx de hasta 10 MB.</p>
           <p className="m-0 font-medium">Sube solo condiciones de seguros. No incluyas datos de clientes ni de ejecutivos.</p>
-          <p className="help m-0">La IA lee el archivo y propone las fichas. Nada se guarda en el catálogo hasta que lo revises.</p>
+          <p className="help m-0">Qubyt lee el archivo y propone las fichas. Nada se guarda en el catálogo hasta que lo revises.</p>
         </div>
       }
       footer={
@@ -384,7 +384,7 @@ function UploadDialog({
         ) : (
           <>
             <Button variant="primary" disabled={!file || Boolean(error)} loading={sending} onClick={() => void send()}>
-              Procesar con IA
+              Procesar con Qubyt
             </Button>
             <Button onClick={() => close(false)}>Cancelar</Button>
           </>

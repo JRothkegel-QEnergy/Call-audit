@@ -39,8 +39,8 @@ export default function PromptVersionsPage() {
                 <th>Fecha</th>
                 <th>Autor</th>
                 <th>Cambios</th>
-                <th>Coincide con el revisor</th>
-                <th>Sin decisión de la IA</th>
+                <th>Coincide con el evaluador (planilla)</th>
+                <th>Sin decisión de Qubyt</th>
                 <th>Costo por llamada</th>
               </tr>
             </thead>

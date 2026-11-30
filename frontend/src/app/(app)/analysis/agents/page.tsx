@@ -62,7 +62,7 @@ function AgentMatrixChart({ m, f, criterion }: { m: AgentMatrix; f: { type: stri
         <>
           <b>Criterio {id}</b> {name(id)}
           <br />
-          Equipo, según la IA: {Math.round(crit.get(id)?.teamAiPct ?? 0)} % · {crit.get(id)?.agentsOutside ?? 0} ejecutivos fuera de ±{equal} pts
+          Equipo, según Qubyt: {Math.round(crit.get(id)?.teamAiPct ?? 0)} % · {crit.get(id)?.agentsOutside ?? 0} ejecutivos fuera de ±{equal} pts
         </>
       ),
     }),
@@ -95,9 +95,9 @@ function AgentMatrixChart({ m, f, criterion }: { m: AgentMatrix; f: { type: stri
                   {r.name} · Criterio {c.criterionId}
                 </b>
                 <br />
-                Según la IA: {Math.round(c.aiPct)} % · equipo {Math.round(team)} % ({signed(c.deviationPts)} pts)
+                Según Qubyt: {Math.round(c.aiPct)} % · equipo {Math.round(team)} % ({signed(c.deviationPts)} pts)
                 <br />
-                Según el auditor: {c.sheetPct == null ? "sin revisión" : `${Math.round(c.sheetPct)} % (${c.evaluated} revisadas)`}
+                Según el evaluador: {c.sheetPct == null ? "sin revisión" : `${Math.round(c.sheetPct)} % (${c.evaluated} revisadas)`}
                 <br />
                 {r.calls} llamadas{c.aiPct ? " · Clic para ver las llamadas" : ""}
               </>
@@ -111,7 +111,7 @@ function AgentMatrixChart({ m, f, criterion }: { m: AgentMatrix; f: { type: stri
     <ChartFigure
       className="mb-4"
       title="Dónde se aparta cada ejecutivo del equipo"
-      subtitle={`Según la IA, ${all ? "en los 33 criterios" : "en los 10 criterios donde los ejecutivos están más dispersos"}. Diferencia con el promedio del equipo, en puntos. No es un ranking: sirve para elegir qué llamadas escuchar.`}
+      subtitle={`Según Qubyt, ${all ? "en los 33 criterios" : "en los 10 criterios donde los ejecutivos están más dispersos"}. Diferencia con el promedio del equipo, en puntos. No es un ranking: sirve para elegir qué llamadas escuchar.`}
       legend={
         <>
           <Swatch color="var(--div-neg-2)" label="Menos No cumple que el equipo" />
@@ -123,7 +123,7 @@ function AgentMatrixChart({ m, f, criterion }: { m: AgentMatrix; f: { type: stri
         </>
       }
     >
-      <Heatmap caption="Ejecutivos por criterio: diferencia con el equipo según la IA, en puntos" groups={groups} rows={rows} cellWidth={34} />
+      <Heatmap caption="Ejecutivos por criterio: diferencia con el equipo según Qubyt, en puntos" groups={groups} rows={rows} cellWidth={34} />
       <button type="button" className="btn btn-ghost btn-sm mt-2" onClick={() => setAll(!all)}>
         {all ? "Ver los 10 principales" : "Ver los 33 criterios"}
       </button>
@@ -141,15 +141,15 @@ function Overview({ d, f, criterion }: { d: AgentsData; f: { type: string; flow:
         items={[
           { label: "Ejecutivos", value: t.agentsWithEnough, hint: `con ${meta.config.low} llamadas o más · ${d.total} en total` },
           {
-            label: criterion ? `Criterio ${criterion}, según la IA` : "Con algún No cumple, según la IA",
+            label: criterion ? `Criterio ${criterion}, según Qubyt` : "Con algún No cumple, según Qubyt",
             value: pct0(t.aiPct),
             hint: `de ${t.calls} llamadas`,
           },
-          { label: "Según el auditor", value: pct0(t.sheetPct), hint: `de ${t.evaluated} revisadas por un auditor` },
+          { label: "Según el evaluador", value: pct0(t.sheetPct), hint: `de ${t.evaluated} revisadas por un evaluador` },
           {
             label: "Dentro del rango del equipo",
             value: `${t.withinRange} de ${t.agentsWithEnough}`,
-            hint: `a ±${meta.config.equal} pts del promedio, según la IA`,
+            hint: `a ±${meta.config.equal} pts del promedio, según Qubyt`,
           },
         ]}
       />
@@ -157,11 +157,11 @@ function Overview({ d, f, criterion }: { d: AgentsData; f: { type: string; flow:
         <ChartFigure
           className="mb-4"
           title={`${t.withinRange} de ${t.agentsWithEnough} ejecutivos están dentro del rango del equipo`}
-          subtitle={`Diferencia con el promedio del equipo en llamadas con ${criterion ? `No cumple en el criterio ${criterion}` : "algún No cumple"}, según la IA, en puntos.`}
+          subtitle={`Diferencia con el promedio del equipo en llamadas con ${criterion ? `No cumple en el criterio ${criterion}` : "algún No cumple"}, según Qubyt, en puntos.`}
         >
           <DeviationStrip
             equal={meta.config.equal}
-            label={`Puntos: desvío de cada ejecutivo frente al equipo, según la IA. ${t.withinRange} de ${t.agentsWithEnough} dentro de ±${meta.config.equal} pts. El detalle está en la tabla de abajo.`}
+            label={`Puntos: desvío de cada ejecutivo frente al equipo, según Qubyt. ${t.withinRange} de ${t.agentsWithEnough} dentro de ±${meta.config.equal} pts. El detalle está en la tabla de abajo.`}
             rows={d.rows.map((r) => ({
               key: r.agentId,
               name: r.name,
@@ -172,7 +172,7 @@ function Overview({ d, f, criterion }: { d: AgentsData; f: { type: string; flow:
                 <>
                   <b>{r.name}</b>
                   <br />
-                  {signed(r.deviationPts)} pts frente al equipo · {pct0(r.aiPct)} según la IA
+                  {signed(r.deviationPts)} pts frente al equipo · {pct0(r.aiPct)} según Qubyt
                   <br />
                   {r.calls} llamadas{r.lowSample ? " · pocas llamadas" : ""}
                 </>
@@ -236,16 +236,16 @@ export default function AgentsPage() {
               <div className="overflow-x-auto">
                 <table className="tbl">
                   <caption className="sr-only">
-                    Ejecutivos{p.criterion ? ` · criterio ${p.criterion}` : ""}, ordenados por desvío frente al equipo según la IA
+                    Ejecutivos{p.criterion ? ` · criterio ${p.criterion}` : ""}, ordenados por desvío frente al equipo según Qubyt
                   </caption>
                   <thead>
                     <tr>
                       <th scope="col">Ejecutivo</th>
                       <th scope="col">Llamadas</th>
-                      <th scope="col">{p.criterion ? "Según la IA" : "Con algún No cumple, según la IA"}</th>
-                      <th scope="col">Según el auditor</th>
+                      <th scope="col">{p.criterion ? "Según Qubyt" : "Con algún No cumple, según Qubyt"}</th>
+                      <th scope="col">Según el evaluador</th>
                       <th scope="col">
-                        <span className="sr-only">IA frente al auditor</span>
+                        <span className="sr-only">Qubyt frente al evaluador</span>
                       </th>
                       <th scope="col" aria-sort="descending">
                         Frente al equipo ↓
@@ -270,7 +270,7 @@ export default function AgentsPage() {
                         <td className="num">
                           <MetricLink
                             href={withFilters("/analysis/calls", f, { agent: r.agentId, criterion: p.criterion, source: p.criterion ? "ai" : undefined })}
-                            label={`${r.name}: ${pct0(r.aiPct)} según la IA. Ver llamadas`}
+                            label={`${r.name}: ${pct0(r.aiPct)} según Qubyt. Ver llamadas`}
                           >
                             {pct0(r.aiPct)}
                           </MetricLink>
@@ -290,10 +290,10 @@ export default function AgentsPage() {
               <Pager label="Ejecutivos" page={d.page} size={d.pageSize} total={d.total} onChange={(n) => p.set({ page: n })} />
               <HelpList
                 items={[
-                  ["Llamadas", "con corrida / revisadas por un auditor."],
+                  ["Llamadas", "con corrida / revisadas por un evaluador."],
                   [
                     "Frente al equipo",
-                    "diferencia con el promedio de todos los ejecutivos en este criterio, según la IA. No es un ranking: sirve para elegir qué llamadas escuchar.",
+                    "diferencia con el promedio de todos los ejecutivos en este criterio, según Qubyt. No es un ranking: sirve para elegir qué llamadas escuchar.",
                   ],
                   ["Pocas llamadas", `con menos de ${meta.config.low} llamadas la cifra puede cambiar mucho.`],
                 ]}

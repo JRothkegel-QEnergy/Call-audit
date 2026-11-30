@@ -58,7 +58,7 @@ Deja `results/report.md` con:
 
 ## Ojo
 
-- Los esperados los definimos nosotros, no auditores del cliente: esto mide **consistencia entre IA**, no precisión real. Eso lo da el golden set.
+- Los esperados los definimos nosotros, no evaluadores del cliente: esto mide **consistencia entre IA**, no precisión real. Eso lo da el golden set.
 - Umbral de espera: 30 s (nota del cliente en el motivo 1).
 - Las fichas salen del Excel estandarizado. Los no retenibles y no renunciables no tienen ficha: la IA recibe solo la categoría y la gestión.
 - Las transcripciones no están anonimizadas (son datos inventados). En producción, el texto se anonimiza antes del LLM.

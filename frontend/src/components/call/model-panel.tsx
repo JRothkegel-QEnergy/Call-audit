@@ -51,12 +51,15 @@ export function ModelPanel({
   open,
   onOpenChange,
   run,
+  showModel,
   rubricId,
   onCriterion,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   run: ModelRun;
+  /** Solo Qubico ve el nombre del modelo; evaluador y supervisor ven «Qubyt». */
+  showModel: boolean;
   rubricId: string;
   onCriterion: (criterionId: number) => void;
 }) {
@@ -73,17 +76,17 @@ export function ModelPanel({
           className="fixed bottom-0 right-0 top-0 z-[71] flex w-[min(60vw,880px)] min-w-[420px] flex-col border-l border-border bg-card shadow-lg"
         >
           <div className="flex items-center gap-2 border-b border-border px-5 py-3">
-            <RadixDialog.Title className="m-0 text-lg font-semibold">Prompt y respuesta del modelo</RadixDialog.Title>
+            <RadixDialog.Title className="m-0 text-lg font-semibold">Prompt y respuesta de Qubyt</RadixDialog.Title>
             <span className="help">
-              {run.model} · Prompt v{run.promptVersion}
+              {showModel ? run.model : "Qubyt"} · Prompt v{run.promptVersion}
             </span>
             <RadixDialog.Close className="btn btn-ghost ml-auto" aria-label="Cerrar">
               <X size={16} aria-hidden />
             </RadixDialog.Close>
           </div>
-          <RadixDialog.Description className="sr-only">Entrada y salida del modelo para esta llamada</RadixDialog.Description>
+          <RadixDialog.Description className="sr-only">Entrada y salida de Qubyt para esta llamada</RadixDialog.Description>
           <p className="help mx-5 mb-0 mt-3">
-            Esto es lo que se envió al modelo. Los datos personales van anonimizados, por eso ves marcas como
+            Esto es lo que se envió a Qubyt. Los datos personales van anonimizados, por eso ves marcas como
             [NOMBRE_CLIENTE].
           </p>
           <div className="banner mx-5 mt-2" role="note" style={{ borderLeftColor: "var(--amber-600)" }}>
@@ -101,8 +104,12 @@ export function ModelPanel({
           <div className="flex-1 overflow-auto px-5 py-4">
             {tab === "summary" && (
               <dl className="m-0 grid grid-cols-[180px_1fr] gap-x-4 gap-y-2">
-                <dt className="text-muted-foreground">Modelo</dt>
-                <dd className="m-0 font-medium">{run.model}</dd>
+                {showModel && (
+                  <>
+                    <dt className="text-muted-foreground">Modelo</dt>
+                    <dd className="m-0 font-medium">{run.model}</dd>
+                  </>
+                )}
                 <dt className="text-muted-foreground">Versión del prompt</dt>
                 <dd className="m-0 font-medium">v{run.promptVersion}</dd>
                 <dt className="text-muted-foreground">Pauta</dt>
@@ -115,7 +122,7 @@ export function ModelPanel({
                 <dd className="m-0 font-medium tabular">{(run.latencyMs / 1000).toFixed(1).replace(".", ",")} s</dd>
                 <dt className="text-muted-foreground">Costo</dt>
                 <dd className="m-0 font-medium tabular">{run.costUsd.toFixed(3).replace(".", ",")} USD</dd>
-                <dt className="text-muted-foreground">Veredicto del modelo</dt>
+                <dt className="text-muted-foreground">Veredicto de Qubyt</dt>
                 <dd className="m-0">
                   <CallVerdictBadge verdict={run.verdict} />
                 </dd>

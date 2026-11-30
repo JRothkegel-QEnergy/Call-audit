@@ -19,9 +19,14 @@ router = APIRouter(prefix="/api/analysis")
 QUBICO = ("qubico_admin", "qubico_viewer")
 
 
+# D-50: por ahora la sección solo la ve Qubico. Para abrírsela al supervisor, agregar "supervisor" aquí (y en el
+# frontend, app-shell y sidebar); las reglas por pestaña (D-33, D-41) siguen vigentes para ese momento.
+READERS: tuple[str, ...] = QUBICO
+
+
 def analysis_reader(user: Annotated[User, Depends(current_user)]) -> User:
-    if user.role not in ("supervisor", *QUBICO):
-        raise HTTPException(403, "Solo para supervisores y Qubico")
+    if user.role not in READERS:
+        raise HTTPException(403, "Solo para Qubico por ahora")
     return user
 
 
@@ -75,8 +80,8 @@ def snapshot_meta(session: DbSession, _: Reader):
         "periodDays": config.get("periodDays", 90),
         "periods": periods(snapshot),
         "sheetUntil": snapshot.sheet_until,
-        # D-31: cuántas llamadas toman la referencia de una revisión del auditor y cuántas de la planilla.
-        "reference": snapshot.payload.get("reference") or {"auditor": 0, "sheet": 0},
+        # D-31: cuántas llamadas toman la referencia de una revisión del evaluador y cuántas de la planilla.
+        "reference": snapshot.payload.get("reference") or {"evaluator": 0, "sheet": 0},
         "runs": snapshot.runs,
         "lastProcessedAt": last_processed_at(session),
         "filters": snapshot.payload.get("filters") or {"insuranceTypes": [], "flows": []},

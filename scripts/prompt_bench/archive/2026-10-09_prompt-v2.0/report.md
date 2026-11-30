@@ -63,7 +63,7 @@ Calculado con los tokens reales de cada respuesta y los precios de `models.toml`
 | synth-12 · Retiene un seguro no retenible | incumple: 17 · inciertos: 6, 8 | incumple: 9, 17 · indet.: 2, 28 | incumple: 8, 17 · indet.: 2, 6 | incumple: 8, 17 · indet.: 2, 6 | incumple: 17 | incumple: 17 | incumple: 17 | incumple: — · indet.: 28 | incumple: 6, 17 · indet.: 2 | incumple: 9, 14, 16, 17, 26, 32 · indet.: 2, 28 | incumple: 9, 17, 29 | respuesta inválida: la respuesta no trae una auditoría con 'criterios' (¿devolvió el esquema?) |
 | synth-13 · Tipifica renuncia cuando fue retención y limita la permanencia | incumple: 5, 19 | incumple: 5, 19, 24 | incumple: 5, 19 | incumple: 5, 19 | incumple: 5, 19, 24 | incumple: 5, 19 | incumple: 5, 19 | incumple: 5 | incumple: 5, 19 | incumple: 19, 24, 32 | (sin respuesta) | incumple: 5, 19 |
 
-Ojo: los esperados los definimos nosotros, no auditores del cliente. Esto mide consistencia entre IA, no precisión real.
+Ojo: los esperados los definimos nosotros, no evaluadores del cliente. Esto mide consistencia entre IA, no precisión real.
 
 ## Notas
 

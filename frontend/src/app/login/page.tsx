@@ -58,7 +58,7 @@ export default function LoginPage() {
         <div>
           <h2 className="m-0 max-w-[420px] text-[28px] font-semibold leading-[34px]">Auditoría de llamadas</h2>
           <p className="max-w-[420px] text-[#c9ced4]">
-            La IA propone hallazgos sobre el 100 % de las llamadas. Las personas revisan y deciden.
+            Qubyt propone hallazgos sobre el 100 % de las llamadas. Las personas revisan y deciden.
           </p>
         </div>
         {!isRealMode && <p className="help text-[#9aa3ad]">Demo con datos sintéticos</p>}
@@ -126,7 +126,7 @@ export default function LoginPage() {
           {!isRealMode && (
             <>
               <div className="help border-t border-border pt-2.5">
-                Demo: <a href="#" onClick={demo("auditor")}>entrar como auditora</a> ·{" "}
+                Demo: <a href="#" onClick={demo("evaluator")}>entrar como evaluadora</a> ·{" "}
                 <a href="#" onClick={demo("supervisor")}>entrar como supervisor</a> ·{" "}
                 <a href="#" onClick={demo("qubico_admin")}>entrar como admin Qubico</a>
                 <br />

@@ -96,86 +96,158 @@ def main() -> None:
         names = [n.strip() for n in (p["Nombre en sistema"] or "").split(" / ") if n.strip()]
         channels = [n for n in names if normalize(n) in CHANNELS]
         system_names = [n for n in names if normalize(n) not in CHANNELS]
-        products.append({
-            "id": pid,
-            "system_names": system_names,
-            "channels": channels,
-            "source_sheet": p.get("Hoja original"),
-            "name": p["Producto"],
-            "insurer": p["Compañía"],
-            "category": "RETENIBLE" if (p["Grupo"] or "").lower() == "retenible" else p["Grupo"],
-            "premium_type": PREMIUM_TYPES.get((p["Tipo"] or "").lower(), "sin_dato"),
-            "premium_mode": p["Prima / modalidad"],
-            "policies": p["Pólizas"],
-            "insured_capital": p["Capital asegurado"],
-            "min_entry_age": p["Edad mín. ingreso"],
-            "max_entry_age": p["Edad máx. ingreso"],
-            "max_stay_age": p["Edad máx. permanencia"],
-            "claim_deadline_days": p["Plazo denuncio siniestro (días)"],
-            "premium_refund": p["Devolución de primas"],
-            "withdrawal": p["Retracto"],
-            "coverage_start": p["Inicio de cobertura"],
-            "solidarity_support": p["Apoyo solidario"],
-            "assistance_phone": p["Fono asistencias"],
-            "notes": p["Notas"],
-            "coverages": [
-                {k: c.get(v) for k, v in (("name", "Cobertura"), ("amount", "Monto / capital"), ("detail", "Detalle"), ("beneficiary", "Beneficiario"))}
-                for c in coverages.get(pid, [])
-            ],
-            "assistances": [
-                {k: a.get(v) for k, v in (("name", "Asistencia"), ("detail", "Detalle"), ("events", "Eventos"), ("cap", "Tope"), ("phone", "Fono"))}
-                for a in assistances.get(pid, [])
-            ],
-            "premiums": [
-                {k: r.get(v) for k, v in (("plan", "Plan"), ("insured", "Asegurados"), ("age_band", "Tramo de edad"), ("amount_insured", "Monto asegurado"),
-                                          ("premium_uf", "Prima UF"), ("premium_clp", "Prima $ (aprox.)"), ("periodicity", "Periodicidad"),
-                                          ("policy_table", "Póliza / tabla"), ("note", "Nota"))}
-                for r in premiums.get(pid, [])
-            ],
-            "claims": [
-                {k: c.get(v) for k, v in (("coverage", "Cobertura"), ("deadline", "Plazo para denunciar"), ("documents", "Documentos requeridos"), ("channel", "Canal de denuncio"),
-                                          ("coverage_term", "Plazo de cobertura"))}
-                for c in claims.get(pid, [])
-            ],
-            "temporary_disability_table": [
-                {"from_day": r.get("Días de incapacidad desde"), "to_day": r.get("Días hasta"), "amount": r.get("Monto a indemnizar")} for r in it_table.get(pid, [])
-            ],
-            "observations": observations.get(pid, []),
-            "exclusions": [{"type": r.get("Tipo"), "detail": r.get("Detalle")} for r in exclusions.get(pid, [])],
-            "credit_rates": [
-                {k: r.get(v) for k, v in (("coverage", "Cobertura"), ("term_from", "Plazo desde (meses)"), ("term_to", "Plazo hasta (meses)"),
-                                          ("net_rate", "Tasa neta ‰"), ("vat", "IVA ‰"), ("gross_rate", "Tasa bruta ‰"), ("note", "Nota"))}
-                for r in credit_rates.get(pid, [])
-            ],
-            "max_age_by_term": [
-                {"term_from": r.get("Plazo desde (meses)"), "term_to": r.get("Plazo hasta (meses)"), "max_age": r.get("Edad máx. al otorgamiento")}
-                for r in max_ages.get(pid, [])
-            ],
-        })
+        products.append(
+            {
+                "id": pid,
+                "system_names": system_names,
+                "channels": channels,
+                "source_sheet": p.get("Hoja original"),
+                "name": p["Producto"],
+                "insurer": p["Compañía"],
+                "category": "RETENIBLE" if (p["Grupo"] or "").lower() == "retenible" else p["Grupo"],
+                "premium_type": PREMIUM_TYPES.get((p["Tipo"] or "").lower(), "sin_dato"),
+                "premium_mode": p["Prima / modalidad"],
+                "policies": p["Pólizas"],
+                "insured_capital": p["Capital asegurado"],
+                "min_entry_age": p["Edad mín. ingreso"],
+                "max_entry_age": p["Edad máx. ingreso"],
+                "max_stay_age": p["Edad máx. permanencia"],
+                "claim_deadline_days": p["Plazo denuncio siniestro (días)"],
+                "premium_refund": p["Devolución de primas"],
+                "withdrawal": p["Retracto"],
+                "coverage_start": p["Inicio de cobertura"],
+                "solidarity_support": p["Apoyo solidario"],
+                "assistance_phone": p["Fono asistencias"],
+                "notes": p["Notas"],
+                "coverages": [
+                    {
+                        k: c.get(v)
+                        for k, v in (
+                            ("name", "Cobertura"),
+                            ("amount", "Monto / capital"),
+                            ("detail", "Detalle"),
+                            ("beneficiary", "Beneficiario"),
+                        )
+                    }
+                    for c in coverages.get(pid, [])
+                ],
+                "assistances": [
+                    {
+                        k: a.get(v)
+                        for k, v in (
+                            ("name", "Asistencia"),
+                            ("detail", "Detalle"),
+                            ("events", "Eventos"),
+                            ("cap", "Tope"),
+                            ("phone", "Fono"),
+                        )
+                    }
+                    for a in assistances.get(pid, [])
+                ],
+                "premiums": [
+                    {
+                        k: r.get(v)
+                        for k, v in (
+                            ("plan", "Plan"),
+                            ("insured", "Asegurados"),
+                            ("age_band", "Tramo de edad"),
+                            ("amount_insured", "Monto asegurado"),
+                            ("premium_uf", "Prima UF"),
+                            ("premium_clp", "Prima $ (aprox.)"),
+                            ("periodicity", "Periodicidad"),
+                            ("policy_table", "Póliza / tabla"),
+                            ("note", "Nota"),
+                        )
+                    }
+                    for r in premiums.get(pid, [])
+                ],
+                "claims": [
+                    {
+                        k: c.get(v)
+                        for k, v in (
+                            ("coverage", "Cobertura"),
+                            ("deadline", "Plazo para denunciar"),
+                            ("documents", "Documentos requeridos"),
+                            ("channel", "Canal de denuncio"),
+                            ("coverage_term", "Plazo de cobertura"),
+                        )
+                    }
+                    for c in claims.get(pid, [])
+                ],
+                "temporary_disability_table": [
+                    {
+                        "from_day": r.get("Días de incapacidad desde"),
+                        "to_day": r.get("Días hasta"),
+                        "amount": r.get("Monto a indemnizar"),
+                    }
+                    for r in it_table.get(pid, [])
+                ],
+                "observations": observations.get(pid, []),
+                "exclusions": [{"type": r.get("Tipo"), "detail": r.get("Detalle")} for r in exclusions.get(pid, [])],
+                "credit_rates": [
+                    {
+                        k: r.get(v)
+                        for k, v in (
+                            ("coverage", "Cobertura"),
+                            ("term_from", "Plazo desde (meses)"),
+                            ("term_to", "Plazo hasta (meses)"),
+                            ("net_rate", "Tasa neta ‰"),
+                            ("vat", "IVA ‰"),
+                            ("gross_rate", "Tasa bruta ‰"),
+                            ("note", "Nota"),
+                        )
+                    }
+                    for r in credit_rates.get(pid, [])
+                ],
+                "max_age_by_term": [
+                    {
+                        "term_from": r.get("Plazo desde (meses)"),
+                        "term_to": r.get("Plazo hasta (meses)"),
+                        "max_age": r.get("Edad máx. al otorgamiento"),
+                    }
+                    for r in max_ages.get(pid, [])
+                ],
+            }
+        )
 
     # Seguros sin ficha: no renunciables (mandan sobre no retenibles, ej. el SOAP está en ambas listas) y no retenibles.
     listed = {normalize(n) for p in products for n in p["system_names"]}
     for r in rows(wb, "No_Renunciables"):
         name = r["Nombre en sistema"]
         listed.add(normalize(name))
-        products.append({
-            "id": None, "system_names": [name], "name": real_names.get(normalize(name), name), "insurer": None,
-            "category": NON_CANCELLABLE.get((r["Categoría"] or "").lower(), "NO_RENUNCIABLE"),
-            "category_detail": r["Gestión"], "premium_type": "sin_dato",
-        })
+        products.append(
+            {
+                "id": None,
+                "system_names": [name],
+                "name": real_names.get(normalize(name), name),
+                "insurer": None,
+                "category": NON_CANCELLABLE.get((r["Categoría"] or "").lower(), "NO_RENUNCIABLE"),
+                "category_detail": r["Gestión"],
+                "premium_type": "sin_dato",
+            }
+        )
     for r in rows(wb, "No_Retenibles"):
         name = r["Nombre en sistema"]
         if normalize(name) in listed:
             continue
-        products.append({
-            "id": None, "system_names": [name], "name": name, "insurer": r["Compañía"],
-            "category": "NO_RETENIBLE", "premium_type": "sin_dato",
-        })
+        products.append(
+            {
+                "id": None,
+                "system_names": [name],
+                "name": name,
+                "insurer": r["Compañía"],
+                "category": "NO_RETENIBLE",
+                "premium_type": "sin_dato",
+            }
+        )
 
     catalog = {
         "source": Path(sys.argv[1]).name,
         "products": products,
-        "payment_methods": {r["Código"]: r["Medio de pago"] + (f" ({r['Detalle']})" if r.get("Detalle") else "") for r in rows(wb, "Medios_Pago")},
+        "payment_methods": {
+            r["Código"]: r["Medio de pago"] + (f" ({r['Detalle']})" if r.get("Detalle") else "")
+            for r in rows(wb, "Medios_Pago")
+        },
         "procedures": rows(wb, "Procedimientos"),
         # Comparación con otros bancos por segmento: no es de un seguro puntual (dato de referencia del catálogo).
         "market_comparison": rows(wb, "Comparativa_Mercado"),

@@ -5,12 +5,12 @@ Cambio menor sobre `18-verificador-bandeja-y-revisadas.md` (W1-W6 aprobadas en A
 instrucción de Johannes. En el front la IA se llama Qubyt.
 
 **Pedido (Johannes, 2026-11-23):** «En la vista resumen pongamos un grafico que sea Total, revisados, por revisar.
-Borra el grafico actual de acuerdo con el revisor. Tambien en la lista de por revisar y revisadas, agrega un sort por
+Borra el grafico actual de acuerdo con el evaluador. Tambien en la lista de por revisar y revisadas, agrega un sort por
 fecha, por cumple o no cumple de qubyt y de planilla. Esos sort deberian ser que apriete sobre el nombre de la columna y
 salga una flechita para arriba o para abajo si es ascendente o descendente.»
 
 **Ya decidido por Johannes (no se pregunta):** gráfico con Total, Revisadas y Por revisar en el Resumen; se borra el
-mosaico «Acuerdo con el revisor» del Resumen; orden por Fecha, Qubyt y Planilla en las dos bandejas, al hacer clic en
+mosaico «Acuerdo con el evaluador (planilla)» del Resumen; orden por Fecha, Qubyt y Planilla en las dos bandejas, al hacer clic en
 el nombre de la columna, con flecha ↑ (ascendente) o ↓ (descendente).
 
 ## 1. Diagnóstico

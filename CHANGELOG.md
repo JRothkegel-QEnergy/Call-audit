@@ -15,10 +15,11 @@ Cada componente tiene además su propio historial detallado:
 
 ## 2026-11-20
 
-- **Bandeja y revisadas del verificador** (`docs/ux/admin-prompt-metrics/18-verificador-bandeja-y-revisadas.md`, W1-W6 A; Johannes: «al igual que la vista de auditor, un inbox con las llamadas asignadas y otra pestaña con las ya revisadas»). El menú del verificador pasa a `Por revisar` (su inicio, con contador de pendientes), `Revisadas` y `Resumen` (la página anterior con el mosaico). Por revisar: sus llamadas sin terminar, en el orden aleatorio fijo, con «Avance» por criterio, `Seguir revisando`, filtros por discrepancia y criterio, y búsqueda por llamada. Revisadas: la más reciente primero, con «Revisada el» y filtro por resultado. El filtro «Discrepancia» agrupa el tipo de la llamada (Qubyt aprueba / rechaza frente al revisor, Qubyt en duda, mismo veredicto con distintos criterios, sin discrepancias), con conteos. Al abrir una llamada desde una bandeja, Anterior/Siguiente y «Volver» siguen esa bandeja. Backend: `tray` y `discrepancy` en `agreement/calls`, `lastReviewedAt` por llamada y `reviewed`/`reviewedToday` en el resumen del verificador. El admin no cambia. Sin migración ni corridas de IA.
+- **Bandeja y revisadas del verificador** (`docs/ux/admin-prompt-metrics/18-verificador-bandeja-y-revisadas.md`, W1-W6 A; Johannes: «al igual que la vista de evaluador, un inbox con las llamadas asignadas y otra pestaña con las ya revisadas»). El menú del verificador pasa a `Por revisar` (su inicio, con contador de pendientes), `Revisadas` y `Resumen` (la página anterior con el mosaico). Por revisar: sus llamadas sin terminar, en el orden aleatorio fijo, con «Avance» por criterio, `Seguir revisando`, filtros por discrepancia y criterio, y búsqueda por llamada. Revisadas: la más reciente primero, con «Revisada el» y filtro por resultado. El filtro «Discrepancia» agrupa el tipo de la llamada (Qubyt aprueba / rechaza frente al evaluador, Qubyt en duda, mismo veredicto con distintos criterios, sin discrepancias), con conteos. Al abrir una llamada desde una bandeja, Anterior/Siguiente y «Volver» siguen esa bandeja. Backend: `tray` y `discrepancy` en `agreement/calls`, `lastReviewedAt` por llamada y `reviewed`/`reviewedToday` en el resumen del verificador. El admin no cambia. Sin migración ni corridas de IA.
 
 ## 2026-11-17
 
+- **Planilla por motivo para editar el prompt a mano** (Weekly 16-11: reescribir los motivos en máximo 3 líneas, revisándolos en equipo). `python -m call_audit.prompt_sheet export` arma un .xlsx con una fila por motivo (texto oficial, criterio vigente, reglas generales que lo mencionan) y columnas para proponer, comentar y aprobar; `apply` toma lo «Aprobado» y escribe el prompt.yaml de la versión nueva con su history, sin tocar el resto del archivo. Se sube como borrador en Admin › Prompts. Sin UI, migración ni corridas de IA.
 - **Repartir a verificadores solo las llamadas de una planilla** (Weekly 16-11: revisar las 630 llamadas divergentes de v3.0 entre 4 verificadores). Comando nuevo `python -m call_audit.admin distribute --version 3.0 --calls divergencias_v3.0.xlsx --verifiers <correos> --by <admin> [--apply]`: lee la columna «Llamada» (.xlsx) o un id por línea (.txt) y reparte solo esas, con el mismo reparto estratificado de «Repartir llamadas», sin mover lo ya asignado. Sin `--apply` es vista previa. Sin cambios de UI, migración ni corridas de IA.
 - **Lista del verificador con filtro por motivo** (`docs/ux/admin-prompt-metrics/16-lista-verificador-por-motivo.md`, L1-L4 A): botón `Ver mis llamadas` en la tarjeta «Te quedan…» y link «Ver mis {n} llamadas ›»; el select «Motivo:» de la lista muestra llamadas y pendientes por motivo (de más a menos) sobre todo el alcance, e incluye los motivos donde la IA quedó dudosa (antes se perdían al filtrar); el chip del motivo filtrado se destaca y, al abrir una llamada, el foco parte en ese motivo con la marca «Motivo filtrado». Sin migración ni corridas de IA.
 
@@ -33,17 +34,17 @@ Cada componente tiene además su propio historial detallado:
 
 - **Motivos de renuncia sugeridos en la revisión caso a caso** (`docs/ux/admin-prompt-metrics/12-motivos-sugeridos-en-revision.md`, S1-S4; Johannes: con el motivo 18 ya no veía las opciones de motivo de renuncia). La IA las seguía generando (prompt v2.8+), pero `case_comparison` no las pasaba a la revisión del admin. Ahora la tarjeta del motivo 18 las muestra, con citas sin caja para no confundirlas con la evidencia. Sin migración ni corridas de IA.
 
-- **Ficha completa del seguro** (`docs/ux/admin-prompt-metrics/11-ficha-completa.md`, K1-K6; Johannes: no encontraba en la ficha el examen preventivo que citaba la IA). La IA veía la ficha completa del catálogo y el revisor solo un resumen:
+- **Ficha completa del seguro** (`docs/ux/admin-prompt-metrics/11-ficha-completa.md`, K1-K6; Johannes: no encontraba en la ficha el examen preventivo que citaba la IA). La IA veía la ficha completa del catálogo y el evaluador solo un resumen:
   - la API suma `detail` a cada ficha (`call_audit/catalog/detail.py`), armado desde la misma versión del catálogo que usó la validación. Sin migración ni corridas de IA;
   - en la columna, «Asistencias» reemplaza la sección vacía y se abre y resalta con los motivos 2, 4 y 6;
-  - botón «Ver ficha completa» (al final de la columna y en su encabezado): modal con índice y todas las secciones (resumen, coberturas, asistencias, exclusiones, primas, siniestros, crédito, notas, identificación), que abre en la sección relevante para el motivo en foco. Aplica al detalle del auditor y a la revisión caso a caso del admin.
+  - botón «Ver ficha completa» (al final de la columna y en su encabezado): modal con índice y todas las secciones (resumen, coberturas, asistencias, exclusiones, primas, siniestros, crédito, notas, identificación), que abre en la sección relevante para el motivo en foco. Aplica al detalle del evaluador y a la revisión caso a caso del admin.
 
 ## 2026-11-09
 
 - **Análisis de discrepancias en pestañas y por motivo** (Cambio 20, `docs/ux/call-audit/20-analisis-pestanas-por-motivo.md`, D-92 a D-97):
   - Cinco pestañas: Resumen, Patrones, Evaluadores, Seguimiento e Historial. Los gráficos llevan a Patrones con su filtro y los enlaces antiguos siguen funcionando.
   - Patrones se revisa motivo por motivo, con avance y atajos (J/K, A, D, M). Lo decidido se queda en su lugar hasta cambiar de motivo. «Todos los motivos» conserva la lista por impacto, de a 10.
-  - Las observaciones ya se deciden: aceptar las deja en «Para calibrar con el auditor» y nunca llegan al prompt; se pueden descartar en bloque por motivo (`POST /api/admin/discrepancies/observations/discard`). Sin migración ni corridas de IA.
+  - Las observaciones ya se deciden: aceptar las deja en «Para calibrar con el evaluador» y nunca llegan al prompt; se pueden descartar en bloque por motivo (`POST /api/admin/discrepancies/observations/discard`). Sin migración ni corridas de IA.
   - Tabla por evaluador con nombres y unidades claras, total y tasa, fila «Todos los evaluadores» y fila aparte para las llamadas sin evaluador.
 - **Evaluador de la planilla:** la reimportación (`python -m call_audit.ingestion.customer`) ahora lee los encabezados nuevos de S4P. Antes, con el Excel del 30-10, habría vaciado evaluador, ficha y marcas por motivo. Producción: 1.000 de 1.100 llamadas con evaluador; las otras 100 son las de octubre, cuya planilla no lo trae. Los nombres se muestran como «Nombre Apellido».
 
@@ -66,13 +67,13 @@ Cada componente tiene además su propio historial detallado:
 ## 2026-11-05
 
 - **Prompt de análisis de discrepancias v1.1.0** (`prompts/discrepancy_analysis/v1.1.0`), con los comentarios de Johannes sobre la v1.0.0:
-  - el analista ya no sabe del Excel: solo que un auditor humano marcó cumple o no cumple por motivo;
-  - por patrón decide qué lado tiene más razón: si es el auditor, propone el cambio a la regla del prompt de la capa 2; si es la IA, explica el problema del auditor;
+  - el analista ya no sabe del Excel: solo que un evaluador humano marcó cumple o no cumple por motivo;
+  - por patrón decide qué lado tiene más razón: si es el evaluador, propone el cambio a la regla del prompt de la capa 2; si es la IA, explica el problema del evaluador;
   - recibe **todos los casos**, sin muestra, y cada uno con la **llamada completa** y los datos que recibió la IA evaluadora (seguros, tipificación, duración, esperas), para que un «dato faltante» se pueda mostrar en el caso;
-  - cada caso trae el código del ejecutivo, y el analista avisa cuando un patrón se concentra en pocos ejecutivos o en un auditor;
+  - cada caso trae el código del ejecutivo, y el analista avisa cuando un patrón se concentra en pocos ejecutivos o en un evaluador;
   - un motivo que no cabe en un pedido (tope de 150 mil tokens) se parte en tandas y una pasada con `merge.txt` las junta en un resultado.
   - Con producción (29 motivos, 1.385 casos): 91 pedidos, ~US$20,5 y ~28 min con Sonnet 5.5, contra ~US$3,7 de la v1.0.0. Los motivos 25 y 18 van en 11 y 10 tandas.
-- **Prompt de análisis v1.2.0** (Johannes, al ver la primera corrida con la v1.1.0): las propuestas son solo un cambio en la regla del prompt o calibrar al auditor. Sin preguntas a la corredora ni pedidos de datos: un patrón que no se arregla con ninguna de las dos queda con `proposal: null` y la vista lo muestra entre las observaciones. Si la pauta es ambigua y el auditor marca parejo, propone la regla que refleja su práctica; si marca disparejo, calibrarlo.
+- **Prompt de análisis v1.2.0** (Johannes, al ver la primera corrida con la v1.1.0): las propuestas son solo un cambio en la regla del prompt o calibrar al evaluador. Sin preguntas a la corredora ni pedidos de datos: un patrón que no se arregla con ninguna de las dos queda con `proposal: null` y la vista lo muestra entre las observaciones. Si la pauta es ambigua y el evaluador marca parejo, propone la regla que refleja su práctica; si marca disparejo, calibrarlo.
 - **Calidad de la IA:** corrida «Vigente», elegida por defecto, que junta la corrida vigente de cada llamada. En producción la vigente estaba repartida entre «v2.10» (100 llamadas) y «v2.10 automático» (997), y la vista elegía la de 100: 997 salían sin resultado y el mapa quedaba vacío.
 - **Procesamiento:** las pasadas iguales y seguidas que solo tienen audios «por cuota» (cuenta sin saldo) también se agrupan.
 - **Análisis de discrepancias:** las llamadas cuya corrida vigente terminó con error ya no se cuentan como «sin corrida vigente».
@@ -87,7 +88,7 @@ Cada componente tiene además su propio historial detallado:
 - **Cuarta IA, análisis de discrepancias** (`python -m call_audit.discrepancy_analysis`), paso 2 del plan. Prompt `prompts/discrepancy_analysis/v1.0.0`:
   - un pedido por motivo con una muestra estable de casos (hasta 25 fp, 12 fn con la llamada completa, 12 dudosos y 6 de contraste) y notas sobre cómo se arman los datos (tipificación de una fila, `RETENCION` asumida);
   - devuelve patrones con causa (criterio, evaluador, transcripción, dato faltante), casos, citas y una propuesta concreta. Las citas se validan contra lo que recibió el modelo. `--dry-run` estima el costo sin llamar al modelo.
-  - Piloto con producción (motivos 25, 1 y 18, Sonnet 5.5): US$0,49 y 0 citas no encontradas. Encontró las causas conocidas: el 25 es un dato faltante (la metadata trae una sola tipificación por grabación) y el 1, esperas anunciadas de 31 a 55 s que el cliente no marca. Además, en el 18 el auditor marca distinto casos casi iguales, con revisión Qubico a favor de la IA.
+  - Piloto con producción (motivos 25, 1 y 18, Sonnet 5.5): US$0,49 y 0 citas no encontradas. Encontró las causas conocidas: el 25 es un dato faltante (la metadata trae una sola tipificación por grabación) y el 1, esperas anunciadas de 31 a 55 s que el cliente no marca. Además, en el 18 el evaluador marca distinto casos casi iguales, con revisión Qubico a favor de la IA.
   - Corrida completa (28 motivos con desacuerdos, Sonnet 5.5): ~US$3,25 con el piloto. 64 patrones: 35 de criterio, 16 de evaluador, 8 de dato faltante y 5 de transcripción. Propuestas: 26 preguntas al cliente, 18 calibraciones, 10 pedidos de datos y 10 reglas del prompt. 0 citas no encontradas.
   - Pendiente para la v1.1: forzar el esquema con tool use. El 32 devolvió dos veces comillas sin escapar (se reparó a mano), un patrón vino con una causa fuera de la lista y otro sin propuesta.
 - **Evaluador del cliente:** `EVALUADOR_CALIDAD` del Excel nuevo de S4P se guarda en `call_metadata.external_evaluator` al importar la metadata (no sale por la API).
@@ -107,7 +108,7 @@ Cada componente tiene además su propio historial detallado:
   - el avance de la pasada en curso por etapa ("k de n" al transcribir y validar);
   - las últimas 20 pasadas y las fallas de transcripción.
   - Se actualiza cada 5 s con una pasada en curso y cada 30 s en espera.
-- **Calidad de la IA por corrida (Cambio 15)** reemplaza la pestaña «Calidad de la IA» de Estadísticas del admin. Compara hasta 6 corridas (modelo + versión del prompt + corrida, más las pruebas del prompt hechas desde la app) contra el auditor del cliente:
+- **Calidad de la IA por corrida (Cambio 15)** reemplaza la pestaña «Calidad de la IA» de Estadísticas del admin. Compara hasta 6 corridas (modelo + versión del prompt + corrida, más las pruebas del prompt hechas desde la app) contra el evaluador del cliente:
   - titular con la que mejor calza, ranking (calce equilibrado, detección, falsos positivos, coincidencia; metas FP ≤ 5 % y FN ≤ 20 %) con costo por llamada y matriz 2×2 por corrida;
   - tabla por motivo contra la marca NO CUMPLE del cliente (C01..C33), mapa llamada × motivo y lista de llamadas en desacuerdo que abre la llamada con un aviso de lo que marcó esa corrida;
   - el estado (corridas, filtros) va en la URL. Endpoint `GET /api/admin/quality`, solo admin. Color fijo por modelo (`--series-1..6`) y nombre del modelo desde `label` en `models.toml`.
@@ -117,8 +118,8 @@ Cada componente tiene además su propio historial detallado:
 ## 2026-10-23
 
 - **Rol Administrador Qubico (Cambio 12)** (`qubico_admin`, menú Estadísticas · Prompt · Cuentas · Discrepancias · Seguros · Registro de actividad). No ve los dashboards del supervisor; las llamadas las abre en solo lectura.
-  - **Cuentas:** invita auditores, supervisores y admins por correo con un enlace de un solo uso que vence en 72 h (`/invite/<token>`: crear contraseña de 12+ caracteres y aceptar los términos). Reenviar, revocar, restablecer contraseña, desactivar y reactivar; no se puede desactivar a sí mismo ni al último admin. Permiso extra por rol: `view_model_io` (auditor) y `manage_catalog` (supervisor). Sin verificación en dos pasos por ahora.
-  - El supervisor también invita auditores por correo. En el login, «¿Olvidaste tu contraseña?» manda el enlace con respuesta neutra.
+  - **Cuentas:** invita evaluadores, supervisores y admins por correo con un enlace de un solo uso que vence en 72 h (`/invite/<token>`: crear contraseña de 12+ caracteres y aceptar los términos). Reenviar, revocar, restablecer contraseña, desactivar y reactivar; no se puede desactivar a sí mismo ni al último admin. Permiso extra por rol: `view_model_io` (evaluador) y `manage_catalog` (supervisor). Sin verificación en dos pasos por ahora.
+  - El supervisor también invita evaluadores por correo. En el login, «¿Olvidaste tu contraseña?» manda el enlace con respuesta neutra.
   - **Prompt:** registro de versiones en la base (borrador → en prueba → probada / falló → vigente → retirada), inmutables desde la prueba. Se sube el `prompt.yaml` completo (misma validación de `layer2_prompt.py check`, diferencias por regla) o solo el system prompt (diferencias de texto). La prueba corre el modelo elegido sobre las llamadas con veredicto del cliente, con costo estimado según las corridas anteriores de ese modelo y confirmación explícita; se puede detener. Activar o volver atrás pide un motivo; el worker usa la vigente para los lotes nuevos. Se descarga como zip para llevarla al repo.
   - **Registro de actividad** de las acciones sensibles (cuentas, prompt, catálogo, búsquedas por ejecutivo), solo lectura.
   - Migración `0003` (invitaciones, registro de prompts, pruebas y detalle del registro). Correo por `EMAIL_BACKEND` = console · smtp · ses.
@@ -191,12 +192,12 @@ Cada componente tiene además su propio historial detallado:
   - `docker-compose.prod.yml` ahora usa las imágenes de ECR. Dominio: `audit.qubicoenergy.com`.
 - **Cambio 10 de UX (modo real), aprobado e implementado:** con `NEXT_PUBLIC_API_MODE=http` (`isRealMode`):
   - el login queda sin SSO ni atajos de demo y muestra los mensajes de la Fase 6;
-  - se ocultan "Opciones de la demo", Exportar, Registrar feedback, Cambiar decisión e Invitar auditor;
+  - se ocultan "Opciones de la demo", Exportar, Registrar feedback, Cambiar decisión e Invitar evaluador;
   - las estadísticas que v0 no calcula muestran "todavía no están disponibles";
   - la transcripción dice "Transcripción automática; puede tener errores.";
   - el panel del modelo explica que lo enviado va anonimizado.
 
-  En modo mock no cambia nada. La API ahora cuenta en "Motivos" solo los incumplimientos confirmados por un auditor.
+  En modo mock no cambia nada. La API ahora cuenta en "Motivos" solo los incumplimientos confirmados por un evaluador.
 - **Despliegue v0:**
   - Imágenes `Dockerfile` (API: aplica las migraciones al arrancar) y `frontend/Dockerfile` (Next standalone en modo http).
   - `docker-compose.yml` para probar en local (Postgres + API + front) y `docker-compose.prod.yml` + `Caddyfile` para un EC2 con RDS y HTTPS.
@@ -212,7 +213,7 @@ Cada componente tiene además su propio historial detallado:
 - **Backend v0** (`src/call_audit/`): API FastAPI sobre las corridas del bench, sin pipeline todavía.
   - Postgres o SQLite con Alembic, login por cookie firmada y contraseñas argon2; las cuentas las crea `call_audit.admin`.
   - Endpoints del contrato `frontend/src/lib/api/client.ts`: cola, caso, revisión, escalamiento, notas por motivo, aprobaciones y árbol de discrepancias. Lo que todavía no tiene datos responde 501.
-  - Visibilidad en el backend: el auditor no recibe el veredicto del cliente (D-24), y el prompt y la respuesta del modelo solo van con `view_model_io` (D-22).
+  - Visibilidad en el backend: el evaluador no recibe el veredicto del cliente (D-24), y el prompt y la respuesta del modelo solo van con `view_model_io` (D-22).
   - `import_bench` carga una corrida con la misma regla de veredicto del dashboard. Verificado: las 800 corridas de v2.7 (4 modelos × 2 corridas × 100 llamadas) dan el mismo veredicto que `revision_capa2.csv`.
 - **Pauta como configuración:** `rubrics/bancoestado_retention/v1.0.0.yaml`, con los 33 motivos y sus bloques. Tipo y gravedad quedan en TBD; los leves son una propuesta y el umbral de espera es 35 s.
 - **Integración:** nueva rama `feature/deploy-v0` desde `develop`, con `feature/real-calls-validation` (bench, prompt capa 2 v2.7 y validación con 100 llamadas reales) y `feature/frontend-mock` (front Next.js con API mock, diseño UX fases 0–8 y bench de ASR).
