@@ -274,4 +274,5 @@ def case_detail(
         "notes": [note_out(n) for n in notes],
         "externalItemVerdicts": None,
         "externalComment": case.external_comment if is_supervisor else None,
+        "externalQualityObservation": (case.call_metadata or {}).get("quality_observation") if is_supervisor else None,
     }

@@ -11,6 +11,7 @@ import { RenunciationReasonsButton } from "@/components/call/renunciation-reason
 import { SuggestedReasons } from "@/components/call/suggested-reasons";
 import { TypificationLine } from "@/components/call/typification";
 import { CUSTOMER_CRITERIA, ProductSheetColumn, ProductSheetContent } from "@/components/call/product-sheet";
+import { QualityObservation } from "@/components/call/quality-observation";
 import { Transcript } from "@/components/call/transcript";
 import { useAudio } from "@/components/call/use-audio";
 import { Button } from "@/components/ui/button";
@@ -359,6 +360,15 @@ function CaseReview({
           </span>
           {cmp.reviewer.evaluator && <span>Revisor: {personName(cmp.reviewer.evaluator)}</span>}
         </p>
+        {/* AE27 (Cambio 23): la observación de calidad del revisor, destacada y pegada al veredicto que explica. */}
+        <QualityObservation
+          embedded
+          verdict={null}
+          observation={cmp.reviewer.observation ?? null}
+          comment={null}
+          durationMs={unavailable ? null : cmp.durationMs}
+          onSeek={setCurrentMs}
+        />
         <p className="m-0">
           {cmp.reviewer.comment ? <>Comentario del revisor: «{cmp.reviewer.comment}»</> : <span className="help">El revisor no dejó comentario.</span>}
         </p>
