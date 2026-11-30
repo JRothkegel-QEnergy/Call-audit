@@ -45,9 +45,9 @@ def test_requests_send_every_case_with_the_full_call() -> None:
     assert len(requests) == 1
     user, sent = requests[0]
     assert len(sent) == 6
-    assert "fp · la IA marcó incumple y el auditor cumple (5)" in user
+    assert "fp · la IA marcó incumple y el evaluador cumple (5)" in user
     assert "Excel" not in user and "cliente no" not in user
-    assert "### Llamada 100 · fp\nEjecutivo: E-17 · auditor: sin dato" in user
+    assert "### Llamada 100 · fp\nEjecutivo: E-17 · evaluador: sin dato" in user
     # Llamada completa también en los fp cuando hay transcripción; si no, el tramo.
     assert user.count("Transcripción completa:\n[00:00] EJECUTIVO: Le confirmo la renuncia") == 2
     assert "Tramo de la transcripción:" in user

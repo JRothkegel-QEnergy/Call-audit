@@ -44,7 +44,7 @@ uv run uvicorn call_audit.api.app:app --reload --port 8000   # docs en http://lo
 uv run pytest && uv run ruff check src tests
 ```
 
-- **Quién ve qué:** el auditor nunca recibe el veredicto ni el comentario del cliente (D-24), y el prompt y la respuesta del modelo solo van a cuentas con `view_model_io` (D-22). Las discrepancias son solo para supervisor.
-- **`--reviews`:** carga la auditoría manual del dashboard como clasificación del árbol de discrepancias ("la IA acertó / se equivocó"). Los casos siguen pendientes para los auditores.
+- **Quién ve qué:** el evaluador nunca recibe el veredicto ni el comentario del cliente (D-24), y el prompt y la respuesta del modelo solo van a cuentas con `view_model_io` (D-22). Las discrepancias son solo para supervisor.
+- **`--reviews`:** carga la auditoría manual del dashboard como clasificación del árbol de discrepancias ("la IA acertó / se equivocó"). Los casos siguen pendientes para los evaluadores.
 - **Administrador Qubico** (`qubico_admin`, Cambio 12): cuentas e invitaciones por correo (`/invite/<token>`), versiones del prompt (subir `prompt.yaml` o solo el system prompt, probar contra el veredicto del cliente con costo estimado, activar y volver atrás), estadísticas y registro de actividad. La prueba la corre el worker.
-- **Pendiente, responde 501:** estadísticas por ejecutivo y por auditor, feedback, exportación y override.
+- **Pendiente, responde 501:** estadísticas por ejecutivo y por evaluador, feedback, exportación y override.

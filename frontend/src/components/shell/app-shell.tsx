@@ -16,14 +16,14 @@ import { SidebarNav } from "./sidebar-nav";
  */
 const COMMON = ["/calls/", "/settings"];
 const ALLOWED: Record<Role, string[]> = {
-  auditor: ["/queue", "/my-reviews", ...COMMON],
+  evaluator: ["/queue", "/my-reviews", ...COMMON],
   supervisor: [
     "/analysis",
     "/dashboard",
     "/alerts",
     "/reviews",
     "/agents",
-    "/auditors",
+    "/evaluators",
     "/queue",
     "/catalog",
     ...COMMON,
@@ -58,7 +58,7 @@ const REAL_MODE_REDIRECTS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^\/agents\/([^/]+)$/, (m) => `/analysis/agents/${m[1]}`],
   [/^\/agents\/?$/, () => "/analysis/agents"],
   [/^\/dashboard\/criteria\/?$/, () => "/analysis"],
-  [/^\/auditors(\/.*)?$/, () => "/analysis"],
+  [/^\/evaluadores(\/.*)?$/, () => "/analysis"],
 ];
 
 function realModeRedirect(role: Role, pathname: string): string | null {
@@ -72,7 +72,7 @@ function realModeRedirect(role: Role, pathname: string): string | null {
 }
 
 export const ROLE_LABEL: Record<Role, string> = {
-  auditor: "Auditor",
+  evaluator: "Evaluador",
   supervisor: "Supervisor",
   qubico_admin: "Administrador Qubico",
   qubico_viewer: "Lectura Qubico",

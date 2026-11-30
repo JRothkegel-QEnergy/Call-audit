@@ -59,7 +59,7 @@ flowchart TD
 
 ## 4. Visibilidad por rol y cambio en la sidebar
 
-| Elemento | `supervisor` (Verónica) | `qubico_admin` | `qubico_viewer` | `auditor` |
+| Elemento | `supervisor` (Verónica) | `qubico_admin` | `qubico_viewer` | `evaluator` |
 |---|:-:|:-:|:-:|:-:|
 | Análisis de calidad: Motivos, Ejecutivos, Informes con audiencia "empresa" | ✓ | ✓ | Pregunta 3 | — |
 | Evaluadores | — | ✓ | Pregunta 3 | — |
@@ -67,7 +67,7 @@ flowchart TD
 
 **Sidebar del supervisor (propuesta):**
 - Se agrega **"Análisis de calidad"** después de "Inicio".
-- En modo real, se reemplazan "Ejecutivos", "Motivos" y "Auditores", que hoy muestran "no disponible", y sus rutas antiguas redirigen a la pestaña equivalente (D-04).
+- En modo real, se reemplazan "Ejecutivos", "Motivos" y "Evaluadores", que hoy muestran "no disponible", y sus rutas antiguas redirigen a la pestaña equivalente (D-04).
 - En modo demo quedan como están.
 
 **Sidebar del admin:** se agrega "Análisis de calidad" junto a "Análisis de discrepancias". Los nombres se parecen; la diferencia se resuelve en el glosario (§5) y queda la pregunta 4.
@@ -83,7 +83,7 @@ flowchart TD
 | **Motivo** | Uno de los 33 ítems de la pauta | "Criterio" en la UI (sí en código: `criterion`) |
 | **Según la IA** / **Según la planilla** | La fuente de la cifra (D-02) | "Real", "Correcto" |
 | **Diferencia** | % planilla − % IA en las mismas llamadas | "Error" |
-| **Evaluador** | Quien llenó la planilla de calidad (persona de la empresa) | "Auditor" (en la app, el auditor es otro rol) |
+| **Evaluador** | Quien llenó la planilla de calidad (persona de la empresa) | "Evaluador" (en la app, el evaluador es otro rol) |
 | **Marca distinto que la IA** | Desacuerdo (D-06) | "Inconsistente", "Malo" |
 | **Más estricto / más permisivo** | Severidad (D-06) | "Sesgado" en la UI |
 | **Sobre / bajo el equipo** | Desvío contra la media | "Ranking", "Peor" |

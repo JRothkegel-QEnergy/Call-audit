@@ -293,7 +293,7 @@ function Overview({
             a={data.agreement}
             linked
             scope={scope}
-            title={`Acuerdo con el revisor · v${version} · corrida completa`}
+            title={`Acuerdo con el evaluador (planilla) · v${version} · corrida completa`}
           />
         </>
       ) : (

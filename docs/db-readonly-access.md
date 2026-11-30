@@ -29,7 +29,7 @@ python scripts/readonly/qubico_db.py dump                                       
   `json_extract`). Es lo que conviene subir a Drive junto con `calls/`.
 - `tables/<tabla>.jsonl`: las mismas tablas, una fila por línea.
 - `calls/<call_id>.md`: una ficha por llamada con los metadatos, el veredicto de la corredora, cada corrida de la IA
-  (solo los motivos que no cumple o quedan dudosos, con su cita), la revisión del auditor y la transcripción.
+  (solo los motivos que no cumple o quedan dudosos, con su cita), la revisión del evaluador y la transcripción.
 
 Para iterar con Claude, abre Claude Code en esa carpeta (o pásale la ruta) y pregúntale directamente; puede leer las
 fichas y, si necesita algo al día, correr `query` él mismo. El volcado no va a git: trae transcripciones reales.

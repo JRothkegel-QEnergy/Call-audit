@@ -1,4 +1,4 @@
-"""Prepara un dashboard para compartirlo con otros revisores: cambia la ruta local de cada audio por una URL
+"""Prepara un dashboard para compartirlo con otros evaluadores: cambia la ruta local de cada audio por una URL
 prefirmada de S3, así nadie necesita los audios en su PC ni credenciales de AWS.
 
 Uso (desde "Qubico Develop"):
@@ -39,8 +39,11 @@ def presign_audios(data: dict, args: argparse.Namespace) -> None:
     if creds is None:
         sys.exit("No hay credenciales de AWS: corre `aws configure` con la clave de acceso de tu usuario IAM")
     if creds.get_frozen_credentials().token:
-        print("Ojo: credenciales temporales (SSO o rol). Las URLs vencerán cuando venza tu sesión, no en "
-              f"{args.days} días. Usa la clave de un usuario IAM para que duren lo pedido.", file=sys.stderr)
+        print(
+            "Ojo: credenciales temporales (SSO o rol). Las URLs vencerán cuando venza tu sesión, no en "
+            f"{args.days} días. Usa la clave de un usuario IAM para que duren lo pedido.",
+            file=sys.stderr,
+        )
     # Endpoint regional: con el global (s3.amazonaws.com) un bucket nuevo fuera de us-east-1 puede responder con redirect.
     s3 = session.client(
         "s3",
@@ -64,7 +67,9 @@ def presign_audios(data: dict, args: argparse.Namespace) -> None:
             ExpiresIn=args.days * 86400,
         )
     if missing:
-        print(f"Faltan {len(missing)} audios en s3://{args.bucket}/{args.prefix}:", *missing, sep="\n  ", file=sys.stderr)
+        print(
+            f"Faltan {len(missing)} audios en s3://{args.bucket}/{args.prefix}:", *missing, sep="\n  ", file=sys.stderr
+        )
 
 
 def main() -> None:

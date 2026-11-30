@@ -119,57 +119,57 @@ Se mantiene **Motivo** en la UI y `criterion` en el código.
 
 ---
 
-## 10. Ajuste 2026-11-18 · La referencia es el auditor (D-31)
+## 10. Ajuste 2026-11-18 · La referencia es el evaluador (D-31)
 
-Pedido de Johannes: "aquí en vez de segun planilla, deberia ser, según auditor. En el caso de que no haya habido resultado de un auditor, entonces usa lo de la metadata, pero si hay feedback de auditor, se usa eso."
+Pedido de Johannes: "aquí en vez de segun planilla, deberia ser, según evaluador. En el caso de que no haya habido resultado de un evaluador, entonces usa lo de la metadata, pero si hay feedback de evaluador, se usa eso."
 
-**Regla:** por llamada, la referencia humana es la revisión del auditor en la app (`reviews`). Si no hay revisión, se usa la marca por motivo de la planilla. En la UI esa referencia se llama siempre **"el auditor"**. Cuando importa saber de dónde salió (la banda, la lista de llamadas, el aviso de la llamada), se aclara con **"en la app"** o **"de la planilla"**. "Planilla" deja de ser el nombre de la fuente y queda como el origen de una parte de los datos.
+**Regla:** por llamada, la referencia humana es la revisión del evaluador en la app (`reviews`). Si no hay revisión, se usa la marca por motivo de la planilla. En la UI esa referencia se llama siempre **"el evaluador"**. Cuando importa saber de dónde salió (la banda, la lista de llamadas, el aviso de la llamada), se aclara con **"en la app"** o **"de la planilla"**. "Planilla" deja de ser el nombre de la fuente y queda como el origen de una parte de los datos.
 
 ### 10.1 Textos
 
 | Lugar | Texto actual | Texto nuevo |
 |---|---|---|
-| Descripción del encabezado | Cómo se cumple la pauta según la IA y según la planilla de calidad. | Cómo se cumple la pauta según la IA y según el auditor. |
-| Chip de fuente y encabezado de columna (Motivos, detalle, Ejecutivos, ficha, lista de llamadas) | Según la planilla | **Según el auditor** (ícono `UserCheck` en lugar de `Building2`) |
-| Banda: mezcla de app y planilla | · planilla hasta {fecha} | · auditor: {n} revisadas en la app · {m} de la planilla hasta {fecha} |
-| Banda: solo app | — | · auditor: {n} revisadas en la app |
-| Banda: solo planilla | · planilla hasta {fecha} | · auditor: {m} de la planilla hasta {fecha} |
-| Banda: sin ninguna (S-02) | Esta foto no trae planilla de calidad. Se muestra solo lo que marcó la IA. | Esta foto no trae revisiones del auditor ni planilla de calidad. Se muestra solo lo que marcó la IA. |
-| Título de Motivos | En {n} motivos la IA y la planilla no coinciden en 10 % de las llamadas o más | En {n} motivos la IA y el auditor no coinciden en 10 % de las llamadas o más |
-| Ayuda Motivos · No coinciden | % de las llamadas evaluadas en la planilla donde una fuente marca el motivo y la otra no. | % de las llamadas revisadas por un auditor donde una fuente marca el motivo y la otra no. |
-| Ayuda Motivos · Según el auditor | Según la planilla: lo mismo, sobre las llamadas evaluadas en la planilla ({m}). | Según el auditor: lo mismo, sobre las llamadas revisadas por un auditor ({m}): su revisión en la app o, si no la hay, la planilla. |
-| Ayuda Motivos · Diferencia | planilla menos IA, en puntos. Dice hacia dónde se inclina, pero puede esconder llamadas que no coinciden. | auditor menos IA, en puntos. Dice hacia dónde se inclina, pero puede esconder llamadas que no coinciden. |
-| Ayuda Motivos · Se marca distinto | la mayoría de los evaluadores no coincide con la IA en este motivo… | la mayoría de los auditores no coincide con la IA en este motivo… |
-| KPI del detalle | Diferencia (planilla − IA) | Diferencia (auditor − IA) |
-| Bases (hints, ficha, ayudas) | {m} evaluadas en la planilla · sobre {m} llamadas evaluadas | {m} revisadas por un auditor · sobre {m} llamadas revisadas por un auditor |
-| Ayuda Ejecutivos · Llamadas | con corrida / evaluadas en la planilla. | con corrida / revisadas por un auditor. |
-| `aria-label` de cifras | … según la planilla. Ver llamadas | … según el auditor. Ver llamadas |
-| Estado del criterio sin referencia | Sin planilla | Sin auditor |
-| Fuente en `/analysis/calls` | No cumple según la planilla · La IA y la planilla no coinciden | No cumple según el auditor · La IA y el auditor no coinciden |
-| Lista de llamadas: columna | Según la planilla | Según el auditor, con una segunda línea en texto secundario por fila: "en la app" o "de la planilla" |
-| Aviso en `/calls/[id]` | La planilla marcó este motivo; la IA no encontró evidencia en la transcripción. | El auditor marcó este motivo; la IA no encontró evidencia en la transcripción. + texto secundario: "(revisión en la app)" o "(de la planilla)" |
-| Pestaña Evaluadores (solo Qubico) | Evaluadores | **Auditores** |
-| Columna y filtro | Evaluador · `Evaluador {nombre}` | Auditor · `Auditor {nombre}` |
-| Caption | Evaluadores, ordenados por cuánto marcan distinto que la IA | Auditores, ordenados por cuánto marcan distinto que la IA |
-| Volver | ← Evaluadores | ← Auditores |
+| Descripción del encabezado | Cómo se cumple la pauta según la IA y según la planilla de calidad. | Cómo se cumple la pauta según la IA y según el evaluador. |
+| Chip de fuente y encabezado de columna (Motivos, detalle, Ejecutivos, ficha, lista de llamadas) | Según la planilla | **Según el evaluador** (ícono `UserCheck` en lugar de `Building2`) |
+| Banda: mezcla de app y planilla | · planilla hasta {fecha} | · evaluador: {n} revisadas en la app · {m} de la planilla hasta {fecha} |
+| Banda: solo app | — | · evaluador: {n} revisadas en la app |
+| Banda: solo planilla | · planilla hasta {fecha} | · evaluador: {m} de la planilla hasta {fecha} |
+| Banda: sin ninguna (S-02) | Esta foto no trae planilla de calidad. Se muestra solo lo que marcó la IA. | Esta foto no trae revisiones del evaluador ni planilla de calidad. Se muestra solo lo que marcó la IA. |
+| Título de Motivos | En {n} motivos la IA y la planilla no coinciden en 10 % de las llamadas o más | En {n} motivos la IA y el evaluador no coinciden en 10 % de las llamadas o más |
+| Ayuda Motivos · No coinciden | % de las llamadas evaluadas en la planilla donde una fuente marca el motivo y la otra no. | % de las llamadas revisadas por un evaluador donde una fuente marca el motivo y la otra no. |
+| Ayuda Motivos · Según el evaluador | Según la planilla: lo mismo, sobre las llamadas evaluadas en la planilla ({m}). | Según el evaluador: lo mismo, sobre las llamadas revisadas por un evaluador ({m}): su revisión en la app o, si no la hay, la planilla. |
+| Ayuda Motivos · Diferencia | planilla menos IA, en puntos. Dice hacia dónde se inclina, pero puede esconder llamadas que no coinciden. | evaluador menos IA, en puntos. Dice hacia dónde se inclina, pero puede esconder llamadas que no coinciden. |
+| Ayuda Motivos · Se marca distinto | la mayoría de los evaluadores no coincide con la IA en este motivo… | la mayoría de los evaluadores no coincide con la IA en este motivo… |
+| KPI del detalle | Diferencia (planilla − IA) | Diferencia (evaluador − IA) |
+| Bases (hints, ficha, ayudas) | {m} evaluadas en la planilla · sobre {m} llamadas evaluadas | {m} revisadas por un evaluador · sobre {m} llamadas revisadas por un evaluador |
+| Ayuda Ejecutivos · Llamadas | con corrida / evaluadas en la planilla. | con corrida / revisadas por un evaluador. |
+| `aria-label` de cifras | … según la planilla. Ver llamadas | … según el evaluador. Ver llamadas |
+| Estado del criterio sin referencia | Sin planilla | Sin evaluador |
+| Fuente en `/analysis/calls` | No cumple según la planilla · La IA y la planilla no coinciden | No cumple según el evaluador · La IA y el evaluador no coinciden |
+| Lista de llamadas: columna | Según la planilla | Según el evaluador, con una segunda línea en texto secundario por fila: "en la app" o "de la planilla" |
+| Aviso en `/calls/[id]` | La planilla marcó este motivo; la IA no encontró evidencia en la transcripción. | El evaluador marcó este motivo; la IA no encontró evidencia en la transcripción. + texto secundario: "(revisión en la app)" o "(de la planilla)" |
+| Pestaña Evaluadores (solo Qubico) | Evaluadores | **Evaluadores** |
+| Columna y filtro | Evaluador · `Evaluador {nombre}` | Evaluador · `Evaluador {nombre}` |
+| Caption | Evaluadores, ordenados por cuánto marcan distinto que la IA | Evaluadores, ordenados por cuánto marcan distinto que la IA |
+| Volver | ← Evaluadores | ← Evaluadores |
 | Base de la tabla | Llamadas evaluadas | Llamadas revisadas |
-| Vacío de la pestaña | Esta foto no trae el evaluador de la planilla. / La pestaña se llena cuando la planilla importada incluye la columna del evaluador de calidad. | Esta foto no trae auditores. / La pestaña se llena con las revisiones hechas en la app o cuando la planilla importada incluye la columna del evaluador de calidad. |
-| Nota de la pestaña (nueva) | — | Cada fila es la persona que revisó: un auditor en la app o quien llenó la planilla. Se indica con "en la app" o "de la planilla". |
+| Vacío de la pestaña | Esta foto no trae el evaluador de la planilla. / La pestaña se llena cuando la planilla importada incluye la columna del evaluador de calidad. | Esta foto no trae evaluadores. / La pestaña se llena con las revisiones hechas en la app o cuando la planilla importada incluye la columna del evaluador de calidad. |
+| Nota de la pestaña (nueva) | — | Cada fila es la persona que revisó: un evaluador en la app o quien llenó la planilla. Se indica con "en la app" o "de la planilla". |
 
 Sin cambios: "Según la IA", "No coinciden", "Marca distinto que la IA", "Más estricto o permisivo", "Frente al equipo", "pocas llamadas" y S-01 ("…cuando se procese la próxima corrida o planilla").
 
-### 10.2 Por qué "Auditores" para la pestaña
+### 10.2 Por qué "Evaluadores" para la pestaña
 
-- **A, recomendada: "Auditores".** Encaja con "Según el auditor": la pestaña mide justamente a quien hizo la referencia. En la app el rol auditor es quien revisa, y ahora sus revisiones son la referencia principal, así que el nombre calza. La ruta `/auditors` (productividad) redirige en modo real y no está en la sidebar del supervisor (D-04), así que no compiten en el menú. Qubico es el único que ve esta pestaña. La ruta interna `/analysis/evaluators` puede quedar como está.
-- **B: "Evaluadores".** Deja de calzar con la columna "Según el auditor".
-- **C: "Revisores".** Choca con D-28, que lo retiró.
+- **A, recomendada: "Evaluadores".** Encaja con "Según el evaluador": la pestaña mide justamente a quien hizo la referencia. En la app el rol evaluador es quien revisa, y ahora sus revisiones son la referencia principal, así que el nombre calza. La ruta `/evaluadores` (productividad) redirige en modo real y no está en la sidebar del supervisor (D-04), así que no compiten en el menú. Qubico es el único que ve esta pestaña. La ruta interna `/analysis/evaluators` puede quedar como está.
+- **B: "Evaluadores".** Deja de calzar con la columna "Según el evaluador".
+- **C: "Evaluadores".** Choca con D-28, que lo retiró.
 
 ### 10.3 Glosario (reemplaza filas de §9)
 
 | Término | Uso | Código (sin cambio) |
 |---|---|---|
-| **Según la IA / según el auditor** | Fuente de cada cifra. El auditor es la revisión en la app o, si no la hay, la planilla | `source = ai / sheet` |
-| **Auditor** (en Calidad del servicio) | Quien hizo la referencia de una llamada: auditor de la app o quien llenó la planilla | `evaluator` |
+| **Según la IA / según el evaluador** | Fuente de cada cifra. El evaluador es la revisión en la app o, si no la hay, la planilla | `source = ai / sheet` |
+| **Evaluador** (en Calidad del servicio) | Quien hizo la referencia de una llamada: evaluador de la app o quien llenó la planilla | `evaluator` |
 | **en la app / de la planilla** | Aclaración del origen de la referencia | `reference_origin = review / sheet` (sugerido) |
 
 "Evaluador" sigue vigente (D-28) en las pantallas que solo comparan con la planilla: métricas del prompt y Análisis de discrepancias.

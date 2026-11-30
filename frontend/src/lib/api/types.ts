@@ -11,7 +11,7 @@
  * `qubico_admin`: Administrador Qubico (Cambio 12). `qubico_viewer`: lectura Qubico, ve lo del admin pero no cambia
  * nada (G13 de docs/ux/admin-prompt-metrics/03-orden-y-detalle-brief.md).
  */
-export type Role = "auditor" | "supervisor" | "qubico_admin" | "qubico_viewer" | "qubico_verifier";
+export type Role = "evaluator" | "supervisor" | "qubico_admin" | "qubico_viewer" | "qubico_verifier";
 
 /** Roles que entran a las pantallas del admin (el de lectura solo mira). */
 export const isAdminRole = (role: Role | undefined): boolean => role === "qubico_admin" || role === "qubico_viewer";
@@ -137,21 +137,21 @@ export type EscalationReason = (typeof ESCALATION_REASONS)[number];
 export const OVERRIDE_REASONS = ["Criterio mal aplicado", "Evidencia mal interpretada", "Otro"] as const;
 export type OverrideReason = (typeof OVERRIDE_REASONS)[number];
 
-/** Decisión del auditor sobre un criterio. */
+/** Decisión del evaluador sobre un criterio. */
 export interface ItemReview {
   criterionId: number;
   action: ReviewAction;
   verdict: Verdict;
   correctionReason?: CorrectionReason;
   comment?: string;
-  /** Solo para `added`: minuto donde el auditor detectó el hallazgo. */
+  /** Solo para `added`: minuto donde el evaluador detectó el hallazgo. */
   atMs?: number;
 }
 
 export interface Review {
   caseId: string;
-  auditorId: string;
-  auditorName: string;
+  evaluatorId: string;
+  evaluatorName: string;
   items: ItemReview[];
   /** Turnos marcados como mal transcritos. */
   badTranscriptTurns: number[];
@@ -262,9 +262,9 @@ export interface CaseSummary {
   queuedAt: string;
   status: CaseStatus;
   lockedBy: { id: string; name: string } | null;
-  assignedAuditorId: string | null;
+  assignedEvaluatorId: string | null;
   hasCritical: boolean;
-  /** Veredicto del cliente a nivel de llamada (D-25). Opcional; el backend no lo envía al rol auditor (D-24, H-58). */
+  /** Veredicto del cliente a nivel de llamada (D-25). Opcional; el backend no lo envía al rol evaluador (D-24, H-58). */
   externalQualityVerdict: ExternalVerdict | null;
 }
 
@@ -335,8 +335,8 @@ export type ReviewFlag = "corrected_ai" | "contradicted_critical" | "fast_review
 export interface PendingApproval {
   caseId: string;
   callId: string;
-  auditorId: string;
-  auditorName: string;
+  evaluatorId: string;
+  evaluatorName: string;
   submittedAt: string;
   finalVerdict: CallVerdict;
   reviewSeconds: number;
@@ -401,8 +401,8 @@ export interface CriterionStats {
   deltaPts: number;
 }
 
-export interface AuditorStats {
-  auditorId: string;
+export interface EvaluatorStats {
+  evaluatorId: string;
   name: string;
   casesPerDay: number;
   avgReviewSeconds: number;
@@ -415,7 +415,7 @@ export type AccountStatus = "invited" | "active" | "deactivated";
 /** Solo correo y contraseña; el SSO quedó fuera del MVP (D-28). */
 export type LoginMethod = "password";
 
-export interface AuditorAccount {
+export interface EvaluatorAccount {
   id: string;
   name: string;
   email: string;
@@ -434,7 +434,7 @@ export interface DiscrepancyRow {
   agentName: string;
   aiVerdict: CallVerdict;
   clientVerdict: ExternalVerdict;
-  appAuditorVerdict: CallVerdict | null;
+  appEvaluatorVerdict: CallVerdict | null;
   branch: DiscrepancyBranch;
   /** Criterios que la IA marcó Incumple. */
   aiFailCriteria: number[];

@@ -6,7 +6,7 @@
 > **Aprobación de §7 (textual):** "Sí, las recomendadas". H-96 a H-101 sin objeción.
 > **Numeración:** D-52 a D-58, supuestos H-87 a H-101. Sin ítems L nuevos (preferencia de Johannes).
 > **Revisado:** `scripts/prompt_bench/dashboard.py` + `dashboard_template.html` (pestaña Dashboard), `frontend/src/app/(app)/admin/stats/page.tsx` (pestaña "Calidad de la IA"), `admin/prompts/[version]/prompt-version.tsx` (pestaña de la prueba), `src/call_audit/persistence/models.py` (`Case`, `ModelRun`, `PromptEvaluation`), `prompt_evaluation.py`, `ingestion/import_bench.py`, `api/serializers.py`, `api/routes_admin.py` (stats) y la BD local `call_audit.db`.
-> **No contradice:** D-24 (el auditor nunca ve el veredicto de la corredora), Cambio 12 (el admin no ve indicadores por persona; la prueba del prompt corre solo con costo confirmado), D-46 (reimportar solo metadata, sin IA).
+> **No contradice:** D-24 (el evaluador nunca ve el veredicto de la corredora), Cambio 12 (el admin no ve indicadores por persona; la prueba del prompt corre solo con costo confirmado), D-46 (reimportar solo metadata, sin IA).
 > **Ajuste 2026-11-05 (Cambio 17):** "cliente" ya no nombra a la corredora en la UI. La fuente del veredicto del lote es **Planilla de calidad** (corto: **la planilla**) y la contraparte es **la empresa**. Textos de este documento actualizados; detalle en `17-termino-auditoria-corredora.md`.
 
 ---
@@ -49,7 +49,7 @@
 
 - **P-15.1** Para elegir modelo o versión del prompt, Johannes tiene que salir de la app y regenerar el dashboard local con scripts. Lo que ve en la app no le alcanza para decidir.
 - **P-15.2** La app no distingue corridas repetidas (misma versión y modelo), así que no se ve la variación entre corridas.
-- **P-15.3** No hay contraste **por motivo** contra lo que marcó el auditor de la corredora: no se sabe en qué motivos acierta, omite o marca de más cada modelo.
+- **P-15.3** No hay contraste **por motivo** contra lo que marcó el evaluador de la corredora: no se sabe en qué motivos acierta, omite o marca de más cada modelo.
 
 **Objetivo:** que el admin Qubico, dentro de la app, compare **corridas** (modelo × versión del prompt × corrida) contra la corredora, por llamada y por motivo. Con eso debe poder responder en menos de 2 minutos **[SUPUESTO]**: qué corrida calza mejor, en qué motivos falla cada una y en qué llamadas concretas.
 
@@ -100,14 +100,14 @@
 
 | ID | Supuesto |
 |---|---|
-| H-87 | Una llamada **Dudosa** de la IA cuenta como rechazo, igual que en el dashboard local: en operación igual llega a un auditor. Se indica en la vista, sin interruptor |
+| H-87 | Una llamada **Dudosa** de la IA cuenta como rechazo, igual que en el dashboard local: en operación igual llega a un evaluador. Se indica en la vista, sin interruptor |
 | H-88 | Vocabulario de la app (Cambio 09): "Solo la IA detectó" = falso positivo, "Omitidos por la IA" = falso negativo, "motivo" en vez de "criterio". Métricas: Detección de rechazadas, Falsos positivos (meta ≤ 5 %), Falsos negativos (meta ≤ 20 %). Se elimina "más de TBD puntos" |
 | H-89 | Cada porcentaje va con su conteo ("12 de 49"). Si una corrida tiene llamadas sin resultado, se avisa, porque su *n* es distinto |
 | H-90 | Solo `qubico_admin` ve esta vista (403 para otros roles). Los nombres de ejecutivos no aparecen en los agregados (Cambio 12: sin indicadores por persona) |
 | H-91 | Escritorio (≥ 1280 px). En pantallas angostas, las tablas de 6 corridas hacen scroll horizontal dentro de su tarjeta |
 | H-92 | Sin librería de gráficos nueva: barras horizontales y tablas con tokens existentes (`08-tokens.css`), como el dashboard local |
 | H-93 | Por defecto se seleccionan la corrida vigente y la corrida más reciente de cada otro modelo, hasta 6 |
-| H-94 | La marca de la corredora se toma como verdad; si el auditor de la corredora pasó por alto un incumplimiento, la IA aparece con un falso positivo que en realidad es acierto. La vista lo declara y la lista de llamadas permite revisarlo |
+| H-94 | La marca de la corredora se toma como verdad; si el evaluador de la corredora pasó por alto un incumplimiento, la IA aparece con un falso positivo que en realidad es acierto. La vista lo declara y la lista de llamadas permite revisarlo |
 | H-95 | Consenso k de N, Jev y "Mi revisión" no entran (siguen en el dashboard local) |
 
 ## 6. Proceso propuesto
@@ -160,7 +160,7 @@ flowchart TD
 **Qué pasa con la tabla actual** de "Calidad de la IA" (Prompt · Modelo · Referencia · n · Coincidencia · Dudosas · Citas no validadas · Distribución):
 - "Dudosas" y "Citas no validadas" pasan a la matriz de cada corrida, como líneas secundarias.
 - La distribución se elimina.
-- La referencia "auditores de la app" queda solo en la prueba de `/admin/prompts/[version]` **[SUPUESTO, H-97]**.
+- La referencia "evaluadores de la app" queda solo en la prueba de `/admin/prompts/[version]` **[SUPUESTO, H-97]**.
 
 ### 7.3 Wireframe (texto, datos sintéticos)
 
@@ -185,7 +185,7 @@ Corridas  [● Gemini 3.8 Flash · v2.10 · Vigente ×] [● GPT-6 Luna · v2.8 
 │ ● Sonnet 5.5 · v2.8         ██████████████████   89 % · 43 de 49 · 4 FP · 0,031 USD/llamada │
 │ ● GPT-6 Luna · v2.8         ████████████████▌    84 % · 40 de 49 · 5 FP · 0,012 USD/llamada │
 │ ● Haiku 5.5 · v2.8          ███████████████      79 % · 41 de 49 · 11 FP · 0,009 USD/llamada│
-│ Dudosa cuenta como No cumple: en operación igual llega a un auditor.                       │
+│ Dudosa cuenta como No cumple: en operación igual llega a un evaluador.                       │
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 
 ┌ ¿Acierta el veredicto de la llamada? ─────────────────────────────────────────────────────┐
@@ -360,7 +360,7 @@ Corridas  [● Gemini 3.8 Flash · v2.10 · Vigente ×] [● GPT-6 Luna · v2.8 
 | ID | Supuesto |
 |---|---|
 | H-96 | El estado de la vista (corridas, filtros, corrida del mapa) va en la URL, no en `localStorage` |
-| H-97 | La referencia "auditores de la app" sale de esta pestaña y queda solo en la prueba del prompt |
+| H-97 | La referencia "evaluadores de la app" sale de esta pestaña y queda solo en la prueba del prompt |
 | H-98 | El color identifica al modelo; dos corridas del mismo modelo se distinguen por el nombre y por un relleno rayado |
 | H-99 | El front calcula las métricas desde los datos por llamada |
 | H-100 | Etiquetas y orden de color de los modelos salen de `models.toml` vía backend |

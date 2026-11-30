@@ -11,7 +11,7 @@
 | # | Feedback (resumido) | Qué pasa hoy (leído en código y BD de prod) | Trazabilidad |
 |---|---|---|---|
 | 1 | Volver a ver el caso a caso en cuadritos (matriz), en otra pestaña o en un acordeón | El "Mapa llamada por llamada" (`CallMap`, `ec53434`) se quitó con N6 A. Nada lo reemplaza a la vista: hay que ir cifra por cifra a la lista | P-08 (no se puede revisar caso a caso), O-06 |
-| 2 | "Error de planilla" → "error del revisor" / "posible error del revisor" | El término está en ~20 archivos del front (cabecera, mosaico, barra de Discrepancias, Calidad de la IA, lista, caso, `verification-labels.ts`) y en el glosario §8.3 | N-R6 (una cifra, un nombre) |
+| 2 | "Error de planilla" → "error del evaluador" / "posible error del evaluador" | El término está en ~20 archivos del front (cabecera, mosaico, barra de Discrepancias, Calidad de la IA, lista, caso, `verification-labels.ts`) y en el glosario §8.3 | N-R6 (una cifra, un nombre) |
 | 3 | En Análisis de discrepancias la data no cambia al abrir otro análisis | Cabecera, mosaico, puente y «¿En qué motivos?» del Resumen salen **siempre** de la última prueba en validación (`verification.latest_quality`, hoy v2.15), no del análisis elegido. La línea "Patrones: … sobre la corrida vigente en las llamadas de entrenamiento" está fija en `discrepancy-summary.tsx` y es falsa para los `attribution`. `latest_finished` excluye los `attribution`, y `decide()` los rechaza (`attribution_only`) | P-09, N-R1 |
 | 4 | En Calidad de la IA no pasa nada al agregar otra versión | Cabecera y mosaico usan `selected[0]` (`ai-quality.tsx`). Agregar una versión solo agrega una fila a la comparación, abajo, fuera de la vista | P-14, O-07 |
 
@@ -31,10 +31,10 @@ Vuelve el mapa, rehecho con las reglas de N1-N8 (no el de antes tal cual):
   versión activa (§5). Texto del resumen plegado: "Análisis por caso · 218 llamadas × 24 motivos de v2.15".
 - **Universo:** las llamadas de validación de esa versión (N-R1), no las ≈ 1.000 de antes.
 - **Ejes:** columnas = llamadas; filas = **Veredicto** + un motivo por fila (M01…). Igual que antes.
-- **Colores E3 del mosaico** (cambia respecto del mapa viejo): verde coincide · amarillo solo la IA lo marca · rojo solo el revisor
-  lo marca · azul posible error del revisor (si hay análisis de causa) · gris claro sin decisión de la IA (N-R3, ya no cuenta
+- **Colores E3 del mosaico** (cambia respecto del mapa viejo): verde coincide · amarillo solo la IA lo marca · rojo solo el evaluador
+  lo marca · azul posible error del evaluador (si hay análisis de causa) · gris claro sin decisión de la IA (N-R3, ya no cuenta
   como No cumple) · blanco ninguno lo marca · rayado con error de la IA.
-- **Páginas:** dos, con un control segmentado: "Aprobadas por el revisor (109)" / "Rechazadas por el revisor (109)". Dentro de
+- **Páginas:** dos, con un control segmentado: "Aprobadas por el evaluador (109)" / "Rechazadas por el evaluador (109)". Dentro de
   cada una, primero las llamadas en desacuerdo de veredicto, luego las que solo difieren en algún motivo, luego las que coinciden
   (los colores se agrupan y se lee de izquierda a derecha).
 - **Interacción:** clic o Enter en una columna → la página del caso ya desplegada (`/admin/prompts/[v]/calls/[caseId]`).
@@ -47,21 +47,21 @@ Vuelve el mapa, rehecho con las reglas de N1-N8 (no el de antes tal cual):
   llamadas"); celdas pequeñas aceptadas por la excepción de 2.5.8 porque la lista equivalente está a un clic. Foco visible por
   columna; nunca solo color: la leyenda repite cada estado con su nombre.
 
-## 3. "Posible error del revisor" (feedback 2)
+## 3. "Posible error del evaluador" (feedback 2)
 
 Regla: **lo que dice una IA es "posible"; lo que confirmó una persona no.** "Planilla" se queda solo como nombre del documento
 ("Planilla: No cumple", "Comentario de la planilla").
 
 | Hoy | Pasa a | Dónde |
 |---|---|---|
-| Posible error de planilla | **Posible error del revisor** | KPI de la cabecera, segmento azul del mosaico, barra de Discrepancias, Calidad de la IA, filtro de la lista, caso |
-| = N a corregir + M posible error de planilla | = N a corregir + M posible error del revisor | Desglose de Falsas alarmas y Rechazos no detectados |
-| según la IA de análisis, el error está en la planilla del revisor | según la IA de análisis, se equivocó el revisor | Ayuda de la lista |
-| Error de la planilla / La planilla se equivocó (resultado de verificación) | **Error del revisor** / El revisor se equivocó | Registro de verificación |
-| Confirmada: error de planilla · "Error de planilla confirmado en X de Y" | Confirmada: error del revisor · "Error del revisor confirmado en X de Y revisadas" | Línea de verificación |
-| La planilla tiene razón | El revisor tiene razón | Registro de verificación |
-| Azul: la IA de análisis cree que el error está en la planilla | Azul: la IA de análisis cree que se equivocó el revisor | Leyendas |
-| D5: "Inconsistencia del revisor (según el análisis)" | Posible error del revisor | Glosario §8.3 |
+| Posible error de planilla | **Posible error del evaluador** | KPI de la cabecera, segmento azul del mosaico, barra de Discrepancias, Calidad de la IA, filtro de la lista, caso |
+| = N a corregir + M posible error de planilla | = N a corregir + M posible error del evaluador | Desglose de Falsas alarmas y Rechazos no detectados |
+| según la IA de análisis, el error está en la planilla del evaluador | según la IA de análisis, se equivocó el evaluador | Ayuda de la lista |
+| Error de la planilla / La planilla se equivocó (resultado de verificación) | **Error del evaluador** / El evaluador se equivocó | Registro de verificación |
+| Confirmada: error de planilla · "Error de planilla confirmado en X de Y" | Confirmada: error del evaluador · "Error del evaluador confirmado en X de Y revisadas" | Línea de verificación |
+| La planilla tiene razón | El evaluador tiene razón | Registro de verificación |
+| Azul: la IA de análisis cree que el error está en la planilla | Azul: la IA de análisis cree que se equivocó el evaluador | Leyendas |
+| D5: "Inconsistencia del evaluador (según el análisis)" | Posible error del evaluador | Glosario §8.3 |
 
 ## 4. Análisis de discrepancias sigue al análisis elegido (feedback 3)
 
@@ -137,7 +137,7 @@ Si se habilita (recomendado, coherente con G8 A y N8 A ya aprobados):
 | # | Decisión | Opciones | Recomendada |
 |---|---|---|---|
 | F1 | Dónde vuelve el caso a caso | A acordeón "Análisis por caso" cerrado en Calidad de la IA, bajo el mosaico, rehecho con colores E3, solo las 220 y clic al caso · B pestaña propia "Análisis por caso" en Estadísticas · C también en la pestaña Prueba de cada versión | A |
-| F2 | Nombre | A "Posible error del revisor" para lo que dice la IA de análisis y "Error del revisor" para lo confirmado en la verificación; "planilla" queda solo como documento · B "Error del revisor" en todo | A |
+| F2 | Nombre | A "Posible error del evaluador" para lo que dice la IA de análisis y "Error del evaluador" para lo confirmado en la verificación; "planilla" queda solo como documento · B "Error del evaluador" en todo | A |
 | F3 | Qué muestra el Resumen de Discrepancias | A sigue al análisis elegido (tabla §4.1), línea de universo real por análisis, por defecto el último de cualquier tipo · B cabecera siempre de la última prueba, pero con la línea de universo corregida | A |
 | F4 | Decidir propuestas del análisis de causa de v2.15 | A habilitar, con el aviso N8 A en Patrones y en la cabecera de las versiones que usen esas reglas · B mantener el bloqueo (solo atribuyen la causa, como D1) | A |
 | F5 | Ver otra versión en Calidad de la IA | A control "Ver:" que cambia cabecera + mosaico + caso a caso; la versión agregada pasa a activa; clic en la fila de la comparación hace lo mismo · B mosaicos pequeños de todas las versiones lado a lado, cabecera solo de la activa | A |

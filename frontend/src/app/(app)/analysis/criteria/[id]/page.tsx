@@ -63,7 +63,7 @@ export default function CriterionPage() {
                 <KpiCard
                   value={<MetricLink href={d.mismatchCalls ? calls("mismatch") : null} label={`${pct1(d.mismatchPct)} no coinciden. Ver llamadas`}>{pct1(d.mismatchPct)}</MetricLink>}
                   label="No coinciden"
-                  hint={`${d.mismatchCalls} de ${d.base.evaluated} llamadas revisadas por un auditor`}
+                  hint={`${d.mismatchCalls} de ${d.base.evaluated} llamadas revisadas por un evaluador`}
                 />
                 <KpiCard
                   value={<MetricLink href={calls("ai")} label={`${pct1(d.aiPct)} según la IA. Ver llamadas`}>{pct1(d.aiPct)}</MetricLink>}
@@ -71,11 +71,11 @@ export default function CriterionPage() {
                   hint={`sobre ${d.base.withRun} llamadas con corrida`}
                 />
                 <KpiCard
-                  value={<MetricLink href={d.sheetPct == null ? null : calls("sheet")} label={`${pct1(d.sheetPct)} según el auditor. Ver llamadas`}>{pct1(d.sheetPct)}</MetricLink>}
-                  label="Según el auditor"
-                  hint={`sobre ${d.base.evaluated} llamadas revisadas por un auditor`}
+                  value={<MetricLink href={d.sheetPct == null ? null : calls("sheet")} label={`${pct1(d.sheetPct)} según el evaluador. Ver llamadas`}>{pct1(d.sheetPct)}</MetricLink>}
+                  label="Según el evaluador"
+                  hint={`sobre ${d.base.evaluated} llamadas revisadas por un evaluador`}
                 />
-                <KpiCard value={ptsText(d.gapPts)} label="Diferencia (auditor − IA)" badge={<CriterionStatusBadge status={d.status} />} />
+                <KpiCard value={ptsText(d.gapPts)} label="Diferencia (evaluador − IA)" badge={<CriterionStatusBadge status={d.status} />} />
               </div>
 
               <h3 className="mb-2 text-base font-semibold">Dónde se concentra</h3>
@@ -88,7 +88,7 @@ export default function CriterionPage() {
                       <th scope="col">Llamadas</th>
                       <th scope="col">No coinciden</th>
                       <th scope="col">Según la IA</th>
-                      <th scope="col">Según el auditor</th>
+                      <th scope="col">Según el evaluador</th>
                     </tr>
                   </thead>
                   <tbody>

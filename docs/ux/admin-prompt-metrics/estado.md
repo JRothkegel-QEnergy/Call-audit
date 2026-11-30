@@ -33,13 +33,13 @@
 | 2026-11-11 | Mostrar ambas unidades: por llamada (titular) y llamada × motivo (detalle) | Johannes |
 | 2026-11-11 | Solo en la app, no en la presentación | Johannes |
 | 2026-11-11 | D1: se analiza la causa en cada versión, sobre los desacuerdos de validación (pagado, ≈ US$3-5 por vuelta). Sus propuestas de regla no se usan; solo atribuyen la causa. Hay estado "análisis pendiente/en curso" | Johannes |
-| 2026-11-11 | D2: azul solo si todos los patrones del caso dicen `auditor`; lo demás (transcript, missing_data, sin patrón) va a rojo o amarillo según la dirección. Por llamada: azul solo si todos sus motivos en desacuerdo son azules | Johannes |
+| 2026-11-11 | D2: azul solo si todos los patrones del caso dicen `evaluator`; lo demás (transcript, missing_data, sin patrón) va a rojo o amarillo según la dirección. Por llamada: azul solo si todos sus motivos en desacuerdo son azules | Johannes |
 | 2026-11-11 | D3: un solo azul; el desglose por dirección va en la tabla | Johannes |
 | 2026-11-11 | D4: se mantiene la tabla FP/FN actual; el mosaico se rotula "% del total de llamadas" | Johannes |
-| 2026-11-11 | D5: "Coincide con el revisor" y azul = "Inconsistencia del revisor (según el análisis)" | Johannes |
+| 2026-11-11 | D5: "Coincide con el evaluador (planilla)" y azul = "Inconsistencia del evaluador (según el análisis)" | Johannes |
 | 2026-11-11 | Loop de mejora: pausa en cada vuelta para aprobar reglas, máx. 5 vueltas, validación como medida. La evolución usa solo validación | Johannes |
 | 2026-11-11 | E1: botón "Analizar causa" en la pestaña Prueba, con costo y confirmación; el loop lo usa en cada vuelta | Johannes |
-| 2026-11-11 | E2: "Coincide con el revisor" en la pestaña Prueba, la lista de versiones y Calidad de la IA; el "?" define "revisor"; Discrepancias no se toca | Johannes |
+| 2026-11-11 | E2: "Coincide con el evaluador (planilla)" en la pestaña Prueba, la lista de versiones y Calidad de la IA; el "?" define "evaluador"; Discrepancias no se toca | Johannes |
 | 2026-11-11 | E3: colores aprobados tal cual (§4 de 02) | Johannes |
 | 2026-11-11 | E4: la evolución muestra solo la cadena del loop, rotulada "vuelta N"; el backend guarda id del loop, número de vuelta y versión padre | Johannes |
 | 2026-11-11 | E5: Marimekko en A, barras alineadas en C | Johannes |
@@ -72,22 +72,22 @@
 ## Ajustes tras ver producción (pedido 2026-11-13)
 
 - **Estado:** propuesta en `06-ajustes-feedback.md`, esperando F1-F5. Sin código de UI aún.
-- **Origen:** feedback de Johannes sobre la segunda entrega desplegada (`73677ba`): volver al caso a caso en cuadritos; "error de planilla" → "error del revisor"; Discrepancias no cambia al elegir otro análisis; Calidad de la IA no cambia al agregar otra versión.
+- **Origen:** feedback de Johannes sobre la segunda entrega desplegada (`73677ba`): volver al caso a caso en cuadritos; "error de planilla" → "error del evaluador"; Discrepancias no cambia al elegir otro análisis; Calidad de la IA no cambia al agregar otra versión.
 - **Legal:** omitido por instrucción de Johannes.
 
 | Fecha | Decisión | Origen |
 |---|---|---|
 | 2026-11-13 | Se trata como cambio sobre diseño aprobado (sin repetir fases). Diagnóstico confirmado en código: el Resumen de Discrepancias usa siempre `latest_quality` (última prueba en validación) y una línea de universo fija; `latest_finished` excluye `attribution`; `decide()` rechaza `attribution_only`; Calidad de la IA usa `selected[0]` | Diseñador (con diagnóstico del coordinador) |
-| 2026-11-13 | Propuesta: mapa por caso de vuelta con reglas N1-N8 (220, colores E3, duda aparte, clic al caso); "Posible error del revisor" / "Error del revisor" (verificado); Resumen sigue al análisis elegido con línea de universo real; habilitar decidir en `attribution` con aviso N8 A; versión activa en Calidad de la IA. Supuestos H-22, H-23; riesgos R-A (ahora vigente) y R-C. Esperando F1-F5 | Diseñador |
+| 2026-11-13 | Propuesta: mapa por caso de vuelta con reglas N1-N8 (220, colores E3, duda aparte, clic al caso); "Posible error del evaluador" / "Error del evaluador" (verificado); Resumen sigue al análisis elegido con línea de universo real; habilitar decidir en `attribution` con aviso N8 A; versión activa en Calidad de la IA. Supuestos H-22, H-23; riesgos R-A (ahora vigente) y R-C. Esperando F1-F5 | Diseñador |
 | 2026-11-13 | **F1-F5 aprobadas** (Johannes: "Sí, todas (A)") | Johannes |
-| 2026-11-13 | Implementados F1-F5: `GET /api/admin/quality/grid?series=` y acordeón «Análisis por caso» (aprobadas / rechazadas por el revisor, colores E3, clic al caso y al motivo); «Posible error del revisor» / «Error del revisor» en toda la app y glosario §8.3; `latest_finished` incluye los análisis de causa y `decide()` ya no los bloquea; el Resumen y Patrones siguen al análisis elegido (`verification.quality_for_analysis`) con la línea de universo real; aviso N8 A en Patrones (análisis de causa) y en la cabecera (`sameCallRules`); control «Ver:» y botón «Ver» en la comparación de Calidad de la IA (URL `?series=…&ver=`). Desvíos: se mantuvo el parámetro `?analysis=` y `?series=` existentes en vez de `?analisis=` / `?v=`; la columna activa de «Desacuerdos por motivo» no se resalta. Revisado en el navegador con la copia local | Coordinador |
+| 2026-11-13 | Implementados F1-F5: `GET /api/admin/quality/grid?series=` y acordeón «Análisis por caso» (aprobadas / rechazadas por el evaluador, colores E3, clic al caso y al motivo); «Posible error del evaluador» / «Error del evaluador» en toda la app y glosario §8.3; `latest_finished` incluye los análisis de causa y `decide()` ya no los bloquea; el Resumen y Patrones siguen al análisis elegido (`verification.quality_for_analysis`) con la línea de universo real; aviso N8 A en Patrones (análisis de causa) y en la cabecera (`sameCallRules`); control «Ver:» y botón «Ver» en la comparación de Calidad de la IA (URL `?series=…&ver=`). Desvíos: se mantuvo el parámetro `?analysis=` y `?series=` existentes en vez de `?analisis=` / `?v=`; la columna activa de «Desacuerdos por motivo» no se resalta. Revisado en el navegador con la copia local | Coordinador |
 
 ---
 
 ## Ficha del seguro en la revisión caso a caso (pedido 2026-11-13)
 
 - **Estado:** propuesta en `07-ficha-en-caso.md`, esperando C1-C4. Sin código de UI aún.
-- **Origen:** Johannes: "Aquí deberíamos tener también la información del caso y de la persona a la derecha. Igual que en la vista del auditor."
+- **Origen:** Johannes: "Aquí deberíamos tener también la información del caso y de la persona a la derecha. Igual que en la vista del evaluador."
 - **Legal:** omitido por instrucción de Johannes.
 
 | Fecha | Decisión | Origen |
@@ -108,7 +108,7 @@
 | Fecha | Decisión | Origen |
 |---|---|---|
 | 2026-11-13 | Se trata como cambio menor sobre pantallas aprobadas (un gate). Diagnóstico: la revisión ya pide `getCase` (ejecutivo, seguros, fecha, duración disponibles sin backend); la tipificación vive en `call_metadata["typification"]` y no llega al front salvo en el panel «Modelo»; el pipeline rellena `RETENCION` sin dejar marca. La Ficha (C1-C4) está en local, sin desplegar | Diseñador |
-| 2026-11-13 | Propuesta: encabezado de la revisión alineado con el del auditor (sin «Decisión del motor»); rótulo «Tipificó: {gestión} · Motivo de renuncia: {motivo}» con «(asumida)» / «no informado»; en revisión, detalle de llamada, columna en la lista por segmento y tooltip del mosaico; no en la cola; Discrepancias después (lo toca 08). Backend: marca `assumed` en `complete_row` y bloque `typification` en `case_detail`, `segment_calls` y `quality/grid`. Supuestos H-T1, H-T2; riesgo R-T1. Esperando T1-T4 | Diseñador |
+| 2026-11-13 | Propuesta: encabezado de la revisión alineado con el del evaluador (sin «Decisión del motor»); rótulo «Tipificó: {gestión} · Motivo de renuncia: {motivo}» con «(asumida)» / «no informado»; en revisión, detalle de llamada, columna en la lista por segmento y tooltip del mosaico; no en la cola; Discrepancias después (lo toca 08). Backend: marca `assumed` en `complete_row` y bloque `typification` en `case_detail`, `segment_calls` y `quality/grid`. Supuestos H-T1, H-T2; riesgo R-T1. Esperando T1-T4 | Diseñador |
 
 ---
 
@@ -121,10 +121,10 @@
 | Fecha | Decisión | Origen |
 |---|---|---|
 | 2026-11-13 | Se trata como cambio sobre diseño aprobado (N-R1..N-R9, F1-F5), un gate. No se agregan gráficos: se mantienen mosaico y barra; lo nuevo son frases con cifra, base y enlace | Diseñador |
-| 2026-11-13 | Propuesta: Resumen ordenado por las preguntas del analista (B1 metas en dos lecturas, B2 franja de evolución pareada, B3 confianza del azul, B5 dos columnas "Corregir en el prompt" / "Calibrar con el revisor" con concentración, crónicos, cobertura y techo, B6 tabla con selector A corregir / A calibrar / Todo). Fuente única `agreement` para cerrar el cuadre 187 vs. 203. No vuelven las tarjetas de avance, «¿Quién tiene más razón?», % explicado ni el azul por revisor. Supuestos H-R1, H-R2; riesgos R-R1 a R-R3. Esperando R1-R5 | Diseñador (con insumo del analista) |
+| 2026-11-13 | Propuesta: Resumen ordenado por las preguntas del analista (B1 metas en dos lecturas, B2 franja de evolución pareada, B3 confianza del azul, B5 dos columnas "Corregir en el prompt" / "Calibrar con el evaluador" con concentración, crónicos, cobertura y techo, B6 tabla con selector A corregir / A calibrar / Todo). Fuente única `agreement` para cerrar el cuadre 187 vs. 203. No vuelven las tarjetas de avance, «¿Quién tiene más razón?», % explicado ni el azul por evaluador. Supuestos H-R1, H-R2; riesgos R-R1 a R-R3. Esperando R1-R5 | Diseñador (con insumo del analista) |
 | 2026-11-13 | **T1-T4 y R1-R5 aprobadas** (Johannes: "Sí, todas (A)") | Johannes |
-| 2026-11-13 | Implementado T1-T4: `typification_out` (serializers) en el detalle de llamada, la lista por segmento y el análisis por caso; `TypificationLine` / `typificationLabel` (components/call/typification.tsx); encabezado de la revisión como el del auditor (fecha y hora, ejecutivo, seguros, duración, tipificación); `pipeline.complete_row` marca la tipificación asumida desde ahora (T4 A). | Coordinador |
-| 2026-11-13 | Implementado R1-R5: `call_audit/discrepancy_insights.py` (fuente única sobre las filas del mosaico: dos columnas, cobertura por patrón, techo, crónicos, evolución con McNemar, estabilidad del azul, muestra de 30) y prueba de cuadre; Patrones usa las mismas cifras cuando el análisis es de la misma prueba y avisa los del motivo 1 aparte; metas en dos lecturas en `QualityHeader`; franja de evolución, confianza del azul, columnas «Corregir en el prompt» / «Calibrar con el revisor» y selector en «¿En qué motivos?» con «Ya estaba»; listas `changed` (`?vs=`) y muestra (`?muestra=30`). Desvíos: la muestra de 30 son las primeras 30 del orden aleatorio fijo, sin estratificar por motivo; desde una lista «changed» o la muestra, la revisión navega por la parte completa. Revisado en el navegador con la copia local (una sola prueba: sin evolución ni crónicos) | Coordinador |
+| 2026-11-13 | Implementado T1-T4: `typification_out` (serializers) en el detalle de llamada, la lista por segmento y el análisis por caso; `TypificationLine` / `typificationLabel` (components/call/typification.tsx); encabezado de la revisión como el del evaluador (fecha y hora, ejecutivo, seguros, duración, tipificación); `pipeline.complete_row` marca la tipificación asumida desde ahora (T4 A). | Coordinador |
+| 2026-11-13 | Implementado R1-R5: `call_audit/discrepancy_insights.py` (fuente única sobre las filas del mosaico: dos columnas, cobertura por patrón, techo, crónicos, evolución con McNemar, estabilidad del azul, muestra de 30) y prueba de cuadre; Patrones usa las mismas cifras cuando el análisis es de la misma prueba y avisa los del motivo 1 aparte; metas en dos lecturas en `QualityHeader`; franja de evolución, confianza del azul, columnas «Corregir en el prompt» / «Calibrar con el evaluador» y selector en «¿En qué motivos?» con «Ya estaba»; listas `changed` (`?vs=`) y muestra (`?muestra=30`). Desvíos: la muestra de 30 son las primeras 30 del orden aleatorio fijo, sin estratificar por motivo; desde una lista «changed» o la muestra, la revisión navega por la parte completa. Revisado en el navegador con la copia local (una sola prueba: sin evolución ni crónicos) | Coordinador |
 
 ---
 
@@ -136,7 +136,7 @@
 
 | Fecha | Decisión | Origen |
 |---|---|---|
-| 2026-11-13 | Se trata como cambio menor sobre la Ficha aprobada en `07-ficha-en-caso.md` (un gate); afecta también el detalle de llamada del auditor. Diagnóstico: el catálogo tiene el dato (asistencias, primas, siniestros, exclusiones, notas…), pero `product_sheet()` (`import_bench.py:155`) solo pasa nombre, categoría, prima, devolución, retracto y coberturas; la sección «Asistencias · Primas · Siniestros · Observaciones» del front es un placeholder | Diseñador (con diagnóstico del coordinador) |
+| 2026-11-13 | Se trata como cambio menor sobre la Ficha aprobada en `07-ficha-en-caso.md` (un gate); afecta también el detalle de llamada del evaluador. Diagnóstico: el catálogo tiene el dato (asistencias, primas, siniestros, exclusiones, notas…), pero `product_sheet()` (`import_bench.py:155`) solo pasa nombre, categoría, prima, devolución, retracto y coberturas; la sección «Asistencias · Primas · Siniestros · Observaciones» del front es un placeholder | Diseñador (con diagnóstico del coordinador) |
 | 2026-11-13 | Propuesta: bloque `detail` genérico en `product_sheet()` rotulado con `LABELS`; «Asistencias» en la columna (resaltada con motivos 2, 4, 6) en lugar del placeholder; botón «Ver ficha completa» al final y en el encabezado de la columna; `Dialog` de 880 px con índice, 9 secciones desplegadas, tablas para asistencias, primas y siniestros, y apertura en la sección relevante para el motivo en foco; sin buscador propio (Ctrl+F). Supuestos H-K1 a H-K3. Esperando K1-K6 | Diseñador |
 | 2026-11-13 | Johannes aprueba K1-K6 (todas A) | Johannes |
 | 2026-11-13 | Implementado: `catalog/detail.py` (`sheet_detail`, secciones rotuladas; un campo nuevo cae en «Otros datos»); `product_sheets_out` arma `detail` desde la versión del catálogo registrada en la validación (si no hay versión, la vigente del producto; sin catálogo en la base, products.json); `ProductSheetFullDialog` (components/call/product-sheet-full.tsx); «Asistencias» en la columna y botón «Ver ficha completa» al final y en el encabezado. H-K1 confirmado: las asistencias van al prompt (`render.py`); exclusiones, tasas y edades por plazo no (`NOT_IN_PROMPT`), pero se muestran igual. Desvío: en la tabla de asistencias se omite la columna «Fono» cuando repite el fono de asistencias general. Revisado en el navegador (escritorio 1600 px y teléfono 375 px) con una copia de la base local | Coordinador |
@@ -151,7 +151,7 @@
 
 | Fecha | Decisión | Origen |
 |---|---|---|
-| 2026-11-13 | Se trata como cambio menor sobre la revisión caso a caso (un gate), reutilizando el bloque aprobado del auditor (`rubric-checklist.tsx:270`). Diagnóstico: los hallazgos del motivo 18 traen `suggestedReasons` (v2.8+); `case_comparison` ya los envía en `ai.suggestedReasons` (árbol de trabajo), pero falta el tipo en el front y `CriterionCard` no los pinta | Diseñador (con diagnóstico del coordinador) |
+| 2026-11-13 | Se trata como cambio menor sobre la revisión caso a caso (un gate), reutilizando el bloque aprobado del evaluador (`rubric-checklist.tsx:270`). Diagnóstico: los hallazgos del motivo 18 traen `suggestedReasons` (v2.8+); `case_comparison` ya los envía en `ai.suggestedReasons` (árbol de trabajo), pero falta el tipo en el front y `CriterionCard` no los pinta | Diseñador (con diagnóstico del coordinador) |
 | 2026-11-13 | Propuesta: componente compartido `SuggestedReasons`; en la tarjeta, después de las citas y antes de «Comentario de la IA»; en «Por verificar» y «Coinciden con la planilla»; citas de sugerencias sin caja ámbar (gris cursiva) para no confundirlas con la evidencia; sin «Escuchar» (no hay timestamp); comillas «». Supuesto H-S1. Esperando S1-S4 | Diseñador |
 | 2026-11-13 | Johannes aprueba S1-S4 (todas A) | Johannes |
 | 2026-11-13 | Implementado: `case_comparison` (verification.py) envía `ai.suggestedReasons`; componente `SuggestedReasons` + `QuoteWarning` en `components/call/suggested-reasons.tsx`, usado en `rubric-checklist.tsx` (sin cambios visibles) y en `CriterionCard` de `case-review.tsx` con `plainQuotes`. Test en `test_verification.py`. Revisado en el navegador con una prueba sintética en una copia de la base local (llamada real con motivo 18 y 3 sugerencias). H-S1 queda por validar con Johannes en casos reales | Coordinador |
@@ -186,10 +186,10 @@
 
 ---
 
-## Acuerdo en motivos dentro de «Coincide con el revisor» (pedido 2026-11-16)
+## Acuerdo en motivos dentro de «Coincide con el evaluador (planilla)» (pedido 2026-11-16)
 
 - **Estado:** brief en `15-acuerdo-en-motivos-brief.md`, esperando M1-M5. Sin código de UI aún.
-- **Origen:** Johannes: el verde cuenta como acuerdo llamadas con el mismo veredicto aunque rechacen por motivos distintos. Quiere un gráfico nuevo, aparte, solo con las «Coincide con el revisor», partido entre las que coinciden en motivos y las de «Desacuerdo en motivo de rechazo», con otros colores. El mosaico no cambia.
+- **Origen:** Johannes: el verde cuenta como acuerdo llamadas con el mismo veredicto aunque rechacen por motivos distintos. Quiere un gráfico nuevo, aparte, solo con las «Coincide con el evaluador (planilla)», partido entre las que coinciden en motivos y las de «Desacuerdo en motivo de rechazo», con otros colores. El mosaico no cambia.
 - **Legal:** omitido por instrucción de Johannes.
 
 | Fecha | Decisión | Origen |
@@ -204,7 +204,7 @@
 ## Lista completa del verificador con filtro por motivo (pedido 2026-11-17)
 
 - **Estado:** L1-L4 **aprobadas (A)** por Johannes el 2026-11-17, implementadas y desplegadas a producción el mismo día (`16-lista-verificador-por-motivo.md`).
-- **Origen:** Johannes: «puedes hacer también para que en la vista del revisor, pueda ver el listado total y filtrar por motivo?» (revisor = verificador). Se necesita hoy: 4 verificadores × ~155 de las 630 divergentes de v3.0; la Weekly parte por motivos 25 y 18.
+- **Origen:** Johannes: «puedes hacer también para que en la vista del evaluador, pueda ver el listado total y filtrar por motivo?» (evaluador = verificador). Se necesita hoy: 4 verificadores × ~155 de las 630 divergentes de v3.0; la Weekly parte por motivos 25 y 18.
 - **Legal:** omitido por instrucción de Johannes.
 
 | Fecha | Decisión | Origen |

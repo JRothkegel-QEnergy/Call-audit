@@ -26,10 +26,10 @@
 
 ## Hallazgos del código que condicionan el diseño
 
-1. **La causa "auditor" es por patrón, no por caso.** `discrepancy_analysis.py` devuelve patrones con `cause` y una lista
+1. **La causa "evaluador" es por patrón, no por caso.** `discrepancy_analysis.py` devuelve patrones con `cause` y una lista
    `cases`. Un caso puede estar en dos patrones con causas distintas o en ninguno. Hace falta una regla para asignar cada
    desacuerdo a un solo color.
-2. **Hay más causas que "auditor" y "prompt":** `rule_text`, `ai_application`, `motive_overlap`, `transcript`,
+2. **Hay más causas que "evaluador" y "prompt":** `rule_text`, `ai_application`, `motive_overlap`, `transcript`,
    `missing_data`. Transcripción y dato faltante no son del prompt.
 3. **El análisis corre sobre tablas de discrepancias de prod** (`prod-2026-11-04`, `prod-2026-11-10`), con Sonnet (pagado), por
    motivo. No corre hoy sobre la prueba de cada versión. Para que el azul exista en v2.13, v2.14… hay que correrlo en cada
@@ -58,5 +58,5 @@
 
 - **[SUPUESTO] H-03:** el jefe lee mejor un mosaico de una fila que una tabla de tasas.
 - **[SUPUESTO] H-04:** el set de validación es el mismo entre vueltas (si cambia, la evolución no es comparable).
-- **[SUPUESTO] H-05:** la atribución "auditor" de la IA de análisis es razonablemente confiable; no está calibrada con el
+- **[SUPUESTO] H-05:** la atribución "evaluador" de la IA de análisis es razonablemente confiable; no está calibrada con el
   call center.

@@ -62,8 +62,8 @@
 
 | Rol | Navegación |
 |---|---|
-| Auditor | Cola · Mis revisiones *(sin cambios; no ve la sección Seguros, ver §10 defaults)* |
-| Supervisor | Inicio · Alertas · Revisiones · Ejecutivos · Motivos · Auditores · Cola · Discrepancias · **Seguros** |
+| Evaluador | Cola · Mis revisiones *(sin cambios; no ve la sección Seguros, ver §10 defaults)* |
+| Supervisor | Inicio · Alertas · Revisiones · Ejecutivos · Motivos · Evaluadores · Cola · Discrepancias · **Seguros** |
 
 - **Seguros** va al final: es configuración, no trabajo diario. Ícono Lucide `BookOpen` (no `FileSpreadsheet`: la sección es el catálogo, no los archivos).
 - El ítem se ve solo con el permiso `manage_catalog` (D-28). Sin el permiso, no aparece (no se muestra deshabilitado).
@@ -97,7 +97,7 @@ flowchart TD
 | Contenido / función | Rol | Trazabilidad |
 |---|---|---|
 | Listado de seguros con búsqueda (nombre, nombre en sistema, n° de póliza) y filtros (aseguradora, categoría, estado, "Incompleto") | S | O-11.1 |
-| Ficha del seguro: misma presentación que ve el auditor en el detalle (reusa `ProductSheetContent`) + metadatos (versión, actualizado por, fecha, origen) | S | D-02, R-11.1 |
+| Ficha del seguro: misma presentación que ve el evaluador en el detalle (reusa `ProductSheetContent`) + metadatos (versión, actualizado por, fecha, origen) | S | D-02, R-11.1 |
 | Pestaña **Identificación**: nombres en sistema, n° de póliza (lista), aseguradora, **Descripción para identificarlo** (texto libre que recibe la IA y el buscador) | S | P-11.2, H6 |
 | Editar ficha (formulario por secciones) con nota del cambio opcional | S | R-11.1 |
 | Historial de versiones con diferencias campo a campo, autor, fecha, origen (carga X / edición manual) | S | R-11.1, L-39 |
@@ -233,7 +233,7 @@ Se usan los componentes y tokens aprobados en la Fase 8 (`08-tokens.css`, shadcn
 
 ### 5.2 Ficha del seguro (`/catalog/[productId]`)
 - Encabezado: nombre · aseguradora · badge de categoría · "Versión {n} · actualizada el {fecha} por {nombre}" · botones **Editar**, menú "Más" → Archivar.
-- Pestañas: **Ficha** (lo mismo que ve el auditor, `ProductSheetContent` en modo completo, todas las secciones abiertas) · **Identificación** (nombres en sistema, pólizas, descripción para identificarlo, aseguradora) · **Historial**.
+- Pestañas: **Ficha** (lo mismo que ve el evaluador, `ProductSheetContent` en modo completo, todas las secciones abiertas) · **Identificación** (nombres en sistema, pólizas, descripción para identificarlo, aseguradora) · **Historial**.
 - Historial: lista de versiones (v{n}, fecha, autor, origen "Carga {fecha} · {archivo}" o "Edición manual", nota) → al abrir una, diferencias con la anterior; acción "Restaurar esta versión" (crea v{n+1}, no borra).
 - Si está archivada: banda "Este seguro está archivado: la IA no lo usa en validaciones nuevas. · Reactivar".
 
@@ -257,7 +257,7 @@ Se usan los componentes y tokens aprobados en la Fase 8 (`08-tokens.css`, shadcn
 - Si es "Ya existe": banda arriba "Ya existe «{nombre}» de {aseguradora} (v{n}). · Comparar". Si tiene la advertencia "Posible duplicado": aviso informativo con "Comparte…" y link al seguro parecido; no bloquea.
 - Pie: **Guardar como nuevo** / **Actualizar el existente** (según el estado) · Descartar · "Siguiente seguro" (J/K como en el detalle, opcional).
 
-### 5.6 Detalle de llamada (auditor y supervisor), cambio mínimo
+### 5.6 Detalle de llamada (evaluador y supervisor), cambio mínimo
 - Bajo el nombre de cada ficha: "Ficha v{n}" (texto secundario). Si existe una versión más nueva: "Hay una versión más nueva de esta ficha (v{m}). Esta llamada se validó con la v{n}." Solo el supervisor ve el link "Ver cambios".
 
 ---
@@ -371,7 +371,7 @@ Se usan los componentes y tokens aprobados en la Fase 8 (`08-tokens.css`, shadcn
 |---|---|---|---|---|
 | L-35 | **Contenido del Excel**: solo condiciones de seguros. Aviso en la subida, detector heurístico de RUT/correo/móvil en textos extraídos (advierte, no bloquea), y la IA no extrae hojas que no sean de seguros. Si un Excel trae PII, descartar la carga borra el archivo. **Tensión con `.claude/rules/privacy.md`** ("anonimizar antes de cualquier LLM externo"): pasar el Excel por el anonimizador de llamadas enmascararía también los teléfonos de asistencia, que son datos legítimos de la ficha. Propuesta: anonimizar RUT, correos y tarjetas antes de enviar; dejar teléfonos fijos de empresas; validar con `privacy-reviewer` (H-65). | Subir Excel, revisión, extracción | Bajo | No |
 | L-36 | **Confidencialidad y envío al proveedor de LLM**: las condiciones son información comercial de la corredora y de las aseguradoras (L-20); al extraer, el Excel sale al proveedor del modelo (posiblemente fuera de Chile). Verificar que el contrato/NDA con la corredora permite procesarla con ese proveedor y que el proveedor no la retiene ni entrena con ella. El catálogo es de la corredora: no se reutiliza para otras empresas. | Extracción | Medio | **Sí** (contrato) |
-| L-37 | **Exactitud de la ficha y efecto en personas**: una ficha errónea (ej. devolución de primas, retracto) hace que la IA marque incumplimientos falsos a ejecutivos (L-06, L-07) o "cumple" falsos sobre información al consumidor (L-16, Ley 19.496). Mitigación: confirmación humana por seguro, origen de cada campo, versionado, y los hallazgos siguen pasando por el auditor. | Revisión, edición | Medio | No |
+| L-37 | **Exactitud de la ficha y efecto en personas**: una ficha errónea (ej. devolución de primas, retracto) hace que la IA marque incumplimientos falsos a ejecutivos (L-06, L-07) o "cumple" falsos sobre información al consumidor (L-16, Ley 19.496). Mitigación: confirmación humana por seguro, origen de cada campo, versionado, y los hallazgos siguen pasando por el evaluador. | Revisión, edición | Medio | No |
 | L-38 | **Seguridad de la subida**: solo `.xlsx`, ≤ 10 MB, sin macros (`.xlsm` rechazado), sin ejecutar fórmulas ni seguir vínculos externos, archivo guardado con acceso restringido a quien puede gestionar el catálogo. El contenido de las celdas es **dato, no instrucción** para la IA (inyección de prompt): la salida se valida contra el esquema JSON y nunca se guarda sin revisión. Registro de quién subió, editó, archivó o restauró (L-10, Ley 21.663). | Subida, backend | Medio | No |
 | L-39 | **Trazabilidad de versiones**: cada validación guarda `productId` + versión; las fichas no se borran (archivar); historial con autor, fecha, origen y nota. Permite defender un hallazgo ante un reclamo (como L-23). Retención del Excel original: igual que el catálogo **[SUPUESTO]**. | Ficha, detalle de llamada, pipeline | Medio | No |
 
@@ -379,7 +379,7 @@ Se usan los componentes y tokens aprobados en la Fase 8 (`08-tokens.css`, shadcn
 
 ## 9. Handoff técnico (final, D-26 a D-31)
 
-Convenciones de `frontend/src/lib/api/types.ts`: identificadores en inglés, camelCase en el front. **Todos** los métodos de catálogo exigen el permiso `manage_catalog` (403 sin él, D-28), salvo los campos de versión en `CaseDetail`, que ven auditor y supervisor.
+Convenciones de `frontend/src/lib/api/types.ts`: identificadores en inglés, camelCase en el front. **Todos** los métodos de catálogo exigen el permiso `manage_catalog` (403 sin él, D-28), salvo los campos de versión en `CaseDetail`, que ven evaluador y supervisor.
 
 ### 9.1 Tipos
 
@@ -558,7 +558,7 @@ export interface UploadItem {
 | # | Default | Hipótesis |
 |---|---|---|
 | D1 | Nombre de la sección: **"Seguros"**; en la UI no se usa "pauta" para esto (choca con la pauta de 33 motivos) | H-61 |
-| D2 | El auditor **no** ve la sección Seguros; sigue viendo la ficha en el detalle, ahora con "Ficha v{n}" | H-62 |
+| D2 | El evaluador **no** ve la sección Seguros; sigue viendo la ficha en el detalle, ahora con "Ficha v{n}" | H-62 |
 | D3 | Solo `.xlsx` de hasta 10 MB; se rechazan `.xls`, `.xlsm`, `.csv` y archivos con contraseña | L-38 |
 | D4 | Guardar en lote solo para "Nuevo sin advertencias", con resumen y marca "confirmado en lote" (patrón D-19) | H-64 |
 | D5 | Borrador de carga con autoguardado; vence a los 30 días sin actividad sin tocar el catálogo | H-63 |

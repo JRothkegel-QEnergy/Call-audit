@@ -25,7 +25,7 @@ Hoy un equipo de personas escucha las llamadas a mano y solo alcanza a auditar u
    - **Capa 3 · Modelo rápido (opcional):** Jev (TypeSafe AI) como segunda opinión, o un clasificador propio (SetFit/BETO/XLM-R) entrenado con las correcciones humanas.
    - **Capa N · Extras (opcional):** sentimiento, silencios, menciones de reclamo o Sernac.
 5. **Motor de decisión:** **sin IA**, código determinístico. Combina las capas según la rúbrica y umbrales por protocolo, y entrega **cumple / no cumple / dudosa**. También compara la tipificación del ejecutivo con lo que pasó en la grabación.
-6. **Revisión humana y dashboard:** cola del auditor, vista del supervisor, alertas críticas y exportación.
+6. **Revisión humana y dashboard:** cola del evaluador, vista del supervisor, alertas críticas y exportación.
 
 ## Principios de diseño
 
@@ -87,15 +87,15 @@ Cinco actores, siempre con estos nombres en docs, prompts, UI y conversaciones:
 |---|---|---|---|
 | **Cliente** | La persona que llama. Tiene un seguro contratado, quiere renunciar a él y el ejecutivo intenta retenerlo. | No. Solo aparece en la grabación y en la ficha de la llamada. | `customer` (canal y metadatos de la llamada) |
 | **Ejecutivo** | Quien atiende la llamada y da asistencia sobre el problema del cliente según la pauta de calidad. Es a quien se evalúa. | No. Se le ve en dashboards y fichas. | `agent` (`agent_id`, `agent_name`) |
-| **Auditor** | Quien audita los audios entre un ejecutivo y un cliente: revisa los casos que la IA deriva y confirma o corrige cada hallazgo. | Sí. | rol `auditor` |
-| **Supervisor** | Quien revisa las llamadas ya auditadas por el auditor, sigue a los ejecutivos y atiende las alertas críticas confirmadas. | Sí. | rol `supervisor` |
+| **Evaluador** | Quien audita los audios entre un ejecutivo y un cliente: revisa los casos que la IA deriva y confirma o corrige cada hallazgo. | Sí. | rol `evaluator` |
+| **Supervisor** | Quien revisa las llamadas ya auditadas por el evaluador, sigue a los ejecutivos y atiende las alertas críticas confirmadas. | Sí. | rol `supervisor` |
 | **Admin** | Persona de Qubico con poderes sobre la aplicación: cuentas, versiones del prompt, estadísticas, catálogo de seguros y registro de actividad. | Sí. | rol `qubico_admin` |
 
 **Ojo con "cliente":** en este proyecto *cliente* es siempre la persona que llama. La empresa que contrata a Qubico es **BancoEstado Corredores de Seguros** (o "la corredora"); en código es `client_name` / `clientId`. Al escribir docs nuevos, no uses "cliente" para la corredora.
 
 ### Flujos principales por actor
 
-- **Auditor:** cola de casos ordenada por gravedad → detalle de llamada (audio, transcripción con marcas, checklist con evidencia) → confirmar o corregir con un motivo cerrado → siguiente caso, con atajos de teclado.
+- **Evaluador:** cola de casos ordenada por gravedad → detalle de llamada (audio, transcripción con marcas, checklist con evidencia) → confirmar o corregir con un motivo cerrado → siguiente caso, con atajos de teclado.
 - **Supervisor:** dashboard diario → vista por ejecutivo → llamada auditada → registro de feedback. Atiende alertas de incumplimientos críticos ya confirmados.
 - **Admin:** cuentas e invitaciones, versiones del prompt (probar contra la referencia y publicar), estadísticas, monitoreo de lotes, drift y costo, y trazabilidad.
 

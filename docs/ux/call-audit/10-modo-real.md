@@ -5,7 +5,7 @@
 **Fecha:** 2026-10-19 · **Estado:** aprobado por Johannes con la adenda (2026-10-19) e implementado en `frontend/` (`isRealMode`).
 
 ## Contexto
-El front pasa de mock a backend FastAPI real para Vero, el equipo externo (Auditor + `view_model_io`, D-22) y Qubico (Supervisor). Backend v0: sin SSO, sin invitaciones; cuentas creadas por Qubico por consola. En modo mock nada cambia.
+El front pasa de mock a backend FastAPI real para Vero, el equipo externo (Evaluador + `view_model_io`, D-22) y Qubico (Supervisor). Backend v0: sin SSO, sin invitaciones; cuentas creadas por Qubico por consola. En modo mock nada cambia.
 
 ## Veredicto por punto
 
@@ -18,8 +18,8 @@ El front pasa de mock a backend FastAPI real para Vero, el equipo externo (Audit
 | 1e | 401 → mensaje | Aprobado con cambio | Usar el texto ya aprobado en Fase 6: **"El correo o la contraseña no son correctos."** (no "Correo o contraseña incorrectos."). Otros errores: se mantiene "No pudimos ingresar. Revisa tu conexión e intenta de nuevo." 403 (si el backend lo emite): "Tu cuenta no tiene acceso a Call Audit. Pide acceso a Qubico." |
 | 1f | Pie legal (Privacidad · Términos · Cookies) | Se mantiene | No se oculta en modo real (L-27). |
 | 2 | Ocultar entrada "Demo" del sidebar | Aprobado | — |
-| 3a | Estadísticas por ejecutivo / mapa de calor / por auditor con estado vacío | Aprobado con cambio | El estado vacío no debe sugerir "aún no hay revisiones" si la causa es que la función no existe en v0. Texto: **"Estas estadísticas todavía no están disponibles. Las activaremos en una próxima versión."** |
-| 3b | Invitar auditor, exportar, feedback, override → error | **No aprobado así** | Fallar después de que la persona escribió (feedback, motivo de override) pierde su trabajo y es un error sin recuperación (auditoría Fase 4). Ocultar en modo real: "Invitar auditor" (reemplazar por ayuda "Por ahora las cuentas las crea Qubico."), "Exportar", "Registrar feedback" y "Cambiar decisión" (override). Si se prefiere mostrarlos: deshabilitados con texto visible "Disponible en una próxima versión", nunca un error al enviar. |
+| 3a | Estadísticas por ejecutivo / mapa de calor / por evaluador con estado vacío | Aprobado con cambio | El estado vacío no debe sugerir "aún no hay revisiones" si la causa es que la función no existe en v0. Texto: **"Estas estadísticas todavía no están disponibles. Las activaremos en una próxima versión."** |
+| 3b | Invitar evaluador, exportar, feedback, override → error | **No aprobado así** | Fallar después de que la persona escribió (feedback, motivo de override) pierde su trabajo y es un error sin recuperación (auditoría Fase 4). Ocultar en modo real: "Invitar evaluador" (reemplazar por ayuda "Por ahora las cuentas las crea Qubico."), "Exportar", "Registrar feedback" y "Cambiar decisión" (override). Si se prefiere mostrarlos: deshabilitados con texto visible "Disponible en una próxima versión", nunca un error al enviar. |
 
 ## Riesgo legal que condiciona el despliegue
 - **L-28 sigue abierto (Alto):** no exponer llamadas reales a Vero ni al equipo externo sin transcripciones enmascaradas antes del front, DPA y confidencialidad por escrito. Si el backend sirve datos reales este fin de semana, Johannes debe confirmar que esas condiciones se cumplen o usar datos sintéticos/enmascarados.

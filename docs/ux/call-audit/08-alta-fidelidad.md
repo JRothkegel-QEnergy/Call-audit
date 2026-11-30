@@ -121,15 +121,15 @@ Base: **shadcn/ui + Radix** (H-42). Componentes propios del dominio en `frontend
 | `FindingMarker` | — | `non_compliant` (cuadrado), `uncertain` (círculo punteado), en foco | `findingId`, `startMs` | Reproductor |
 | `Transcript`, `TranscriptTurn` | TanStack Virtual | default, activo, cita resaltada, mal transcrito | `turns[]`, `currentMs`, `highlight` | Detalle |
 | `RubricChecklist`, `RubricBlock` | Accordion | abierto/cerrado, contadores, "Solo los que piden acción" | `blocks[]`, `onlyActionable` | Detalle |
-| `FindingItem` | — | en foco, Incumple, Dudoso (comentario plegado), cita no validada, Cumple sin acción, resuelto con "Cambiar", corrección en línea (error), modo supervisor (diferencias / edición) | `finding`, `mode: auditor\|supervisor\|readonly` | Detalle |
+| `FindingItem` | — | en foco, Incumple, Dudoso (comentario plegado), cita no validada, Cumple sin acción, resuelto con "Cambiar", corrección en línea (error), modo supervisor (diferencias / edición) | `finding`, `mode: evaluador\|supervisor\|readonly` | Detalle |
 | `CorrectionForm` | Form + Select + Textarea | sin motivo (error), "Otro" con comentario obligatorio | `reasons[]` (lista cerrada, #21) | `FindingItem` |
 | `ProductSheet` | Tabs + Collapsible | sección relevante destacada, sin dato, sin ficha; drawer bajo 1280 px | `products[]`, `relevantSection` | Detalle |
-| `ActionBar` | — | auditor (Escalar, Guardar y siguiente, autoguardado), supervisor (Reabrir, Cambiar, Aprobar y siguiente / modo edición) | `mode`, `pendingCount`, `savedAt` | Detalle |
+| `ActionBar` | — | evaluador (Escalar, Guardar y siguiente, autoguardado), supervisor (Reabrir, Cambiar, Aprobar y siguiente / modo edición) | `mode`, `pendingCount`, `savedAt` | Detalle |
 | `AiBanner` | Alert | fijo, sin cerrar | — | Detalle |
 | `KpiCard` | Card | con fuente, clicable | `value`, `label`, `source`, `href` | Inicio, fichas |
 | `ReviewLanes` | Tabs | Sin señales (selección + lote) / Con señales | `counts` | Revisiones |
-| `BatchApproveDialog` | AlertDialog | resumen por auditor, tope 50, confirmar | `selection` | Revisiones |
-| `EscalateDialog`, `ReopenDialog`, `OverrideDialog`, `InviteAuditorDialog`, `DeactivateAccountDialog`, `ExportDialog`, `LayersDialog`, `ShortcutsDialog` | Dialog / AlertDialog | — | — | Varios |
+| `BatchApproveDialog` | AlertDialog | resumen por evaluador, tope 50, confirmar | `selection` | Revisiones |
+| `EscalateDialog`, `ReopenDialog`, `OverrideDialog`, `InviteEvaluatorDialog`, `DeactivateAccountDialog`, `ExportDialog`, `LayersDialog`, `ShortcutsDialog` | Dialog / AlertDialog | — | — | Varios |
 | `FeedbackDrawer` | Sheet | validación (texto + llamada o motivo) | `agentId`, `preselectedCalls` | Ficha del ejecutivo |
 | `Toast` | Sonner / Toast | con o sin Deshacer (10 s para el lote) | `action?` | Global |
 | `EmptyState`, `ErrorState`, `Skeleton` | — | — | `title`, `body`, `action` | Global |
@@ -156,7 +156,7 @@ Base: **shadcn/ui + Radix** (H-42). Componentes propios del dominio en `frontend
 - **Supervisor · Cambiar decisión:** entra en modo edición del checklist y el motivo se pide al guardar (C-08).
 - **Lote:**
   - tope de 50;
-  - resumen por auditor (C-13);
+  - resumen por evaluador (C-13);
   - Deshacer durante 10 s;
   - si un caso cambia mientras se arma el lote, sale de él con aviso.
 - **Contador de la cola con filtro:** "{n} de {total} con el filtro" (C-12).
@@ -168,8 +168,8 @@ Base: **shadcn/ui + Radix** (H-42). Componentes propios del dominio en `frontend
 
 Todas en `08-prototipo-alta-fidelidad.html`, con los estados del selector "Estado":
 - Ingreso;
-- Auditor: Cola, Detalle, Fin de jornada, Mis revisiones;
-- Supervisor: Inicio, Alertas, Revisiones (dos carriles), Detalle en modo supervisor, Ejecutivos, Ficha del ejecutivo con drawer de feedback, Motivos con heatmap, Auditores (Desempeño y Cuentas), Cola completa;
+- Evaluador: Cola, Detalle, Fin de jornada, Mis revisiones;
+- Supervisor: Inicio, Alertas, Revisiones (dos carriles), Detalle en modo supervisor, Ejecutivos, Ficha del ejecutivo con drawer de feedback, Motivos con heatmap, Evaluadores (Desempeño y Cuentas), Cola completa;
 - Diálogos: escalar, lote, reabrir, cambiar decisión, invitar, desactivar, exportar, capas y motor, atajos.
 
 **Sin pantalla de alta fidelidad (documentadas en `04`/`06`):** invitación y activación, recuperación de contraseña, MFA, aviso de inactividad, ver PII sin enmascarar, paleta Ctrl+K y preferencias. Se derivan de los componentes y textos ya definidos.

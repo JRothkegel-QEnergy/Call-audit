@@ -52,7 +52,7 @@ function PatternSynthesis({ p }: { p: DiscrepancyPatternDetail }) {
           <>
             {p.whoIsRight && (
               <span className="inline-flex items-center gap-1.5">
-                <Swatch fill={{ background: p.whoIsRight === "auditor" ? "var(--series-5)" : p.whoIsRight === "ia" ? "var(--series-6)" : "var(--neutral-500)" }} />
+                <Swatch fill={{ background: p.whoIsRight === "evaluador" ? "var(--series-5)" : p.whoIsRight === "ia" ? "var(--series-6)" : "var(--neutral-500)" }} />
                 Más razón: <b>{WHO_LABEL[p.whoIsRight].toLowerCase()}</b> · según el análisis{p.tentative ? " · tentativo" : ""}
               </span>
             )}
@@ -117,7 +117,7 @@ function PatternDetail({ initial }: { initial: DiscrepancyPatternDetail }) {
             [
               ["all", "Todos"],
               ["manual", "Con revisión manual"],
-              ["disagree", "Desacuerdo entre revisores"],
+              ["disagree", "Desacuerdo entre evaluadores"],
               ...(hasFix ? ([["fix", "Lo corregiría"]] as const) : []),
             ] as const
           ).map(([k, label]) => (
@@ -159,7 +159,7 @@ function PatternDetail({ initial }: { initial: DiscrepancyPatternDetail }) {
                 <td>{c.clientFail ? "No cumple" : "Cumple"}</td>
                 <td>
                   {c.manualVerdict ? `${AI[c.manualVerdict] ?? c.manualVerdict}${c.manualSidesWith ? ` · ${SIDES[c.manualSidesWith]}` : ""}` : "—"}
-                  {disagree(c) && <div className="help">Desacuerdo entre revisores</div>}
+                  {disagree(c) && <div className="help">Desacuerdo entre evaluadores</div>}
                 </td>
                 {/* .tbl no corta líneas: la cita sí, para no pisar las columnas siguientes. */}
                 <td className="min-w-[320px] max-w-[560px] py-2 whitespace-normal">

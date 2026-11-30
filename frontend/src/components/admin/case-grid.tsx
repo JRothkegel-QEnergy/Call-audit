@@ -80,8 +80,8 @@ function Grid({ g, series }: { g: QualityGrid; series: QualitySeries }) {
         <div className="seg" role="radiogroup" aria-label="Llamadas">
           {(
             [
-              ["approved", `Aprobadas por el revisor (${int(approved.length)})`],
-              ["rejected", `Rechazadas por el revisor (${int(rejected.length)})`],
+              ["approved", `Aprobadas por el evaluador (${int(approved.length)})`],
+              ["rejected", `Rechazadas por el evaluador (${int(rejected.length)})`],
             ] as const
           ).map(([k, label]) => (
             <button key={k} type="button" role="radio" aria-checked={page === k} onClick={() => setPage(k)}>
@@ -96,7 +96,7 @@ function Grid({ g, series }: { g: QualityGrid; series: QualitySeries }) {
         )}
       </div>
       <p className="sr-only">
-        v{series.promptVersion}, {page === "approved" ? "aprobadas" : "rechazadas"} por el revisor: {int(calls.length)} llamadas,{" "}
+        v{series.promptVersion}, {page === "approved" ? "aprobadas" : "rechazadas"} por el evaluador: {int(calls.length)} llamadas,{" "}
         {page === "approved" ? `${int(fp)} falsas alarmas` : `${int(fn)} rechazos no detectados`}. Cada columna es una llamada y lleva a su caso.
       </p>
       <p className="help m-0">
@@ -156,10 +156,10 @@ function Grid({ g, series }: { g: QualityGrid; series: QualitySeries }) {
           <Swatch part="promptFp" /> Solo la IA lo marca
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Swatch part="promptFn" /> Solo el revisor lo marca
+          <Swatch part="promptFn" /> Solo el evaluador lo marca
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Swatch part="reviewer" /> Posible error del revisor
+          <Swatch part="reviewer" /> Posible error del evaluador
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Swatch part="undecided" /> Sin decisión de la IA

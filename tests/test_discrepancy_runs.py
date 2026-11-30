@@ -121,7 +121,7 @@ def test_analysis_flow(client: TestClient, admin: User, imported: sessionmaker[S
     accepted_obs = client.post(obs_url, json={"decision": "accepted", "text": "Calibrar llamadas cortas."}).json()
     assert accepted_obs["status"] == "accepted"
     assert accepted_obs["proposal"] == {
-        "type": "calibrate_auditor",
+        "type": "calibrate_evaluator",
         "action": None,
         "find": None,
         "text": "Una llamada corta.",
@@ -199,7 +199,7 @@ def test_accepted_observation_never_reaches_the_prompt(
     (observation,) = run(client, imported, ShortPattern())["patterns"]
     assert observation["isObservation"] and observation["observationText"] == "Exigir el guion de cierre completo."
     url = f"/api/admin/discrepancies/patterns/{observation['id']}/decision"
-    assert client.post(url, json={"decision": "accepted"}).json()["proposal"]["type"] == "calibrate_auditor"
+    assert client.post(url, json={"decision": "accepted"}).json()["proposal"]["type"] == "calibrate_evaluator"
     preview = client.post("/api/admin/prompts/from-follow-up/preview", json={"proposalIds": [observation["id"]]})
     assert preview.status_code == 409
 
@@ -238,7 +238,7 @@ def test_stop_and_stale(client: TestClient, admin: User, imported: sessionmaker[
     run(client, imported, FakeModel())
     with imported() as session, session.begin():
         case = session.scalar(select(Case).where(Case.call_id == "1002"))
-        session.add(Review(case_id=case.id, auditor_id=admin.id, items=[], final_verdict="compliant"))
+        session.add(Review(case_id=case.id, evaluator_id=admin.id, items=[], final_verdict="compliant"))
     stale = client.get("/api/admin/discrepancies").json()["stale"]
     assert stale == {"currentSeriesChanged": False, "currentSeries": None, "newReviews": 1}
 
@@ -280,7 +280,7 @@ def test_big_criterion_runs_in_batches_and_merges(
 def test_pattern_without_proposal_has_nothing_to_accept(
     client: TestClient, admin: User, imported: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Desde la v1.2.0 un patrón sin cambio de prompt ni calibración del auditor viene con "proposal": null."""
+    """Desde la v1.2.0 un patrón sin cambio de prompt ni calibración del evaluador viene con "proposal": null."""
     login(client, admin)
     pattern = PATTERN["patterns"][0] | {"cause": "missing_data", "proposal": None}
     monkeypatch.setitem(PATTERN, "patterns", [pattern])
@@ -309,7 +309,7 @@ def test_summary_with_analysis_v1_0(client: TestClient, admin: User, imported: s
     assert summary["analyzedCases"] == 3 and summary["explainedCases"] == 3
     assert summary["byAction"] == {
         "prompt_rule": 3,
-        "calibrate_auditor": 0,
+        "calibrate_evaluator": 0,
         "company": 0,
         "none": 0,
         "observation": 0,
@@ -339,21 +339,30 @@ def test_summary_with_analysis_v1_2(
     pattern = PATTERN["patterns"][0] | {
         "cause": "rule_text",
         "cases": ["1001", "1003", "1002"],
-        "who_is_right": "auditor",
+        "who_is_right": "evaluador",
         "tentative": False,
         "concentration": "",
         "side_effects": "1004 podría cambiar.",
         "expected_fix": ["1001", "1003"],
-        "proposal": {"type": "calibrate_auditor", "action": None, "find": None, "text": "Calibrar el cierre."},
+        "proposal": {"type": "calibrate_evaluator", "action": None, "find": None, "text": "Calibrar el cierre."},
     }
     monkeypatch.setitem(PATTERN, "patterns", [pattern])
     data = run(client, imported, FakeModel())
     assert all(data["analysis"]["capabilities"].values())
     out, _ = data["patterns"]
-    assert out["whoIsRight"] == "auditor" and out["expectedFix"] == ["1001", "1003"]
+    assert out["whoIsRight"] == "evaluador" and out["expectedFix"] == ["1001", "1003"]
     assert out["concentration"] is None and out["sideEffects"] == "1004 podría cambiar." and out["tentative"] is False
     summary = data["summary"]
-    assert summary["byWhoIsRight"] == {"auditor": 3, "ia": 0, "ambiguo": 0, "unpatterned": 0}
-    assert summary["byAction"]["calibrate_auditor"] == 3
+    assert summary["byWhoIsRight"] == {"evaluador": 3, "ia": 0, "ambiguo": 0, "unpatterned": 0}
+    assert summary["byAction"]["calibrate_evaluator"] == 3
     detail = client.get(f"/api/admin/discrepancies/patterns/{out['id']}").json()
     assert {c["callId"]: c["expectedFix"] for c in detail["cases"]} == {"1001": True, "1002": False, "1003": True}
+
+
+def test_prompt_auditor_values_are_stored_as_evaluator():
+    """El prompt de análisis versionado sigue diciendo «auditor»; al guardar se traduce a los valores del código."""
+    raw = {"cause": "auditor", "who_is_right": "auditor", "proposal": {"type": "calibrate_auditor", "text": "x"}}
+    out = discrepancy_runs.from_prompt(raw)
+    assert out["cause"] == "evaluator" and out["who_is_right"] == "evaluador"
+    assert out["proposal"] == {"type": "calibrate_evaluator", "text": "x"}
+    assert raw["cause"] == "auditor"

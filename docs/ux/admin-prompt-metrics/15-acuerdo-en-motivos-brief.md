@@ -1,4 +1,4 @@
-# Acuerdo en motivos dentro de «Coincide con el revisor» · Brief (gate único)
+# Acuerdo en motivos dentro de «Coincide con el evaluador (planilla)» · Brief (gate único)
 
 - **Fecha:** 2026-11-16 · **Pide:** Johannes (vía coordinador).
 - **Tipo:** cambio menor sobre lo aprobado en `02-mosaico-propuesta.md` (mosaico, colores E3) y `05-numeros-propuesta.md`
@@ -7,7 +7,7 @@
 
 ## 1. Problema
 
-Hoy una llamada es **«Coincide con el revisor»** (verde) si IA y revisor dan el mismo veredicto final, aunque rechacen por
+Hoy una llamada es **«Coincide con el evaluador (planilla)»** (verde) si IA y evaluador dan el mismo veredicto final, aunque rechacen por
 motivos distintos (regla explícita en `02` §2.1 y `SEGMENT_SUPPORT.agree`). El verde, por lo tanto, sobrestima el acuerdo real
 cuando ambos rechazan: en v3.0 solo 1 de cada 3 rechazos compartidos coincide en todos los motivos.
 
@@ -18,7 +18,7 @@ cuando ambos rechazan: en v3.0 solo 1 de cada 3 rechazos compartidos coincide en
 
 | Sí | No |
 |---|---|
-| Un gráfico **nuevo y aparte**, solo con las llamadas «Coincide con el revisor» | Cambiar el mosaico, sus colores, sus reglas ni las tarjetas/metas |
+| Un gráfico **nuevo y aparte**, solo con las llamadas «Coincide con el evaluador (planilla)» | Cambiar el mosaico, sus colores, sus reglas ni las tarjetas/metas |
 | Partido en «coinciden también en motivos» y «Desacuerdo en motivo de rechazo» | Cambiar el análisis de discrepancias (la cuarta IA ya ve llamada × motivo) |
 | Colores distintos a los del mosaico | Nuevas corridas con IA (es solo visualización sobre datos existentes) |
 
@@ -32,7 +32,7 @@ cuando ambos rechazan: en v3.0 solo 1 de cada 3 rechazos compartidos coincide en
 | Ambos rechazan, ningún motivo en común | 113 | 15,9 % | 10,3 % |
 | **Total verde** | **709** | 100 % | 64,5 % |
 
-Fuera del gráfico (siguen en el mosaico): revisor cumple / IA rechaza 237, revisor rechaza / IA cumple 140, IA dudosa 14.
+Fuera del gráfico (siguen en el mosaico): evaluador cumple / IA rechaza 237, evaluador rechaza / IA cumple 140, IA dudosa 14.
 
 Lectura clave: de los **402** rechazos compartidos, **134 (33 %)** coinciden en todos los motivos y **268 (67 %)** difieren en al
 menos uno; 113 (28 %) no comparten ninguno.
@@ -50,7 +50,7 @@ Por llamada, con `ai_fails` y `ref_fails` (mismo criterio que `call_rows`: «No 
 
 - Suma = `byCall.agree` (N-R5). Mismo universo que el mosaico al que acompaña (N-R6).
 - **[SUPUESTO] H-M1:** un motivo que la IA marcó **dudoso** dentro de una llamada con veredicto coincidente no cuenta como motivo
-  de rechazo de la IA (si el revisor lo rechaza, es un «no en común»). Validar con Johannes viendo 3-5 casos.
+  de rechazo de la IA (si el evaluador lo rechaza, es un «no en común»). Validar con Johannes viendo 3-5 casos.
 - **[SUPUESTO] H-M2:** «Ambos aprueban» siempre coincide en todo (veredicto Cumple ⇒ sin motivos marcados por ninguno). Si
   existiera un Cumple con motivos marcados, cae en el tramo que le toque por regla.
 
@@ -61,7 +61,7 @@ Barra horizontal única al 100 % **del verde**, debajo del mosaico, con la misma
 «N de 709» en la línea de abajo). Tablas alternativas (`AsTable`) y resumen `role="img"` como el resto de los gráficos.
 
 ```
-Dentro de «Coincide con el revisor» · 709 llamadas, vistas al 100 %
+Dentro de «Coincide con el evaluador (planilla)» · 709 llamadas, vistas al 100 %
 ┌──────────────────────┬──────────┬───────────┬────────┐
 │ Ambos aprueban 43 %  │ Mismos   │ Desacuerdo│Desac.  │
 │                      │ motivos  │ parcial   │total   │
@@ -86,7 +86,7 @@ Ver `estado.md` (sección «Acuerdo en motivos») y la respuesta del diseñador 
 
 - **R-M1** Leer «38 % en desacuerdo» como 38 % del total: se mitiga titulando con el universo («dentro de las 709 que
   coinciden») y mostrando siempre el % del total al lado.
-- **R-M2** Confundir el violeta con el azul rayado del revisor: el violeta va sin rayado y nunca en el mosaico.
+- **R-M2** Confundir el violeta con el azul rayado del evaluador: el violeta va sin rayado y nunca en el mosaico.
 - **R-M3** En la serie parcial en curso (`14`), con pocas llamadas los tramos bailan; se aplica el mismo mínimo de 20.
 
 ---
@@ -111,20 +111,20 @@ Por llamada con `segment = "agree"`, sobre los motivos de la pauta (`criteria`):
 | Lugar | Texto |
 |---|---|
 | Título (h4, con [?]) | **¿Coinciden también en los motivos?** |
-| Subtítulo | Dentro de «Coincide con el revisor» · **709 llamadas, vistas al 100 %** |
-| Ayuda [?] | Una llamada coincide con el revisor si ambos dan el mismo veredicto, aunque rechacen por motivos distintos. Este gráfico separa esas llamadas según sus motivos de rechazo. Un motivo que la IA dejó dudoso no cuenta como rechazo de la IA. |
+| Subtítulo | Dentro de «Coincide con el evaluador (planilla)» · **709 llamadas, vistas al 100 %** |
+| Ayuda [?] | Una llamada coincide con el evaluador si ambos dan el mismo veredicto, aunque rechacen por motivos distintos. Este gráfico separa esas llamadas según sus motivos de rechazo. Un motivo que la IA dejó dudoso no cuenta como rechazo de la IA. |
 | Tramos | **Ambos aprueban** · **Mismos motivos** · **Desacuerdo parcial** · **Desacuerdo total** |
 | Rótulos de grupo (bajo la barra) | **Coinciden en todo · 62 % (441)** · **Desacuerdo en motivo de rechazo · 38 % (268)** |
 | Línea clave (bajo los grupos) | De los **402** rechazos en que coinciden, **134 (33 %)** marcan los mismos motivos. |
 | Leyenda (por tramo) | swatch + nombre + «19 % · 134 de 709 · 12,2 % del total» |
-| Resumen `role="img"` | «De 709 llamadas que coinciden con el revisor: 307 ambos aprueban, 134 con los mismos motivos, 155 con desacuerdo parcial y 113 con desacuerdo total en los motivos de rechazo.» |
+| Resumen `role="img"` | «De 709 llamadas que coinciden con el evaluador: 307 ambos aprueban, 134 con los mismos motivos, 155 con desacuerdo parcial y 113 con desacuerdo total en los motivos de rechazo.» |
 | Tabla alternativa (`AsTable`) | Columnas: Tramo · Llamadas · % de las que coinciden · % del total |
 
 Listas (`LIST_NAME` / `SEGMENT_SUPPORT`):
 
 | Lista | Título | Línea de apoyo |
 |---|---|---|
-| `agreePass` | Coincide · Ambos aprueban | la IA y el revisor dicen que cumple: no hay motivos que comparar |
+| `agreePass` | Coincide · Ambos aprueban | la IA y el evaluador dicen que cumple: no hay motivos que comparar |
 | `agreeSame` | Coincide · Mismos motivos | ambos rechazan y marcan exactamente los mismos motivos |
 | `agreePartial` | Coincide · Desacuerdo parcial en motivos | ambos rechazan; comparten al menos un motivo, pero no todos |
 | `agreeNone` | Coincide · Desacuerdo total en motivos | ambos rechazan, pero sin ningún motivo en común |
@@ -138,7 +138,7 @@ Listas (`LIST_NAME` / `SEGMENT_SUPPORT`):
 | Desacuerdo parcial | `--reason-partial-bg` / `--reason-partial-border` | #ddd2f3 | `--ink-900` | 1 px #6b46b8 | texto 11,5:1 · borde vs blanco 6,58:1 |
 | Desacuerdo total | `--reason-none-bg` | #5b3a9e | blanco | — | 8,26:1 |
 
-- Sin rayado (exclusivo del azul del revisor, R-M2).
+- Sin rayado (exclusivo del azul del evaluador, R-M2).
 - Vecinos claros entre sí (1,12:1): se separan con 2 px blancos y los bordes, igual que el mosaico; nombres siempre en texto (1.4.1).
 - Rótulo dentro del tramo con las reglas del mosaico (ancho ≥ 56 px y alto ≥ 32 px); tramo > 0 nunca bajo 4 px.
 
@@ -147,8 +147,8 @@ Listas (`LIST_NAME` / `SEGMENT_SUPPORT`):
 | Estado | Qué se ve |
 |---|---|
 | Sin planilla por motivo (`agreement = null`) o sin `reasonMatch` | No se muestra |
-| `byCall.agree = 0` | Título + «Ninguna llamada coincide con el revisor en esta prueba.», sin barra |
-| Sin rechazos en común (`same + partial + none = 0`) | Barra solo con «Ambos aprueban»; línea clave: «No hay rechazos en común con el revisor.» |
+| `byCall.agree = 0` | Título + «Ninguna llamada coincide con el evaluador en esta prueba.», sin barra |
+| Sin rechazos en común (`same + partial + none = 0`) | Barra solo con «Ambos aprueban»; línea clave: «No hay rechazos en común con el evaluador.» |
 | Serie parcial en curso (`14`) | Igual que el mosaico: bajo 20 llamadas no se muestra; sobre eso, mismo aviso de cifras parciales |
 | Pruebas antiguas | Se calcula desde los resultados guardados: aplica a todas sin re-correr IA |
 

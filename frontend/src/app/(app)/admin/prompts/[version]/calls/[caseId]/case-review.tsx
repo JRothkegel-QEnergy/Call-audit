@@ -271,7 +271,7 @@ function CaseReview({
   });
 
   const p = cmp.position;
-  // La sección de la ficha que importa sigue al criterio en foco (C3), como en la vista del auditor.
+  // La sección de la ficha que importa sigue al criterio en foco (C3), como en la vista del evaluador.
   const focusId = toVerify[focus]?.criterionId ?? null;
   const relevantSection =
     focusId == null ? undefined : CUSTOMER_CRITERIA.has(focusId) ? "customer" : rubric.criteria[focusId]?.productSheetSection;
@@ -370,7 +370,7 @@ function CaseReview({
         }}
       />
 
-      {/* Ficha del seguro como en la vista del auditor (07-ficha-en-caso.md, C1): tercera columna desde 1536 px: a 1280 las tarjetas por verificar no caben (H-24). */}
+      {/* Ficha del seguro como en la vista del evaluador (07-ficha-en-caso.md, C1): tercera columna desde 1536 px: a 1280 las tarjetas por verificar no caben (H-24). */}
       <div
         className={cn(
           "grid items-start gap-3 lg:grid-cols-[4fr_3.5fr]",
@@ -513,7 +513,7 @@ function CriterionCard({
     >
       <h3 className="m-0 text-sm font-semibold">
         Criterio {c.criterionId}
-        {c.blue && <span className="help font-normal"> · posible error del revisor</span>}
+        {c.blue && <span className="help font-normal"> · posible error del evaluador</span>}
         {filtered && <span className="chip ml-2 align-middle text-xs">Criterio filtrado</span>}
       </h3>
       <p className="help m-0">Criterio: {c.description}</p>

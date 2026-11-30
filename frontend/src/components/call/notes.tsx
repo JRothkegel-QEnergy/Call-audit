@@ -120,7 +120,7 @@ export function NoteList({
                 <span className="flex-1 whitespace-pre-wrap">{n.text}</span>
               </div>
               <div className="help mt-1">
-                {n.authorName} · {n.authorRole === "supervisor" ? "Supervisor" : "Auditor"} · {shortDateTime(n.createdAt)}
+                {n.authorName} · {n.authorRole === "supervisor" ? "Supervisor" : "Evaluador"} · {shortDateTime(n.createdAt)}
                 {n.editedAt ? " · editada" : ""}
                 {n.authorId === currentUserId && (
                   <>

@@ -163,7 +163,11 @@ def audit_tool() -> dict:
     schema = load_schema()
     return {
         "type": "function",
-        "function": {"name": schema["name"], "description": "Registra la auditoría de la llamada.", "parameters": schema["input_schema"]},
+        "function": {
+            "name": schema["name"],
+            "description": "Registra la auditoría de la llamada.",
+            "parameters": schema["input_schema"],
+        },
     }
 
 
@@ -258,7 +262,11 @@ def call_with_retries(cfg: dict, stem: str, system: str, user: str) -> tuple[str
 def run_one(cfg: dict, stem: str, system: str, force: bool) -> str:
     out_dir = RESULTS_DIR / cfg["name"]
     out_dir.mkdir(parents=True, exist_ok=True)
-    result, meta_path, error_path = out_dir / f"{stem}.json", out_dir / f"{stem}.meta.json", out_dir / f"{stem}.error.txt"
+    result, meta_path, error_path = (
+        out_dir / f"{stem}.json",
+        out_dir / f"{stem}.meta.json",
+        out_dir / f"{stem}.error.txt",
+    )
     if result.exists() and not force:
         return "ya existe"
     user = (PROMPTS_DIR / f"{stem}.txt").read_text(encoding="utf-8")
@@ -289,7 +297,9 @@ def run_one(cfg: dict, stem: str, system: str, force: bool) -> str:
         "prompt_version": prompt_version(),
         "requested_model": used["model"],
         "returned_model": returned_model,
-        "settings": {k: used[k] for k in ("temperature", "effort", "json_mode", "tool_mode", "max_tokens") if k in used},
+        "settings": {
+            k: used[k] for k in ("temperature", "effort", "json_mode", "tool_mode", "max_tokens") if k in used
+        },
         "usage": usage,
         "cost_usd": cost_usd(used, usage),
         "latency_ms": latency_ms,

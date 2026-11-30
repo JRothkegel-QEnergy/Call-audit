@@ -222,7 +222,7 @@ state.patterns = [
     cause: "evaluator",
     confidence: 0.45,
     cases: makeCases(6, "fn", 4),
-    proposal: { type: "calibrate_auditor", text: "Revisar con el evaluador si ofrecer una sola alternativa basta para cumplir el criterio 32.", editedText: null },
+    proposal: { type: "calibrate_evaluator", text: "Revisar con el evaluador si ofrecer una sola alternativa basta para cumplir el criterio 32.", editedText: null },
   }),
   pattern({
     id: "p-6-1",
@@ -343,7 +343,7 @@ function summarize(shown: DiscrepancyAnalysisRun | null | undefined, patterns: M
   const ordered = [...patterns].sort((a, b) => Number(a.isObservation) - Number(b.isObservation) || a.rank - b.rank);
   const best = new Map<string, MockPattern>();
   for (const p of ordered) for (const c of p.cases) if (!best.has(`${p.criterionId}:${c.callId}`)) best.set(`${p.criterionId}:${c.callId}`, p);
-  const byAction: DiscrepancySummary["byAction"] = { prompt_rule: 0, calibrate_auditor: 0, company: 0, none: 0, observation: 0, unpatterned: 0 };
+  const byAction: DiscrepancySummary["byAction"] = { prompt_rule: 0, calibrate_evaluator: 0, company: 0, none: 0, observation: 0, unpatterned: 0 };
   const explained = new Map<number, { fp: number; fn: number; uncertain: number }>();
   let analyzedCases = 0;
   for (const c of CRITERIA) {
@@ -491,7 +491,7 @@ export const discrepancyMock: DiscrepancyApi = {
         if (p.isObservation) p.proposal = null;
       } else {
         const edited = input.text?.trim();
-        if (p.isObservation) p.proposal = { type: "calibrate_auditor", action: null, find: null, text: p.observationText ?? "", editedText: p.proposal?.editedText ?? null };
+        if (p.isObservation) p.proposal = { type: "calibrate_evaluator", action: null, find: null, text: p.observationText ?? "", editedText: p.proposal?.editedText ?? null };
         if (p.proposal && input.decision === "accepted") p.proposal.editedText = edited && edited !== p.proposal.text ? edited : null;
         p.decision = {
           by: currentUser()?.name ?? "Admin Demo",
@@ -514,7 +514,7 @@ export const discrepancyMock: DiscrepancyApi = {
       for (const p of rows) {
         if (p.status !== "pending") continue;
         p.status = "discarded";
-        p.proposal = { type: "calibrate_auditor", action: null, find: null, text: p.observationText ?? "", editedText: null };
+        p.proposal = { type: "calibrate_evaluator", action: null, find: null, text: p.observationText ?? "", editedText: null };
         p.decision = {
           by: currentUser()?.name ?? "Admin Demo",
           at: new Date().toISOString(),

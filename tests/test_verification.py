@@ -312,7 +312,7 @@ def test_reason_match_splits_agree_and_its_lists() -> None:
         {"caseId": "s", "verdict": fail, "external": fail, "externalFails": [18], "failCriteria": [18]},
         {"caseId": "q", "verdict": fail, "external": fail, "externalFails": [18, 6], "failCriteria": [18, 3]},
         {"caseId": "z", "verdict": fail, "external": fail, "externalFails": [6], "failCriteria": [18]},
-        # H-M1: el 6 la IA lo dejó dudoso, así que no cuenta como "same" aunque el revisor también lo marque.
+        # H-M1: el 6 la IA lo dejó dudoso, así que no cuenta como "same" aunque el evaluador también lo marque.
         {
             "caseId": "u",
             "verdict": fail,

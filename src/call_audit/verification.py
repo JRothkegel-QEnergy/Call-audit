@@ -391,7 +391,7 @@ def case_comparison(
                     "verdict": ai,
                     "comment": finding.get("comment") or None,
                     "evidence": evidence,
-                    # Motivo 18: motivos de renuncia que sugiere la IA (prompt v2.8+), como en la vista del auditor.
+                    # Motivo 18: motivos de renuncia que sugiere la IA (prompt v2.8+), como en la vista del evaluador.
                     "suggestedReasons": finding.get("suggestedReasons") or [],
                 },
                 "reviewerFail": reviewer == FAIL,

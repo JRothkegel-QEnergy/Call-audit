@@ -65,7 +65,7 @@ export function PatternBody({ p }: { p: DiscrepancyPattern }) {
       )}
       {p.reviewerDisagreements > 0 && (
         <p className="help m-0">
-          {p.reviewerDisagreements} {p.reviewerDisagreements === 1 ? "desacuerdo" : "desacuerdos"} en que los revisores no coinciden entre sí: van a calibración.
+          {p.reviewerDisagreements} {p.reviewerDisagreements === 1 ? "desacuerdo" : "desacuerdos"} en que los evaluadores no coinciden entre sí: van a calibración.
         </p>
       )}
       {p.decision?.reason && <p className="help m-0">Razón del descarte: {p.decision.reason}</p>}
@@ -253,7 +253,7 @@ export function PatternCard({
 const ACCEPT_HELP = {
   prompt: "Queda en Seguimiento para incluirla en la próxima versión del prompt. No cambia el prompt vigente.",
   client: "Queda en Seguimiento, en Preguntas a la empresa.",
-  calibrate: "Queda en Seguimiento, en Para calibrar con el auditor.",
+  calibrate: "Queda en Seguimiento, en Para calibrar con el evaluador.",
 } as const;
 
 /** Sin perder el contexto al decidir (Cambio 20 §5). */

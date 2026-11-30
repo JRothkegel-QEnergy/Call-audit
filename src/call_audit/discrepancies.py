@@ -1,6 +1,6 @@
 """Tabla de discrepancias: paso 1 de la cuarta IA (docs/plan-ia-discrepancias.md). Sin IA y solo lectura.
 
-Cruza, por llamada × motivo, la corrida vigente de la IA con los dos revisores:
+Cruza, por llamada × motivo, la corrida vigente de la IA con los dos evaluadores:
 
 - Excel del cliente: veredicto (ESTADO_CALIDAD), COMENTARIO y NO CUMPLE por motivo (C01..C33).
 - Revisión manual Qubico: revisiones de la app, clasificaciones del árbol de discrepancias, notas y, opcional, la

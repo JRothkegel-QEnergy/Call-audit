@@ -23,7 +23,7 @@ export function NavCountsProvider({ role, children }: { role: Role; children: Re
     const load = async () => {
       try {
         if (role === "qubico_admin" || role === "qubico_viewer" || role === "qubico_verifier") return;
-        if (role === "auditor") {
+        if (role === "evaluator") {
           const [q, mine] = await Promise.all([api.listQueue(), api.listMyReviews()]);
           setCounts({ ...ZERO, queue: q.total, reopened: mine.filter((m) => m.status === "reopened").length });
         } else {

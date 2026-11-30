@@ -491,7 +491,7 @@ def metrics(results: list[dict]) -> dict[str, Any]:
     latencies = sorted(r["latencyMs"] for r in results if r.get("latencyMs"))
     return {
         "references": [
-            x for x in (reference(results, "external", "client"), reference(results, "app", "app_auditors")) if x
+            x for x in (reference(results, "external", "client"), reference(results, "app", "app_evaluators")) if x
         ],
         "costPerCallUsd": round(sum(r.get("cost", 0) for r in results) / len(results), 6) if results else 0.0,
         "latencyMsP50": latencies[len(latencies) // 2] if latencies else 0,

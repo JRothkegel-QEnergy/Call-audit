@@ -249,7 +249,7 @@ const METRICS = {
 };
 
 // "R" rechaza, "A" aprueba, null = sin resultado (error o no corrió). Una llamada "por revisar" llega igual a un
-// auditor: por defecto cuenta como rechazo.
+// evaluador: por defecto cuenta como rechazo.
 function decided(r) {
   if (!r || !r.verdict || r.verdict === "ERROR") return null;
   if (r.verdict === "RECHAZADA") return "R";
@@ -308,7 +308,7 @@ function renderDash() {
   const bal = METRICS.bal.val, best = [...models].sort((a, b) => bal(st.get(b)) - bal(st.get(a)))[0], bs = st.get(best);
   const meets = series.filter((x) => { const s = st.get(x); return s.fa <= META.fa && 1 - s.det <= META.om; });
 
-  let h = `<div class="hero"><h2>Calce IA vs auditor del cliente</h2>
+  let h = `<div class="hero"><h2>Calce IA vs evaluador del cliente</h2>
     <p class="lead"><b>${esc(best.name)}</b> tiene el mejor calce entre los modelos (<b>${p1(bal(bs))}</b> de calce equilibrado): detecta
       <b>${bs.R.R} de ${bs.R.n}</b> llamadas rechazadas y da <b>${bs.A.R} falsas alarmas</b> en ${bs.A.n} aprobadas.
       ${meets.length ? `Cumple${meets.length > 1 ? "n" : ""} las dos metas: ${meets.map((x) => `<b>${esc(x.name)}</b>`).join(", ")}.` : `Ninguna opción cumple a la vez las metas de ≤${p0(META.fa)} de falsas alarmas y ≤${p0(META.om)} de omisiones.`}</p>
@@ -365,7 +365,7 @@ function renderDash() {
     <dt>Calce equilibrado</dt><dd>Promedio entre detección y (1 − falsas alarmas). No se deja engañar por cuántas rechazadas hay en la muestra: una IA que rechaza todo tiene 50 %.</dd>
     <dt>Concordancia simple</dt><dd>Porcentaje de llamadas donde la IA dijo lo mismo que el cliente.</dd>
     <dt>Consenso k de N</dt><dd>Rechaza la llamada si al menos k modelos la rechazan, y marca un criterio si al menos k lo marcan. Solo cuenta llamadas donde respondieron todos. Su costo es la suma de los modelos.</dd>
-    <dt>«Por revisar»</dt><dd>La IA no se decidió (criterio indeterminado o sin ficha del seguro). En operación igual llega a un auditor, por eso cuenta como rechazo salvo que desmarques la opción.</dd>
+    <dt>«Por revisar»</dt><dd>La IA no se decidió (criterio indeterminado o sin ficha del seguro). En operación igual llega a un evaluador, por eso cuenta como rechazo salvo que desmarques la opción.</dd>
     ${J ? `<dt>Jev</dt><dd>Modelo de TypeSafe AI que no escribe: responde preguntas cerradas con probabilidades. Se usó como segunda opinión sobre los motivos que ${esc(lab(J.source))} marcó como incumplidos en llamadas que el Excel aprobó.</dd>
     <dt>Revierte / confirma</dt><dd>Revierte: Jev cree que el ejecutivo cumple o que el motivo no aplica (opciones «cumple» o «no aplica»; sí/no con p &lt; 0,5). Confirma: opción «incumple», o p ≥ 0,5.</dd>
     <dt>Pregunta de opciones (Choice)</dt><dd>Jev elige entre incumple, cumple y no aplica, y entrega su confianza en la opción elegida (0 a 100 %). «Cumple» y «no aplica» revierten el rechazo de Gemini.</dd>
@@ -375,7 +375,7 @@ function renderDash() {
     <dt>Acierta según tus etiquetas</dt><dd>Jev confirma un motivo que etiquetaste «Sí, incumple» o revierte uno que etiquetaste «No, cumple».</dd>
     <dt>Llamada rescatada</dt><dd>Jev revierte todos sus motivos (opción «cumple» o «no aplica», o p &lt; 0,5), no tiene motivo 1 (ese lo calcula el código) y no le quedan motivos por revisar: ${esc(lab(J.source))} dejaría de marcarla.</dd>` : ""}
     ${HAS_REF ? `<dt>Detección por criterio</dt><dd>De los criterios que el cliente marcó NO CUMPLE en las rechazadas, cuántos marcó también la IA. Un criterio que la IA marca en una rechazada y el cliente no, cuenta como falsa alarma de criterio aunque el veredicto de la llamada sea correcto.</dd>
-    <dt>Lo que aún no se mide</dt><dd>Se asume que la marca del cliente es la verdad: si el auditor pasó por alto un incumplimiento, la IA aparece con una falsa alarma que en realidad es un acierto. Revisar esos casos en Revisión.</dd>` : `<dt>Lo que aún no se mide</dt><dd>La detección por criterio: para eso hace falta saber qué criterio incumplió cada llamada rechazada (mapear el COMENTARIO del Excel o revisar criterio por criterio una muestra). Además, se asume que en las aprobadas no hay ningún incumplimiento; si el cliente aprueba con faltas leves, parte de las falsas alarmas serían aciertos.</dd>`}
+    <dt>Lo que aún no se mide</dt><dd>Se asume que la marca del cliente es la verdad: si el evaluador pasó por alto un incumplimiento, la IA aparece con una falsa alarma que en realidad es un acierto. Revisar esos casos en Revisión.</dd>` : `<dt>Lo que aún no se mide</dt><dd>La detección por criterio: para eso hace falta saber qué criterio incumplió cada llamada rechazada (mapear el COMENTARIO del Excel o revisar criterio por criterio una muestra). Además, se asume que en las aprobadas no hay ningún incumplimiento; si el cliente aprueba con faltas leves, parte de las falsas alarmas serían aciertos.</dd>`}
   </dl></div>`;
 
   $("#dash").innerHTML = h;
@@ -716,7 +716,7 @@ function renderModel() {
       const cls = cr.estado === "incumple" ? "RECHAZADA" : cr.estado === "indeterminado" ? "DUDOSA" : "APROBADA";
       const ev = (cr.evidencia || []).map((e) => { const s = parseT(e.t); return `<div class="ev">${s != null ? `<span class="ts" data-seek="${s}">${esc(e.t)}</span>` : esc(e.t || "")} ${esc(e.hablante)}: “${esc(e.cita)}”</div>`; }).join("");
       const leve = (MINOR.has(cr.id) ? ` <span class="chip NONE" title="Motivo leve: por sí solo marca la llamada para revisión">leve</span>` : "")
-        + (c.client_bad?.includes(cr.id) ? ` <span class="chip RECHAZADA" title="El auditor del cliente marcó este criterio NO CUMPLE">cliente: no cumple</span>` : "");
+        + (c.client_bad?.includes(cr.id) ? ` <span class="chip RECHAZADA" title="El evaluador del cliente marcó este criterio NO CUMPLE">cliente: no cumple</span>` : "");
       // Segunda opinión Jev: una vez por motivo (un motivo puede repetirse por seguro), solo en la versión de Jev.
       const jev = jevHere && version === J.version && cr.estado === "incumple" && jPairs(c.stem)[cr.id] && !jevDone.has(cr.id) ? (jevDone.add(cr.id), jevSection(c, cr.id)) : "";
       return `<div class="crit"><span class="chip ${cls}">${esc(cr.estado)}</span>${leve} <b>${cr.id}. ${esc(D.criteria[cr.id] || "")}</b> <small style="color:var(--muted)">confianza ${esc(cr.confianza)}</small><div class="c">${esc(cr.comentario)}</div>${ev}${jev}</div>`;

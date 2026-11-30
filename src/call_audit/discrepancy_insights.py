@@ -120,7 +120,7 @@ def insights(session: Session, ev: PromptEvaluation) -> dict[str, Any] | None:
     pending_calibration = [
         p
         for p in ordered
-        if not p.is_observation and discrepancy_runs.action_of(p) == "calibrate_auditor" and pending(p)
+        if not p.is_observation and discrepancy_runs.action_of(p) == "calibrate_evaluator" and pending(p)
     ]
 
     # Techo de aceptar las reglas pendientes (P5): llamadas rojas o amarillas cuyos desacuerdos sin azul caen todos en
@@ -201,7 +201,7 @@ def insights(session: Session, ev: PromptEvaluation) -> dict[str, Any] | None:
         "reviewerSide": {
             "n": len(blue),
             "concentration": concentration(per_blue),
-            "withCalibration": blue_cover.get("calibrate_auditor", 0),
+            "withCalibration": blue_cover.get("calibrate_evaluator", 0),
             "pendingCalibration": len(pending_calibration),
         },
         "byAction": dict(by_action),

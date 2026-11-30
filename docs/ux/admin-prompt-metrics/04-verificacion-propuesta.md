@@ -17,7 +17,7 @@ validación de la versión elegida.
 
 ```
 Versión v2.15 · pestaña Prueba (existente)
-└─ Nivel 1 · Cifra        Mosaico "Acuerdo con el revisor": cada segmento, rótulo de grupo y fila de leyenda es un enlace
+└─ Nivel 1 · Cifra        Mosaico "Acuerdo con el evaluador (planilla)": cada segmento, rótulo de grupo y fila de leyenda es un enlace
    └─ Nivel 2 · Lista     /admin/prompts/v2.15/calls?segment=reviewer
       │                   Llamadas del segmento, avance de la verificación, suma con margen
       └─ Nivel 3 · Caso   /admin/prompts/v2.15/calls/{caseId}?segment=reviewer
@@ -25,7 +25,7 @@ Versión v2.15 · pestaña Prueba (existente)
 ```
 
 - **Unidades (glosario G6, aplicado desde ya en lo nuevo):** la lista cuenta **llamadas** (lo que cuenta el mosaico); el
-  registro se hace por **desacuerdo** (un motivo de una llamada en que la IA y el revisor no marcan lo mismo). Nada nuevo dice "caso".
+  registro se hace por **desacuerdo** (un motivo de una llamada en que la IA y el evaluador no marcan lo mismo). Nada nuevo dice "caso".
 - **Segmentos con lista:** los cinco (rojo, amarillo, azul, gris, verde). El foco y la suma destacada son del azul (A1).
   En el verde la lista muestra llamadas que coinciden en el veredicto pero pueden tener desacuerdos por motivo.
 - **Las URLs se pueden compartir** (con la cuenta del jefe, G13): el segmento, el filtro y el orden viven en la URL.
@@ -66,7 +66,7 @@ flowchart TD
 | Cifra que lleva al detalle | Segmento, rótulo de grupo y fila de leyenda como `<a>` con foco visible y subrayado al pasar; `aria-label` "Ver las 59 llamadas: Posible error de planilla" | `AgreementMosaic`, `AgreementLegend` |
 | Lista de llamadas | Tabla `.tbl` de una página (≤ 220 filas, sin paginación), con filtros arriba como chips de estado y selector de motivo | patrón de "Llamadas en desacuerdo" de Calidad de la IA |
 | Avance y suma | Barra de progreso + tarjeta de suma con margen en texto | `FollowUpProgress`, `.summary-box` |
-| Revisión secuencial | Vista dedicada tipo cola: encabezado con posición "12 de 59", contenido, barra de acción fija abajo, atajos de teclado | cola del auditor (`/queue` → `/calls/[id]`) |
+| Revisión secuencial | Vista dedicada tipo cola: encabezado con posición "12 de 59", contenido, barra de acción fija abajo, atajos de teclado | cola del evaluador (`/queue` → `/calls/[id]`) |
 | Audio y transcripción | Mismos componentes del detalle de llamada; cada cita de la IA salta el audio a su tiempo | `components/call/audio-player.tsx`, `transcript.tsx` (A6) |
 | Registro por desacuerdo | Grupo de 4 botones de opción (`role="radiogroup"`) + nota opcional plegada; guarda al elegir, con aviso "Guardado" | `seg`, `toast` |
 | Explicación diferida | Bloque plegado que se abre solo al registrar | `details` |
@@ -78,7 +78,7 @@ flowchart TD
 
 Por motivo, igual que `agreement.compute`: IA dudosa = **sin decisión**; IA y planilla iguales = **coincide**; distintas =
 **desacuerdo** (rojo si la planilla dice No cumple; amarillo si la IA dice No cumple), y **azul** si ese (motivo, llamada)
-está en patrones del análisis de causa y todos con causa `auditor` (D2). La vista del caso muestra arriba los desacuerdos y
+está en patrones del análisis de causa y todos con causa `evaluator` (D2). La vista del caso muestra arriba los desacuerdos y
 los sin decisión ("por verificar") y pliega los que coinciden.
 
 ### 4.2 Qué se guarda y por qué no depende de la versión (H-15)
@@ -122,11 +122,11 @@ Para el azul, "confirmada" es la que valida el 27 %. Para rojo y amarillo, "La I
 ### 5.1 Pestaña Prueba: el mosaico se vuelve clicable (cambio mínimo)
 
 ```
-Acuerdo con el revisor · v2.15                                              [?]
+Acuerdo con el evaluador (planilla) · v2.15                                              [?]
 % del total de llamadas · n = 220 llamadas · Clic en un bloque para ver sus llamadas
 ┌──────┬──────────────┬─┬──────────────────────────────────────────────────────┐
 │ ROJO │ AZUL ////////│G│                        VERDE                          │
-├──────┤ 27 % ////////│ │               Coincide con el revisor 57 %            │
+├──────┤ 27 % ////////│ │               Coincide con el evaluador (planilla) 57 %            │
 │ AMAR │ ////////////// │                                                      │
 └──────┴──────────────┴─┴──────────────────────────────────────────────────────┘
  Prompt o criterio · 15 % ›   Posible error de planilla · 27 % ›   Sin decisión · 1,4 % ›   Acuerdo · 57 % ›
@@ -142,7 +142,7 @@ Acuerdo con el revisor · v2.15                                              [?]
 ```
 ‹ Volver a v2.15
 Posible error de planilla · v2.15                                         [?]
-59 llamadas de 220 de validación · según la IA de análisis, el error está en la planilla del revisor
+59 llamadas de 220 de validación · según la IA de análisis, el error está en la planilla del evaluador
 
 ┌─ Verificación ───────────────────────────────────────────────────────────────┐
 │ ████████████░░░░░░░░  20 de 59 revisadas                                       │
@@ -193,7 +193,7 @@ Estado de la llamada: Pendiente  →  (al registrar) Confirmada: error de planil
 ```
 
 - Atajos: `1`-`4` registran el desacuerdo enfocado, `J`/`K` pasan al siguiente/anterior desacuerdo, `N` a la siguiente
-  llamada pendiente, `Espacio` reproduce o pausa. Mismos criterios de la cola del auditor (no se activan dentro de la nota).
+  llamada pendiente, `Espacio` reproduce o pausa. Mismos criterios de la cola del evaluador (no se activan dentro de la nota).
 - Al registrar el último desacuerdo, el estado de la llamada cambia y el foco va a "Siguiente".
 - Quien entra con solo lectura (jefe) ve "Verificado por {nombre} el {fecha}: Error de la planilla" en lugar de los botones.
 
@@ -250,7 +250,7 @@ Estado de la llamada: Pendiente  →  (al registrar) Confirmada: error de planil
 
 ### 6.4 Glosario (agregar a `../call-audit/06-ux-writing.md` §8 al implementar)
 
-- **Desacuerdo:** un motivo de una llamada en que la IA y el revisor no marcan lo mismo.
+- **Desacuerdo:** un motivo de una llamada en que la IA y el evaluador no marcan lo mismo.
 - **Verificación:** registro humano de quién tenía razón en un desacuerdo. Vale para todas las versiones.
 - **Confirmada:** llamada en que todos los desacuerdos resultaron error de la planilla.
 

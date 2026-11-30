@@ -50,9 +50,9 @@ from call_audit.rubric import load_rubric
 
 router = APIRouter(prefix="/api")
 SettingsDep = Annotated[Settings, Depends(get_settings)]
-Role = Literal["auditor", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"]
+Role = Literal["evaluator", "supervisor", "qubico_admin", "qubico_viewer", "qubico_verifier"]
 PERMISSIONS = {
-    "auditor": {"view_model_io"},
+    "evaluator": {"view_model_io"},
     "supervisor": {"manage_catalog"},
     "qubico_admin": set(),
     "qubico_viewer": set(),
@@ -1254,7 +1254,7 @@ def activity(session: DbSession, _: AdminReader, limit: int = 500):
             "at": iso(r.created_at),
             "actorId": r.user_id,
             "actorName": r.user.name if r.user else r.user_id,
-            "actorRole": r.user.role if r.user else "auditor",
+            "actorRole": r.user.role if r.user else "evaluator",
             "action": r.action,
             "target": r.target,
             "details": r.details or "",

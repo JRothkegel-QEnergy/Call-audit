@@ -37,7 +37,7 @@ const FN = "var(--series-2)";
 
 export const ACTION_LABEL: Record<ActionGroup, string> = {
   prompt_rule: "Regla del prompt",
-  calibrate_auditor: "Calibrar con el auditor",
+  calibrate_evaluator: "Calibrar con el evaluador",
   company: "Depende de la empresa",
   none: "Sin propuesta",
   observation: "Observación",
@@ -45,7 +45,7 @@ export const ACTION_LABEL: Record<ActionGroup, string> = {
 };
 const ACTION_FILL: Record<ActionGroup, CSSProperties> = {
   prompt_rule: solid("var(--series-3)"),
-  calibrate_auditor: solid("var(--series-4)"),
+  calibrate_evaluator: solid("var(--series-4)"),
   company: solid(NEUTRAL),
   none: striped(NEUTRAL),
   observation: dotted(NEUTRAL),
@@ -53,13 +53,13 @@ const ACTION_FILL: Record<ActionGroup, CSSProperties> = {
 };
 
 export const WHO_LABEL: Record<WhoIsRight | "unpatterned", string> = {
-  auditor: "El auditor",
+  evaluador: "El evaluador",
   ia: "La IA",
   ambiguo: "Ambiguo",
   unpatterned: "Sin patrón",
 };
 const WHO_FILL: Record<WhoIsRight | "unpatterned", CSSProperties> = {
-  auditor: solid("var(--series-5)"),
+  evaluador: solid("var(--series-5)"),
   ia: solid("var(--series-6)"),
   ambiguo: solid(NEUTRAL),
   unpatterned: empty(NEUTRAL),

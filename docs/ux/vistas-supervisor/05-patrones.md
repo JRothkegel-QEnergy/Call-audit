@@ -10,7 +10,7 @@ Base: D-01 a D-20 (`estado.md`), flujos en `04-user-flows.md`. Se reutiliza lo a
 - **Sidebar existente** (`sidebar-nav.tsx`) + **pestañas de sección** bajo el `PageHeader`, con el mismo patrón que `/admin/stats` y `/admin/discrepancies` (`role="tablist"`). Cada pestaña es una ruta propia (D-04), no un `?tab=`, para que "Atrás" funcione y se pueda compartir el enlace.
 - **Hub & spoke de profundidad 3:** pestaña → detalle (`[id]`) → `/analysis/calls` → `/calls/[id]`. Migas de pan solo desde el nivel 2 ("Calidad del servicio › Motivos › Motivo 14").
 - **Sidebar por rol:**
-  - **supervisor (modo real):** "Inicio" → **"Calidad del servicio"** (destino al entrar, D-20) → Alertas → Revisiones → Cola. Se quitan "Ejecutivos", "Motivos" y "Auditores", que redirigen (D-04), y "Discrepancias" (D-11).
+  - **supervisor (modo real):** "Inicio" → **"Calidad del servicio"** (destino al entrar, D-20) → Alertas → Revisiones → Cola. Se quitan "Ejecutivos", "Motivos" y "Evaluadores", que redirigen (D-04), y "Discrepancias" (D-11).
   - **qubico_admin / qubico_viewer:** se suma "Calidad del servicio" debajo de "Análisis de discrepancias" (D-13).
   - **Modo demo:** sin cambios.
 - **Pestañas visibles por rol:**
@@ -27,7 +27,7 @@ Base: D-01 a D-20 (`estado.md`), flujos en `04-user-flows.md`. Se reutiliza lo a
 | **Tabla agrupada por bloque** (5 encabezados de grupo, 33 filas) | Motivos | La pauta se piensa por bloques | `.tbl` de `/dashboard/criteria` |
 | **Barras pareadas IA / planilla** por fila (dos barras horizontales finas, con valor en texto al lado) + columna "Diferencia" en puntos con signo | Motivos, Ejecutivos, detalle de motivo | W-03, D-02. El número siempre en texto: la barra solo apoya la lectura | Nuevo, sencillo (div con ancho %). Mismo estilo de `FixBar` |
 | **Etiqueta de estado del criterio** (`StatusBadge`): "Parejo" (neutro) · "Se marca distinto" (ámbar, ícono) · "Explicado por los datos" (neutro, ícono `Info`) | Motivos, detalle | D-06, D-10 | `StatusBadge` |
-| **Desvío contra el equipo** como texto con signo ("+12 pts sobre el equipo") y flecha; sin posiciones ni medallas | Ejecutivos, Evaluadores | D-07: sin ranking | `flag()` de `auditors/page.tsx` |
+| **Desvío contra el equipo** como texto con signo ("+12 pts sobre el equipo") y flecha; sin posiciones ni medallas | Ejecutivos, Evaluadores | D-07: sin ranking | `flag()` de `evaluadores/page.tsx` |
 | **Marca "pocas llamadas"** en texto secundario + fila atenuada | Todas las tablas | D-07, S-04 | Cambio 20 §7 |
 | **Ayuda visible bajo cada tabla** (2–4 líneas), sin tooltip | Todas | La app no tiene tooltip accesible (Cambio 20) | Cambio 20 §7 |
 | **Cifra-enlace**: cada número clicable es un `<a>` a `/analysis/calls?…` con subrayado al pasar el puntero y al enfocar | Todas | O-05, K-04 | Nuevo, trivial |

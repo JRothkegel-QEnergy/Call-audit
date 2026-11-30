@@ -138,7 +138,7 @@ export function FollowUpTab({ rows, onChange }: { rows: DiscrepancyPattern[]; on
         )}
       </FollowUpList>
       )}
-      <FollowUpList title="Para calibrar con el auditor" empty="Nada para calibrar." rows={calibrate}>
+      <FollowUpList title="Para calibrar con el evaluador" empty="Nada para calibrar." rows={calibrate}>
         {(p) => (
           <>
             {p.status === "accepted" ? (

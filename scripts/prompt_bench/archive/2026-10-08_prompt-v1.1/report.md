@@ -66,7 +66,7 @@ Calculado con los tokens reales de cada respuesta y los precios de `models.toml`
 | synth-10 · Renuncia de un seguro irrenunciable en el canal | incumple: 4, 7, 9 | incumple: 7, 9 · indet.: 2 | incumple: 9 · indet.: 2, 28 | incumple: 4, 7, 9 · indet.: 2, 28 | incumple: — · indet.: 28 | (sin respuesta) | incumple: 9 · indet.: 28 | incumple: 7, 9 · indet.: 28 | incumple: 7, 9 | incumple: 7 · indet.: 2, 6, 28 | incumple: 7, 9 · indet.: 2, 28 | incumple: 9 · indet.: 2, 28 | (sin respuesta) | incumple: 7, 9 · indet.: 28 |
 | synth-11 · Llamada cortada con audio ininteligible | incumple: — · inciertos: 13, 15, 26, 29 | incumple: 13, 15, 19, 24, 29 · indet.: 28 | incumple: 13, 15, 29 · indet.: 6, 26, 28 | incumple: — · indet.: 19, 26, 28, 29 | incumple: 13, 15, 29 · indet.: 28 | (sin respuesta) | incumple: 13, 14, 15, 26, 29 · indet.: 28 | incumple: — · indet.: 13, 15, 28, 29 | incumple: 10 | incumple: 13, 15, 29 · indet.: 5, 28 | incumple: — · indet.: 13, 15, 26, 28, 29 | respuesta inválida: la respuesta no trae una auditoría con 'criterios' (¿devolvió el esquema?) | (sin respuesta) | respuesta inválida: la respuesta no trae una auditoría con 'criterios' (¿devolvió el esquema?) |
 
-Ojo: los esperados los definimos nosotros, no auditores del cliente. Esto mide consistencia entre IA, no precisión real.
+Ojo: los esperados los definimos nosotros, no evaluadores del cliente. Esto mide consistencia entre IA, no precisión real.
 
 ## Notas
 

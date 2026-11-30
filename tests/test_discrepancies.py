@@ -49,7 +49,9 @@ def test_build_rows_with_manual_review_and_evaluators(imported: sessionmaker[Ses
             )
         )
         session.add(
-            Note(case_id=case.id, scope="finding", criterion_id=30, text="Bien marcado", author_id=users["auditor"].id)
+            Note(
+                case_id=case.id, scope="finding", criterion_id=30, text="Bien marcado", author_id=users["evaluator"].id
+            )
         )
         mark(session, "1003", [12], evaluator="Otro Evaluador")
         mark(session, "1001", [])

@@ -7,7 +7,7 @@
 > - `10-modo-real.md`: login sin SSO, sin atajos de demo, textos de error y ocultar lo que el backend no soporta;
 > - `11-catalogo-seguros.md`: sección Seguros con el permiso `manage_catalog`, versionado de fichas y D-23 (sin rol "Calidad de la IA").
 >
-> **Front revisado:** `frontend/src/lib/api/types.ts` (`Role = auditor | supervisor`, `Permission = view_model_io | manage_catalog`), `components/shell/sidebar-nav.tsx`, `prompts/layer2/` (`prompt.yaml`, `system.txt`, `schema.json`, `prompt.lock.json`, `CHANGELOG.md`, `PROVENANCE.md`) y `scripts/prompt_bench/layer2_prompt.py` (`build` / `check`).
+> **Front revisado:** `frontend/src/lib/api/types.ts` (`Role = evaluador | supervisor`, `Permission = view_model_io | manage_catalog`), `components/shell/sidebar-nav.tsx`, `prompts/layer2/` (`prompt.yaml`, `system.txt`, `schema.json`, `prompt.lock.json`, `CHANGELOG.md`, `PROVENANCE.md`) y `scripts/prompt_bench/layer2_prompt.py` (`build` / `check`).
 > **Ajuste 2026-11-05 (Cambio 17):** "cliente" ya no nombra a la corredora en la UI. La fuente del veredicto del lote es **Planilla de calidad** (corto: **la planilla**) y la contraparte es **la empresa**. Textos de este documento actualizados; detalle en `17-termino-auditoria-corredora.md`.
 
 ---
@@ -16,7 +16,7 @@
 
 | # | Decisión | Efecto |
 |---|---|---|
-| D-32 | **Rol Administrador Qubico** (`qubico_admin`) tal como en call-audit 10 §2–§4, con los ajustes de abajo | `Role = "auditor" \| "supervisor" \| "qubico_admin"` |
+| D-32 | **Rol Administrador Qubico** (`qubico_admin`) tal como en call-audit 10 §2–§4, con los ajustes de abajo | `Role = "evaluador" \| "supervisor" \| "qubico_admin"` |
 | D-33 | **Versiones del prompt en un registro inmutable en la BD**, subidas desde la app, exportables al repo (call-audit 10, D-26) | Pendiente el ADR (`pipeline-architect`, `llm-engineer`) y el ajuste de la regla 2 de `CLAUDE.md` (lo hace Johannes o el ADR) |
 | D-34 | **Dos formatos al publicar** (Johannes: "puede ser el prompt.yaml o el system prompt"): (a) **`prompt.yaml` completo**, con historial y origen por regla; el servidor lo valida como `layer2_prompt.py check` y genera `system.txt`; (b) **solo el system prompt** en texto | §2.2 |
 | D-35 | **Probar contra la referencia corre el modelo de verdad** sobre el conjunto de calibración (llamadas con veredicto de la corredora). Antes de correr se muestran *n* y el costo estimado; **solo corre si el admin confirma** | §2.3 |
@@ -43,8 +43,8 @@ En este repo quedan como H-68 a H-73.
 
 | Rol | Navegación |
 |---|---|
-| Auditor | Cola · Mis revisiones |
-| Supervisor | Inicio · Alertas · Revisiones · Ejecutivos · Motivos · Auditores · Cola · Discrepancias · Seguros (con `manage_catalog`) |
+| Evaluador | Cola · Mis revisiones |
+| Supervisor | Inicio · Alertas · Revisiones · Ejecutivos · Motivos · Evaluadores · Cola · Discrepancias · Seguros (con `manage_catalog`) |
 | **Admin Qubico** | **Estadísticas** · **Prompt** · **Cuentas** · Discrepancias · Seguros · **Registro de actividad** |
 
 **Rutas:**
@@ -52,7 +52,7 @@ En este repo quedan como H-68 a H-73.
 - pública, sin sesión: **`/invite/[token]`**;
 - se comparten: `/discrepancies`, `/catalog` y `/calls/[id]` (solo lectura + panel del modelo + notas).
 
-**Supervisor:** "Invitar auditor" **vuelve a mostrarse** cuando el backend soporte invitaciones. Hoy está oculto por `10-modo-real.md` 3b. Usa el mismo flujo de §2.4, con el rol fijo en auditor.
+**Supervisor:** "Invitar evaluador" **vuelve a mostrarse** cuando el backend soporte invitaciones. Hoy está oculto por `10-modo-real.md` 3b. Usa el mismo flujo de §2.4, con el rol fijo en evaluador.
 
 ---
 
@@ -63,8 +63,8 @@ En este repo quedan como H-68 a H-73.
 - **Columnas:** Nombre · Correo · Rol · Estado · Permisos · Último ingreso · Creada por.
   - Estados: **Invitada** (enlace vigente) / **Invitación vencida** / Activa / Desactivada.
   - Sin columnas "Forma de ingreso" ni "MFA".
-- **"Invitar persona":** Nombre · Correo corporativo · Rol (Auditor / Supervisor / Administrador Qubico).
-  - Los permisos dependen del rol: "Ver prompt y respuesta del modelo" para Auditor; "Administrar seguros" para Supervisor.
+- **"Invitar persona":** Nombre · Correo corporativo · Rol (Evaluador / Supervisor / Administrador Qubico).
+  - Los permisos dependen del rol: "Ver prompt y respuesta del modelo" para Evaluador; "Administrar seguros" para Supervisor.
   - El botón principal es **"Enviar correo"**.
   - Si el rol es Administrador: aviso + confirmación (ver §3.4). **Sin MFA.**
 - **Acciones por fila:** Reenviar invitación (solo Invitada o Invitación vencida) · Desactivar / Reactivar · Cambiar permisos.

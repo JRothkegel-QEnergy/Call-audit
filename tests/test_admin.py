@@ -102,7 +102,7 @@ def test_invitation_by_email_creates_password_once(client: TestClient, admin: Us
 
 def test_resend_revokes_previous_link(client: TestClient, admin: User) -> None:
     login(client, admin)
-    client.post("/api/admin/accounts/invite", json={"name": "A", "email": "a@ejemplo.cl", "role": "auditor"})
+    client.post("/api/admin/accounts/invite", json={"name": "A", "email": "a@ejemplo.cl", "role": "evaluator"})
     first = token_from_last_email()
     account = next(a for a in client.get("/api/admin/accounts").json() if a["email"] == "a@ejemplo.cl")
     assert client.post(f"/api/admin/accounts/{account['id']}/resend").status_code == 204
@@ -117,9 +117,9 @@ def test_admin_cannot_deactivate_self_or_last_admin(client: TestClient, admin: U
     )
 
 
-def test_supervisor_invites_auditors_only(client: TestClient, users: dict[str, User]) -> None:
+def test_supervisor_invites_evaluators_only(client: TestClient, users: dict[str, User]) -> None:
     login(client, users["supervisor"])
-    assert client.post("/api/auditors/invite", json={"name": "B", "email": "b@ejemplo.cl"}).status_code == 204
+    assert client.post("/api/evaluators/invite", json={"name": "B", "email": "b@ejemplo.cl"}).status_code == 204
     assert mail.OUTBOX[-1].to == "b@ejemplo.cl"
 
 
@@ -128,7 +128,7 @@ def text_draft(client: TestClient, version: str) -> dict:
         "/api/admin/prompts",
         json={
             "source": "text",
-            "content": "Eres un auditor sintético. Evalúa los 33 motivos.",
+            "content": "Eres un evaluador sintético. Evalúa los 33 motivos.",
             "version": version,
             "model": MODEL,
             "changelog": "Prueba sintética",
@@ -250,7 +250,7 @@ def test_stats_have_no_people(client: TestClient, admin: User, imported: session
     assert "aiQuality" not in stats
     with imported() as session:
         assert session.get(PromptVersion, "9.9").status == "retired"
-    assert "auditor" not in json.dumps(stats).lower()
+    assert "evaluator" not in json.dumps(stats).lower()
 
 
 def run_on(case_id: str, day: int, error: str | None = None) -> ModelRun:

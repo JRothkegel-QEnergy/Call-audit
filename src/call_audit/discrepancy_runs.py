@@ -303,10 +303,24 @@ def reviewer_disagreement(case: dict) -> bool:
     return verdict in ("compliant", "non_compliant") and (verdict == "non_compliant") != case["clientFail"]
 
 
+# El prompt de análisis (versionado, no se toca) todavía nombra «auditor» al evaluador: se traduce al guardar.
+PROMPT_TO_CODE = {"cause": {"auditor": "evaluator"}, "who_is_right": {"auditor": "evaluador"}}
+PROPOSAL_TO_CODE = {"calibrate_auditor": "calibrate_evaluator"}
+
+
+def from_prompt(p: dict) -> dict:
+    """Patrón tal como lo devolvió la IA, con los valores del prompt traducidos a los del código."""
+    p = {**p, **{k: m.get(p[k], p[k]) for k, m in PROMPT_TO_CODE.items() if isinstance(p.get(k), str)}}
+    proposal = p.get("proposal")
+    if isinstance(proposal, dict) and proposal.get("type") in PROPOSAL_TO_CODE:
+        p["proposal"] = {**proposal, "type": PROPOSAL_TO_CODE[proposal["type"]]}
+    return p
+
+
 def patterns_from(result: dict, rows_c: list[dict], cid: int, weight: float) -> list[dict]:
     by_call = {r["call_id"]: r for r in rows_c}
     out = []
-    items = [(p, False) for p in result.get("patterns", [])]
+    items = [(from_prompt(p), False) for p in result.get("patterns", [])]
     items += [
         ({"title": o.get("text", ""), "cases": o.get("cases", []), "explanation": "", "quotes": []}, True)
         for o in result.get("observations", [])
@@ -478,12 +492,12 @@ def version_status(session: Session, version: str | None) -> str | None:
     return row.status if row else None
 
 
-WHO_IS_RIGHT = ("auditor", "ia", "ambiguo")
+WHO_IS_RIGHT = ("evaluador", "ia", "ambiguo")
 # Grupo de «¿Dónde se arregla?» por tipo de propuesta (Cambio 19 §7.3). Pregunta y pedido de datos son del prompt de
 # análisis v1.0.0 y van juntos (H-142).
 ACTION_GROUP = {
     "prompt_rule": "prompt_rule",
-    "calibrate_auditor": "calibrate_auditor",
+    "calibrate_evaluator": "calibrate_evaluator",
     "client_question": "company",
     "data_request": "company",
 }
@@ -547,7 +561,7 @@ def pattern_out(session: Session, p: DiscrepancyPattern, decision: ProposalDecis
     if p.is_observation and decided:
         # Una observación decidida solo puede ir a calibrar (D-94), aunque la IA haya propuesto otro tipo.
         proposal_view = {
-            "type": "calibrate_auditor",
+            "type": "calibrate_evaluator",
             "action": None,
             "find": None,
             "text": note,
@@ -649,7 +663,9 @@ def analysis_summary(
     analyzed = set(shown.done_criteria) if shown else set()
     current = {(r["criterion_id"], str(r["call_id"])): r["kind"] for r in rows if r["kind"] in DISAGREEMENT}
     best = best_pattern(patterns)
-    by_action = dict.fromkeys(("prompt_rule", "calibrate_auditor", "company", "none", "observation", "unpatterned"), 0)
+    by_action = dict.fromkeys(
+        ("prompt_rule", "calibrate_evaluator", "company", "none", "observation", "unpatterned"), 0
+    )
     by_who = dict.fromkeys((*WHO_IS_RIGHT, "unpatterned"), 0)
     per_criterion: dict[int, dict] = {cid: {"fp": 0, "fn": 0, "uncertain": 0, "analyzed": 0} for cid in analyzed}
     explained = 0
