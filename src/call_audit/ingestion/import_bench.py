@@ -112,6 +112,9 @@ def transcript_turns(call: dict, original: list[dict] | None = None) -> list[dic
 
 
 PLACEHOLDER = re.compile(r"\[[A-ZÑ_]+\]")
+# Marcadores seguidos («[NOMBRE_CLIENTE] [NOMBRE_CLIENTE]»): un solo comodín. Con uno por marcador, la búsqueda prueba
+# todas las formas de repartir el texto entre ellos y puede no terminar (2026-12-03, 242 llamadas sin guardar).
+PLACEHOLDERS = re.compile(rf"{PLACEHOLDER.pattern}(?:[\s.,;:]*{PLACEHOLDER.pattern})*")
 
 
 class Unmasker:
@@ -139,14 +142,19 @@ class Unmasker:
     def __call__(self, text: str) -> str:
         if not text or not PLACEHOLDER.search(text):
             return text
-        parts = [r"\s+".join(map(re.escape, p.split())) for p in PLACEHOLDER.split(text.strip())]
+        parts = [r"\s+".join(map(re.escape, p.split())) for p in PLACEHOLDERS.split(text.strip())]
         # Sin texto fijo suficiente la búsqueda calzaría en cualquier parte.
         if "..." not in text and sum(len(p) for p in parts) >= 8:
-            # Entre dos textos fijos el marcador puede ser varias palabras (un RUT dictado); en los bordes, una.
+            # Entre dos textos fijos el marcador puede ser varias palabras (un RUT dictado); en los bordes, una por
+            # marcador.
+            words = [len(PLACEHOLDER.findall(run)) for run in PLACEHOLDERS.findall(text)]
             pieces = [parts[0]]
             for i in range(1, len(parts)):
                 edge = (i == 1 and not parts[0]) or (i == len(parts) - 1 and not parts[i])
-                pieces += [r"\s*" + (r"(\S+)" if edge else "(.{1,80}?)") + r"\s*", parts[i]]
+                pieces += [
+                    r"\s*" + (rf"\S+(?:\s+\S+){{{words[i - 1] - 1}}}" if edge else ".{1,80}?") + r"\s*",
+                    parts[i],
+                ]
             pattern = "".join(pieces)
             for turn in self.original:
                 match = re.search(pattern, turn, re.I)
