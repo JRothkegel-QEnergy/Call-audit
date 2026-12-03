@@ -218,8 +218,8 @@ export function bindUser(fn: () => User | null) {
 const reportDay = (date: string, calls: number, reviewed: number, rejected: number): ReportPreview => ({
   date, calls, reviewed, approved: calls - rejected, rejected, notEvaluated: 0, hasChanges: true, versions: [],
 });
-const reportVersion = (id: string, version: number, callCount: number, createdAt: string, createdBy: string): ReportVersion => ({
-  id, version, callCount, createdAt, createdBy, fileName: `report_${createdAt.slice(0, 19).replace(/[-:]/g, "").replace("T", "_")}.xlsx`,
+const reportVersion = (date: string, id: string, version: number, callCount: number, createdAt: string, createdBy: string): ReportVersion => ({
+  id, version, callCount, createdAt, createdBy, fileName: `report_${date}_v${version}.xlsx`,
   canUpload: true, uploadedAt: null, uploadedBy: null,
 });
 /** Reportes diarios de la empresa de la demo. */
@@ -227,12 +227,12 @@ const reportDays: ReportPreview[] = [
   reportDay("2026-10-22", 42, 12, 15),
   {
     ...reportDay("2026-10-21", 40, 40, 13),
-    versions: [reportVersion("rep-1", 1, 40, "2026-10-22T09:10:00", "Admin Qubico (demo)")],
+    versions: [reportVersion("2026-10-21", "rep-1", 1, 40, "2026-10-22T09:10:00", "Admin Qubico (demo)")],
   },
   {
     ...reportDay("2026-10-20", 38, 38, 11),
     hasChanges: false,
-    versions: [reportVersion("rep-0", 1, 38, "2026-10-21T09:05:00", "Admin Qubico (demo)")],
+    versions: [reportVersion("2026-10-20", "rep-0", 1, 38, "2026-10-21T09:05:00", "Admin Qubico (demo)")],
   },
 ];
 const findReportDay = (companyId: string, date: string) => {
@@ -506,7 +506,7 @@ export const adminMock: AdminApi = {
     wait(() => {
       const day = findReportDay(companyId, date);
       if (!day.hasChanges) throw new ApiError("no_changes");
-      const version = reportVersion(`rep-${Date.now()}`, day.versions.length + 1, day.calls, iso(), currentUser()?.name ?? "?");
+      const version = reportVersion(date, `rep-${Date.now()}`, day.versions.length + 1, day.calls, iso(), currentUser()?.name ?? "?");
       for (const v of day.versions) v.canUpload = false;
       day.versions.unshift(version);
       day.hasChanges = false;

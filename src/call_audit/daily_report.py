@@ -204,7 +204,7 @@ def to_csv(results: list[CallResult], rubric: Rubric) -> str:
 def to_xlsx(report: DailyReport) -> bytes:
     book = Workbook()
     sheet = book.active
-    sheet.title = report.call_date  # el nombre del archivo no dice de qué día son las llamadas
+    sheet.title = report.call_date
     for y, row in enumerate(csv.reader(io.StringIO(report.content), delimiter=";"), start=1):
         for x, value in enumerate(row, start=1):
             cell = sheet.cell(y, x, value)
@@ -222,7 +222,7 @@ def to_xlsx(report: DailyReport) -> bytes:
 
 
 def filename(report: DailyReport) -> str:
-    return f"report_{aware(report.created_at).astimezone(CHILE):%Y%m%d_%H%M%S}.xlsx"
+    return f"report_{report.call_date}_v{report.version}.xlsx"
 
 
 def can_upload(report: DailyReport, latest: DailyReport, sftp_company: str) -> bool:
