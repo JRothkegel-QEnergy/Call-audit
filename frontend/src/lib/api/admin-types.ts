@@ -15,6 +15,20 @@ export interface UserAccount {
   lastLoginAt: string | null;
   createdBy: string;
   createdAt: string | null;
+  /** Empresa cuyas llamadas ve; null: sin empresa (si no es admin, no ve llamadas). El admin Qubico nunca tiene. */
+  company: CompanyRef | null;
+}
+
+export interface CompanyRef {
+  id: string;
+  name: string;
+}
+
+/** Empresa (S4P, ...): agrupa personas y llamadas. */
+export interface Company extends CompanyRef {
+  userCount: number;
+  caseCount: number;
+  createdAt: string;
 }
 
 export type PromptVersionStatus = "draft" | "testing" | "test_failed" | "tested" | "active" | "retired";

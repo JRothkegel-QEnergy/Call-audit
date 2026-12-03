@@ -24,6 +24,19 @@ class Base(DeclarativeBase):
     type_annotation_map = {dict[str, Any]: JSON, list[Any]: JSON, datetime: DateTime(timezone=True)}
 
 
+class Company(Base):
+    """Empresa cliente (p. ej. S4P): agrupa sus audios (casos) y sus usuarios. El admin Qubico no pertenece a ninguna.
+
+    Un usuario no admin sin empresa no ve ningún caso (companies.py).
+    """
+
+    __tablename__ = "companies"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    name: Mapped[str] = mapped_column(String(200), unique=True)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -44,8 +57,10 @@ class User(Base):
     invite_expires_at: Mapped[datetime | None] = mapped_column()
     invite_kind: Mapped[str | None] = mapped_column(String(10))  # invite | reset
     invite_used_at: Mapped[datetime | None] = mapped_column()
+    company_id: Mapped[str | None] = mapped_column(ForeignKey("companies.id"), index=True)
 
     created_by: Mapped["User | None"] = relationship(remote_side=[id], foreign_keys=[created_by_id])
+    company: Mapped[Company | None] = relationship()
 
 
 class Agent(Base):
@@ -235,6 +250,8 @@ class Case(Base):
     queued_at: Mapped[datetime] = mapped_column(default=now)
     assigned_evaluator_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     locked_by_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    # Empresa dueña del audio: sale de la cuenta SFTP de la que llegó (settings.sftp_company).
+    company_id: Mapped[str | None] = mapped_column(ForeignKey("companies.id"), index=True)
 
     agent: Mapped[Agent] = relationship()
     locked_by: Mapped[User | None] = relationship(foreign_keys=[locked_by_id])

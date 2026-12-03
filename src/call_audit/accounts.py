@@ -87,6 +87,7 @@ def invite(
     role: str,
     permissions: list[str],
     settings: Settings,
+    company_id: str | None = None,
 ) -> User:
     address = email.strip().lower()
     if session.scalar(select(User).where(User.email == address)) is not None:
@@ -99,6 +100,7 @@ def invite(
         status="invited",
         password_hash=None,
         created_by_id=inviter.id,
+        company_id=company_id,
     )
     session.add(user)
     session.flush()

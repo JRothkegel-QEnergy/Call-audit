@@ -46,6 +46,8 @@ export interface User {
   /** Cliente de la instalación (un solo cliente en el MVP, H-62). */
   clientName?: string;
   lastLoginAt?: string | null;
+  /** Empresa cuyas llamadas ve; null: sin empresa. Solo el admin Qubico ve todas. */
+  company?: { id: string; name: string } | null;
 }
 
 export interface Agent {

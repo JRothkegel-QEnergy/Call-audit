@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from call_audit import assignments, prompt_evaluation
+from call_audit import assignments, companies, prompt_evaluation
 from call_audit.persistence.models import DisagreementVerification, PromptEvaluation, User, VerificationAssignment
 from tests.conftest import PASSWORD, login
 from tests.test_admin import admin  # noqa: F401
@@ -24,6 +24,7 @@ def make_verifier(imported: sessionmaker[Session], name: str) -> User:
         password_hash=PasswordHasher().hash(PASSWORD),
     )
     with imported() as session, session.begin():
+        user.company_id = companies.by_name(session, "S4P").id
         session.add(user)
     return user
 

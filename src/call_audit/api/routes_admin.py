@@ -21,6 +21,7 @@ from call_audit import (
     accounts,
     agreement,
     assignments,
+    companies,
     discrepancy_runs,
     golden_split,
     prompt_evaluation,
@@ -37,6 +38,7 @@ from call_audit.persistence.models import (
     AsrFailure,
     Case,
     CatalogUpload,
+    Company,
     ModelRun,
     PipelineRun,
     PromptEvaluation,
@@ -136,6 +138,7 @@ def account_out(user: User) -> dict:
         "lastLoginAt": iso(user.last_login_at),
         "createdBy": user.created_by.name if user.created_by else "Script inicial",
         "createdAt": iso(user.created_at),
+        "company": {"id": user.company.id, "name": user.company.name} if user.company else None,
     }
 
 
@@ -150,6 +153,19 @@ class InviteIn(BaseModel):
     email: str
     role: Role
     permissions: list[str] = []
+    companyId: str | None = None  # noqa: N815
+
+
+def company_for(session: Session, role: str, company_id: str | None) -> Company | None:
+    """Empresa válida para un rol: el admin Qubico no pertenece a ninguna."""
+    if company_id is None:
+        return None
+    if role == "qubico_admin":
+        raise HTTPException(422, "admin_has_no_company")
+    company = session.get(Company, company_id)
+    if company is None:
+        raise HTTPException(404, "company_not_found")
+    return company
 
 
 def clean_permissions(role: str, permissions: list[str]) -> list[str]:
@@ -164,6 +180,7 @@ def clean_permissions(role: str, permissions: list[str]) -> list[str]:
 def invite_user(body: InviteIn, session: DbSession, user: Admin, settings: SettingsDep) -> None:
     if not body.name.strip() or "@" not in body.email:
         raise HTTPException(422, "invalid")
+    company = company_for(session, body.role, body.companyId)
     try:
         accounts.invite(
             session,
@@ -173,6 +190,7 @@ def invite_user(body: InviteIn, session: DbSession, user: Admin, settings: Setti
             role=body.role,
             permissions=clean_permissions(body.role, body.permissions),
             settings=settings,
+            company_id=company.id if company else None,
         )
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
@@ -247,6 +265,88 @@ def set_permissions(account_id: str, body: PermissionsIn, session: DbSession, us
     target = get_account(session, account_id)
     target.permissions = clean_permissions(target.role, body.permissions)
     accounts.log(session, user, "permission_changed", target.email, ", ".join(target.permissions) or "sin permisos")
+    session.commit()
+
+
+class AccountCompanyIn(BaseModel):
+    companyId: str | None  # noqa: N815  None: sin empresa (no ve ningún caso)
+
+
+@router.post("/admin/accounts/{account_id}/company", status_code=204)
+def set_account_company(account_id: str, body: AccountCompanyIn, session: DbSession, user: Admin) -> None:
+    target = get_account(session, account_id)
+    if target.status == "deleted":
+        raise HTTPException(404, "not_found")
+    company = company_for(session, target.role, body.companyId)
+    new_id = company.id if company else None
+    if new_id == target.company_id:
+        return
+    target.company_id = new_id
+    session.flush()
+    session.refresh(target, ["company"])
+    released = companies.release_other_companies(session, target)
+    details = company.name if company else "sin empresa"
+    if released:
+        details += f" · {released} llamadas devueltas a la cola"
+    accounts.log(session, user, "account_company_changed", target.email, details)
+    session.commit()
+
+
+# --- Empresas -----------------------------------------------------------------------------------------------------
+
+
+def company_out(company: Company, users: int, cases: int) -> dict:
+    return {
+        "id": company.id,
+        "name": company.name,
+        "userCount": users,
+        "caseCount": cases,
+        "createdAt": iso(company.created_at),
+    }
+
+
+@router.get("/admin/companies")
+def list_companies(session: DbSession, _: Admin):
+    users = dict(
+        session.execute(
+            select(User.company_id, func.count()).where(User.status != "deleted").group_by(User.company_id)
+        ).all()
+    )
+    cases = dict(session.execute(select(Case.company_id, func.count()).group_by(Case.company_id)).all())
+    return [
+        company_out(c, users.get(c.id, 0), cases.get(c.id, 0))
+        for c in session.scalars(select(Company).order_by(Company.name))
+    ]
+
+
+class CompanyIn(BaseModel):
+    name: str
+
+
+@router.post("/admin/companies", status_code=201)
+def create_company(body: CompanyIn, session: DbSession, user: Admin):
+    try:
+        company = companies.create(session, body.name)
+    except ValueError as exc:
+        raise HTTPException(409 if str(exc) == "duplicate_name" else 422, str(exc)) from exc
+    accounts.log(session, user, "company_created", company.name)
+    session.commit()
+    return company_out(company, 0, 0)
+
+
+@router.patch("/admin/companies/{company_id}", status_code=204)
+def rename_company(company_id: str, body: CompanyIn, session: DbSession, user: Admin) -> None:
+    company = session.get(Company, company_id)
+    if company is None:
+        raise HTTPException(404, "not_found")
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(422, "invalid")
+    other = companies.by_name(session, name)
+    if other is not None and other.id != company.id:
+        raise HTTPException(409, "duplicate_name")
+    accounts.log(session, user, "company_renamed", name, f"Antes: {company.name}")
+    company.name = name
     session.commit()
 
 

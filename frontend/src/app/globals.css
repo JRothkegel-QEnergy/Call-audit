@@ -483,6 +483,13 @@
     padding: 8px 12px;
     font-size: 13px;
   }
+  /* Advertencia (docs/ux/admin-empresas §3.3): mismos tokens ámbar que «Dudoso», con texto además del color. */
+  .banner-warn {
+    border-color: var(--verdict-doubt-border);
+    border-left-color: var(--verdict-doubt-fg);
+    background: var(--verdict-doubt-bg);
+    color: var(--verdict-doubt-fg);
+  }
 
   /* Observación de calidad (Cambio 23): lo que anotó el evaluador de la corredora, destacado sobre los hallazgos. */
   .client-note {

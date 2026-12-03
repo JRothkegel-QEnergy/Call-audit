@@ -39,6 +39,7 @@ def user_out(user: User) -> dict:
         "permissions": user.permissions,
         "clientName": get_settings().client_name,
         "lastLoginAt": user.last_login_at.isoformat() if user.last_login_at else None,
+        "company": {"id": user.company.id, "name": user.company.name} if user.company else None,
     }
 
 

@@ -176,6 +176,11 @@ export const httpApi: ApiClient = {
   // Solo existe en la demo con datos mock.
   listAccounts: () => get("/api/admin/accounts"),
   inviteUser: (input) => post("/api/admin/accounts/invite", input),
+  setAccountCompany: (accountId, companyId) =>
+    post(`/api/admin/accounts/${encodeURIComponent(accountId)}/company`, { companyId }),
+  listCompanies: () => get("/api/admin/companies"),
+  createCompany: (name) => post("/api/admin/companies", { name }),
+  renameCompany: (companyId, name) => request("PATCH", `/api/admin/companies/${encodeURIComponent(companyId)}`, { name }),
   setUserStatus: (accountId, status) => post(`/api/admin/accounts/${encodeURIComponent(accountId)}/status`, { status }),
   setAccountPermissions: (accountId, permissions) =>
     post(`/api/admin/accounts/${encodeURIComponent(accountId)}/permissions`, { permissions }),

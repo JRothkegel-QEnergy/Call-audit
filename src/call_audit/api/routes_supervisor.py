@@ -10,9 +10,9 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import false, select
 
-from call_audit import accounts
+from call_audit import accounts, companies
 from call_audit.api import serializers as out
 from call_audit.api.deps import Admin, CurrentUser, DbSession, Supervisor
 from call_audit.api.routes_evaluator import REOPEN_PREFIX, RubricDep, get_case
@@ -31,11 +31,13 @@ def pct(part: int, total: int) -> float:
 
 
 @router.get("/kpis")
-def kpis(session: DbSession, _: Supervisor, rubric: RubricDep):
-    cases = session.scalars(select(Case)).all()
+def kpis(session: DbSession, user: Supervisor, rubric: RubricDep):
+    cases = session.scalars(select(Case).where(companies.case_filter(user))).all()
     runs = [r for r in (out.current_run(c) for c in cases) if r]
     verdicts = Counter(r.verdict for r in runs)
-    reviews = session.scalars(select(Review)).all()
+    reviews = session.scalars(
+        select(Review).join(Case, Review.case_id == Case.id).where(companies.case_filter(user))
+    ).all()
     pending = [c for c in cases if c.status in ("pending", "reopened")]
     oldest = min((c.queued_at for c in pending), default=None)
     if oldest is not None and oldest.tzinfo is None:
@@ -44,7 +46,11 @@ def kpis(session: DbSession, _: Supervisor, rubric: RubricDep):
     for r in reviews:
         by_day.setdefault(r.submitted_at.date().isoformat(), []).append(r.final_verdict == "compliant")
     failed = Counter(f["criterionId"] for r in runs for f in r.findings if f["verdict"] == "non_compliant")
-    critical = session.scalars(select(Alert).where(Alert.kind == "critical_confirmed")).all()
+    critical = session.scalars(
+        select(Alert)
+        .join(Case, Alert.case_id == Case.id)
+        .where(Alert.kind == "critical_confirmed", companies.case_filter(user))
+    ).all()
     return {
         "processed": len(cases),
         "engineCompliantPct": pct(verdicts["compliant"], len(runs)),
@@ -61,9 +67,11 @@ def kpis(session: DbSession, _: Supervisor, rubric: RubricDep):
 
 
 @router.get("/criteria/stats")
-def criterion_stats(session: DbSession, _: Supervisor):
+def criterion_stats(session: DbSession, user: Supervisor):
     """Incumplimientos confirmados por un evaluador (la pantalla "Motivos" solo cuenta lo revisado por personas)."""
-    reviews = session.scalars(select(Review)).all()
+    reviews = session.scalars(
+        select(Review).join(Case, Review.case_id == Case.id).where(companies.case_filter(user))
+    ).all()
     failed = Counter(i["criterionId"] for r in reviews for i in r.items if i["verdict"] == "non_compliant")
     return [{"criterionId": c, "count": n, "pct": pct(n, len(reviews)), "deltaPts": 0} for c, n in failed.most_common()]
 
@@ -72,8 +80,13 @@ def criterion_stats(session: DbSession, _: Supervisor):
 
 
 @router.get("/alerts")
-def list_alerts(session: DbSession, _: Supervisor, status: str | None = None):
-    query = select(Alert).order_by(Alert.created_at.desc())
+def list_alerts(session: DbSession, user: Supervisor, status: str | None = None):
+    query = (
+        select(Alert)
+        .join(Case, Alert.case_id == Case.id)
+        .where(companies.case_filter(user))
+        .order_by(Alert.created_at.desc())
+    )
     if status:
         query = query.where(Alert.status == status)
     return [
@@ -100,18 +113,18 @@ class HandleIn(BaseModel):
 
 
 @router.post("/alerts/{alert_id}/handle", status_code=204)
-def handle_alert(alert_id: str, body: HandleIn, session: DbSession, _: Supervisor) -> None:
+def handle_alert(alert_id: str, body: HandleIn, session: DbSession, user: Supervisor) -> None:
     alert = session.get(Alert, alert_id)
-    if alert is None:
+    if alert is None or not companies.can_see(user, alert.case):
         raise HTTPException(404, "Alerta no encontrada")
     alert.status, alert.handled_comment = "handled", body.comment
     session.commit()
 
 
 @router.get("/approvals")
-def pending_approvals(session: DbSession, _: Supervisor):
+def pending_approvals(session: DbSession, user: Supervisor):
     rows = []
-    for case in session.scalars(select(Case).where(Case.status == "awaiting_approval")):
+    for case in session.scalars(select(Case).where(Case.status == "awaiting_approval", companies.case_filter(user))):
         review = session.scalar(select(Review).where(Review.case_id == case.id))
         if review is None:
             continue
@@ -143,9 +156,9 @@ class CaseIdsIn(BaseModel):
 
 
 @router.post("/approvals", status_code=204)
-def approve(body: CaseIdsIn, session: DbSession, _: Supervisor) -> None:
+def approve(body: CaseIdsIn, session: DbSession, user: Supervisor) -> None:
     for case_id in body.caseIds:
-        case = get_case(session, case_id)
+        case = get_case(session, case_id, user)
         if case.status == "awaiting_approval":
             case.status = "closed"
             review = session.scalar(select(Review).where(Review.case_id == case.id))
@@ -155,9 +168,9 @@ def approve(body: CaseIdsIn, session: DbSession, _: Supervisor) -> None:
 
 
 @router.post("/approvals/undo", status_code=204)
-def undo_approvals(body: CaseIdsIn, session: DbSession, _: Supervisor) -> None:
+def undo_approvals(body: CaseIdsIn, session: DbSession, user: Supervisor) -> None:
     for case_id in body.caseIds:
-        case = get_case(session, case_id)
+        case = get_case(session, case_id, user)
         if case.status == "closed":
             case.status = "awaiting_approval"
             review = session.scalar(select(Review).where(Review.case_id == case.id))
@@ -173,7 +186,10 @@ class ReopenIn(BaseModel):
 
 @router.post("/cases/{case_id}/reopen", status_code=204)
 def reopen(case_id: str, body: ReopenIn, session: DbSession, user: Supervisor) -> None:
-    case = get_case(session, case_id)
+    case = get_case(session, case_id, user)
+    evaluator = session.get(User, body.evaluatorId)
+    if evaluator is None or evaluator.role != "evaluator" or evaluator.company_id != case.company_id:
+        raise HTTPException(404, "Evaluador no encontrado")
     case.status, case.assigned_evaluator_id, case.locked_by_id = "reopened", body.evaluatorId, None
     session.add(Note(case_id=case.id, scope="case", text=f"{REOPEN_PREFIX}{body.comment}", author_id=user.id))
     session.commit()
@@ -182,17 +198,26 @@ def reopen(case_id: str, body: ReopenIn, session: DbSession, user: Supervisor) -
 # --- Cuentas ----------------------------------------------------------------------------
 
 
+def same_company(user: User):
+    """Evaluadores de la empresa del supervisor; sin empresa, ninguno."""
+    return User.company_id == user.company_id if user.company_id else false()
+
+
 @router.get("/evaluators/accounts")
-def evaluator_accounts(session: DbSession, _: Supervisor):
-    users = session.scalars(select(User).where(User.role == "evaluator", User.status != "deleted").order_by(User.name))
+def evaluator_accounts(session: DbSession, user: Supervisor):
+    users = session.scalars(
+        select(User).where(User.role == "evaluator", User.status != "deleted", same_company(user)).order_by(User.name)
+    )
     return [
         {"id": u.id, "name": u.name, "email": u.email, "status": u.status, "loginMethod": "password"} for u in users
     ]
 
 
 @router.get("/evaluators/active")
-def active_evaluators(session: DbSession, _: Supervisor):
-    users = session.scalars(select(User).where(User.role == "evaluator", User.status == "active").order_by(User.name))
+def active_evaluators(session: DbSession, user: Supervisor):
+    users = session.scalars(
+        select(User).where(User.role == "evaluator", User.status == "active", same_company(user)).order_by(User.name)
+    )
     return [{"id": u.id, "name": u.name} for u in users]
 
 
@@ -201,11 +226,11 @@ class StatusIn(BaseModel):
 
 
 @router.post("/evaluators/accounts/{account_id}/status", status_code=204)
-def set_account_status(account_id: str, body: StatusIn, session: DbSession, _: Supervisor) -> None:
-    user = session.get(User, account_id)
-    if user is None or user.role != "evaluator":
+def set_account_status(account_id: str, body: StatusIn, session: DbSession, user: Supervisor) -> None:
+    target = session.get(User, account_id)
+    if target is None or target.role != "evaluator" or not user.company_id or target.company_id != user.company_id:
         raise HTTPException(404, "Cuenta no encontrada")
-    user.status = body.status
+    target.status = body.status
     session.commit()
 
 
@@ -221,9 +246,18 @@ def invite_evaluator(
     """El supervisor invita evaluadores por correo; solo Qubico crea supervisores (D-12)."""
     if not body.name.strip() or "@" not in body.email:
         raise HTTPException(422, "invalid")
+    if user.company_id is None:
+        raise HTTPException(409, "no_company")
     try:
         accounts.invite(
-            session, inviter=user, name=body.name, email=body.email, role="evaluator", permissions=[], settings=settings
+            session,
+            inviter=user,
+            name=body.name,
+            email=body.email,
+            role="evaluator",
+            permissions=[],
+            settings=settings,
+            company_id=user.company_id,
         )
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
@@ -235,7 +269,12 @@ def resend_evaluator_invite(
     account_id: str, session: DbSession, user: Supervisor, settings: Annotated[Settings, Depends(get_settings)]
 ) -> None:
     target = session.get(User, account_id)
-    if target is None or target.role != "evaluator" or target.status != "invited":
+    if (
+        target is None
+        or target.role != "evaluator"
+        or target.status != "invited"
+        or target.company_id != user.company_id
+    ):
         raise HTTPException(404, "Cuenta no encontrada")
     accounts.send_invitation(session, target, user, settings)
     accounts.log(session, user, "invite_resent", target.email)
@@ -301,7 +340,7 @@ def classification_for(session: DbSession, case_id: str, user: User) -> Discrepa
 
 @router.post("/discrepancies/{case_id}", status_code=204)
 def classify(case_id: str, body: ClassifyIn, session: DbSession, user: Admin) -> None:
-    get_case(session, case_id)
+    get_case(session, case_id, user)
     item = classification_for(session, case_id, user)
     item.classification, item.criterion_ids = body.classification, body.criterionIds
     if body.note is not None:
@@ -320,7 +359,7 @@ class PresentationIn(BaseModel):
 
 @router.post("/discrepancies/{case_id}/presentation", status_code=204)
 def set_presentation(case_id: str, body: PresentationIn, session: DbSession, user: Admin) -> None:
-    get_case(session, case_id)
+    get_case(session, case_id, user)
     item = session.get(DiscrepancyClassification, case_id)
     if item is None or item.classification != "ai_correct":
         raise HTTPException(409, "Solo se presentan los casos donde la IA acertó")

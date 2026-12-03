@@ -3,6 +3,7 @@
 import {
   Activity,
   BarChart3,
+  Building2,
   ClipboardCheck,
   ClipboardList,
   Cpu,
@@ -96,6 +97,7 @@ export function SidebarNav({
           { label: "Procesamiento", href: "/admin/processing", icon: Cpu },
           { label: "Prompt", href: "/admin/prompts", icon: FileCode2 },
           { label: "Cuentas", href: "/admin/accounts", icon: UserCog },
+          { label: "Empresas", href: "/admin/companies", icon: Building2 },
           { label: "Discrepancias", href: "/discrepancies", icon: GitCompareArrows, match: ["/calls/"] },
           { label: "Seguros", href: "/catalog", icon: FileSpreadsheet },
           { label: "Registro de actividad", href: "/admin/activity", icon: Activity },

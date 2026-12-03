@@ -137,11 +137,11 @@ const CLIENT_NAME = "BancoEstado Corredores de Seguros";
 
 export const USERS: Record<User["role"], User> = {
   // La evaluadora de la demo tiene `view_model_io`, como Vero y el equipo externo (D-22).
-  evaluator: { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "evaluator", permissions: ["view_model_io"], clientName: CLIENT_NAME },
-  supervisor: { id: "u-sup-1", name: "Jorge Lagos", email: "jorge.lagos@empresa-ejemplo.cl", role: "supervisor", permissions: [], clientName: CLIENT_NAME },
-  qubico_admin: { id: "u-adm-1", name: "Admin Qubico (demo)", email: "admin@qubico-ejemplo.cl", role: "qubico_admin", permissions: [], clientName: CLIENT_NAME },
-  qubico_viewer: { id: "u-view-1", name: "Lectura Qubico (demo)", email: "lectura@qubico-ejemplo.cl", role: "qubico_viewer", permissions: [], clientName: CLIENT_NAME },
-  qubico_verifier: { id: "u-ver-1", name: "Calibrador (demo)", email: "calibrador@qubico-ejemplo.cl", role: "qubico_verifier", permissions: [], clientName: CLIENT_NAME },
+  evaluator: { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "evaluator", permissions: ["view_model_io"], clientName: CLIENT_NAME, company: { id: "co-demo", name: "Empresa Ejemplo" } },
+  supervisor: { id: "u-sup-1", name: "Jorge Lagos", email: "jorge.lagos@empresa-ejemplo.cl", role: "supervisor", permissions: [], clientName: CLIENT_NAME, company: { id: "co-demo", name: "Empresa Ejemplo" } },
+  qubico_admin: { id: "u-adm-1", name: "Admin Qubico (demo)", email: "admin@qubico-ejemplo.cl", role: "qubico_admin", permissions: [], clientName: CLIENT_NAME, company: null },
+  qubico_viewer: { id: "u-view-1", name: "Lectura Qubico (demo)", email: "lectura@qubico-ejemplo.cl", role: "qubico_viewer", permissions: [], clientName: CLIENT_NAME, company: { id: "co-demo", name: "Empresa Ejemplo" } },
+  qubico_verifier: { id: "u-ver-1", name: "Calibrador (demo)", email: "calibrador@qubico-ejemplo.cl", role: "qubico_verifier", permissions: [], clientName: CLIENT_NAME, company: { id: "co-demo", name: "Empresa Ejemplo" } },
 };
 
 export const EVALUATORS = [

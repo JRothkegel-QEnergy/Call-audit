@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from call_audit import companies
 from call_audit.analysis import compute
 from call_audit.analysis.snapshot import build, parse_report
 from call_audit.persistence.models import AnalysisSnapshot, Case, User
@@ -217,6 +218,7 @@ def qubico(snapshot_db: sessionmaker[Session]) -> User:
         email="lectura@ejemplo.cl", name="Lectura", role="qubico_viewer", password_hash=PasswordHasher().hash(PASSWORD)
     )
     with snapshot_db() as session, session.begin():
+        user.company_id = companies.by_name(session, "S4P").id
         session.add(user)
     return user
 

@@ -46,7 +46,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from call_audit import discrepancy_runs, prompt_evaluation, prompt_loop, prompt_registry
+from call_audit import companies, discrepancy_runs, prompt_evaluation, prompt_loop, prompt_registry
 from call_audit.catalog import store as catalog_store
 from call_audit.catalog import uploads
 from call_audit.config import ROOT, Settings, get_settings
@@ -384,6 +384,8 @@ def validate(
             models=[model],
             asr_dir=asr_dir,
             asr_model=settings.pipeline_asr_model,
+            # La empresa sale de la cuenta SFTP de la que se leyeron los audios.
+            company_id=companies.get_or_create(session, settings.sftp_company).id if settings.sftp_company else None,
         )
         record_catalog_refs(session, index, rows, catalog, model, f"v{version} {LABEL_SUFFIX}")
     return count, uploaded

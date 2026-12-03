@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LoadingState } from "@/components/ui/states";
@@ -127,6 +128,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onToggle={() => setCollapsed((c) => !c)}
         />
         <main id="main" className="min-w-0 px-7 pb-10 pt-6">
+          {/* docs/ux/admin-empresas §4b: sin empresa no ve llamadas; se le explica en vez de mostrar listas vacías. */}
+          {user.role !== "qubico_admin" && user.company === null && (
+            <div className="banner banner-warn mb-4" role="status">
+              <AlertTriangle size={14} aria-hidden />
+              <span>
+                <strong>Sin empresa: no ves llamadas.</strong> Pide a un Administrador Qubico que te asigne una.
+              </span>
+            </div>
+          )}
           {children}
         </main>
       </div>

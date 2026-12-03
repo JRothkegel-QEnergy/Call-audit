@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from call_audit import verification
+from call_audit import companies, verification
 from call_audit.persistence.models import AccessLog, Case, PromptEvaluation, PromptVersion, User
 from tests.conftest import PASSWORD, login
 from tests.test_admin import MODEL, admin  # noqa: F401
@@ -22,6 +22,7 @@ def viewer(imported: sessionmaker[Session]) -> User:
         password_hash=PasswordHasher().hash(PASSWORD),
     )
     with imported() as session, session.begin():
+        user.company_id = companies.by_name(session, "S4P").id
         session.add(user)
     return user
 
