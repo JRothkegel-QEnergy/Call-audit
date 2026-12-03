@@ -215,8 +215,8 @@ export function bindUser(fn: () => User | null) {
   currentUser = fn;
 }
 
-const reportDay = (date: string, calls: number, reviewed: number, rejected: number, uncertain: number): ReportPreview => ({
-  date, calls, reviewed, approved: calls - rejected - uncertain, rejected, uncertain, notEvaluated: 0, hasChanges: true, versions: [],
+const reportDay = (date: string, calls: number, reviewed: number, rejected: number): ReportPreview => ({
+  date, calls, reviewed, approved: calls - rejected, rejected, notEvaluated: 0, hasChanges: true, versions: [],
 });
 const reportVersion = (id: string, version: number, callCount: number, createdAt: string, createdBy: string): ReportVersion => ({
   id, version, callCount, createdAt, createdBy, fileName: `report_${createdAt.slice(0, 19).replace(/[-:]/g, "").replace("T", "_")}.xlsx`,
@@ -224,13 +224,13 @@ const reportVersion = (id: string, version: number, callCount: number, createdAt
 });
 /** Reportes diarios de la empresa de la demo. */
 const reportDays: ReportPreview[] = [
-  reportDay("2026-10-22", 42, 12, 15, 3),
+  reportDay("2026-10-22", 42, 12, 15),
   {
-    ...reportDay("2026-10-21", 40, 40, 13, 0),
+    ...reportDay("2026-10-21", 40, 40, 13),
     versions: [reportVersion("rep-1", 1, 40, "2026-10-22T09:10:00", "Admin Qubico (demo)")],
   },
   {
-    ...reportDay("2026-10-20", 38, 38, 11, 0),
+    ...reportDay("2026-10-20", 38, 38, 11),
     hasChanges: false,
     versions: [reportVersion("rep-0", 1, 38, "2026-10-21T09:05:00", "Admin Qubico (demo)")],
   },

@@ -35,13 +35,6 @@ from call_audit.rubric import Rubric
 
 CHILE = ZoneInfo("America/Santiago")
 QUBYT = "Qubyt"
-CALL_STATES = {"compliant": "APROBADA", "non_compliant": "RECHAZADA", "uncertain": "DUDOSA", None: "SIN EVALUAR"}
-CRITERION_STATES = {
-    "compliant": "CUMPLE",
-    "non_compliant": "NO CUMPLE",
-    "uncertain": "DUDOSO",
-    "not_applicable": "NO APLICA",
-}
 
 
 @dataclass
@@ -57,10 +50,19 @@ class CallResult:
     minutes: dict[int, str] = field(default_factory=dict)  # dónde escuchar cada criterio (mm:ss)
 
 
-def overall(verdicts: set[str]) -> str:
-    if "non_compliant" in verdicts:
-        return "non_compliant"
-    return "uncertain" if "uncertain" in verdicts else "compliant"
+def rejected_criteria(run: ModelRun) -> set[int]:
+    """Los que Qubyt marcó «no cumple», aunque la app los haya dejado dudosos porque la cita no era idéntica."""
+    if run.verdict != "non_compliant":
+        return set()
+    return {int(n) for n in re.findall(r"\d+", run.applied_rule or "")}
+
+
+def cut_transcript(run: ModelRun) -> bool:
+    """Se transcribió solo el inicio de la llamada: no hay cómo decir que cumple."""
+    return run.verdict == "uncertain" and any(
+        f["verdict"] == "uncertain" and (f.get("comment") or "").lower().startswith("transcripción cortada")
+        for f in run.findings
+    )
 
 
 def resolve(
@@ -71,8 +73,9 @@ def resolve(
     assignment: VerificationAssignment | None,
     rubric: Rubric,
 ) -> CallResult:
-    """Estado final de la llamada. Entre decisiones humanas sobre un mismo criterio manda la más reciente."""
-    evaluated = run is not None and run.error is None
+    """Estado final de la llamada, solo cumple o no cumple (Johannes, 2026-12-03): lo que Qubyt o una persona dejó
+    dudoso cumple, porque no hay una falta probada. Entre decisiones humanas sobre un criterio manda la más reciente."""
+    evaluated = run is not None and run.error is None and not cut_transcript(run)
     criteria: dict[int, str] = {}
     comments: dict[int, str] = {}
     minutes: dict[int, str] = {}
@@ -85,7 +88,7 @@ def resolve(
             start = (f.get("evidence") or {}).get("startMs")
             if start is not None:
                 minutes[f["criterionId"]] = f"{start // 60000:02d}:{start // 1000 % 60:02d}"
-    engine = dict(criteria)
+        criteria |= dict.fromkeys(rejected_criteria(run) & criteria.keys(), "non_compliant")
 
     people: list[tuple[datetime, User]] = []
     decisions: list[tuple[datetime, int, str, str]] = []
@@ -94,7 +97,8 @@ def resolve(
         people.append((at, review.evaluator))
         for item in review.items:
             if item["action"] == "accepted_unchanged":
-                criteria[item["criterionId"]] = item["verdict"]
+                if item["verdict"] != "uncertain":  # aceptó lo que había: vale lo que dijo Qubyt
+                    criteria[item["criterionId"]] = item["verdict"]
             else:
                 decisions.append((at, item["criterionId"], item["verdict"], item.get("comment") or ""))
     for v in verifications:
@@ -109,12 +113,11 @@ def resolve(
             comments[criterion_id] = comment
         criteria[criterion_id] = verdict
 
+    criteria = {cid: "compliant" if v == "uncertain" else v for cid, v in criteria.items()}
     if review is None and not evaluated:
         verdict = None  # calibrar un criterio suelto no alcanza para aprobar una llamada sin evaluar
-    elif review is None and criteria == engine:
-        verdict = run.verdict
     else:
-        verdict = overall(set(criteria.values()))
+        verdict = "non_compliant" if "non_compliant" in criteria.values() else "compliant"
     last = max(people, key=lambda p: p[0], default=None)
     return CallResult(
         call_id=case.call_id,
@@ -143,7 +146,7 @@ def day_results(session: Session, company_id: str, day: str, rubric: Rubric) -> 
         select(ModelRun)
         .where(ModelRun.case_id.in_(ids))
         .order_by(ModelRun.run_at)
-        .options(load_only(*columns, ModelRun.error))
+        .options(load_only(*columns, ModelRun.error, ModelRun.applied_rule))
     ):
         if run.is_current or run.case_id not in runs:
             runs[run.case_id] = run
@@ -170,7 +173,8 @@ def note(result: CallResult, cid: int) -> str:
 
 
 def to_csv(results: list[CallResult], rubric: Rubric) -> str:
-    """Contenido que se guarda y se compara entre versiones; `to_xlsx` lo pasa a Excel."""
+    """Contenido que se guarda y se compara entre versiones; `to_xlsx` lo pasa a Excel. Solo APROBADA o RECHAZADA y
+    CUMPLE o NO CUMPLE (Johannes, 2026-12-03): lo que no aplica cumple, y una llamada sin evaluar no va."""
     order = sorted(rubric.criteria)
     buffer = io.StringIO()
     writer = csv.writer(buffer, delimiter=";", lineterminator="\r\n")
@@ -180,16 +184,18 @@ def to_csv(results: list[CallResult], rubric: Rubric) -> str:
         + ["OBSERVACIONES"]
     )
     for r in results:
-        notes = [note(r, cid) for cid in order if r.criteria.get(cid) in ("non_compliant", "uncertain")]
+        if r.verdict is None:
+            continue
+        notes = [note(r, cid) for cid in order if r.criteria.get(cid) == "non_compliant"]
         writer.writerow(
             [
                 one_line(r.call_id),
                 one_line(r.recording),
                 r.evaluated_at.astimezone(CHILE).date().isoformat() if r.evaluated_at else "",
-                CALL_STATES[r.verdict],
+                "RECHAZADA" if r.verdict == "non_compliant" else "APROBADA",
                 one_line(r.evaluator),
             ]
-            + [CRITERION_STATES.get(r.criteria.get(cid, ""), "") for cid in order]
+            + ["NO CUMPLE" if r.criteria.get(cid) == "non_compliant" else "CUMPLE" for cid in order]
             + [one_line(" | ".join(notes))]
         )
     return buffer.getvalue()
@@ -302,9 +308,8 @@ def preview(session: Session, company_id: str, day: str, rubric: Rubric) -> dict
         "reviewed": sum(r.reviewed for r in results),
         "approved": count["compliant"],
         "rejected": count["non_compliant"],
-        "uncertain": count["uncertain"],
         "notEvaluated": count[None],
-        "hasChanges": bool(results) and (not issued or issued[0].content != to_csv(results, rubric)),
+        "hasChanges": any(r.verdict for r in results) and (not issued or issued[0].content != to_csv(results, rubric)),
         "versions": issued,
     }
 
@@ -312,7 +317,7 @@ def preview(session: Session, company_id: str, day: str, rubric: Rubric) -> dict
 def generate(session: Session, company: Company, day: str, rubric: Rubric, user: User) -> DailyReport:
     """Emite la siguiente versión del día. ValueError: `no_calls` o `no_changes` (nada cambió desde la última)."""
     results = day_results(session, company.id, day, rubric)
-    if not results:
+    if not any(r.verdict for r in results):  # sin llamadas evaluadas el Excel saldría vacío
         raise ValueError("no_calls")
     content = to_csv(results, rubric)
     issued = versions(session, company.id, day)

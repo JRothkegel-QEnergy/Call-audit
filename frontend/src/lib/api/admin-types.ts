@@ -59,7 +59,6 @@ export interface ReportPreview {
   reviewed: number;
   approved: number;
   rejected: number;
-  uncertain: number;
   notEvaluated: number;
   hasChanges: boolean;
   versions: ReportVersion[];

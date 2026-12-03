@@ -145,11 +145,10 @@ def test_failed_run_is_not_reported_as_compliant(
         run = session.scalar(select(ModelRun).join(Case).where(Case.call_id == "1001"))
         run.error, run.findings, run.verdict = "timeout", [], "uncertain"
     login(client, admin)
-    row = rows_of(client, client.post(f"{url}/{DAY}").json()["id"])["1001"]
-    assert (row["ESTADO_CALIDAD"], row["C30"], row["EVALUADOR"]) == ("SIN EVALUAR", "", "")
-    verify(imported, admin, "1001", 30, "compliant")
-    row = rows_of(client, client.post(f"{url}/{DAY}").json()["id"])["1001"]
-    assert (row["ESTADO_CALIDAD"], row["C30"]) == ("SIN EVALUAR", "CUMPLE")
+    assert set(rows_of(client, client.post(f"{url}/{DAY}").json()["id"])) == {"1002", "1003"}
+    verify(imported, admin, "1001", 30, "compliant")  # un criterio suelto no basta para evaluar la llamada
+    data = client.get(f"{url}/{DAY}").json()
+    assert (data["notEvaluated"], data["hasChanges"]) == (1, False)
 
 
 def test_days_and_companies_do_not_mix(
@@ -261,3 +260,32 @@ def test_sftp_upload_goes_to_the_reports_folder(tmp_path: Path, monkeypatch: pyt
     settings = get_settings().model_copy(update={"sftp_host": "sftp.test", "sftp_dir": "audios"})
     sftp_store.upload_report(settings, "report_x.xlsx", b"excel")
     assert [(p.name, p.read_bytes()) for p in (tmp_path / "reports").iterdir()] == [("report_x.xlsx", b"excel")]
+
+
+def set_run(db: sessionmaker[Session], call_id: str, verdict: str, rule: str, finding: dict) -> None:
+    with db() as session, session.begin():
+        run = session.scalar(select(ModelRun).join(Case).where(Case.call_id == call_id))
+        run.verdict, run.applied_rule = verdict, rule
+        run.findings = [{"evidence": None, "confidence": 0.9} | finding]
+
+
+def test_only_two_states(
+    client: TestClient,
+    imported: sessionmaker[Session],
+    admin: User,  # noqa: F811
+    url: str,
+) -> None:
+    quote = {"criterionId": 7, "verdict": "uncertain", "comment": "Derivó mal"}
+    set_run(imported, "1001", "non_compliant", "Rechaza: incumple 7", quote)
+    unknown = {"criterionId": 6, "verdict": "not_applicable", "comment": "Sin información del seguro"}
+    set_run(imported, "1002", "uncertain", "Dudosa: indeterminado 6", unknown)
+    cut = {"criterionId": 6, "verdict": "uncertain", "comment": "Transcripción cortada a los 01:14"}
+    set_run(imported, "1003", "uncertain", "Dudosa: indeterminado 6", cut)
+    login(client, admin)
+    rows = rows_of(client, client.post(f"{url}/{DAY}").json()["id"])
+    assert (rows["1001"]["ESTADO_CALIDAD"], rows["1001"]["C07"]) == ("RECHAZADA", "NO CUMPLE")
+    assert rows["1001"]["OBSERVACIONES"] == "C07 (sin minuto): Derivó mal"
+    assert (rows["1002"]["ESTADO_CALIDAD"], rows["1002"]["C06"]) == ("APROBADA", "CUMPLE")
+    assert "1003" not in rows  # no se puede decir que cumple: queda fuera hasta que se evalúe
+    states = {v for r in rows.values() for k, v in r.items() if k[1:].isdigit()}
+    assert states == {"CUMPLE", "NO CUMPLE"}
