@@ -31,6 +31,35 @@ export interface Company extends CompanyRef {
   createdAt: string;
 }
 
+/** Reporte diario (docs/ux/reporte-diario): un día de llamadas de una empresa. */
+export interface ReportDay {
+  date: string;
+  calls: number;
+  latestVersion: number | null;
+  /** Cambió algo desde la última versión emitida. */
+  hasChanges: boolean;
+}
+
+export interface ReportVersion {
+  id: string;
+  version: number;
+  callCount: number;
+  createdAt: string;
+  createdBy: string;
+}
+
+export interface ReportPreview {
+  date: string;
+  calls: number;
+  reviewed: number;
+  approved: number;
+  rejected: number;
+  uncertain: number;
+  notEvaluated: number;
+  hasChanges: boolean;
+  versions: ReportVersion[];
+}
+
 export type PromptVersionStatus = "draft" | "testing" | "test_failed" | "tested" | "active" | "retired";
 export type PromptSource = "yaml" | "text" | "bench" | "repo";
 

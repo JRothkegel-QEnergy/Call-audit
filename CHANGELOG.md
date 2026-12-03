@@ -7,6 +7,11 @@ Cada componente tiene además su propio historial detallado:
 - Prompt de verificación de afirmaciones: historial al final de `docs/layer2-claims-prompt.md`.
 - Diseño del front: `docs/ux/call-audit/estado.md` (fases y cambios aprobados).
 
+## 2026-12-03
+
+- **Reporte diario para la empresa** (reunión del 03-12; `docs/ux/reporte-diario/07-especificacion.md`). Página «Reportes diarios» del admin. CSV por empresa y día de llamada, con lo que evaluó Qubyt más las decisiones humanas (revisión del evaluador y calibración por criterio). Se genera con el día sin revisar, a medias o completo. Si algo cambia, se emite otra versión y la anterior queda igual; sin cambios no se emite. Solo el admin Qubico lo ve, lo genera y lo descarga. Migración `0014` (tabla `daily_reports`). Sin corridas de IA. Formato por confirmar con la empresa (`docs/client-open-questions.md`, 31 y 33).
+- **Bandejas del evaluador por día**: Cola y Mis revisiones se filtran por «Día de la llamada», y la siguiente llamada es del mismo día. La fecha de la llamada ya no aparece un día antes. `GET /api/queue` y `POST /api/queue/next` aceptan `callDate` (fecha de la llamada), y `GET /api/my-reviews` la devuelve.
+
 ## 2026-12-02
 
 - **Empresas** (`docs/ux/admin-empresas/07-especificacion.md`; Johannes: «crear la entidad empresa, que va a agrupar tanto audios como usuarios no admin»). Tabla `companies` (solo nombre) y `company_id` en `users` y `cases`. Migración `0013`: crea S4P, le asigna todas las llamadas y las cuentas no admin con correo @s4p.cl. Cada usuario no admin ve solo las llamadas de su empresa (cola, caso, supervisor, Calidad del servicio, verificación); sin empresa no ve ninguna, y Lectura Qubico y Supervisor 2 reciben 403 `no_company`. El admin Qubico ve todas y no tiene empresa. El pipeline asigna la empresa de la cuenta SFTP (`SFTP_COMPANY`, por defecto S4P); `import_bench --company`. El supervisor solo administra evaluadores de su empresa, y los que invita la heredan. Admin: página Empresas (crear, renombrar), columna Empresa en Cuentas con diálogo para cambiarla, filtro `?company=`, aviso de cuentas sin empresa y empresa obligatoria al invitar a roles no admin. Al cambiar la empresa de una persona, sus llamadas abiertas de la empresa anterior vuelven a la cola. Quien no tiene empresa ve un aviso en vez de listas vacías. Sin corridas de IA.

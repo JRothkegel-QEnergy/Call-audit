@@ -1,0 +1,294 @@
+"""Reporte de un día de llamadas para la empresa, en CSV y con versiones (reunión 2026-12-03).
+
+Sin IA. Parte de lo que evaluó Qubyt y le aplica las decisiones humanas: la revisión del evaluador y la calibración por
+criterio. Se puede generar con el día sin revisar, a medias o completo. El formato (columnas y valores) es la propuesta
+de Qubico; falta confirmarlo con la empresa (docs/client-open-questions.md, 31).
+"""
+
+import csv
+import io
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, defer, load_only
+
+from call_audit.accounts import aware
+from call_audit.persistence.models import (
+    Case,
+    Company,
+    DailyReport,
+    DisagreementVerification,
+    ModelRun,
+    Review,
+    User,
+    VerificationAssignment,
+)
+from call_audit.rubric import Rubric
+
+CHILE = ZoneInfo("America/Santiago")
+QUBYT = "Qubyt"
+CALL_STATES = {"compliant": "APROBADA", "non_compliant": "RECHAZADA", "uncertain": "DUDOSA", None: "SIN EVALUAR"}
+CRITERION_STATES = {
+    "compliant": "CUMPLE",
+    "non_compliant": "NO CUMPLE",
+    "uncertain": "DUDOSO",
+    "not_applicable": "NO APLICA",
+}
+
+
+@dataclass
+class CallResult:
+    call_id: str
+    recording: str
+    verdict: str | None  # None: Qubyt no pudo evaluarla y nadie la revisó
+    evaluator: str
+    evaluated_at: datetime | None
+    reviewed: bool
+    criteria: dict[int, str] = field(default_factory=dict)
+    comments: dict[int, str] = field(default_factory=dict)
+
+
+def overall(verdicts: set[str]) -> str:
+    if "non_compliant" in verdicts:
+        return "non_compliant"
+    return "uncertain" if "uncertain" in verdicts else "compliant"
+
+
+def resolve(
+    case: Case,
+    run: ModelRun | None,
+    review: Review | None,
+    verifications: list[DisagreementVerification],
+    assignment: VerificationAssignment | None,
+    rubric: Rubric,
+) -> CallResult:
+    """Estado final de la llamada. Entre decisiones humanas sobre un mismo criterio manda la más reciente."""
+    evaluated = run is not None and run.error is None
+    criteria: dict[int, str] = {}
+    comments: dict[int, str] = {}
+    if evaluated:
+        # Un criterio sin hallazgo es «Cumple», igual que en el detalle de la llamada.
+        criteria = dict.fromkeys(rubric.criteria, "compliant")
+        for f in run.findings:
+            criteria[f["criterionId"]] = f["verdict"]
+            comments[f["criterionId"]] = f.get("comment") or ""
+    engine = dict(criteria)
+
+    people: list[tuple[datetime, User]] = []
+    decisions: list[tuple[datetime, int, str, str]] = []
+    if review is not None:
+        at = aware(review.submitted_at)
+        people.append((at, review.evaluator))
+        for item in review.items:
+            if item["action"] == "accepted_unchanged":
+                criteria[item["criterionId"]] = item["verdict"]
+            else:
+                decisions.append((at, item["criterionId"], item["verdict"], item.get("comment") or ""))
+    for v in verifications:
+        people.append((aware(v.decided_at), v.decided_by))
+        if v.correct:
+            # Sin la nota: es interna de la calibración y el reporte va a la empresa.
+            decisions.append((aware(v.decided_at), v.criterion_id, v.correct, ""))
+    if assignment is not None and assignment.reviewed_at and assignment.reviewed_by:
+        people.append((aware(assignment.reviewed_at), assignment.reviewed_by))
+    for _, criterion_id, verdict, comment in sorted(decisions, key=lambda d: d[0]):
+        if comment or criteria.get(criterion_id) != verdict:
+            comments[criterion_id] = comment
+        criteria[criterion_id] = verdict
+
+    if review is None and not evaluated:
+        verdict = None  # calibrar un criterio suelto no alcanza para aprobar una llamada sin evaluar
+    elif review is None and criteria == engine:
+        verdict = run.verdict
+    else:
+        verdict = overall(set(criteria.values()))
+    last = max(people, key=lambda p: p[0], default=None)
+    return CallResult(
+        call_id=case.call_id,
+        recording=case.recording,
+        verdict=verdict,
+        evaluator=last[1].name if last else QUBYT if evaluated else "",
+        evaluated_at=last[0] if last else aware(run.run_at) if evaluated else None,
+        # Calibrar un criterio suelto no cuenta como llamada revisada.
+        reviewed=review is not None or bool(assignment and assignment.reviewed_at),
+        criteria=criteria,
+        comments=comments,
+    )
+
+
+def day_results(session: Session, company_id: str, day: str, rubric: Rubric) -> list[CallResult]:
+    in_day = (Case.company_id == company_id, Case.call_date == day)
+    ids = select(Case.id).where(*in_day)
+    # Sin la transcripción ni la respuesta cruda: un día puede traer miles de llamadas.
+    cases = session.scalars(
+        select(Case).where(*in_day).order_by(Case.call_id).options(load_only(Case.call_id, Case.recording))
+    ).all()
+    runs: dict[str, ModelRun] = {}
+    columns = (ModelRun.case_id, ModelRun.is_current, ModelRun.verdict, ModelRun.findings, ModelRun.run_at)
+    for run in session.scalars(
+        select(ModelRun)
+        .where(ModelRun.case_id.in_(ids))
+        .order_by(ModelRun.run_at)
+        .options(load_only(*columns, ModelRun.error))
+    ):
+        if run.is_current or run.case_id not in runs:
+            runs[run.case_id] = run
+    reviews = {r.case_id: r for r in session.scalars(select(Review).where(Review.case_id.in_(ids)))}
+    assigned = {
+        a.case_id: a
+        for a in session.scalars(select(VerificationAssignment).where(VerificationAssignment.case_id.in_(ids)))
+    }
+    verified: dict[str, list[DisagreementVerification]] = defaultdict(list)
+    for v in session.scalars(select(DisagreementVerification).where(DisagreementVerification.case_id.in_(ids))):
+        verified[v.case_id].append(v)
+    return [resolve(c, runs.get(c.id), reviews.get(c.id), verified[c.id], assigned.get(c.id), rubric) for c in cases]
+
+
+def safe(text: str) -> str:
+    """Una línea, y sin que Excel la lea como fórmula."""
+    text = " ".join(text.split())
+    return f"'{text}" if text.startswith(("=", "+", "-", "@")) else text
+
+
+def to_csv(results: list[CallResult], rubric: Rubric) -> str:
+    """Separado por punto y coma: así lo abre Excel en español."""
+    order = [cid for block in rubric.blocks for cid in block.criteria]
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=";", lineterminator="\r\n")
+    writer.writerow(
+        ["ID_LLAMADA", "GRABACION", "FECHA_EVALUACION", "ESTADO_CALIDAD", "EVALUADOR"]
+        + [f"C{cid:02d}" for cid in order]
+        + ["OBSERVACIONES"]
+    )
+    for r in results:
+        notes = [
+            f"C{cid:02d}: {r.comments[cid]}"
+            for cid in order
+            if r.criteria.get(cid) in ("non_compliant", "uncertain") and r.comments.get(cid)
+        ]
+        writer.writerow(
+            [
+                safe(r.call_id),
+                safe(r.recording),
+                r.evaluated_at.astimezone(CHILE).date().isoformat() if r.evaluated_at else "",
+                CALL_STATES[r.verdict],
+                safe(r.evaluator),
+            ]
+            + [CRITERION_STATES.get(r.criteria.get(cid, ""), "") for cid in order]
+            + [safe(" | ".join(notes))]
+        )
+    return buffer.getvalue()
+
+
+def versions(session: Session, company_id: str, day: str) -> list[DailyReport]:
+    """De la más nueva a la más antigua."""
+    return list(
+        session.scalars(
+            select(DailyReport)
+            .where(DailyReport.company_id == company_id, DailyReport.call_date == day)
+            .order_by(DailyReport.version.desc())
+        )
+    )
+
+
+def days(session: Session, company_id: str, rubric: Rubric) -> list[dict]:
+    """Días con llamadas, del más reciente al más antiguo, con su última versión y si cambió desde que se emitió."""
+    counts = session.execute(
+        select(Case.call_date, func.count())
+        .where(Case.company_id == company_id)
+        .group_by(Case.call_date)
+        .order_by(Case.call_date.desc())
+    ).all()
+    latest = {
+        r.call_date: r
+        for r in session.scalars(
+            select(DailyReport)
+            .where(DailyReport.company_id == company_id)
+            .order_by(DailyReport.version)
+            .options(defer(DailyReport.content))
+        )
+    }
+    touched = touched_days(session, company_id, {day: calls for day, calls in counts}, latest)
+    return [
+        {
+            "date": day,
+            "calls": calls,
+            "latestVersion": latest[day].version if day in latest else None,
+            # Solo los días con movimiento se recalculan: rehacer todos en cada carga sería lento.
+            "hasChanges": day in touched
+            and latest[day].content != to_csv(day_results(session, company_id, day, rubric), rubric),
+        }
+        for day, calls in counts
+    ]
+
+
+def touched_days(session: Session, company_id: str, calls: dict[str, int], latest: dict[str, DailyReport]) -> set[str]:
+    """Días con reporte donde hubo llamadas, evaluaciones o decisiones nuevas (o borradas) después de emitirlo."""
+
+    def by_day(value, model) -> dict:
+        query = select(Case.call_date, value).join(model, model.case_id == Case.id)
+        rows = session.execute(query.where(Case.company_id == company_id).group_by(Case.call_date))
+        return {day: found for day, found in rows}
+
+    activity = [
+        by_day(func.max(ModelRun.run_at), ModelRun),
+        by_day(func.max(Review.submitted_at), Review),
+        by_day(func.max(DisagreementVerification.decided_at), DisagreementVerification),
+        by_day(func.max(VerificationAssignment.reviewed_at), VerificationAssignment),
+    ]
+    verified = by_day(func.count(), DisagreementVerification)
+    return {
+        day
+        for day, report in latest.items()
+        if calls.get(day, 0) != report.call_count
+        or verified.get(day, 0) != report.verification_count
+        or any(a.get(day) and aware(a[day]) > aware(report.created_at) for a in activity)
+    }
+
+
+def preview(session: Session, company_id: str, day: str, rubric: Rubric) -> dict:
+    """Qué saldría si se genera ahora: se revisa antes de emitir."""
+    results = day_results(session, company_id, day, rubric)
+    issued = versions(session, company_id, day)
+    count = Counter(r.verdict for r in results)
+    return {
+        "calls": len(results),
+        "reviewed": sum(r.reviewed for r in results),
+        "approved": count["compliant"],
+        "rejected": count["non_compliant"],
+        "uncertain": count["uncertain"],
+        "notEvaluated": count[None],
+        "hasChanges": bool(results) and (not issued or issued[0].content != to_csv(results, rubric)),
+        "versions": issued,
+    }
+
+
+def generate(session: Session, company: Company, day: str, rubric: Rubric, user: User) -> DailyReport:
+    """Emite la siguiente versión del día. ValueError: `no_calls` o `no_changes` (nada cambió desde la última)."""
+    results = day_results(session, company.id, day, rubric)
+    if not results:
+        raise ValueError("no_calls")
+    content = to_csv(results, rubric)
+    issued = versions(session, company.id, day)
+    if issued and issued[0].content == content:
+        raise ValueError("no_changes")
+    report = DailyReport(
+        company=company,
+        call_date=day,
+        version=issued[0].version + 1 if issued else 1,
+        call_count=len(results),
+        verification_count=session.scalar(
+            select(func.count())
+            .select_from(DisagreementVerification)
+            .join(Case, DisagreementVerification.case_id == Case.id)
+            .where(Case.company_id == company.id, Case.call_date == day)
+        ),
+        content=content,
+        created_by=user,
+    )
+    session.add(report)
+    session.flush()
+    return report

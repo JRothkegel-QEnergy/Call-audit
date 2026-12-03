@@ -310,6 +310,7 @@ export interface CaseDetail extends CaseSummary {
 export interface MyReviewRow {
   caseId: string;
   callId: string;
+  callDate: string;
   submittedAt: string;
   status: CaseStatus;
   myVerdict: CallVerdict | null;
@@ -453,4 +454,6 @@ export interface QueueFilters {
   engineVerdict?: CallVerdict | "sample";
   blockId?: string;
   callId?: string;
+  /** Fecha de la llamada (AAAA-MM-DD). */
+  callDate?: string;
 }

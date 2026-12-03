@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { AsyncView, EmptyState } from "@/components/ui/states";
 import { api, isRealMode } from "@/lib/api";
 import type { DiscrepancyBranch, DiscrepancyClassification, DiscrepancyRow } from "@/lib/api/types";
-import { pct, shortDateTime } from "@/lib/format";
+import { pct, shortDate } from "@/lib/format";
 import { useRubric } from "@/lib/rubric";
 import { useAsync } from "@/lib/use-async";
 
@@ -143,7 +143,7 @@ export default function DiscrepanciesPage() {
                             {r.callId}
                           </a>
                         </td>
-                        <td className="tabular">{shortDateTime(r.callDate)}</td>
+                        <td className="tabular">{shortDate(r.callDate)}</td>
                         <td>{r.agentName}</td>
                         <td>
                           <CallVerdictBadge verdict={r.aiVerdict} />

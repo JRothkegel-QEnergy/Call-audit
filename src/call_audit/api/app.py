@@ -12,6 +12,7 @@ from call_audit.api import (
     routes_discrepancies,
     routes_evaluator,
     routes_reference,
+    routes_reports,
     routes_supervisor,
     routes_verification,
 )
@@ -39,6 +40,7 @@ def create_app() -> FastAPI:
     app.include_router(routes_discrepancies.router)
     app.include_router(routes_analysis.router)
     app.include_router(routes_reference.router)
+    app.include_router(routes_reports.router)
 
     @app.get("/health")
     def health() -> dict:

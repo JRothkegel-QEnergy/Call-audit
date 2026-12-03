@@ -589,3 +589,25 @@ class AnalysisReport(Base):
     audience: Mapped[str] = mapped_column(String(10))  # company | internal
     body_md: Mapped[str] = mapped_column(Text)
     loaded_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class DailyReport(Base):
+    """Reporte de un día de llamadas para la empresa (reunión 2026-12-03). Cada versión guarda el CSV tal como se
+    emitió: si después se recalibra una llamada, se genera otra versión y la anterior no cambia."""
+
+    __tablename__ = "daily_reports"
+    __table_args__ = (UniqueConstraint("company_id", "call_date", "version"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    company_id: Mapped[str] = mapped_column(ForeignKey("companies.id"))
+    call_date: Mapped[str] = mapped_column(String(10))
+    version: Mapped[int] = mapped_column(Integer)
+    call_count: Mapped[int] = mapped_column(Integer)
+    # Criterios calibrados al emitirlo: si se borra una calibración, el día cambió aunque no haya nada más nuevo.
+    verification_count: Mapped[int] = mapped_column(Integer)
+    content: Mapped[str] = mapped_column(Text)
+    created_by_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+    company: Mapped[Company] = relationship()
+    created_by: Mapped[User] = relationship()

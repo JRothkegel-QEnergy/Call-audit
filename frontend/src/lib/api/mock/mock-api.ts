@@ -88,11 +88,11 @@ function initialState(): State {
     user: null,
     cases,
     myReviews: [
-      { caseId: "c-r221", callId: "LL-1014-0221", submittedAt: "2026-10-14T16:02:00", status: "reopened", myVerdict: "compliant", note: "Jorge Lagos reabrió este caso: «Revisa el criterio 3: el cliente pidió la renuncia dos veces.»" },
-      { caseId: "c-r230", callId: "LL-1014-0230", submittedAt: "2026-10-14T16:20:00", status: "overridden", myVerdict: "non_compliant", note: "Tu decisión: No cumple → Supervisor: Cumple (criterio 32 · criterio ambiguo)" },
-      { caseId: "c-r244", callId: "LL-1014-0244", submittedAt: "2026-10-14T16:41:00", status: "escalated", myVerdict: null, note: "Esperando respuesta del supervisor" },
-      { caseId: "c-r101", callId: "LL-1015-0101", submittedAt: "2026-10-15T08:55:00", status: "awaiting_approval", myVerdict: "non_compliant", note: "" },
-      { caseId: "c-r190", callId: "LL-1013-0190", submittedAt: "2026-10-13T11:10:00", status: "closed", myVerdict: "compliant", note: "" },
+      { caseId: "c-r221", callId: "LL-1014-0221", callDate: "2026-10-14", submittedAt: "2026-10-14T16:02:00", status: "reopened", myVerdict: "compliant", note: "Jorge Lagos reabrió este caso: «Revisa el criterio 3: el cliente pidió la renuncia dos veces.»" },
+      { caseId: "c-r230", callId: "LL-1014-0230", callDate: "2026-10-14", submittedAt: "2026-10-14T16:20:00", status: "overridden", myVerdict: "non_compliant", note: "Tu decisión: No cumple → Supervisor: Cumple (criterio 32 · criterio ambiguo)" },
+      { caseId: "c-r244", callId: "LL-1014-0244", callDate: "2026-10-14", submittedAt: "2026-10-14T16:41:00", status: "escalated", myVerdict: null, note: "Esperando respuesta del supervisor" },
+      { caseId: "c-r101", callId: "LL-1015-0101", callDate: "2026-10-15", submittedAt: "2026-10-15T08:55:00", status: "awaiting_approval", myVerdict: "non_compliant", note: "" },
+      { caseId: "c-r190", callId: "LL-1013-0190", callDate: "2026-10-13", submittedAt: "2026-10-13T11:10:00", status: "closed", myVerdict: "compliant", note: "" },
     ],
     alerts: [
       { id: "al-1", kind: "escalation", status: "new", caseId: "c-r388", callId: "LL-1015-0388", criterionId: 3, atMs: 252_000, reason: "Duda de criterio", comment: "No sé si el primer argumento cuenta como objeción.", raisedBy: "Ana Pérez", createdAt: "2026-10-15T08:40:00" },
@@ -212,6 +212,7 @@ function matches(c: CaseDetail, f?: QueueFilters) {
   if (!f) return true;
   if (f.agentId && c.agent.id !== f.agentId) return false;
   if (f.callId && !c.callId.startsWith(f.callId.trim())) return false;
+  if (f.callDate && !c.callDate.startsWith(f.callDate)) return false;
   if (f.engineVerdict === "sample" && !c.sampleCompliant) return false;
   if (f.engineVerdict && f.engineVerdict !== "sample" && (f.engineVerdict === "compliant" ? !c.sampleCompliant && c.engineVerdict !== "compliant" : c.sampleCompliant || c.engineVerdict !== f.engineVerdict)) return false;
   if (f.blockId) {
@@ -372,7 +373,7 @@ export const mockApi: ApiClient = {
         const f = c.findings.find((x) => x.criterionId === critical.criterionId);
         st.alerts.unshift({ id: `al-${Date.now()}`, kind: "critical_confirmed", status: "new", caseId, callId: c.callId, criterionId: critical.criterionId, atMs: f?.evidence?.startMs ?? null, reason: "Crítico confirmado", comment: null, raisedBy: st.user.name, createdAt: new Date().toISOString() });
       }
-      upsertMyReview({ caseId, callId: c.callId, submittedAt: c.review.submittedAt, status: "awaiting_approval", myVerdict: finalVerdict, note: "" });
+      upsertMyReview({ caseId, callId: c.callId, callDate: c.callDate, submittedAt: c.review.submittedAt, status: "awaiting_approval", myVerdict: finalVerdict, note: "" });
       st.reviewedToday += 1;
       if (corrected.length) st.correctedToday += 1;
       st.reviewSecondsToday += input.reviewSeconds;
@@ -386,7 +387,7 @@ export const mockApi: ApiClient = {
       c.status = "escalated";
       c.lockedBy = null;
       st.alerts.unshift({ id: `al-${Date.now()}`, kind: "escalation", status: "new", caseId, callId: c.callId, criterionId: input.criterionId, atMs: input.atMs, reason: input.reason, comment: input.comment || null, raisedBy: st.user.name, createdAt: new Date().toISOString() });
-      upsertMyReview({ caseId, callId: c.callId, submittedAt: new Date().toISOString(), status: "escalated", myVerdict: null, note: "Esperando respuesta del supervisor" });
+      upsertMyReview({ caseId, callId: c.callId, callDate: c.callDate, submittedAt: new Date().toISOString(), status: "escalated", myVerdict: null, note: "Esperando respuesta del supervisor" });
     }),
   listMyReviews: () =>
     delay(() => {

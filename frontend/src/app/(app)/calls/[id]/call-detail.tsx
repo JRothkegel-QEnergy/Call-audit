@@ -32,7 +32,7 @@ import { api, isRealMode } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { isAdminRole } from "@/lib/api/types";
 import type { CallVerdict, CaseDetail, Note, Rubric } from "@/lib/api/types";
-import { durationText, shortDateTime } from "@/lib/format";
+import { durationText, shortDate } from "@/lib/format";
 import { usePreferences } from "@/lib/preferences";
 import { SHORTCUTS_ENABLED } from "@/lib/shortcuts";
 import { loadRubric } from "@/lib/rubric";
@@ -41,6 +41,7 @@ import { AnalysisBanner } from "@/components/admin/quality-banner";
 import { RenunciationReasonsButton } from "@/components/call/renunciation-reasons";
 import { TypificationLine } from "@/components/call/typification";
 import { QualityObservation } from "@/components/call/quality-observation";
+import { dayParam } from "@/components/day-filter";
 import { useAsync } from "@/lib/use-async";
 import { caseStatusLabel } from "@/lib/verdicts";
 
@@ -82,6 +83,7 @@ export function CallDetail({ id }: { id: string }) {
       rubric={loaded.data.rubric}
       data={loaded.data.data}
       from={params.get("from") ?? undefined}
+      day={dayParam(params.get("date"))}
       startAtMs={params.get("t") ? Number(params.get("t")) : undefined}
       qualitySeries={params.get("serie")}
       analysisPattern={params.get("pattern")}
@@ -105,6 +107,7 @@ function CallWorkspace({
   rubric,
   data,
   from,
+  day,
   startAtMs,
   qualitySeries,
   analysisPattern,
@@ -114,6 +117,8 @@ function CallWorkspace({
   rubric: Rubric;
   data: CaseDetail;
   from?: string;
+  /** Filtro por día de la bandeja de origen: la siguiente llamada y «Volver» lo conservan. */
+  day?: string;
   startAtMs?: number;
   /** Abierta desde «Calidad de la IA» (Cambio 15): la corrida que se estaba mirando. */
   qualitySeries?: string | null;
@@ -260,19 +265,20 @@ function CallWorkspace({
 
   // ---- Acciones del evaluador ----
   const goNext = async (message: string) => {
+    const queue = day ? `/queue?date=${day}` : "/queue";
     try {
-      const next = await api.takeNextCase();
+      const next = await api.takeNextCase(day ? { callDate: day } : undefined);
       refresh();
       if (next) {
         toast(`${message} Abriendo el siguiente.`);
-        router.push(`/calls/${next}?from=queue`);
+        router.push(`/calls/${next}?from=queue${day ? `&date=${day}` : ""}`);
       } else {
         toast(message);
-        router.push("/queue");
+        router.push(queue);
       }
     } catch {
       toast(message);
-      router.push("/queue");
+      router.push(queue);
     }
   };
 
@@ -384,13 +390,13 @@ function CallWorkspace({
     <>
       <div className="flex flex-wrap items-center gap-3">
         {/* Desde Calidad de la IA se vuelve con el historial: así se conservan corridas, filtros y scroll (§7.1). */}
-        <Button variant="ghost" onClick={() => ((fromQuality || fromAnalysis) && window.history.length > 1 ? router.back() : router.push(back[0]))}>
+        <Button variant="ghost" onClick={() => ((fromQuality || fromAnalysis) && window.history.length > 1 ? router.back() : router.push(day && (from === "queue" || from === "my-reviews") ? `${back[0]}?date=${day}` : back[0]))}>
           <ChevronLeft size={14} aria-hidden />
           {fromAnalysis ? "Volver al patrón" : `Volver a ${back[1]}`}
         </Button>
         <h1 className="m-0 text-lg font-semibold leading-6 tabular">Llamada {data.callId}</h1>
         <span className="text-[13px] text-muted-foreground">
-          {shortDateTime(data.callDate)} · Ejecutivo {data.agent.name} · {data.products.join(", ")}
+          {shortDate(data.callDate)} · Ejecutivo {data.agent.name} · {data.products.join(", ")}
         </span>
         <TypificationLine t={data.typification} className="text-[13px]" />
         <RenunciationReasonsButton
