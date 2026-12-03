@@ -17,12 +17,12 @@ export default function PrivacyPage() {
         <h2 className="m-0 mb-2 text-lg font-semibold">Cómo tratamos tus datos en Call Audit</h2>
         <ul className="m-0 grid gap-1.5 pl-5">
           <li>
-            <b>Qué datos:</b> tu nombre, correo, rol y tu actividad en la app (qué casos revisas, tus decisiones, tiempos de revisión y
+            <b>Qué datos:</b> tu nombre, correo, rol y tu actividad en la app (qué casos evalúas, tus decisiones, tiempos de evaluación y
             un registro de accesos que incluye las búsquedas por ejecutivo).
           </li>
           <li>
             <b>Para qué:</b> darte acceso, dejar trazabilidad de cada decisión y permitir que tu supervisor apruebe y controle la calidad de
-            las revisiones.
+            las evaluaciones.
           </li>
           <li>
             <b>Quién los ve:</b> tu supervisor y el equipo de Qubico que opera la plataforma.

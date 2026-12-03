@@ -132,8 +132,8 @@ function CallsList({ version, data }: { version: string; data: SegmentCalls }) {
         <h2 id="verif-h" className="m-0 flex items-center gap-2 text-sm font-semibold">
           {swatch && <Swatch part={swatch} />} Calibración
           <MetricHelp title="Cómo se verifica">
-            Las llamadas aparecen en un orden al azar, el mismo para todos, para que una revisión a medias no quede cargada hacia un tipo
-            de llamada. El margen dice entre qué valores estaría la tasa si se revisaran muchas llamadas como estas, con 95 % de
+            Las llamadas aparecen en un orden al azar, el mismo para todos, para que una calibración a medias no quede cargada hacia un tipo
+            de llamada. El margen dice entre qué valores estaría la tasa si se calibraran muchas llamadas como estas, con 95 % de
             confianza.
           </MetricHelp>
         </h2>
@@ -166,11 +166,11 @@ function CallsList({ version, data }: { version: string; data: SegmentCalls }) {
             <div>
               {firstPending ? (
                 <Button variant="primary" onClick={() => router.push(caseHref(firstPending.caseId))}>
-                  {s.reviewed === 0 ? "Empezar a revisar" : `Seguir revisando · ${s.reviewed + 1} de ${s.calls}`}
+                  {s.reviewed === 0 ? "Empezar a calibrar" : `Seguir calibrando · ${s.reviewed + 1} de ${s.calls}`}
                 </Button>
               ) : (
                 <Button variant="primary" disabled>
-                  Revisión completa
+                  Calibración completa
                 </Button>
               )}
             </div>

@@ -112,7 +112,7 @@ export default function AccountsPage() {
         open={!!deactivate}
         onOpenChange={(o) => !o && setDeactivate(null)}
         title={`¿Desactivar la cuenta de ${deactivate?.name ?? ""}?`}
-        description={<p className="m-0">No podrá ingresar. Sus revisiones se conservan y sus casos en revisión vuelven a la cola.</p>}
+        description={<p className="m-0">No podrá ingresar. Sus evaluaciones se conservan y sus casos en evaluación vuelven a la cola.</p>}
         footer={
           <>
             <Button

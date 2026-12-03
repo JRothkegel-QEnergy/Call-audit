@@ -204,7 +204,7 @@ export function quadrantOf(p: DiscrepancyPattern): Quadrant {
 }
 export const QUADRANT_LABEL: Record<Quadrant, [string, string]> = {
   start: ["Empezar aquí", "confianza alta · 10 o más desacuerdos"],
-  check: ["Revisar desacuerdos primero", "confianza media o baja · 10 o más desacuerdos"],
+  check: ["Ver desacuerdos primero", "confianza media o baja · 10 o más desacuerdos"],
   quick: ["Rápidos", "confianza alta · menos de 10 desacuerdos"],
   later: ["Dejar para después", "confianza media o baja · menos de 10 desacuerdos"],
 };

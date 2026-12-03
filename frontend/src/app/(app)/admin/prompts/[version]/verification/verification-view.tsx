@@ -255,7 +255,7 @@ function Overview({
                     variant="primary"
                     onClick={() => router.push(nextHref(data.me!.nextCaseId!))}
                   >
-                    Seguir revisando <ChevronRight size={14} aria-hidden />
+                    Seguir calibrando <ChevronRight size={14} aria-hidden />
                   </Button>
                 )}
               </span>

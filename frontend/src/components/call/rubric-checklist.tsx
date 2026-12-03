@@ -136,7 +136,7 @@ function SupportLine({ verdict, atMs }: { verdict: Verdict; atMs: number | null 
         Se detectó en la llamada{atMs != null ? ` · ${mmss(atMs)}` : ""}
       </p>
     );
-  if (verdict === "uncertain") return <p className="m-0 mt-0.5 text-xs font-semibold text-amber-800">No está claro si ocurrió · revisa la evidencia</p>;
+  if (verdict === "uncertain") return <p className="m-0 mt-0.5 text-xs font-semibold text-amber-800">No está claro si ocurrió · mira la evidencia</p>;
   return <p className="m-0 mt-0.5 text-xs text-muted-foreground">No se detectó en la llamada</p>;
 }
 
@@ -233,7 +233,7 @@ function FindingItem(props: Props & { criterionId: number }) {
                 props.onFocus(id);
               }}
             >
-              Revisar
+              Evaluar
             </a>
           </div>
         </>

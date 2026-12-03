@@ -208,7 +208,7 @@ export function QualityHeader({
         />
         <Card
           title="Posible error del evaluador"
-          help="Llamadas en que una IA de análisis revisó cada criterio en desacuerdo y concluyó que se equivocó el evaluador al llenar la planilla, no el prompt. Es su juicio: la verificación a mano dice cuánto se confirma."
+          help="Llamadas en que una IA analizó cada criterio en desacuerdo y concluyó que se equivocó el evaluador al llenar la planilla, no el prompt. Es su juicio: la verificación a mano dice cuánto se confirma."
           value={analyzed ? `${pct(h.reviewer, h.n)} %` : "—"}
           sub={analyzed ? llamadas(h.reviewer) : "Causa sin analizar"}
           extra={linkVersion && analyzed ? <VerificationLine version={linkVersion} a={a} /> : null}
@@ -218,7 +218,7 @@ export function QualityHeader({
         />
         <Card
           title="Falsas alarmas"
-          help={`De las llamadas que el evaluador aprobó en la planilla, cuántas rechaza la IA. Cada falsa alarma es una llamada que un evaluador revisa en la app sin necesidad. Meta del proyecto: ${goals.falsePositivePct} % o menos. Se separa en lo que hay que corregir en el prompt (amarillo) y lo que la IA de análisis atribuye a la planilla (azul).`}
+          help={`De las llamadas que el evaluador aprobó en la planilla, cuántas rechaza la IA. Cada falsa alarma es una llamada que llega a un evaluador sin necesidad. Meta del proyecto: ${goals.falsePositivePct} % o menos. Se separa en lo que hay que corregir en el prompt (amarillo) y lo que la IA de análisis atribuye a la planilla (azul).`}
           value={`${h.fpPct} %`}
           sub={
             <>

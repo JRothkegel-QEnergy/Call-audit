@@ -27,8 +27,8 @@ export function caseStatusLabel(
     case "pending":
       return "Pendiente";
     case "in_review":
-      if (role === "evaluator") return opts?.lockedByMe ? "En revisión por ti" : `En revisión por ${opts?.lockedByName ?? "otra persona"}`;
-      return `En revisión · ${opts?.lockedByName ?? ""}`.trim();
+      if (role === "evaluator") return opts?.lockedByMe ? "En evaluación por ti" : `En evaluación por ${opts?.lockedByName ?? "otra persona"}`;
+      return `En evaluación · ${opts?.lockedByName ?? ""}`.trim();
     case "awaiting_approval":
       return role === "evaluator" ? "Esperando aprobación" : "Por aprobar";
     case "escalated":
@@ -45,6 +45,6 @@ export function caseStatusLabel(
 export const REVIEW_FLAG_LABEL: Record<ReviewFlag, string> = {
   corrected_ai: "Corrigió a la IA",
   contradicted_critical: "Contradijo en un crítico",
-  fast_review: "Revisión rápida (menos de 60 s)",
+  fast_review: "Evaluación rápida (menos de 60 s)",
   escalated: "Escaló el caso",
 };

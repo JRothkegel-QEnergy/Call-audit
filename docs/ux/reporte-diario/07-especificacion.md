@@ -16,7 +16,7 @@ Un reporte por cada día de llamadas. Generarlo no lo envía a la empresa.
 
 [ Empresa: S4P  v ]        <- solo si hay más de una empresa
 
-Día de las llamadas    Llamadas   Reporte
+Fecha de llamadas      Llamadas   Reporte
 02 oct                      118   Sin generar    [Generar reporte]
 01 oct                      120   Versión 02     [Ver reporte]
 30 sep                       97   Versión 01     [Ver reporte]
@@ -35,13 +35,13 @@ Se abre con los datos del momento (`GET …/daily-reports/{date}`). Ancho 640.
 ```
 Reporte del 02 oct · S4P                        (sin generar, día parcial)
 
-118 llamadas · 40 revisadas
+118 llamadas · 40 evaluadas por una persona
 
  Aprobadas   Rechazadas   Sin evaluar
     75           41            2
 
-! Faltan 78 llamadas por revisar. En el reporte va lo que evaluó
-  Qubyt, con los criterios que ya se calibraron.
+! Falta que una persona evalúe 78 llamadas. Mientras tanto, el reporte
+  usa la evaluación de Qubyt.
 
 [Generar reporte del 02 oct]  [Cerrar]
 ```
@@ -49,7 +49,7 @@ Reporte del 02 oct · S4P                        (sin generar, día parcial)
 ```
 Reporte del 01 oct · S4P                        (generado, con cambios)
 
-120 llamadas · 120 revisadas
+120 llamadas · 120 evaluadas por una persona
 
  Aprobadas   Rechazadas   Sin evaluar
     81           39            0
@@ -68,12 +68,12 @@ Versión 01 · 02 dic · 18:40 · Ana Pérez · 120 llamadas   [Descargar]
 | Sin versiones | Botón "Generar reporte del {día}" |
 | Con versiones y `hasChanges` | "Hay cambios desde la versión {n}." y botón "Generar versión {n+1}" |
 | Con versiones, sin cambios | "Nada cambió desde la versión {n}." Sin botón de generar |
-| `reviewed` < `calls` | Aviso `.banner-warn` con ícono y texto. No bloquea (R-03). Singular: "Falta 1 llamada por revisar." |
+| `reviewed` < `calls` | Aviso `.banner-warn` con ícono y texto. No bloquea (R-03). Singular: "Falta que una persona evalúe 1 llamada." |
 | `notEvaluated` > 0 | Ayuda bajo el número: "Qubyt no pudo evaluarlas. No van en el Excel." |
 | Generando | Botón con `loading`; no se puede enviar dos veces |
 
 - Un clic genera: el diálogo ya es la confirmación. Al terminar sigue abierto, se recarga y muestra la versión nueva con **Descargar**. La lista también se actualiza.
-- Descargar baja el Excel (`.xlsx`) con el nombre que entrega el backend. Generar no descarga solo.
+- Descargar baja el Excel (`.xlsx`) con el nombre que entrega el backend: `report_<fecha de llamadas>_v<versión>.xlsx`, por ejemplo `report_2026-10-01_v2.xlsx`. Generar no descarga solo.
 - Aprobadas y Rechazadas usan las palabras del archivo. Las llamadas sin evaluar no van en el Excel hasta que se evalúen. No hay "Dudosas" (Johannes, 2026-12-03). Las cifras van en 3 columnas; en móvil, una debajo de otra (`grid-cols-1 sm:grid-cols-3`).
 
 | Caso | Texto |
@@ -81,7 +81,7 @@ Versión 01 · 02 dic · 18:40 · Ana Pérez · 120 llamadas   [Descargar]
 | Generado (toast) | "Generamos la versión {n} del {día}. Ya puedes descargarla." |
 | `no_calls` | "Este día ya no tiene llamadas." |
 | `no_changes` | Recargar; queda "Nada cambió desde la versión {n}." |
-| `version_conflict` | Recargar y "Otra persona acaba de generar este reporte. Revisa la versión nueva." |
+| `version_conflict` | Recargar y "Otra persona acaba de generar este reporte. Mira la versión nueva." |
 | Otro error al generar | "No pudimos generar el reporte. Intenta de nuevo." |
 | Error al descargar (toast) | "No pudimos descargar el reporte. Intenta de nuevo." |
 
@@ -90,8 +90,8 @@ Versión 01 · 02 dic · 18:40 · Ana Pérez · 120 llamadas   [Descargar]
 ```
 Versión 02 · 03 dic · 10:12 · Ana Pérez · 120 llamadas   [Subir al SFTP] [Descargar]
 
-! S4P verá este archivo apenas se suba: report_20261203_101200.xlsx
-  Faltan 78 llamadas por revisar.
+! S4P verá este archivo apenas se suba: report_2026-10-01_v2.xlsx
+  Falta que una persona evalúe 78 llamadas.
   [Subir versión 02]  [Cancelar]
 
 Versión 01 · 02 dic · 18:40 · Ana Pérez · 120 llamadas                   [Descargar]
@@ -100,7 +100,7 @@ Subida al SFTP · 02 dic · 18:45 · Ana Pérez
 
 - **Subir al SFTP** va solo en la última versión, al lado de Descargar. No aparece si la empresa no tiene SFTP, si la versión ya se subió o si es un CSV antiguo.
 - Pide confirmación porque la empresa lo ve de inmediato. La confirmación se abre bajo la versión, en el mismo diálogo, con `.banner-warn`. No se usa otro `Dialog` encima: al cerrarse, el foco no vuelve al botón.
-- La confirmación repite lo que falta por revisar y, si corresponde, "Hay cambios desde esta versión." No bloquean.
+- La confirmación repite cuántas llamadas falta que evalúe una persona y, si corresponde, "Hay cambios desde esta versión." No bloquean.
 
 | Estado | Qué se ve |
 |---|---|

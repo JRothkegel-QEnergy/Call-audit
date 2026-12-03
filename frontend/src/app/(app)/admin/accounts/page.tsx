@@ -344,7 +344,7 @@ function AccountsView() {
           <p className="m-0">
             {confirm?.role === "qubico_admin"
               ? "No podrá ingresar. Debe quedar al menos un Administrador Qubico activo."
-              : "No podrá ingresar. Sus revisiones se conservan y sus casos en revisión vuelven a la cola."}
+              : "No podrá ingresar. Sus evaluaciones se conservan y sus casos en evaluación vuelven a la cola."}
           </p>
         }
         footer={
@@ -370,7 +370,7 @@ function AccountsView() {
         title={`¿Eliminar a ${toDelete?.name ?? ""}?`}
         description={
           <p className="m-0">
-            Su historial (calibraciones, revisiones, registro de actividad) se conserva con su nombre. Sus llamadas
+            Su historial (calibraciones, evaluaciones, registro de actividad) se conserva con su nombre. Sus llamadas
             pendientes vuelven a Sin asignar. Podrás crear otra cuenta con el mismo correo.
           </p>
         }

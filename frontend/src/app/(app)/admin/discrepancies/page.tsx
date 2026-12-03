@@ -44,7 +44,7 @@ function DiscrepancyAnalysis() {
     <>
       <AdminHeader
         title="Análisis de discrepancias"
-        description="Por qué la IA y la planilla no coinciden. Son hallazgos para revisar: nada cambia el prompt hasta que una persona sube una versión nueva."
+        description="Por qué la IA y la planilla no coinciden. Son hallazgos para analizar: nada cambia el prompt hasta que una persona sube una versión nueva."
       />
       <Workspace key={analysisId ?? "latest"} analysisId={analysisId} params={params} setParams={setParams} />
     </>

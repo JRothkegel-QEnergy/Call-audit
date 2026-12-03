@@ -30,7 +30,7 @@ function PatternSynthesis({ p }: { p: DiscrepancyPatternDetail }) {
     <section className="card mb-4 grid gap-1.5" aria-label="Síntesis del patrón">
       <CaseMix k={p.kindCounts} label={`Desacuerdos (${p.cases.length})`} />
       <p className="m-0 flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-muted-foreground">Revisión manual:</span>
+        <span className="text-muted-foreground">Evaluación manual:</span>
         <span aria-hidden className="flex h-3 w-40 overflow-hidden rounded-[2px] shadow-[inset_0_0_0_1px_var(--neutral-500)]">
           <span style={{ background: "var(--series-6)", width: `${(100 * sides.ai) / total}%` }} />
           <span style={{ background: "var(--series-5)", width: `${(100 * sides.excel) / total}%` }} />
@@ -38,7 +38,7 @@ function PatternSynthesis({ p }: { p: DiscrepancyPatternDetail }) {
         <span className="inline-flex flex-wrap items-center gap-1.5">
           <Swatch fill={{ background: "var(--series-6)" }} /> {sides.ai} dan razón a la IA ·
           <Swatch fill={{ background: "var(--series-5)" }} /> {sides.excel} a la planilla
-          {sides.none ? ` · ${sides.none} no se alinean` : ""} · {sides.missing} sin revisión
+          {sides.none ? ` · ${sides.none} no se alinean` : ""} · {sides.missing} sin evaluación manual
         </span>
       </p>
       <div className="grid gap-0.5 text-sm">
@@ -116,7 +116,7 @@ function PatternDetail({ initial }: { initial: DiscrepancyPatternDetail }) {
           {(
             [
               ["all", "Todos"],
-              ["manual", "Con revisión manual"],
+              ["manual", "Con evaluación manual"],
               ["disagree", "Desacuerdo entre evaluadores"],
               ...(hasFix ? ([["fix", "Lo corregiría"]] as const) : []),
             ] as const
@@ -135,7 +135,7 @@ function PatternDetail({ initial }: { initial: DiscrepancyPatternDetail }) {
               <th scope="col">Fecha</th>
               <th scope="col">IA</th>
               <th scope="col">Planilla</th>
-              <th scope="col">Revisión manual</th>
+              <th scope="col">Evaluación manual</th>
               <th scope="col">Cita de la IA · comentario en la planilla</th>
               {hasFix && <th scope="col">Corregiría</th>}
               <th scope="col">

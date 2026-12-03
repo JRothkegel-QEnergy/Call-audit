@@ -260,7 +260,7 @@ function CaseReview({
     const id = cmp.position.nextPendingCaseId ?? (isVerifier ? null : cmp.position.nextCaseId);
     if (id) router.push(caseHref(id));
     else {
-      toast(isVerifier ? "No te quedan llamadas pendientes en esta lista." : "Revisaste todas las llamadas de esta parte.");
+      toast(isVerifier ? "No te quedan llamadas pendientes en esta lista." : "Calibraste todas las llamadas de esta parte.");
       router.push(listHref);
     }
   };

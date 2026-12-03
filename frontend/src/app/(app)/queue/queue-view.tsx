@@ -81,7 +81,7 @@ export function QueueView() {
   const counter = data
     ? hasFilters
       ? `${data.rows.length} de ${data.total} con el filtro`
-      : `${data.total} pendientes · ${data.reviewedToday} revisados hoy`
+      : `${data.total} pendientes · ${data.reviewedToday} evaluados hoy`
     : "";
 
   return (
@@ -174,7 +174,7 @@ export function QueueView() {
         ) : filters.callId && !filters.engineVerdict && !filters.blockId && !filters.callDate ? (
           <EmptyState
             title={`No hay casos pendientes con la llamada ${filters.callId}.`}
-            body="Puede que ya esté revisada o que el ID no exista."
+            body="Puede que una persona ya la haya evaluado o que el ID no exista."
           >
             <Button onClick={() => router.replace("/queue")}>Limpiar filtros</Button>
           </EmptyState>

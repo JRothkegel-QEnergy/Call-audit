@@ -78,7 +78,7 @@ function DayList({ company }: { company: Company }) {
               <table className="tbl">
                 <thead>
                   <tr>
-                    <th>Día de las llamadas</th>
+                    <th>Fecha de llamadas</th>
                     <th className="text-right">Llamadas</th>
                     <th>Reporte</th>
                     <th>
@@ -142,7 +142,7 @@ function DayDialog({ company, date, onClose, onGenerated }: { company: Company; 
       toast(`Generamos la versión ${versionName(created.version)} del ${day}. Ya puedes descargarla.`);
     } catch (e) {
       const code = e instanceof Error ? e.message : "";
-      if (code === "version_conflict") setError("Otra persona acaba de generar este reporte. Revisa la versión nueva.");
+      if (code === "version_conflict") setError("Otra persona acaba de generar este reporte. Mira la versión nueva.");
       else if (code === "no_calls") setError("Este día ya no tiene llamadas.");
       else if (code !== "no_changes") setError("No pudimos generar el reporte. Intenta de nuevo.");
     }
@@ -191,7 +191,7 @@ function DaySummary({ data, company, onUploaded }: { data: ReportPreview; compan
   return (
     <div className="grid gap-3">
       <p className="m-0">
-        {calls(data.calls)} · {plural(data.reviewed, "revisada", "revisadas")}
+        {calls(data.calls)} · {plural(data.reviewed, "evaluada", "evaluadas")} por una persona
       </p>
       <dl className="m-0 grid grid-cols-1 gap-2 sm:grid-cols-3">
         {figures.map(([label, value, help]) => (
@@ -206,8 +206,7 @@ function DaySummary({ data, company, onUploaded }: { data: ReportPreview; compan
         <div className="banner banner-warn">
           <TriangleAlert size={16} aria-hidden className="flex-none" />
           <span>
-            {missing === 1 ? "Falta 1 llamada" : `Faltan ${int(missing)} llamadas`} por revisar. En el reporte va lo que evaluó Qubyt, con los
-            criterios que ya se calibraron.
+            Falta que una persona evalúe {calls(missing)}. Mientras tanto, el reporte usa la evaluación de Qubyt.
           </span>
         </div>
       )}
@@ -304,7 +303,7 @@ function VersionRow({ version: v, company, missing, hasChanges, onUploaded }: Ve
           <div className="grid gap-2">
             <span>
               {company.name} verá este archivo apenas se suba: <span className="break-all">{v.fileName}</span>
-              {missing > 0 && <span className="block">{missing === 1 ? "Falta 1 llamada" : `Faltan ${int(missing)} llamadas`} por revisar.</span>}
+              {missing > 0 && <span className="block">Falta que una persona evalúe {calls(missing)}.</span>}
               {hasChanges && <span className="block">Hay cambios desde esta versión.</span>}
             </span>
             <span className="flex flex-wrap gap-2">

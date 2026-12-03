@@ -140,11 +140,11 @@ export default function CriteriaPage() {
               </div>
               <HelpList
                 items={[
-                  ["No coinciden", "% de las llamadas revisadas por un evaluador donde una fuente marca el criterio y la otra no."],
+                  ["No coinciden", "% de las llamadas evaluadas por una persona donde una fuente marca el criterio y la otra no."],
                   ["Según la IA", `% de llamadas con este criterio en No cumple, sobre todas las llamadas con corrida (${data[0].base.withRun}).`],
-                  ["Según el evaluador", `lo mismo, sobre las llamadas revisadas por un evaluador (${data[0].base.evaluated}): su revisión en la app o, si no la hay, la planilla.`],
+                  ["Según el evaluador", `lo mismo, sobre las llamadas evaluadas por una persona (${data[0].base.evaluated}): su evaluación en la app o, si no la hay, la planilla.`],
                   ["Diferencia", "evaluador menos IA, en puntos. Dice hacia dónde se inclina, pero puede esconder llamadas que no coinciden."],
-                  ["Se marca distinto", "la mayoría de los evaluadores no coincide con la IA en este criterio, así que conviene revisar cómo está definido."],
+                  ["Se marca distinto", "la mayoría de los evaluadores no coincide con la IA en este criterio, así que conviene aclarar cómo está definido."],
                 ]}
               />
             </>

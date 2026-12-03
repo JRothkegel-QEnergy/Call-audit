@@ -67,7 +67,7 @@ export function BlueTrust({ ins, a, listVersion }: { ins: DiscrepancyInsights; a
       </p>
       {s.reviewed > 0 && (
         <p className="m-0">
-          Muestra: {int(s.confirmed)} de {int(s.reviewed)} revisadas son error del evaluador ({pct(s.confirmed, s.reviewed)} %).
+          Muestra: {int(s.confirmed)} de {int(s.reviewed)} verificadas son error del evaluador ({pct(s.confirmed, s.reviewed)} %).
         </p>
       )}
       {st && st.repeated > 0 && (

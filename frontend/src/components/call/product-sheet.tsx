@@ -125,7 +125,7 @@ function MismatchNotice({ sheet, category }: { sheet: Sheet; category: string })
     <p className="m-0 flex items-start gap-1.5 rounded-sm border border-[var(--amber-600)] bg-[var(--amber-100)] px-2 py-1.5 text-[13px] text-amber-800">
       <AlertTriangle size={14} aria-hidden className="mt-0.5 flex-none" />
       <span>
-        La metadata y la ficha no coinciden: la metadata dice «{said}» y la ficha dice «{category}». Revisa cuál corresponde antes de
+        La metadata y la ficha no coinciden: la metadata dice «{said}» y la ficha dice «{category}». Confirma cuál corresponde antes de
         decidir el criterio.
       </span>
     </p>

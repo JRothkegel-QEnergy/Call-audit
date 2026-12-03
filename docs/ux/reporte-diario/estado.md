@@ -25,6 +25,10 @@
 | Qué cuenta como revisada | Revisión enviada o marca de revisada en calibración |
 | Ubicación | Página propia en la barra del admin |
 
+## Cambio de textos (Johannes, 2026-12-03)
+
+En Reportes diarios no se usa "revisar" ni sus derivados: se dice "evaluada por una persona", para no confundirla con "Sin evaluar" (Qubyt no pudo evaluarla). La columna pasa a "Fecha de llamadas" y el archivo, a `report_<fecha de llamadas>_v<versión>.xlsx`. Textos en `07-especificacion.md`, §2 a §3.1.
+
 ## Decisiones pendientes
 
 | # | Tema | Recomendación |

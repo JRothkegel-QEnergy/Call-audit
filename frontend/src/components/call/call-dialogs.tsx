@@ -35,19 +35,19 @@ export function EscalateDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Escalar al supervisor"
-      description={<p className="m-0">El caso sale de tu cola y llega a la bandeja del supervisor. Verás su respuesta en Mis revisiones.</p>}
+      description={<p className="m-0">El caso sale de tu cola y llega a la bandeja del supervisor. Verás su respuesta en Mis evaluaciones.</p>}
       footer={
         <>
           <Button
             variant="primary"
             loading={busy}
             onClick={async () => {
-              if (reason === "Otro" && !comment.trim()) return setError("Cuéntale al supervisor qué necesitas que revise.");
+              if (reason === "Otro" && !comment.trim()) return setError("Cuéntale al supervisor qué necesitas que resuelva.");
               setBusy(true);
               try {
                 await onConfirm(reason, comment.trim());
               } catch {
-                setError("No pudimos escalar el caso. Tu revisión sigue guardada; intenta de nuevo.");
+                setError("No pudimos escalar el caso. Tu evaluación sigue guardada; intenta de nuevo.");
               } finally {
                 setBusy(false);
               }
@@ -72,7 +72,7 @@ export function EscalateDialog({
         </select>
       </label>
       <label className="field">
-        ¿Qué necesitas que revise el supervisor?
+        ¿Qué necesitas que resuelva el supervisor?
         <textarea className="control" rows={3} value={comment} onChange={(e) => setComment(e.target.value)} />
       </label>
       {error && <span className="field-error" role="alert">{error}</span>}
@@ -128,7 +128,7 @@ export function ReopenDialog({
           {(evaluators.data ?? []).map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
-              {a.id === reviewerId ? " (quien revisó)" : ""}
+              {a.id === reviewerId ? " (quien evaluó)" : ""}
             </option>
           ))}
         </select>

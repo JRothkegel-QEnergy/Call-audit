@@ -58,7 +58,7 @@ export default function LoginPage() {
           {/* 23 §7 (AE20). */}
           <h2 className="m-0 max-w-[420px] text-[28px] font-semibold leading-[34px]">Auditoría inteligente de llamadas</h2>
           <p className="max-w-[420px] text-on-dark-muted">
-            Cada llamada, revisada.
+            Cada llamada, evaluada.
             <br />
             Cada hallazgo, trazable.
             <br />

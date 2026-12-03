@@ -90,7 +90,7 @@ export function SummaryTab({
             Patrones desactualizados:{" "}
             {data.stale.currentSeriesChanged && data.stale.currentSeries
               ? `cambió la corrida vigente a ${data.stale.currentSeries.model} · v${data.stale.currentSeries.promptVersion}`
-              : `entraron ${data.stale.newReviews} revisiones nuevas`}{" "}
+              : `entraron ${data.stale.newReviews} evaluaciones nuevas`}{" "}
             desde el último análisis.
           </p>
         )}
@@ -173,9 +173,9 @@ export function SummaryTab({
           con las mismas llamadas de donde salieron sus reglas.
         </p>
         <p className="mb-0">
-          Los patrones son hallazgos para revisar: nada cambia el prompt hasta que una persona sube una versión nueva. Un patrón con menos de 3 desacuerdos
-          queda como observación. Si la planilla y la revisión manual Qubico no coinciden, el desacuerdo va a calibración y no al prompt
-          {data.manualCases ? ` (${int(data.manualCases)} desacuerdos tienen revisión manual Qubico)` : ""}. «Según el análisis» quiere decir que lo
+          Los patrones son hallazgos para analizar: nada cambia el prompt hasta que una persona sube una versión nueva. Un patrón con menos de 3 desacuerdos
+          queda como observación. Si la planilla y la evaluación manual Qubico no coinciden, el desacuerdo va a calibración y no al prompt
+          {data.manualCases ? ` (${int(data.manualCases)} desacuerdos tienen evaluación manual Qubico)` : ""}. «Según el análisis» quiere decir que lo
           decidió una IA de análisis y nadie lo ha verificado.
         </p>
       </details>

@@ -211,7 +211,7 @@ def final_verdict(items: list[ItemReviewIn]) -> CallVerdict:
 def submit_review(case_id: str, body: ReviewIn, session: DbSession, user: CurrentUser, rubric: RubricDep) -> None:
     case = get_case(session, case_id, user)
     if case.status not in OPEN_STATUSES:
-        raise HTTPException(409, "El caso ya tiene una revisión enviada")
+        raise HTTPException(409, "El caso ya tiene una evaluación enviada")
     review = session.scalar(select(Review).where(Review.case_id == case.id)) or Review(case_id=case.id)
     review.evaluator_id = user.id
     review.items = [i.model_dump(exclude_none=True) for i in body.items]

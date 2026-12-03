@@ -54,8 +54,8 @@ function MyReviewsView() {
   return (
     <>
       <PageHeader
-        title="Mis revisiones"
-        description="Los casos reabiertos aparecen primero. Puedes editar una revisión mientras el supervisor no la apruebe."
+        title="Mis evaluaciones"
+        description="Los casos reabiertos aparecen primero. Puedes editar una evaluación mientras el supervisor no la apruebe."
       />
       <div className="mb-3 flex flex-wrap items-center gap-2" role="search">
         <CallSearch value={callId} onChange={setCall} />
@@ -69,28 +69,28 @@ function MyReviewsView() {
         )}
         <DayFilter value={day} onChange={(v) => setParam("date", v)} />
       </div>
-      <AsyncView state={rows} what="tus revisiones">
+      <AsyncView state={rows} what="tus evaluaciones">
         {(all) => {
           const data = all.filter((r) => (!callId || r.callId.startsWith(callId)) && (!day || r.callDate.startsWith(day)));
           return all.length === 0 ? (
-            <EmptyState title="Aún no tienes revisiones." body="Empieza desde la Cola.">
+            <EmptyState title="Aún no tienes evaluaciones." body="Empieza desde la Cola.">
               <Button variant="primary" onClick={() => router.push("/queue")}>
                 Ir a la Cola
               </Button>
             </EmptyState>
           ) : data.length === 0 && day ? (
             callId ? (
-              <EmptyState title="No hay revisiones con estos filtros.">
+              <EmptyState title="No hay evaluaciones con estos filtros.">
                 <Button onClick={() => router.replace("/my-reviews")}>Limpiar filtros</Button>
               </EmptyState>
             ) : (
-              <EmptyState title={`No tienes revisiones de llamadas del ${shortDate(day)}.`}>
+              <EmptyState title={`No tienes evaluaciones de llamadas del ${shortDate(day)}.`}>
                 <Button onClick={() => setParam("date", null)}>Ver todos los días</Button>
               </EmptyState>
             )
           ) : data.length === 0 ? (
             <EmptyState
-              title={`No tienes revisiones de la llamada ${callId}.`}
+              title={`No tienes evaluaciones de la llamada ${callId}.`}
               body="Si está pendiente, búscala en la Cola."
             >
               <Button onClick={() => setCall(null)}>Limpiar filtro</Button>
@@ -101,7 +101,7 @@ function MyReviewsView() {
                 <tr>
                   <th>Llamada</th>
                   <th>Día de la llamada</th>
-                  <th>Revisada</th>
+                  <th>Evaluada</th>
                   <th>Estado</th>
                   <th>Tu decisión</th>
                   <th>Detalle</th>
@@ -129,7 +129,7 @@ function MyReviewsView() {
                       <td className="whitespace-normal">
                         {editable && !r.note ? (
                           <Button variant="ghost" onClick={open}>
-                            Editar revisión
+                            Editar evaluación
                           </Button>
                         ) : (
                           r.note || "—"

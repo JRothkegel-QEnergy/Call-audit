@@ -63,7 +63,7 @@ export default function CriterionPage() {
                 <KpiCard
                   value={<MetricLink href={d.mismatchCalls ? calls("mismatch") : null} label={`${pct1(d.mismatchPct)} no coinciden. Ver llamadas`}>{pct1(d.mismatchPct)}</MetricLink>}
                   label="No coinciden"
-                  hint={`${d.mismatchCalls} de ${d.base.evaluated} llamadas revisadas por un evaluador`}
+                  hint={`${d.mismatchCalls} de ${d.base.evaluated} llamadas evaluadas por una persona`}
                 />
                 <KpiCard
                   value={<MetricLink href={calls("ai")} label={`${pct1(d.aiPct)} según la IA. Ver llamadas`}>{pct1(d.aiPct)}</MetricLink>}
@@ -73,7 +73,7 @@ export default function CriterionPage() {
                 <KpiCard
                   value={<MetricLink href={d.sheetPct == null ? null : calls("sheet")} label={`${pct1(d.sheetPct)} según el evaluador. Ver llamadas`}>{pct1(d.sheetPct)}</MetricLink>}
                   label="Según el evaluador"
-                  hint={`sobre ${d.base.evaluated} llamadas revisadas por un evaluador`}
+                  hint={`sobre ${d.base.evaluated} llamadas evaluadas por una persona`}
                 />
                 <KpiCard value={ptsText(d.gapPts)} label="Diferencia (evaluador − IA)" badge={<CriterionStatusBadge status={d.status} />} />
               </div>

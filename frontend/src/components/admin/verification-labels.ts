@@ -71,7 +71,7 @@ export const SEGMENT_SUPPORT: Record<CallList, string> = {
   promptFn: "la IA dice que cumple y el evaluador que no: rechazo no detectado",
   promptFp: "la IA dice que no cumple y el evaluador que sí: falsa alarma",
   reviewer: "según la IA de análisis, se equivocó el evaluador",
-  undecided: "la IA quedó dudosa; pasan a revisión de un evaluador",
+  undecided: "la IA quedó dudosa; pasan a un evaluador",
   agree: "mismo veredicto que la planilla, aunque puede haber criterios en desacuerdo",
   agreePass: "la IA y el evaluador dicen que cumple: no hay criterios que comparar",
   agreeSame: "ambos rechazan y marcan exactamente los mismos criterios",
@@ -122,6 +122,6 @@ export function summaryLine(segment: CallList, s: VerificationSummary): string |
   if (!s.reviewed) return null;
   const margin = s.ci95 ? ` (margen ${p0(s.ci95[0])}-${p0(s.ci95[1])} %)` : "";
   if (segment === "reviewer" || segment === "agree")
-    return `Error del evaluador confirmado en ${s.confirmed} de ${s.reviewed} revisadas: ${p0(s.confirmed / s.reviewed)} %${margin}`;
-  return `Qubyt se equivocó en ${s.aiWrong} de ${s.reviewed} revisadas: ${p0(s.aiWrong / s.reviewed)} %${margin}`;
+    return `Error del evaluador confirmado en ${s.confirmed} de ${s.reviewed} calibradas: ${p0(s.confirmed / s.reviewed)} %${margin}`;
+  return `Qubyt se equivocó en ${s.aiWrong} de ${s.reviewed} calibradas: ${p0(s.aiWrong / s.reviewed)} %${margin}`;
 }
