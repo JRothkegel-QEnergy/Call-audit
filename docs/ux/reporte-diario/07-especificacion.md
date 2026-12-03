@@ -37,8 +37,8 @@ Reporte del 02 oct · S4P                        (sin generar, día parcial)
 
 118 llamadas · 40 revisadas
 
- Aprobadas   Rechazadas   Dudosas   Sin evaluar
-    70           41          5           2
+ Aprobadas   Rechazadas   Sin evaluar
+    75           41            2
 
 ! Faltan 78 llamadas por revisar. En el reporte va lo que evaluó
   Qubyt, con los criterios que ya se calibraron.
@@ -51,8 +51,8 @@ Reporte del 01 oct · S4P                        (generado, con cambios)
 
 120 llamadas · 120 revisadas
 
- Aprobadas   Rechazadas   Dudosas   Sin evaluar
-    81           39          0           0
+ Aprobadas   Rechazadas   Sin evaluar
+    81           39            0
 
 Hay cambios desde la versión 02.
 
@@ -69,12 +69,12 @@ Versión 01 · 02 dic · 18:40 · Ana Pérez · 120 llamadas   [Descargar]
 | Con versiones y `hasChanges` | "Hay cambios desde la versión {n}." y botón "Generar versión {n+1}" |
 | Con versiones, sin cambios | "Nada cambió desde la versión {n}." Sin botón de generar |
 | `reviewed` < `calls` | Aviso `.banner-warn` con ícono y texto. No bloquea (R-03). Singular: "Falta 1 llamada por revisar." |
-| `notEvaluated` > 0 | Ayuda bajo el número: "Qubyt no pudo evaluarlas" |
+| `notEvaluated` > 0 | Ayuda bajo el número: "Qubyt no pudo evaluarlas. No van en el Excel." |
 | Generando | Botón con `loading`; no se puede enviar dos veces |
 
 - Un clic genera: el diálogo ya es la confirmación. Al terminar sigue abierto, se recarga y muestra la versión nueva con **Descargar**. La lista también se actualiza.
 - Descargar baja el Excel (`.xlsx`) con el nombre que entrega el backend. Generar no descarga solo.
-- Las cifras usan las palabras del archivo (Aprobada, Rechazada, Dudosa, Sin evaluar), no Cumple / No cumple.
+- Aprobadas y Rechazadas usan las palabras del archivo. Las llamadas sin evaluar no van en el Excel hasta que se evalúen. No hay "Dudosas" (Johannes, 2026-12-03). Las cifras van en 3 columnas; en móvil, una debajo de otra (`grid-cols-1 sm:grid-cols-3`).
 
 | Caso | Texto |
 |---|---|

@@ -186,15 +186,14 @@ function DaySummary({ data, company, onUploaded }: { data: ReportPreview; compan
   const figures: [string, number, string?][] = [
     ["Aprobadas", data.approved],
     ["Rechazadas", data.rejected],
-    ["Dudosas", data.uncertain],
-    ["Sin evaluar", data.notEvaluated, data.notEvaluated > 0 ? "Qubyt no pudo evaluarlas" : undefined],
+    ["Sin evaluar", data.notEvaluated, data.notEvaluated > 0 ? "Qubyt no pudo evaluarlas. No van en el Excel." : undefined],
   ];
   return (
     <div className="grid gap-3">
       <p className="m-0">
         {calls(data.calls)} · {plural(data.reviewed, "revisada", "revisadas")}
       </p>
-      <dl className="m-0 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <dl className="m-0 grid grid-cols-1 gap-2 sm:grid-cols-3">
         {figures.map(([label, value, help]) => (
           <div key={label} className="summary-box">
             <dt>{label}</dt>

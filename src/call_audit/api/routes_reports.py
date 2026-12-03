@@ -29,7 +29,7 @@ def report_out(report: DailyReport, latest: DailyReport) -> dict:
     return {
         "id": report.id,
         "version": report.version,
-        "callCount": report.call_count,
+        "callCount": len(report.content.splitlines()) - 1,  # las que van en el Excel, sin el encabezado
         "createdAt": accounts.aware(report.created_at).isoformat(),
         "createdBy": report.created_by.name,
         "fileName": filename(report),
