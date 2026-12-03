@@ -5,6 +5,7 @@
 import type {
   ActivityLogEntry,
   AdminStats,
+  Company,
   AsrFailure,
   EvaluationMetrics,
   InviteInfo,
@@ -28,6 +29,10 @@ type AdminApi = Pick<
   | "forgotPassword"
   | "listAccounts"
   | "inviteUser"
+  | "setAccountCompany"
+  | "listCompanies"
+  | "createCompany"
+  | "renameCompany"
   | "setUserStatus"
   | "setAccountPermissions"
   | "resendInvite"
@@ -178,13 +183,16 @@ const meta = (version: string, status: PromptVersion["status"], changelog: strin
   ...extra,
 });
 
+const DEMO_COMPANY = { id: "co-demo", name: "Empresa Ejemplo" };
+
 const state = {
   accounts: [
-    { id: "u-adm-1", name: "Admin Qubico (demo)", email: "admin@qubico-ejemplo.cl", role: "qubico_admin", status: "active", loginMethod: "password", permissions: [], lastLoginAt: "2026-10-22T08:10:00", createdBy: "Script inicial", createdAt: "2026-10-01T09:00:00" },
-    { id: "u-sup-1", name: "Jorge Lagos", email: "jorge.lagos@empresa-ejemplo.cl", role: "supervisor", status: "active", loginMethod: "password", permissions: ["manage_catalog"], lastLoginAt: "2026-10-21T17:40:00", createdBy: "Admin Qubico (demo)", createdAt: "2026-10-02T10:00:00" },
-    { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "evaluator", status: "active", loginMethod: "password", permissions: ["view_model_io"], lastLoginAt: "2026-10-22T08:30:00", createdBy: "Jorge Lagos", createdAt: "2026-10-03T09:00:00" },
-    { id: "u-aud-3", name: "Sofía Reyes", email: "sofia.reyes@empresa-ejemplo.cl", role: "evaluator", status: "invite_expired", loginMethod: "password", permissions: [], lastLoginAt: null, createdBy: "Jorge Lagos", createdAt: "2026-10-15T15:00:00" },
+    { id: "u-adm-1", name: "Admin Qubico (demo)", email: "admin@qubico-ejemplo.cl", role: "qubico_admin", status: "active", loginMethod: "password", permissions: [], lastLoginAt: "2026-10-22T08:10:00", createdBy: "Script inicial", createdAt: "2026-10-01T09:00:00", company: null },
+    { id: "u-sup-1", name: "Jorge Lagos", email: "jorge.lagos@empresa-ejemplo.cl", role: "supervisor", status: "active", loginMethod: "password", permissions: ["manage_catalog"], lastLoginAt: "2026-10-21T17:40:00", createdBy: "Admin Qubico (demo)", createdAt: "2026-10-02T10:00:00", company: { id: "co-demo", name: "Empresa Ejemplo" } },
+    { id: "u-aud-1", name: "Ana Pérez", email: "ana.perez@empresa-ejemplo.cl", role: "evaluator", status: "active", loginMethod: "password", permissions: ["view_model_io"], lastLoginAt: "2026-10-22T08:30:00", createdBy: "Jorge Lagos", createdAt: "2026-10-03T09:00:00", company: { id: "co-demo", name: "Empresa Ejemplo" } },
+    { id: "u-aud-3", name: "Sofía Reyes", email: "sofia.reyes@empresa-ejemplo.cl", role: "evaluator", status: "invite_expired", loginMethod: "password", permissions: [], lastLoginAt: null, createdBy: "Jorge Lagos", createdAt: "2026-10-15T15:00:00", company: null },
   ] as UserAccount[],
+  companies: [{ ...DEMO_COMPANY, userCount: 0, caseCount: 120, createdAt: "2026-10-01T09:00:00" }] as Company[],
   prompts: [
     { meta: meta("2.9", "retired", "Criterio de Johannes para el criterio 32.", { activatedAt: "2026-10-20T09:00:00", retiredAt: "2026-10-22T09:00:00" }), content: BASE_PROMPT, history: [], run: { status: "done", startedAt: 0, total: 100, metrics: metrics(68) } },
     { meta: meta("2.10", "active", "Exige frases exactas en el cierre.", { activatedAt: "2026-10-22T09:00:00", activationReason: "Sube la coincidencia con la planilla." }), content: `${BASE_PROMPT}\n3. Verifica las frases exactas del protocolo de cierre.`, history: [], run: { status: "done", startedAt: 0, total: 100, metrics: metrics(70, 1) } },
@@ -409,8 +417,47 @@ export const adminMock: AdminApi = {
   inviteUser: (input) =>
     wait(() => {
       if (state.accounts.some((a) => a.email === input.email.toLowerCase())) throw new ApiError("duplicate_email");
-      state.accounts.push({ id: `u-${Date.now()}`, name: input.name, email: input.email.toLowerCase(), role: input.role, status: "invited", loginMethod: "password", permissions: input.permissions, lastLoginAt: null, createdBy: currentUser()?.name ?? "?", createdAt: iso() });
+      const company = state.companies.find((c) => c.id === input.companyId);
+      if (input.companyId && !company) throw new ApiError("company_not_found");
+      state.accounts.push({ id: `u-${Date.now()}`, name: input.name, email: input.email.toLowerCase(), role: input.role, status: "invited", loginMethod: "password", permissions: input.permissions, lastLoginAt: null, createdBy: currentUser()?.name ?? "?", createdAt: iso(), company: company && input.role !== "qubico_admin" ? { id: company.id, name: company.name } : null });
       log("account_invited", input.email, `Rol: ${input.role}`);
+    }),
+  setAccountCompany: (id, companyId) =>
+    wait(() => {
+      const a = state.accounts.find((x) => x.id === id);
+      if (!a) throw new ApiError("not_found");
+      if (a.role === "qubico_admin") throw new ApiError("admin_has_no_company");
+      const company = companyId ? state.companies.find((c) => c.id === companyId) : null;
+      if (companyId && !company) throw new ApiError("company_not_found");
+      a.company = company ? { id: company.id, name: company.name } : null;
+      log("account_company_changed", a.email, company?.name ?? "sin empresa");
+    }),
+  listCompanies: () =>
+    wait(() =>
+      state.companies
+        .map((c) => ({ ...c, userCount: state.accounts.filter((a) => a.company?.id === c.id).length }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    ),
+  createCompany: (name) =>
+    wait(() => {
+      const clean = name.trim();
+      if (!clean) throw new ApiError("invalid");
+      if (state.companies.some((c) => c.name === clean)) throw new ApiError("duplicate_name");
+      const company: Company = { id: `co-${Date.now()}`, name: clean, userCount: 0, caseCount: 0, createdAt: iso() };
+      state.companies.push(company);
+      log("company_created", clean);
+      return company;
+    }),
+  renameCompany: (id, name) =>
+    wait(() => {
+      const clean = name.trim();
+      const company = state.companies.find((c) => c.id === id);
+      if (!company) throw new ApiError("not_found");
+      if (!clean) throw new ApiError("invalid");
+      if (state.companies.some((c) => c.name === clean && c.id !== id)) throw new ApiError("duplicate_name");
+      log("company_renamed", clean, `Antes: ${company.name}`);
+      company.name = clean;
+      for (const a of state.accounts) if (a.company?.id === id) a.company.name = clean;
     }),
   setUserStatus: (id, status) =>
     wait(() => {

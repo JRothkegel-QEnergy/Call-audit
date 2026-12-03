@@ -35,6 +35,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from call_audit import companies
 from call_audit.catalog.detail import sheet_detail
 from call_audit.config import ROOT, get_settings
 from call_audit.ingestion import customer
@@ -337,6 +338,7 @@ def import_run(
     models: list[str] | None = None,
     asr_dir: Path | None = None,
     asr_model: str = "gemini_3.8-flash",
+    company_id: str | None = None,
 ) -> int:
     prompts = out_dir / "prompts"
     version_file = prompts / "prompt_version.txt"
@@ -366,6 +368,8 @@ def import_run(
         if case is None:
             case = Case(call_id=call["call_id"], agent=agent)
             session.add(case)
+        if company_id is not None:
+            case.company_id = company_id
         external = clean(row.get("ESTADO_CALIDAD")).upper()
         comment = clean(row.get("COMENTARIO"))
         case.recording = recording
@@ -509,6 +513,7 @@ def main() -> None:
     parser.add_argument("--reviewer", help="email del usuario a quien se atribuye --reviews")
     parser.add_argument("--asr-dir", type=Path, help="asr_bench/: transcripción original, sin enmascarar")
     parser.add_argument("--asr-model", default="gemini_3.8-flash", help="archivo del ASR usado por el bench")
+    parser.add_argument("--company", help='empresa dueña de los audios, ej. "S4P" (se crea si no existe)')
     args = parser.parse_args()
     if args.reviews and not args.reviewer:
         parser.error("--reviews requiere --reviewer")
@@ -529,6 +534,7 @@ def main() -> None:
             models,
             args.asr_dir,
             args.asr_model,
+            companies.get_or_create(session, args.company).id if args.company else None,
         )
         print(f"{n} llamadas importadas ({args.label})")
         if args.reviews:

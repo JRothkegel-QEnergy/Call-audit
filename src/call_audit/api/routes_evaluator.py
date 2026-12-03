@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
+from call_audit import companies
 from call_audit.api import serializers as out
 from call_audit.api.deps import CurrentUser, DbSession, clear_session, optional_user, set_session, verify_password
 from call_audit.config import Settings, get_settings
@@ -28,9 +29,10 @@ def get_rubric() -> Rubric:
 RubricDep = Annotated[Rubric, Depends(get_rubric)]
 
 
-def get_case(session: DbSession, case_id: str) -> Case:
+def get_case(session: DbSession, case_id: str, user: User) -> Case:
+    """El caso, si el usuario lo puede ver (su empresa, o admin). Si no, 404: no revela que existe."""
     case = session.get(Case, case_id)
-    if case is None:
+    if case is None or not companies.can_see(user, case):
         raise HTTPException(404, "Caso no encontrado")
     return case
 
@@ -85,7 +87,7 @@ def queue_rows(
     block_id: str | None,
     call_id: str | None = None,
 ) -> list[dict]:
-    cases = session.scalars(select(Case).where(Case.status.in_(OPEN_STATUSES))).all()
+    cases = session.scalars(select(Case).where(Case.status.in_(OPEN_STATUSES), companies.case_filter(user))).all()
     rows = []
     for case in cases:
         if case.assigned_evaluator_id and case.assigned_evaluator_id != user.id:
@@ -145,7 +147,7 @@ class QueueFiltersIn(BaseModel):
 def take_next_case(body: QueueFiltersIn, session: DbSession, user: CurrentUser, rubric: RubricDep):
     for row in queue_rows(session, user, rubric, body.agentId, body.engineVerdict, body.blockId, body.callId):
         if row["lockedBy"] in (None, {"id": user.id, "name": user.name}):
-            case = get_case(session, row["id"])
+            case = get_case(session, row["id"], user)
             case.locked_by_id, case.status = user.id, "in_review"
             session.commit()
             return {"caseId": case.id}
@@ -153,8 +155,9 @@ def take_next_case(body: QueueFiltersIn, session: DbSession, user: CurrentUser, 
 
 
 @router.get("/agents")
-def list_agents(session: DbSession, _: CurrentUser, query: str = ""):
-    agents = session.scalars(select(Agent).order_by(Agent.name)).all()
+def list_agents(session: DbSession, user: CurrentUser, query: str = ""):
+    visible = select(Case.agent_id).where(companies.case_filter(user))
+    agents = session.scalars(select(Agent).where(Agent.id.in_(visible)).order_by(Agent.name)).all()
     rows = [out.agent_out(a) for a in agents]
     return [r for r in rows if query.lower() in r["name"].lower()]
 
@@ -164,7 +167,7 @@ def list_agents(session: DbSession, _: CurrentUser, query: str = ""):
 
 @router.get("/cases/{case_id}")
 def case_detail(case_id: str, session: DbSession, user: CurrentUser, rubric: RubricDep):
-    case = get_case(session, case_id)
+    case = get_case(session, case_id, user)
     # Al abrir un caso de la cola, el evaluador lo toma (igual que el mock): nadie más lo revisa en paralelo.
     if user.role == "evaluator" and case.status in OPEN_STATUSES and case.locked_by_id is None:
         case.status, case.locked_by_id = "in_review", user.id
@@ -199,7 +202,7 @@ def final_verdict(items: list[ItemReviewIn]) -> CallVerdict:
 
 @router.post("/cases/{case_id}/review", status_code=204)
 def submit_review(case_id: str, body: ReviewIn, session: DbSession, user: CurrentUser, rubric: RubricDep) -> None:
-    case = get_case(session, case_id)
+    case = get_case(session, case_id, user)
     if case.status not in OPEN_STATUSES:
         raise HTTPException(409, "El caso ya tiene una revisión enviada")
     review = session.scalar(select(Review).where(Review.case_id == case.id)) or Review(case_id=case.id)
@@ -240,7 +243,7 @@ class EscalateIn(BaseModel):
 
 @router.post("/cases/{case_id}/escalate", status_code=204)
 def escalate_case(case_id: str, body: EscalateIn, session: DbSession, user: CurrentUser) -> None:
-    case = get_case(session, case_id)
+    case = get_case(session, case_id, user)
     session.add(
         Alert(
             kind="escalation",
@@ -327,7 +330,7 @@ class NoteIn(BaseModel):
 
 @router.post("/cases/{case_id}/notes")
 def add_note(case_id: str, body: NoteIn, session: DbSession, user: CurrentUser):
-    case = get_case(session, case_id)
+    case = get_case(session, case_id, user)
     if body.scope == "finding" and body.criterionId is None:
         raise HTTPException(422, "Una nota de criterio necesita criterionId")
     note = Note(

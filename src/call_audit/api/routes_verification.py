@@ -8,10 +8,10 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from call_audit import assignments, prompt_evaluation, verification
+from call_audit import assignments, companies, prompt_evaluation, verification
 from call_audit.api.deps import Admin, AdminReader, DbSession, VerificationReader
 from call_audit.api.routes_admin import get_prompt, verification_target
-from call_audit.persistence.models import PromptEvaluation
+from call_audit.persistence.models import Case, PromptEvaluation
 
 router = APIRouter(prefix="/api")
 
@@ -220,6 +220,9 @@ class ReviewedIn(BaseModel):
 @router.put("/admin/assignments/{case_id}/reviewed")
 def set_reviewed(case_id: str, body: ReviewedIn, session: DbSession, user: VerificationReader):
     """«Sin observaciones» / «Deshacer» en una llamada sin desacuerdos (13, V1 B)."""
+    case = session.get(Case, case_id)
+    if case is not None and not companies.can_see(user, case):
+        raise HTTPException(404, "not_found")
     if not assignments.can_record(session, user, case_id):
         raise HTTPException(403, "not_assigned")
     try:

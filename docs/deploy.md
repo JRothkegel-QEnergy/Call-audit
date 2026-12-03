@@ -77,6 +77,7 @@ worker (EC2, cada 15 min) ──SFTP──> baja lo nuevo ──> Gemini ASR ─
   SFTP_USER=...
   SFTP_PASSWORD=...
   SFTP_DIR=.              # carpeta de los audios, relativa al inicio de la cuenta
+  SFTP_COMPANY=S4P        # empresa dueña de los audios de esta cuenta (se crea si no existe)
   SFTP_HOST_KEY=...       # sale de: uv run python -m call_audit.ingestion.pipeline --host-key
   ```
   En el servidor (EC2 `sftp-s4p`, sa-east-1, Ubuntu), `qubico` está enjaulado en `/sftp/qubico` y ve la carpeta de S4P (`/sftp/s4p/upload`) por un montaje `bind,ro`. Para que el pipeline pueda escribir `output/` y mover ahí los audios procesados, `/etc/fstab` tiene encima un `bind` de escritura solo de `Retenciones A Evaluar` (2026-10-21; respaldos en `/etc/fstab.bak-*`), y esa carpeta tiene `770` (grupo `sftpusers`):

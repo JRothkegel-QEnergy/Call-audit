@@ -9,11 +9,12 @@ from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
+from call_audit import companies
 from call_audit.api.app import create_app
 from call_audit.config import get_settings
 from call_audit.ingestion.import_bench import import_run
 from call_audit.persistence.db import get_session, make_engine
-from call_audit.persistence.models import Base, User
+from call_audit.persistence.models import Base, Company, User
 from call_audit.rubric import Rubric, load_rubric
 
 PASSWORD = "clave-de-prueba-123"
@@ -40,7 +41,14 @@ def db(tmp_path: Path) -> Iterator[sessionmaker[Session]]:
 
 
 @pytest.fixture
-def users(db: sessionmaker[Session]) -> dict[str, User]:
+def company(db: sessionmaker[Session]) -> Company:
+    """La empresa de los usuarios y casos de prueba."""
+    with db() as session, session.begin():
+        return companies.get_or_create(session, "S4P")
+
+
+@pytest.fixture
+def users(db: sessionmaker[Session], company: Company) -> dict[str, User]:
     hasher = PasswordHasher()
     accounts = {
         "evaluator": User(
@@ -65,6 +73,8 @@ def users(db: sessionmaker[Session]) -> dict[str, User]:
             password_hash=hasher.hash(PASSWORD),
         ),
     }
+    for account in accounts.values():
+        account.company_id = company.id
     with db() as session, session.begin():
         session.add_all(accounts.values())
     return accounts
@@ -162,10 +172,12 @@ CATALOG = {
 
 
 @pytest.fixture
-def imported(db: sessionmaker[Session], bench_dir: tuple[Path, dict], rubric: Rubric) -> sessionmaker[Session]:
+def imported(
+    db: sessionmaker[Session], bench_dir: tuple[Path, dict], rubric: Rubric, company: Company
+) -> sessionmaker[Session]:
     out, rows = bench_dir
     with db() as session, session.begin():
-        import_run(session, out, rows, CATALOG, rubric, "v9.9", current_model="modelo-a")
+        import_run(session, out, rows, CATALOG, rubric, "v9.9", current_model="modelo-a", company_id=company.id)
     return db
 
 

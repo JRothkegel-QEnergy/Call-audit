@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 
+from call_audit import companies
 from call_audit.analysis import compute
 from call_audit.analysis.snapshot import calls_of, current, last_processed_at
 from call_audit.api.deps import DbSession, current_user
@@ -52,8 +53,15 @@ def periods(snapshot: AnalysisSnapshot) -> list[dict[str, str]]:
     return compute.periods_of(snapshot.period_to, (snapshot.config or {}).get("periodDays", 90))
 
 
-def scoped(session: DbSession, snapshot: AnalysisSnapshot, insurance_type: str, flow: str) -> list[compute.Call]:
-    return compute.filtered(calls_of(session, snapshot), insurance_type or compute.ALL, flow or compute.ALL)
+def scoped(
+    session: DbSession, snapshot: AnalysisSnapshot, user: User, insurance_type: str, flow: str
+) -> list[compute.Call]:
+    """Llamadas de la foto que el usuario puede ver (su empresa; el admin, todas), filtradas por tipo y flujo."""
+    calls = calls_of(session, snapshot)
+    visible = companies.visible_case_ids(session, user)
+    if visible is not None:
+        calls = [c for c in calls if c.case_id in visible]
+    return compute.filtered(calls, insurance_type or compute.ALL, flow or compute.ALL)
 
 
 def only_qubico(user: User) -> None:
@@ -112,7 +120,7 @@ def criterion(
     only_qubico(user)
     if criterion_id not in compute.CRITERIA:
         raise HTTPException(404, "not_found")
-    calls = scoped(session, snapshot, type, flow)
+    calls = scoped(session, snapshot, user, type, flow)
     return compute.criterion_detail(calls, criterion_id, blocks_of(snapshot), config_of(snapshot))
 
 
@@ -120,14 +128,14 @@ def criterion(
 def agents(
     session: DbSession,
     snapshot: Snapshot,
-    _: Reader,
+    user: Reader,
     type: TypeQ = "",  # noqa: A002
     flow: FlowQ = "",
     criterion: int | None = None,
     page: int = 1,
 ):
     config = config_of(snapshot)
-    calls = scoped(session, snapshot, type, flow)
+    calls = scoped(session, snapshot, user, type, flow)
     rows = compute.agent_rows(calls, criterion, config)
     start = (max(page, 1) - 1) * config.page_size
     return {
@@ -144,12 +152,12 @@ def agents(
 def agents_matrix(
     session: DbSession,
     snapshot: Snapshot,
-    _: Reader,
+    user: Reader,
     type: TypeQ = "",  # noqa: A002
     flow: FlowQ = "",
     page: int = 1,
 ):
-    calls = scoped(session, snapshot, type, flow)
+    calls = scoped(session, snapshot, user, type, flow)
     return compute.agent_matrix(calls, blocks_of(snapshot), config_of(snapshot), page)
 
 
@@ -163,7 +171,7 @@ def agent(
     flow: FlowQ = "",
     all: bool = False,  # noqa: A002
 ):
-    calls = scoped(session, snapshot, type, flow)
+    calls = scoped(session, snapshot, user, type, flow)
     detail = compute.agent_detail(calls, agent_id, config_of(snapshot), all, periods(snapshot))
     if detail is None:
         raise HTTPException(404, "not_found")
@@ -176,13 +184,15 @@ def agent(
 @router.get("/evaluators")
 def evaluators(session: DbSession, snapshot: Snapshot, user: Reader, type: TypeQ = "", flow: FlowQ = ""):  # noqa: A002
     only_qubico(user)
-    return compute.evaluator_rows(scoped(session, snapshot, type, flow), config_of(snapshot))
+    return compute.evaluator_rows(scoped(session, snapshot, user, type, flow), config_of(snapshot))
 
 
 @router.get("/evaluators/matrix")
 def evaluators_matrix(session: DbSession, snapshot: Snapshot, user: Reader, type: TypeQ = "", flow: FlowQ = ""):  # noqa: A002
     only_qubico(user)
-    return compute.evaluator_matrix(scoped(session, snapshot, type, flow), blocks_of(snapshot), config_of(snapshot))
+    return compute.evaluator_matrix(
+        scoped(session, snapshot, user, type, flow), blocks_of(snapshot), config_of(snapshot)
+    )
 
 
 @router.get("/evaluators/{name}")
@@ -195,7 +205,7 @@ def evaluator(
     flow: FlowQ = "",  # noqa: A002
 ):
     only_qubico(user)
-    calls = scoped(session, snapshot, type, flow)
+    calls = scoped(session, snapshot, user, type, flow)
     detail = compute.evaluator_detail(calls, name, config_of(snapshot), periods(snapshot))
     if detail is None:
         raise HTTPException(404, "not_found")
@@ -243,7 +253,7 @@ def calls(
         only_qubico(user)
     config = config_of(snapshot)
     return compute.calls_page(
-        scoped(session, snapshot, type, flow),
+        scoped(session, snapshot, user, type, flow),
         cid=criterion,
         source=source,
         agent_id=agent,

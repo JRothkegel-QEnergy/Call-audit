@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session, object_session
 
-from call_audit import accounts, verification
+from call_audit import accounts, companies, verification
 from call_audit.persistence.models import Case, PromptEvaluation, User, VerificationAssignment, now
 
 VERIFIER = "qubico_verifier"
@@ -78,9 +78,11 @@ def scope_ids(session: Session, evaluation: PromptEvaluation, user: User, assign
     en «Mí» (V3 A) y el admin en «Todos»."""
     if assignee is None:
         assignee = "me" if user.role == VERIFIER else "all"
+    # Solo los casos de la empresa del usuario (el admin ve todos; sin empresa, ninguno).
+    visible = companies.visible_case_ids(session, user)
     if assignee == "all":
-        return None
-    ids = [r["caseId"] for r in evaluation.results or []]
+        return visible
+    ids = [r["caseId"] for r in evaluation.results or [] if visible is None or r["caseId"] in visible]
     found = assignment_map(session, ids)
     if assignee == "unassigned":
         return {cid for cid in ids if cid not in found}

@@ -79,18 +79,25 @@ def qubico_admin(user: Annotated[User, Depends(current_user)]) -> User:
     return user
 
 
+def require_company(user: User) -> User:
+    """Fuera del admin, un usuario sin empresa no ve ningún caso (companies.py)."""
+    if user.role != "qubico_admin" and user.company_id is None:
+        raise HTTPException(403, "no_company")
+    return user
+
+
 def admin_reader(user: Annotated[User, Depends(current_user)]) -> User:
-    """Lectura del admin: el admin Qubico o la cuenta de solo lectura (G13), que ve todo pero no cambia nada."""
+    """Lectura del admin: el admin Qubico o la cuenta de solo lectura (G13), que no cambia nada y necesita empresa."""
     if user.role not in ("qubico_admin", "qubico_viewer"):
         raise HTTPException(403, "Solo para el Administrador Qubico")
-    return user
+    return require_company(user)
 
 
 def verification_reader(user: Annotated[User, Depends(current_user)]) -> User:
     """Verificación caso a caso: el admin, la cuenta de lectura y el verificador (13-rol-verificador-asignacion.md)."""
     if user.role not in ("qubico_admin", "qubico_viewer", "qubico_verifier"):
         raise HTTPException(403, "Solo para la verificación")
-    return user
+    return require_company(user)
 
 
 def supervisor_or_admin(user: Annotated[User, Depends(current_user)]) -> User:

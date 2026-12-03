@@ -78,6 +78,7 @@ import type {
   PromptVersion,
   PromptVersionDetail,
   UserAccount,
+  Company,
 } from "./admin-types";
 
 /**
@@ -186,7 +187,11 @@ export interface ApiClient extends AnalysisApi {
 
   // Administrador Qubico (Cambio 12)
   listAccounts(): Promise<UserAccount[]>;
-  inviteUser(input: { name: string; email: string; role: Role; permissions: Permission[] }): Promise<void>;
+  inviteUser(input: { name: string; email: string; role: Role; permissions: Permission[]; companyId?: string }): Promise<void>;
+  setAccountCompany(accountId: string, companyId: string | null): Promise<void>;
+  listCompanies(): Promise<Company[]>;
+  createCompany(name: string): Promise<Company>;
+  renameCompany(companyId: string, name: string): Promise<void>;
   setUserStatus(accountId: string, status: "active" | "deactivated"): Promise<void>;
   setAccountPermissions(accountId: string, permissions: Permission[]): Promise<void>;
   resendInvite(accountId: string): Promise<void>;
