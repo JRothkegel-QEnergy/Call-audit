@@ -38,6 +38,7 @@ from sqlalchemy.orm import Session
 from call_audit import companies
 from call_audit.catalog.detail import sheet_detail
 from call_audit.config import ROOT, get_settings
+from call_audit.evidence import with_evidence
 from call_audit.ingestion import customer
 from call_audit.persistence.db import get_sessionmaker
 from call_audit.persistence.models import Agent, Case, DiscrepancyClassification, ModelRun, PromptVersion, User
@@ -399,6 +400,7 @@ def import_run(
             run = import_model_run(results / model, path.stem, row, transcript_text, holds, rubric, unmask, hold)
             if run is None:
                 continue
+            run["findings"] = with_evidence(run["findings"], run["raw_response"], case.transcript)
             existing = next((r for r in case.runs if r.model == model and r.run_label == label), None)
             target = existing or ModelRun(model=model, run_label=label)
             for key, value in run.items():

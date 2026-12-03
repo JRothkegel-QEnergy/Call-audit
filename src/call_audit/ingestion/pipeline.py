@@ -5,6 +5,7 @@ OPENROUTER_API_KEY opcional, respaldo si Gemini falla):
     uv run --extra bench python -m call_audit.ingestion.pipeline              # una pasada
     uv run --extra bench python -m call_audit.ingestion.pipeline --loop 900   # cada 15 min (worker del EC2)
     uv run --extra bench python -m call_audit.ingestion.pipeline --host-key   # llave del servidor para .env
+    uv run --extra bench python -m call_audit.ingestion.pipeline --revalidate "lote.xlsx"   # Excel corregido
     uv run --extra bench python -m call_audit.ingestion.pipeline --list       # qué ve en el SFTP, sin procesar
 
 Carpeta de entrada: la cuenta SFTP de S4P (SFTP_HOST, SFTP_USER, SFTP_PASSWORD, SFTP_HOST_KEY, SFTP_DIR) o, sin
@@ -121,7 +122,7 @@ def load_asr() -> ModuleType:
 
 
 def parse_date(value: Any) -> Any:
-    """El CSV trae las fechas como texto; build_call espera datetime (como las entrega el Excel)."""
+    """El CSV, y a veces el Excel, trae las fechas como texto; build_call espera datetime."""
     if not isinstance(value, str):
         return value
     text = value.strip()
@@ -134,6 +135,10 @@ def parse_date(value: Any) -> Any:
             except ValueError:
                 continue
     return value
+
+
+def with_dates(row: dict) -> dict:
+    return {k: parse_date(v) if str(k).startswith("FECHA") else v for k, v in row.items()}
 
 
 def column_name(header: Any) -> Any:
@@ -155,7 +160,7 @@ def read_rows(path: Path) -> list[dict]:
 
         rows = openpyxl.load_workbook(path, read_only=True).active.iter_rows(values_only=True)
         header = [column_name(h) for h in next(rows)]
-        return [dict(zip(header, r, strict=False)) for r in rows if r and r[0]]
+        return [with_dates(dict(zip(header, r, strict=False))) for r in rows if r and r[0]]
     raw = path.read_bytes()
     try:
         text = raw.decode("utf-8-sig")
@@ -164,8 +169,7 @@ def read_rows(path: Path) -> list[dict]:
     dialect = csv.Sniffer().sniff(text.splitlines()[0], delimiters=";,\t")
     rows = []
     for r in csv.DictReader(text.splitlines(), dialect=dialect):
-        row = {column_name(k): v for k, v in r.items() if k}
-        row = {k: parse_date(v) if str(k).startswith("FECHA") else v for k, v in row.items()}
+        row = with_dates({column_name(k): v for k, v in r.items() if k})
         if next(iter(row.values()), None):
             rows.append(row)
     return rows
@@ -307,7 +311,7 @@ def retry_archived(store: Store, stems: set[str], rows: dict[str, dict], asr_dir
             logger.exception("No se pudo leer el output de %s", stem)
             continue
         if meta is not None:
-            row = {k: parse_date(v) if str(k).startswith("FECHA") else v for k, v in meta.items()}
+            row = with_dates(meta)
             complete_row(stem, row)
             rows[stem] = row
         ready.append(stem)
@@ -389,6 +393,23 @@ def validate(
         )
         record_catalog_refs(session, index, rows, catalog, model, f"v{version} {LABEL_SUFFIX}")
     return count, uploaded
+
+
+def revalidate(metadata: Path, settings: Settings) -> tuple[int, int]:
+    """Vuelve a validar las grabaciones ya transcritas de un Excel corregido, con el prompt vigente y sin pagar el ASR.
+    Devuelve cuántas se validaron y cuántas del Excel no tienen transcripción."""
+    rows = {real_calls.clean(next(iter(row.values()))).removesuffix(AUDIO_EXT): row for row in read_rows(metadata)}
+    for stem, row in rows.items():
+        complete_row(stem, row)
+    store = open_store(settings)
+    try:
+        stems = sorted(rows.keys() & store.outputs())
+        for stem in stems:
+            restore_asr(store, stem, settings.pipeline_work_dir / "asr", settings.pipeline_asr_model)
+    finally:
+        store.close()
+    count, _ = validate(stems, rows, lambda _: None, settings)  # el audio ya está en S3
+    return count, len(rows) - len(stems)
 
 
 def use_active_prompt(out: Path) -> None:
@@ -658,6 +679,11 @@ def main() -> None:
         metavar="ASR_DIR",
         help="marca como hechas las grabaciones ya transcritas en el bench (ej. ../transcripts/asr_bench), sin gastar",
     )
+    parser.add_argument(
+        "--revalidate",
+        metavar="EXCEL",
+        help="vuelve a validar las llamadas de un Excel corregido del SFTP (paga el modelo de validación, no el ASR)",
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     settings = get_settings()
@@ -670,6 +696,15 @@ def main() -> None:
         return
     if args.adopt:
         print(f"{adopt(settings, args.adopt)} grabaciones movidas a output/ sin procesar")
+        return
+    if args.revalidate:
+        from call_audit.analysis.snapshot import rebuild_quietly
+        from call_audit.ingestion.customer import sftp_files
+
+        bench.load_dotenv(ROOT / ".env")
+        count, missing = revalidate(sftp_files([args.revalidate])[0], settings)
+        rebuild_quietly(get_sessionmaker())
+        print(f"{count} llamadas validadas de nuevo; {missing} sin transcripción")
         return
     interrupt_orphans(get_sessionmaker())
     heartbeat = Heartbeat(get_sessionmaker(), args.loop)
