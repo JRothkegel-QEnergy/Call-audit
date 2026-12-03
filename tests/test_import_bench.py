@@ -137,6 +137,14 @@ def test_unmasker_placeholder_at_the_edge() -> None:
     assert unmask("Hablo con [NOMBRE_CLIENTE]") == "Hablo con Lorena"
 
 
+def test_unmasker_with_many_placeholders_in_a_row_finishes() -> None:
+    name = " ".join(["[NOMBRE_CLIENTE]"] * 7)
+    masked, original = f"Mi nombre es {name}, gracias", "Mi nombre es Ana Eva Luz Sol Mar Paz Gil, gracias"
+    # Un turno largo que no calza obligaba a probar todas las combinaciones.
+    unmask = Unmasker(["hola " * 400, masked], ["mi nombre es " + "hola " * 400, original])
+    assert unmask(masked) == original
+
+
 def test_hold_evidence_points_to_the_longest_executive_wait() -> None:
     segments = [
         {"speaker": "EJECUTIVO", "start": "00:00", "end": "00:02", "text": "Un momento, por favor."},
