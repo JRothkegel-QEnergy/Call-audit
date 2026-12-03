@@ -15,6 +15,7 @@ import type {
   PromptVersion,
   PromptVersionDetail,
   ReportPreview,
+  ReportVersion,
   UserAccount,
 } from "../admin-types";
 import { ApiError } from "../admin-types";
@@ -37,6 +38,7 @@ type AdminApi = Pick<
   | "listReportDays"
   | "getReportPreview"
   | "generateReport"
+  | "uploadReport"
   | "downloadReport"
   | "setUserStatus"
   | "setAccountPermissions"
@@ -216,17 +218,21 @@ export function bindUser(fn: () => User | null) {
 const reportDay = (date: string, calls: number, reviewed: number, rejected: number, uncertain: number): ReportPreview => ({
   date, calls, reviewed, approved: calls - rejected - uncertain, rejected, uncertain, notEvaluated: 0, hasChanges: true, versions: [],
 });
+const reportVersion = (id: string, version: number, callCount: number, createdAt: string, createdBy: string): ReportVersion => ({
+  id, version, callCount, createdAt, createdBy, fileName: `report_${createdAt.slice(0, 19).replace(/[-:]/g, "").replace("T", "_")}.xlsx`,
+  canUpload: true, uploadedAt: null, uploadedBy: null,
+});
 /** Reportes diarios de la empresa de la demo. */
 const reportDays: ReportPreview[] = [
   reportDay("2026-10-22", 42, 12, 15, 3),
   {
     ...reportDay("2026-10-21", 40, 40, 13, 0),
-    versions: [{ id: "rep-1", version: 1, callCount: 40, createdAt: "2026-10-22T09:10:00", createdBy: "Admin Qubico (demo)" }],
+    versions: [reportVersion("rep-1", 1, 40, "2026-10-22T09:10:00", "Admin Qubico (demo)")],
   },
   {
     ...reportDay("2026-10-20", 38, 38, 11, 0),
     hasChanges: false,
-    versions: [{ id: "rep-0", version: 1, callCount: 38, createdAt: "2026-10-21T09:05:00", createdBy: "Admin Qubico (demo)" }],
+    versions: [reportVersion("rep-0", 1, 38, "2026-10-21T09:05:00", "Admin Qubico (demo)")],
   },
 ];
 const findReportDay = (companyId: string, date: string) => {
@@ -500,10 +506,19 @@ export const adminMock: AdminApi = {
     wait(() => {
       const day = findReportDay(companyId, date);
       if (!day.hasChanges) throw new ApiError("no_changes");
-      const version = { id: `rep-${Date.now()}`, version: day.versions.length + 1, callCount: day.calls, createdAt: iso(), createdBy: currentUser()?.name ?? "?" };
+      const version = reportVersion(`rep-${Date.now()}`, day.versions.length + 1, day.calls, iso(), currentUser()?.name ?? "?");
+      for (const v of day.versions) v.canUpload = false;
       day.versions.unshift(version);
       day.hasChanges = false;
       log("report_generated", `${date} v${version.version}`);
+      return version;
+    }),
+  uploadReport: (id) =>
+    wait(() => {
+      const version = reportDays.flatMap((d) => d.versions).find((v) => v.id === id);
+      if (!version?.canUpload) throw new ApiError("cannot_upload");
+      Object.assign(version, { canUpload: false, uploadedAt: iso(), uploadedBy: currentUser()?.name ?? "?" });
+      log("report_uploaded", version.fileName);
       return version;
     }),
   downloadReport: () => wait(() => ({ blob: new Blob(["ID_LLAMADA;ESTADO_CALIDAD\r\n"], { type: "text/csv" }), filename: "reporte-demo.csv" })),

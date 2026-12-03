@@ -1,16 +1,20 @@
-"""Reporte diario: CSV por empresa y día, versiones al recalibrar y acceso solo del admin Qubico."""
+"""Reporte diario: Excel por empresa y día, versiones al recalibrar y acceso solo del admin Qubico."""
 
-import csv
 import io
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from openpyxl import load_workbook
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from call_audit import companies
-from call_audit.daily_report import safe
-from call_audit.persistence.models import Case, Company, DisagreementVerification, ModelRun, User
+from call_audit.api import routes_reports
+from call_audit.config import get_settings
+from call_audit.daily_report import to_xlsx
+from call_audit.ingestion import sftp_store
+from call_audit.persistence.models import Case, Company, DailyReport, DisagreementVerification, ModelRun, User
 from tests.conftest import login
 from tests.test_admin import admin  # noqa: F401
 
@@ -25,8 +29,9 @@ def url(company: Company) -> str:
 def rows_of(client: TestClient, report_id: str) -> dict[str, dict[str, str]]:
     response = client.get(f"/api/admin/daily-reports/{report_id}/file")
     assert response.status_code == 200
-    text = response.content.decode("utf-8-sig")
-    return {r["ID_LLAMADA"]: r for r in csv.DictReader(io.StringIO(text), delimiter=";")}
+    header, *rows = load_workbook(io.BytesIO(response.content)).active.iter_rows(values_only=True)
+    assert [h for h in header if h[1:].isdigit()] == [f"C{n:02d}" for n in range(1, 34)]
+    return {r[0]: dict(zip(header, (v or "" for v in r), strict=True)) for r in rows}
 
 
 def verify(db: sessionmaker[Session], user: User, call_id: str, criterion: int, correct: str) -> None:
@@ -60,7 +65,7 @@ def test_generates_without_reviews(client: TestClient, admin: User, url: str) ->
     assert rows["1001"]["ESTADO_CALIDAD"] == "APROBADA"
     assert rows["1002"]["ESTADO_CALIDAD"] == "RECHAZADA"
     assert rows["1002"]["C30"] == "NO CUMPLE" and rows["1002"]["C08"] == "CUMPLE"
-    assert rows["1002"]["OBSERVACIONES"] == "C30: motivo 30"
+    assert rows["1002"]["OBSERVACIONES"] == "C30 (00:04): motivo 30"
     assert rows["1002"]["EVALUADOR"] == "Qubyt"
 
 
@@ -113,7 +118,7 @@ def test_uses_the_evaluator_review(
     login(client, admin)
     row = rows_of(client, client.post(f"{url}/{DAY}").json()["id"])["1001"]
     assert (row["ESTADO_CALIDAD"], row["EVALUADOR"], row["C25"]) == ("RECHAZADA", "Evaluadora", "NO CUMPLE")
-    assert row["OBSERVACIONES"] == "C25: Faltó un seguro"
+    assert row["OBSERVACIONES"] == "C25 (sin minuto): Faltó un seguro"
 
 
 def test_trays_filter_by_call_day(client: TestClient, imported: sessionmaker[Session], users: dict[str, User]) -> None:
@@ -169,8 +174,90 @@ def test_only_the_admin(client: TestClient, users: dict[str, User], url: str) ->
     assert client.get(f"{url}/{DAY}").status_code == 403
     assert client.post(f"{url}/{DAY}").status_code == 403
     assert client.get("/api/admin/daily-reports/x/file").status_code == 403
+    assert client.post("/api/admin/daily-reports/x/upload").status_code == 403
 
 
-def test_text_is_safe_for_excel() -> None:
-    assert safe("=1+1") == "'=1+1"
-    assert safe("dos\nlíneas") == "dos líneas"
+def test_text_is_never_a_formula() -> None:
+    cell = load_workbook(io.BytesIO(to_xlsx(DailyReport(call_date=DAY, content="A\r\n=1+1\r\n")))).active["A2"]
+    assert (cell.value, cell.data_type) == ("=1+1", "s")
+
+
+def test_uploads_the_latest_version_once(
+    client: TestClient,
+    imported: sessionmaker[Session],
+    admin: User,  # noqa: F811
+    url: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = get_settings().model_copy(update={"sftp_host": "", "pipeline_local_dir": tmp_path})
+    monkeypatch.setattr(routes_reports, "get_settings", lambda: settings)
+    login(client, admin)
+    first = client.post(f"{url}/{DAY}").json()
+    verify(imported, admin, "1002", 30, "compliant")
+    second = client.post(f"{url}/{DAY}").json()
+    assert second["canUpload"] and second["uploadedAt"] is None
+    old = client.post(f"/api/admin/daily-reports/{first['id']}/upload")
+    assert (old.status_code, old.json()["detail"]) == (409, "cannot_upload")
+
+    def fail(*_: object) -> None:
+        raise OSError("sin conexión")
+
+    upload = f"/api/admin/daily-reports/{second['id']}/upload"
+    with monkeypatch.context() as broken:
+        broken.setattr(routes_reports, "upload_report", fail)
+        assert client.post(upload).status_code == 502
+    assert client.get(f"{url}/{DAY}").json()["versions"][0]["canUpload"]  # se puede reintentar
+
+    done = client.post(upload).json()
+    assert done["uploadedBy"] == "Admin" and done["uploadedAt"] and not done["canUpload"]
+    assert [p.name for p in (tmp_path / "reports").iterdir()] == [second["fileName"]]
+    assert client.post(upload).status_code == 409
+
+
+def test_other_companies_and_old_reports_are_not_uploaded(
+    client: TestClient,
+    imported: sessionmaker[Session],
+    admin: User,  # noqa: F811
+    url: str,
+) -> None:
+    login(client, admin)
+    report = client.post(f"{url}/{DAY}").json()
+    with imported() as session, session.begin():
+        row = session.get(DailyReport, report["id"])
+        row.content = row.content.replace(";C01;C02;", ";C31;C33;")
+    data = client.get(f"{url}/{DAY}").json()
+    assert data["hasChanges"] and not data["versions"][0]["canUpload"]
+    with imported() as session, session.begin():
+        row = session.get(DailyReport, report["id"])
+        row.content = row.content.replace(";C31;C33;", ";C01;C02;")
+        row.company.name = "Otra"
+    assert not client.get(f"{url}/{DAY}").json()["versions"][0]["canUpload"]
+
+
+def test_sftp_upload_goes_to_the_reports_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "reports").mkdir()
+
+    class FakeSftp:
+        def get_channel(self):
+            return self
+
+        def settimeout(self, _: float) -> None: ...
+
+        def putfo(self, data: io.BytesIO, remote: str) -> None:
+            (tmp_path / remote).write_bytes(data.read())
+
+        def posix_rename(self, old: str, new: str) -> None:
+            (tmp_path / old).replace(tmp_path / new)
+
+    class FakeClient:
+        def open_sftp(self) -> FakeSftp:
+            return FakeSftp()
+
+        def close(self) -> None: ...
+
+    monkeypatch.setattr(sftp_store, "connect", lambda *_: FakeClient())
+    # SFTP_DIR es la carpeta de los audios: los reportes no van ahí.
+    settings = get_settings().model_copy(update={"sftp_host": "sftp.test", "sftp_dir": "audios"})
+    sftp_store.upload_report(settings, "report_x.xlsx", b"excel")
+    assert [(p.name, p.read_bytes()) for p in (tmp_path / "reports").iterdir()] == [("report_x.xlsx", b"excel")]

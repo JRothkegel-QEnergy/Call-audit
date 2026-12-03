@@ -1,8 +1,8 @@
 # Reporte diario · Especificación (fases 3 a 7a)
 
-Pendiente de aprobación de Johannes. No se programa antes. Dos partes independientes: **reportes diarios** del administrador (§1 a §3) y **filtro por día** en las bandejas del evaluador (§4).
+En producción. El 2026-12-03 Johannes pidió el reporte en Excel y la opción de subirlo al SFTP (§3.1). Dos partes independientes: **reportes diarios** del administrador (§1 a §3) y **filtro por día** en las bandejas del evaluador (§4).
 
-Requisitos R-01 a R-06 en `00-brief.md`. Se agrega **R-07**: filtrar por fecha de la llamada las llamadas por evaluar y las evaluadas. "Día" es siempre la fecha de la llamada.
+Requisitos R-01 a R-06 en `00-brief.md`. Se agrega **R-07**: filtrar por fecha de la llamada las llamadas por evaluar y las evaluadas. "Día" es siempre la fecha de la llamada. Se agrega también **R-08**: subir el reporte al SFTP de la empresa. Reemplaza lo que el brief dejaba fuera (envío por SFTP) y su mención al CSV.
 
 ## 1. Navegación
 
@@ -73,7 +73,7 @@ Versión 01 · 02 dic · 18:40 · Ana Pérez · 120 llamadas   [Descargar]
 | Generando | Botón con `loading`; no se puede enviar dos veces |
 
 - Un clic genera: el diálogo ya es la confirmación. Al terminar sigue abierto, se recarga y muestra la versión nueva con **Descargar**. La lista también se actualiza.
-- Descargar baja el CSV con el nombre que entrega el backend. Generar no descarga solo.
+- Descargar baja el Excel (`.xlsx`) con el nombre que entrega el backend. Generar no descarga solo.
 - Las cifras usan las palabras del archivo (Aprobada, Rechazada, Dudosa, Sin evaluar), no Cumple / No cumple.
 
 | Caso | Texto |
@@ -85,12 +85,36 @@ Versión 01 · 02 dic · 18:40 · Ana Pérez · 120 llamadas   [Descargar]
 | Otro error al generar | "No pudimos generar el reporte. Intenta de nuevo." |
 | Error al descargar (toast) | "No pudimos descargar el reporte. Intenta de nuevo." |
 
+### 3.1 Subir al SFTP (R-08)
+
+```
+Versión 02 · 03 dic · 10:12 · Ana Pérez · 120 llamadas   [Subir al SFTP] [Descargar]
+
+! S4P verá este archivo apenas se suba: report_20261203_101200.xlsx
+  Faltan 78 llamadas por revisar.
+  [Subir versión 02]  [Cancelar]
+
+Versión 01 · 02 dic · 18:40 · Ana Pérez · 120 llamadas                   [Descargar]
+Subida al SFTP · 02 dic · 18:45 · Ana Pérez
+```
+
+- **Subir al SFTP** va solo en la última versión, al lado de Descargar. No aparece si la empresa no tiene SFTP, si la versión ya se subió o si es un CSV antiguo.
+- Pide confirmación porque la empresa lo ve de inmediato. La confirmación se abre bajo la versión, en el mismo diálogo, con `.banner-warn`. No se usa otro `Dialog` encima: al cerrarse, el foco no vuelve al botón.
+- La confirmación repite lo que falta por revisar y, si corresponde, "Hay cambios desde esta versión." No bloquean.
+
+| Estado | Qué se ve |
+|---|---|
+| Subiendo | Botón "Subiendo…" con `loading`; Cancelar desactivado |
+| Subido | Toast "Subimos la versión {n} al SFTP de {empresa}." Bajo la versión queda "Subida al SFTP · {fecha y hora} · {persona}" |
+| Error | "No pudimos subir el reporte al SFTP. Intenta de nuevo." La confirmación sigue abierta |
+
 ### Registro de actividad (R-06)
 
 | Evento | Texto |
 |---|---|
 | `report_generated` | Generó un reporte diario |
 | `report_downloaded` | Descargó un reporte diario |
+| `report_uploaded` | Subió un reporte diario al SFTP |
 
 ## 4. Filtro por día en las bandejas (R-07)
 
@@ -132,9 +156,12 @@ Con otros filtros además del día, se usa el vacío general que ya existe ("No 
 
 - `Dialog` existente: foco atrapado, Esc cierra y el foco vuelve a la fila.
 - Las cifras son texto con su etiqueta; el aviso lleva ícono y texto, no solo color.
+- Subir al SFTP: `aria-label` "Subir al SFTP la versión 02". Al abrir la confirmación, el foco pasa a Cancelar; al cancelar, vuelve a Subir al SFTP; al terminar, pasa a Descargar de esa versión.
 - Errores con `role="alert"`; contador de la Cola con `aria-live` (ya existe).
 
 ## 6. Para implementar
 
+- Cada versión necesita `fileName`, `canUpload`, `uploadedAt` y `uploadedBy`. `canUpload` resume en el backend cuándo se muestra el botón.
+- Si la última versión de un día es un CSV antiguo, `hasChanges` debe ser verdadero. Si no, no se podría generar el Excel ni subirlo.
 - `callDate` por fila en `GET /api/my-reviews` es necesario. El parámetro `callDate` de ese endpoint no: el filtro se hace en el front, igual que el de ID, y así se distingue "sin revisiones" de "sin revisiones de ese día".
 - Agregar los reportes y `callDate` también al modo demo (`lib/api/mock`).

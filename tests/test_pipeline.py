@@ -541,3 +541,26 @@ def test_orphan_runs_are_marked_interrupted(env: dict) -> None:
     with env["db"]() as session:
         [run] = session.scalars(select(PipelineRun))
         assert run.status == "interrupted" and run.finished_at is not None
+
+
+def test_revalidates_a_corrected_excel_without_transcribing_again(env: dict, tmp_path: Path) -> None:
+    """El Excel corregido de S4P (2026-12-03) trae todo como texto, también las fechas."""
+    import openpyxl
+
+    drop(env["inbox"], f"{RECORDING}.mp3", b"ID3 audio sintetico")
+    drop(env["inbox"], "lote.csv", CSV)
+    pipeline.run_once(env["settings"])
+    wb = openpyxl.Workbook()
+    wb.active.append(["NombreGrabacion", "ID", "Fecha", "NombreSeguro", "PrimaUF", "Fecha_Venta_Seguro"])
+    wb.active.append([RECORDING, "300001", "15-10-2026", "Seguro Ficticio", "0.652800", "2016-08-09 00:00:00"])
+    wb.active.append(["sin_transcripcion", "300002", "15-10-2026", "Seguro Ficticio", "1", "2016-08-09 00:00:00"])
+    path = tmp_path / "corregido.xlsx"
+    wb.save(path)
+
+    assert pipeline.revalidate(path, env["settings"]) == (1, 1)
+    assert env["calls"] == {"asr": 1, "llm": 2}
+    with env["db"]() as session:
+        case = session.scalar(select(Case).where(Case.recording == RECORDING))
+        [policy] = case.call_metadata["policies"]
+        assert (policy["premium"], policy["start_date"]) == ("UF 0,6528", "2016-08-09")
+        assert case.call_date == "2026-10-15" and sum(r.is_current for r in case.runs) == 1

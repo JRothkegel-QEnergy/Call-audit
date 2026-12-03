@@ -184,10 +184,11 @@ export const httpApi: ApiClient = {
   listReportDays: (companyId) => get(`/api/admin/companies/${encodeURIComponent(companyId)}/daily-reports`),
   getReportPreview: (companyId, date) => get(`/api/admin/companies/${encodeURIComponent(companyId)}/daily-reports/${date}`),
   generateReport: (companyId, date) => post(`/api/admin/companies/${encodeURIComponent(companyId)}/daily-reports/${date}`),
+  uploadReport: (reportId) => post(`/api/admin/daily-reports/${encodeURIComponent(reportId)}/upload`),
   downloadReport: async (reportId) => {
     const response = await fetch(`/api/admin/daily-reports/${encodeURIComponent(reportId)}/file`, { credentials: "same-origin" });
     if (!response.ok) throw await apiError(response);
-    const filename = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? "reporte.csv";
+    const filename = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? "report.xlsx";
     return { blob: await response.blob(), filename };
   },
   setUserStatus: (accountId, status) => post(`/api/admin/accounts/${encodeURIComponent(accountId)}/status`, { status }),
