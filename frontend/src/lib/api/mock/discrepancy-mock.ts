@@ -222,7 +222,7 @@ state.patterns = [
     cause: "evaluator",
     confidence: 0.45,
     cases: makeCases(6, "fn", 4),
-    proposal: { type: "calibrate_evaluator", text: "Revisar con el evaluador si ofrecer una sola alternativa basta para cumplir el criterio 32.", editedText: null },
+    proposal: { type: "calibrate_evaluator", text: "Ver con el evaluador si ofrecer una sola alternativa basta para cumplir el criterio 32.", editedText: null },
   }),
   pattern({
     id: "p-6-1",

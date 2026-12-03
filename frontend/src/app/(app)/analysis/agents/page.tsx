@@ -97,7 +97,7 @@ function AgentMatrixChart({ m, f, criterion }: { m: AgentMatrix; f: { type: stri
                 <br />
                 Según la IA: {Math.round(c.aiPct)} % · equipo {Math.round(team)} % ({signed(c.deviationPts)} pts)
                 <br />
-                Según el evaluador: {c.sheetPct == null ? "sin revisión" : `${Math.round(c.sheetPct)} % (${c.evaluated} revisadas)`}
+                Según el evaluador: {c.sheetPct == null ? "sin evaluación humana" : `${Math.round(c.sheetPct)} % (${c.evaluated} evaluadas)`}
                 <br />
                 {r.calls} llamadas{c.aiPct ? " · Clic para ver las llamadas" : ""}
               </>
@@ -145,7 +145,7 @@ function Overview({ d, f, criterion }: { d: AgentsData; f: { type: string; flow:
             value: pct0(t.aiPct),
             hint: `de ${t.calls} llamadas`,
           },
-          { label: "Según el evaluador", value: pct0(t.sheetPct), hint: `de ${t.evaluated} revisadas por un evaluador` },
+          { label: "Según el evaluador", value: pct0(t.sheetPct), hint: `de ${t.evaluated} evaluadas por una persona` },
           {
             label: "Dentro del rango del equipo",
             value: `${t.withinRange} de ${t.agentsWithEnough}`,
@@ -290,7 +290,7 @@ export default function AgentsPage() {
               <Pager label="Ejecutivos" page={d.page} size={d.pageSize} total={d.total} onChange={(n) => p.set({ page: n })} />
               <HelpList
                 items={[
-                  ["Llamadas", "con corrida / revisadas por un evaluador."],
+                  ["Llamadas", "con corrida / evaluadas por una persona."],
                   [
                     "Frente al equipo",
                     "diferencia con el promedio de todos los ejecutivos en este criterio, según la IA. No es un ranking: sirve para elegir qué llamadas escuchar.",

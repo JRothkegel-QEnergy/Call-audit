@@ -64,7 +64,7 @@ export function withFilters(path: string, f: { type?: string; flow?: string }, e
 /** D-31: la referencia es el evaluador; la banda dice cuántas llamadas vienen de la app y cuántas de la planilla. */
 function referenceText(meta: AnalysisSnapshotMeta) {
   const parts = [
-    meta.reference.evaluator ? `${meta.reference.evaluator} revisadas en la app` : null,
+    meta.reference.evaluator ? `${meta.reference.evaluator} evaluadas en la app` : null,
     meta.reference.sheet ? `${meta.reference.sheet} de la planilla${meta.sheetUntil ? ` hasta ${shortDate(meta.sheetUntil)}` : ""}` : null,
   ].filter(Boolean);
   return parts.length ? ` · evaluador: ${parts.join(" · ")}` : "";
@@ -88,7 +88,7 @@ export function SnapshotBand({ meta }: { meta: AnalysisSnapshotMeta }) {
       </span>
       {mixed && <span className="help">Las cifras por llamada y por criterio vienen de versiones distintas de la IA.</span>}
       {!meta.reference.evaluator && !meta.reference.sheet && (
-        <span className="help">Esta foto no trae revisiones del evaluador ni planilla de calidad. Se muestra solo lo que marcó la IA.</span>
+        <span className="help">Esta foto no trae evaluaciones de la app ni planilla de calidad. Se muestra solo lo que marcó la IA.</span>
       )}
     </div>
   );

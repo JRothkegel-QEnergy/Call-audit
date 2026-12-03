@@ -131,7 +131,7 @@ function Charts({ m, rows, f }: { m: EvaluatorMatrix; rows: EvaluatorRow[]; f: {
       <KpiCards
         items={[
           { label: "Evaluadores", value: enough.length, hint: `con ${meta.config.low} llamadas o más · ${m.rows.length} en total` },
-          { label: "Llamadas revisadas", value: m.team.evaluated, hint: `en los últimos ${meta.periodDays} días` },
+          { label: "Llamadas evaluadas", value: m.team.evaluated, hint: `en los últimos ${meta.periodDays} días` },
           { label: "Marca distinto que la IA", value: dec(team, 2), hint: "criterios por llamada, promedio del equipo" },
           { label: "Criterios que se marcan distinto", value: `${marked.length} de 33`, hint: "en la mayoría de los evaluadores" },
         ]}
@@ -148,7 +148,7 @@ function Charts({ m, rows, f }: { m: EvaluatorMatrix; rows: EvaluatorRow[]; f: {
             ? `En ${marked.length} ${marked.length === 1 ? "criterio" : "criterios"} la mayoría de los evaluadores no coincide con la IA: puede ser la pauta, no la persona`
             : "Ningún criterio se marca distinto en la mayoría de los evaluadores"
         }
-        subtitle="% de las llamadas de cada evaluador en que no coincide con la IA, por criterio. Una fila oscura es una persona que se aparta; una columna oscura, un criterio que conviene revisar."
+        subtitle="% de las llamadas de cada evaluador en que no coincide con la IA, por criterio. Una fila oscura es una persona que se aparta; una columna oscura, un criterio que conviene aclarar."
         legend={
           <>
             <Swatch color="var(--seq-1)" label="0–4 %" />
@@ -163,7 +163,7 @@ function Charts({ m, rows, f }: { m: EvaluatorMatrix; rows: EvaluatorRow[]; f: {
       >
         {enough.length === 0 && (
           <p className="help mt-0">
-            Ningún evaluador tiene {meta.config.low} llamadas revisadas o más. Los gráficos se llenan a medida que se revisan más llamadas.
+            Ningún evaluador tiene {meta.config.low} llamadas evaluadas o más. Los gráficos se llenan a medida que se evalúan más llamadas.
           </p>
         )}
         <Heatmap caption="Evaluadores por criterio: % de llamadas en que no coinciden con la IA" groups={groups} rows={heatRows} />
@@ -258,7 +258,7 @@ export default function EvaluatorsPage() {
   return (
     <>
       <p className="help mb-2 mt-0">
-        Solo la ven personas de Qubico. Cada fila es la persona que revisó: un evaluador en la app o quien llenó la planilla.
+        Solo la ven personas de Qubico. Cada fila es la persona que evaluó: un evaluador en la app o quien llenó la planilla.
       </p>
       <FilterBar meta={meta} />
       <AsyncView state={rows} what="los evaluadores">
@@ -266,7 +266,7 @@ export default function EvaluatorsPage() {
           data.length === 0 ? (
             <EmptyState
               title="Esta foto no trae evaluadores."
-              body="La pestaña se llena con las revisiones hechas en la app o cuando la planilla importada incluye la columna del evaluador de calidad."
+              body="La pestaña se llena con las evaluaciones hechas en la app o cuando la planilla importada incluye la columna del evaluador de calidad."
             />
           ) : (
             <>
@@ -280,7 +280,7 @@ export default function EvaluatorsPage() {
                   <thead>
                     <tr>
                       <th scope="col">Evaluador</th>
-                      <th scope="col">Llamadas revisadas</th>
+                      <th scope="col">Llamadas evaluadas</th>
                       <th scope="col" aria-sort="descending">
                         Marca distinto que la IA ↓<span className="block font-normal">criterios por llamada, promedio</span>
                       </th>
@@ -298,7 +298,7 @@ export default function EvaluatorsPage() {
                           {r.lowSample && <LowSampleMark />}
                         </th>
                         <td className="num">
-                          <MetricLink href={withFilters("/analysis/calls", f, { evaluator: r.name })} label={`${r.name}: ${r.evaluated} llamadas revisadas. Ver llamadas`}>
+                          <MetricLink href={withFilters("/analysis/calls", f, { evaluator: r.name })} label={`${r.name}: ${r.evaluated} llamadas evaluadas. Ver llamadas`}>
                             {r.evaluated}
                           </MetricLink>
                         </td>

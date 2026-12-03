@@ -299,7 +299,7 @@ function Review({
       {/* Lo que salió del Resumen (05-numeros-propuesta.md §4.2): cuánto explican los patrones y dónde se arregla. */}
       <section className="card grid gap-2" aria-label="Qué explican los patrones">
         <p className="m-0 text-sm">
-          La IA de análisis revisó {int(data.summary.analyzedCases)} desacuerdos por criterio
+          El análisis cubrió {int(data.summary.analyzedCases)} desacuerdos por criterio
           {data.summary.sameSource ? "" : " y dudas de la IA"} ({analysisUniverse(a).text}) y agrupó {int(data.summary.explainedCases)} ({data.summary.analyzedCases ? Math.round((100 * data.summary.explainedCases) / data.summary.analyzedCases) : 0} %) en{" "}
           {int(patterns.filter((p) => !p.isObservation).length)} patrones; {int(data.summary.byAction.unpatterned)} quedaron sin patrón.
           {data.summary.sameSource && !!data.summary.layer1Cases && (
@@ -472,7 +472,7 @@ function Review({
                   <span>
                     {pendingTotal === 0 ? (
                       <>
-                        Revisaste todos los criterios.{" "}
+                        Terminaste todos los criterios.{" "}
                         <button type="button" className="underline" onClick={() => setParams({ tab: "followup", analysis: null })}>
                           Ir a Seguimiento
                         </button>

@@ -47,9 +47,9 @@ import { caseStatusLabel } from "@/lib/verdicts";
 
 const BACK: Record<string, [string, string]> = {
   queue: ["/queue", "Cola"],
-  reviews: ["/reviews", "Revisiones"],
+  reviews: ["/reviews", "Evaluaciones"],
   alerts: ["/alerts", "Alertas"],
-  "my-reviews": ["/my-reviews", "Mis revisiones"],
+  "my-reviews": ["/my-reviews", "Mis evaluaciones"],
   agents: ["/agents", "Ejecutivos"],
   discrepancies: ["/discrepancies", "Discrepancias"],
 };
@@ -312,14 +312,14 @@ function CallWorkspace({
       const rest = (await api.listPendingApprovals()).filter((a) => a.flags.length > 0 && a.caseId !== data.id);
       refresh();
       if (rest[0]) {
-        toast("Revisión aprobada. Abriendo la siguiente con señales.");
+        toast("Evaluación aprobada. Abriendo la siguiente con señales.");
         router.push(`/calls/${rest[0].caseId}?from=reviews`);
       } else {
-        toast("Revisión aprobada.");
+        toast("Evaluación aprobada.");
         router.push("/reviews");
       }
     } catch {
-      toast("No pudimos aprobar la revisión. Intenta de nuevo.");
+      toast("No pudimos aprobar la evaluación. Intenta de nuevo.");
     }
   };
 
@@ -448,7 +448,7 @@ function CallWorkspace({
 
       <div className="banner my-2.5" role="note">
         <Info size={14} aria-hidden />
-        <span>Hallazgos generados por IA, pendientes de revisión humana. No constituyen una sanción.</span>
+        <span>Hallazgos generados por IA, pendientes de evaluación humana. No constituyen una sanción.</span>
       </div>
 
       {isAdminRole(role) && (
@@ -460,7 +460,7 @@ function CallWorkspace({
       {mode === "readonly" && role === "evaluator" && data.lockedBy && data.lockedBy.id !== user!.id && (
         <div className="banner mb-2.5" role="status" style={{ borderLeftColor: "var(--amber-600)" }}>
           <span>
-            <b>Lo está revisando {data.lockedBy.name}.</b> Lo ves en solo lectura.
+            <b>Lo está evaluando {data.lockedBy.name}.</b> Lo ves en solo lectura.
           </span>
         </div>
       )}
@@ -622,7 +622,7 @@ function CallWorkspace({
       {mode === "supervisor" && data.review && (
         <div className="sticky bottom-3 z-[6] mt-3 flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 shadow-md">
           <span className="flex flex-1 flex-wrap items-center gap-2.5">
-            Revisión de {data.review.evaluatorName} · {durationText(data.review.reviewSeconds)} · Veredicto del evaluador <CallVerdictBadge verdict={data.review.finalVerdict} />
+            Evaluación de {data.review.evaluatorName} · {durationText(data.review.reviewSeconds)} · Veredicto del evaluador <CallVerdictBadge verdict={data.review.finalVerdict} />
             {editing && <StatusBadge tone="ink">Editando la decisión</StatusBadge>}
           </span>
           {editing ? (
@@ -742,7 +742,7 @@ function ServiceBanner({
         <div className="banner" role="note" style={{ background: "var(--amber-100)", borderLeftColor: "var(--amber-600)" }}>
           El evaluador marcó este criterio; la IA no encontró evidencia en la transcripción.
           {service.reference && (
-            <span className="help">{service.reference === "evaluator" ? "(revisión en la app)" : "(de la planilla)"}</span>
+            <span className="help">{service.reference === "evaluator" ? "(evaluación en la app)" : "(de la planilla)"}</span>
           )}
         </div>
       )}

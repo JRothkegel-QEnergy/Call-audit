@@ -196,6 +196,7 @@ def test_uploads_the_latest_version_once(
     verify(imported, admin, "1002", 30, "compliant")
     second = client.post(f"{url}/{DAY}").json()
     assert second["canUpload"] and second["uploadedAt"] is None
+    assert second["fileName"] == f"report_{DAY}_v2.xlsx"
     old = client.post(f"/api/admin/daily-reports/{first['id']}/upload")
     assert (old.status_code, old.json()["detail"]) == (409, "cannot_upload")
 

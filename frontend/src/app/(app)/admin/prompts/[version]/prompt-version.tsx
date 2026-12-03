@@ -340,7 +340,7 @@ function TestTab({ detail, onReload }: { detail: PromptVersionDetail; onReload: 
       <div>
         <h3 className="m-0 mb-1 text-sm font-semibold">Resultado contra la planilla de la corredora</h3>
         <p className="help m-0">
-          Medido sobre las mismas {n ?? "—"} llamadas de validación que la corredora ya revisó. La planilla se toma como la respuesta correcta.
+          Medido sobre las mismas {n ?? "—"} llamadas de validación que la corredora ya evaluó. La planilla se toma como la respuesta correcta.
           {!same && " · La vigente se mide con sus corridas actuales, sin gastar."}
         </p>
         <GoalSummary base={same ? null : base} shown={shown} baseLabel={`v${detail.activeVersion}`} shownLabel={`v${detail.meta.version}`} />
@@ -454,7 +454,7 @@ const METRIC_ROWS: MetricRow[] = [
   {
     label: "Falsas alarmas (FP)",
     sub: "La IA rechaza una llamada que el evaluador aprobó",
-    help: "De las llamadas que el evaluador aprobó en la planilla, qué porcentaje rechaza la IA. Cada falsa alarma es una llamada que un evaluador revisa en la app sin necesidad. Meta del proyecto: 5 % o menos.",
+    help: "De las llamadas que el evaluador aprobó en la planilla, qué porcentaje rechaza la IA. Cada falsa alarma es una llamada que llega a un evaluador sin necesidad. Meta del proyecto: 5 % o menos.",
     goal: 5,
     get: (m) => scoreRate(m, "callFpRate"),
     count: (m) => ofCount(m.criterionScores?.fpCount, m.criterionScores?.nApproved),
@@ -475,7 +475,7 @@ const METRIC_ROWS: MetricRow[] = [
   },
   {
     label: "Sin decisión de la IA",
-    sub: "Pasan a revisión de un evaluador",
+    sub: "Pasan a un evaluador",
     help: "Llamadas en que la IA no se decide y las deriva a un evaluador. No cuentan como falsa alarma ni como rechazo no detectado: si este número sube, esas dos tasas pueden bajar sin que la IA sea mejor.",
     get: (m) => scoreRate(m, "callUncertainRate") ?? refOf(m, "client")?.uncertainRate,
     count: (m) => ofCount(m.criterionScores?.uncertainCount, m.criterionScores?.nCalls),
@@ -486,7 +486,7 @@ const METRIC_ROWS: MetricRow[] = [
   {
     label: "Coincide con los evaluadores de la app",
     sub: "Mismo veredicto que dejaron en la app",
-    help: "Igual que la coincidencia con la planilla del evaluador, pero contra el veredicto que dejaron los evaluadores en la app. Se mide sobre menos casos: solo los que ya tienen revisión en la app.",
+    help: "Igual que la coincidencia con la planilla del evaluador, pero contra el veredicto que dejaron los evaluadores en la app. Se mide sobre menos casos: solo los que ya se evaluaron en la app.",
     get: (m) => refOf(m, "app_evaluators")?.matchRate,
     fmt: p0,
     higherIsBetter: true,

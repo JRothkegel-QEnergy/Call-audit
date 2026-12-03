@@ -69,7 +69,7 @@ export default function DashboardPage() {
                 value={pct(k.engineCompliantPct, 0)}
                 label={`Decisión del motor: Cumple · No cumple ${pct(k.engineNonCompliantPct, 0)} · Dudosa ${pct(k.engineUncertainPct, 0)}`}
               />
-              <KpiCard badge={<SourceBadge source="human" />} value={pct(k.finalCompliancePct)} label="Cumplimiento final, después de la revisión humana" />
+              <KpiCard badge={<SourceBadge source="human" />} value={pct(k.finalCompliancePct)} label="Cumplimiento final, después de la evaluación humana" />
               <KpiCard
                 badge={<SourceBadge source="queue" />}
                 value={k.pendingCases}

@@ -51,7 +51,7 @@ export function AudioPlayer({
       <div className="sticky top-0 z-[5] my-2.5 rounded-lg border border-border bg-card p-3 shadow-sm">
         <div className="error-state shadow-none" role="alert">
           <b className="block">No pudimos cargar el audio.</b>
-          <span className="help">Puedes revisar con la transcripción o escalar el caso con la razón «Audio inaudible».</span>
+          <span className="help">Puedes evaluar con la transcripción o escalar el caso con la razón «Audio inaudible».</span>
         </div>
       </div>
     );

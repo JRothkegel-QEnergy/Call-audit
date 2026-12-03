@@ -70,9 +70,9 @@ export default function AnalysisAgentPage() {
 
               <KpiCards
                 items={[
-                  { label: "Llamadas", value: a.calls, hint: `${a.evaluated} revisadas por un evaluador` },
+                  { label: "Llamadas", value: a.calls, hint: `${a.evaluated} evaluadas por una persona` },
                   { label: "Con algún No cumple, según la IA", value: pct0(a.aiPct), hint: `de ${a.calls} llamadas` },
-                  { label: "Según el evaluador", value: pct0(a.sheetPct), hint: a.evaluated ? `de ${a.evaluated} revisadas` : "sin revisión del evaluador" },
+                  { label: "Según el evaluador", value: pct0(a.sheetPct), hint: a.evaluated ? `de ${a.evaluated} evaluadas por una persona` : "sin evaluación humana" },
                   {
                     label: "Frente al equipo",
                     value: Math.abs(a.deviationPts) <= equal ? "Igual" : `${signed(a.deviationPts)} pts`,
@@ -130,7 +130,7 @@ export default function AnalysisAgentPage() {
                 <div
                   role="img"
                   aria-label={`${a.name}: % No cumple por criterio según la IA y según el evaluador. ${d.criteria
-                    .map((c) => `Criterio ${c.criterionId}: IA ${Math.round(c.aiPct)} %, evaluador ${c.sheetPct == null ? "sin revisión" : `${Math.round(c.sheetPct)} %`}`)
+                    .map((c) => `Criterio ${c.criterionId}: IA ${Math.round(c.aiPct)} %, evaluador ${c.sheetPct == null ? "sin evaluación humana" : `${Math.round(c.sheetPct)} %`}`)
                     .join("; ")}.`}
                 >
                   <div className="grid gap-1" aria-hidden>
@@ -139,7 +139,7 @@ export default function AnalysisAgentPage() {
                         <span className="truncate">{title(c.criterionId)}</span>
                         <Dumbbell ai={c.aiPct} sheet={c.sheetPct} max={max} width={320} />
                         <span className="whitespace-nowrap tabular">
-                          IA {pct0(c.aiPct)} · {c.sheetPct == null ? <span className="help">sin revisión del evaluador</span> : `evaluador ${pct0(c.sheetPct)}`}
+                          IA {pct0(c.aiPct)} · {c.sheetPct == null ? <span className="help">sin evaluación humana</span> : `evaluador ${pct0(c.sheetPct)}`}
                         </span>
                       </div>
                     ))}

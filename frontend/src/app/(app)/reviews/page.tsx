@@ -44,7 +44,7 @@ export default function ReviewsPage() {
       const next = new Set(s);
       if (next.has(id)) next.delete(id);
       else if (next.size < MAX_BATCH) next.add(id);
-      else toast(`Puedes aprobar hasta ${MAX_BATCH} revisiones por lote.`);
+      else toast(`Puedes aprobar hasta ${MAX_BATCH} evaluaciones por lote.`);
       return next;
     });
 
@@ -59,7 +59,7 @@ export default function ReviewsPage() {
       setSelected(new Set());
       await approvals.reload({ silent: true });
       refresh();
-      toast(`${plural(ids.length, "revisión aprobada", "revisiones aprobadas")}.`, {
+      toast(`${plural(ids.length, "evaluación aprobada", "evaluaciones aprobadas")}.`, {
         duration: UNDO_MS,
         action: {
           label: "Deshacer",
@@ -72,7 +72,7 @@ export default function ReviewsPage() {
         },
       });
     } catch {
-      toast("No pudimos aprobar el lote. Ninguna revisión cambió; intenta de nuevo.");
+      toast("No pudimos aprobar el lote. Ninguna evaluación cambió; intenta de nuevo.");
     } finally {
       setBusy(false);
     }
@@ -81,8 +81,8 @@ export default function ReviewsPage() {
   return (
     <>
       <PageHeader
-        title="Revisiones por aprobar"
-        description="Aprueba, reabre o cambia las revisiones antes de que cuenten en los indicadores."
+        title="Evaluaciones por aprobar"
+        description="Aprueba, reabre o cambia las evaluaciones antes de que cuenten en los indicadores."
         actions={<ExportButton />}
       />
       <div className="mb-3 flex flex-wrap gap-2">
@@ -110,13 +110,13 @@ export default function ReviewsPage() {
         </button>
       </div>
 
-      <AsyncView state={approvals} what="las revisiones">
+      <AsyncView state={approvals} what="las evaluaciones">
         {() =>
           all.length === 0 ? (
-            <EmptyState title="Estás al día." body="No hay revisiones por aprobar." />
+            <EmptyState title="Estás al día." body="No hay evaluaciones por aprobar." />
           ) : lane === "clean" ? (
             <>
-              <p className="help mb-2.5 mt-0">Coinciden con la IA, no tienen correcciones ni escalamientos, y su tiempo de revisión es normal.</p>
+              <p className="help mb-2.5 mt-0">Coinciden con la IA, no tienen correcciones ni escalamientos, y su tiempo de evaluación es normal.</p>
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <Button onClick={() => setSelected(new Set(clean.slice(0, MAX_BATCH).map((a) => a.caseId)))} disabled={!clean.length}>
                   Seleccionar las primeras {MAX_BATCH}
@@ -130,7 +130,7 @@ export default function ReviewsPage() {
                 </Button>
               </div>
               {clean.length === 0 ? (
-                <EmptyState title="No hay revisiones sin señales." body="Revisa el carril «Con señales»." />
+                <EmptyState title="No hay evaluaciones sin señales." body="Mira el carril «Con señales»." />
               ) : (
                 <table className="tbl">
                   <thead>
@@ -142,7 +142,7 @@ export default function ReviewsPage() {
                       <th>Evaluador</th>
                       <th>Fecha</th>
                       <th>Decisión</th>
-                      <th>Tiempo de revisión</th>
+                      <th>Tiempo de evaluación</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -169,7 +169,7 @@ export default function ReviewsPage() {
               )}
             </>
           ) : flagged.length === 0 ? (
-            <EmptyState title="No hay revisiones con señales." />
+            <EmptyState title="No hay evaluaciones con señales." />
           ) : (
             <table className="tbl">
               <thead>
@@ -178,7 +178,7 @@ export default function ReviewsPage() {
                   <th>Evaluador</th>
                   <th>Señal</th>
                   <th>Razón de la corrección</th>
-                  <th>Tiempo de revisión</th>
+                  <th>Tiempo de evaluación</th>
                 </tr>
               </thead>
               <tbody>
@@ -233,11 +233,11 @@ function BatchDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={`¿Aprobar ${plural(selection.length, "revisión", "revisiones")}?`}
+      title={`¿Aprobar ${plural(selection.length, "evaluación", "evaluaciones")}?`}
       footer={
         <>
           <Button variant="primary" loading={busy} onClick={onConfirm} autoFocus>
-            Aprobar {plural(selection.length, "revisión", "revisiones")}
+            Aprobar {plural(selection.length, "evaluación", "evaluaciones")}
           </Button>
           <Button onClick={() => onOpenChange(false)}>Cancelar</Button>
         </>

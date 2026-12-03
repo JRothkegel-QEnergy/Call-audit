@@ -107,13 +107,13 @@ export function SidebarNav({
       : user.role === "evaluator"
       ? [
           { label: "Cola", href: "/queue", icon: Inbox, count: counts.queue, match: ["/calls/"] },
-          { label: "Mis revisiones", href: "/my-reviews", icon: History, count: counts.reopened, alert: true },
+          { label: "Mis evaluaciones", href: "/my-reviews", icon: History, count: counts.reopened, alert: true },
         ]
       : [
           { label: "Inicio", href: "/dashboard", icon: LayoutDashboard },
           { label: "Calidad del servicio", href: "/analysis", icon: BarChart3 },
           { label: "Alertas", href: "/alerts", icon: Bell, count: counts.alerts, alert: true },
-          { label: "Revisiones", href: "/reviews", icon: SquareCheckBig, count: counts.approvals, match: ["/calls/"] },
+          { label: "Evaluaciones", href: "/reviews", icon: SquareCheckBig, count: counts.approvals, match: ["/calls/"] },
           // Las vistas antiguas de Ejecutivos, Criterios y Evaluadores no tienen datos todavía: las reemplaza Calidad del
           // servicio y no se muestran (F-3, pedido 2026-11-19). Discrepancias, por ahora, solo para Qubico (D-48).
           { label: "Cola", href: "/queue", icon: List },

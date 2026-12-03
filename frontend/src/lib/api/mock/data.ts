@@ -385,7 +385,7 @@ const FINDINGS_HOGAR: Finding[] = [
 
 const FINDINGS_PROTECCION: Finding[] = [
   F(17, "non_compliant", 0.88, 70, "¿seguro que no lo quiere mantener?", "Intenta retener un seguro no retenible."),
-  F(16, "uncertain", 0.51, 130, "¿Y si le bajamos el plan a uno más económico?", "Insiste después de una negativa explícita; revisar si corresponde al criterio 3 o al 17."),
+  F(16, "uncertain", 0.51, 130, "¿Y si le bajamos el plan a uno más económico?", "Insiste después de una negativa explícita; ver si corresponde al criterio 3 o al 17."),
   F(13, "non_compliant", 0.72, 300, "Queda renunciado. ¿Algo más?", "No indica número de seguro ni medio de pago en el cierre."),
 ];
 
@@ -462,7 +462,7 @@ function modelRun(id: string, callId: string, agent: Agent, sheets: ProductSheet
         text: "Eres un evaluador de calidad de llamadas de retención de seguros. Evalúas la transcripción contra la pauta de 33 criterios de no calidad. Respondes solo con JSON válido según el esquema. Cada hallazgo lleva una cita literal de la transcripción con su minuto. (Texto sintético de la demo.)",
       },
       {
-        title: "Reglas de revisión",
+        title: "Reglas de evaluación",
         text: [
           "1. Un criterio incumple solo si hay evidencia explícita en la transcripción.",
           "2. Si la evidencia es ambigua, marca el criterio como dudoso y explica por qué.",

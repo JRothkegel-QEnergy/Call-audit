@@ -88,7 +88,7 @@ function initialState(): State {
     user: null,
     cases,
     myReviews: [
-      { caseId: "c-r221", callId: "LL-1014-0221", callDate: "2026-10-14", submittedAt: "2026-10-14T16:02:00", status: "reopened", myVerdict: "compliant", note: "Jorge Lagos reabrió este caso: «Revisa el criterio 3: el cliente pidió la renuncia dos veces.»" },
+      { caseId: "c-r221", callId: "LL-1014-0221", callDate: "2026-10-14", submittedAt: "2026-10-14T16:02:00", status: "reopened", myVerdict: "compliant", note: "Jorge Lagos reabrió este caso: «Evalúa de nuevo el criterio 3: el cliente pidió la renuncia dos veces.»" },
       { caseId: "c-r230", callId: "LL-1014-0230", callDate: "2026-10-14", submittedAt: "2026-10-14T16:20:00", status: "overridden", myVerdict: "non_compliant", note: "Tu decisión: No cumple → Supervisor: Cumple (criterio 32 · criterio ambiguo)" },
       { caseId: "c-r244", callId: "LL-1014-0244", callDate: "2026-10-14", submittedAt: "2026-10-14T16:41:00", status: "escalated", myVerdict: null, note: "Esperando respuesta del supervisor" },
       { caseId: "c-r101", callId: "LL-1015-0101", callDate: "2026-10-15", submittedAt: "2026-10-15T08:55:00", status: "awaiting_approval", myVerdict: "non_compliant", note: "" },

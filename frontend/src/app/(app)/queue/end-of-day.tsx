@@ -21,16 +21,16 @@ export function EndOfDay() {
         <>
           <PageHeader
             title="No quedan casos pendientes"
-            description={`Revisaste ${s.reviewed} casos hoy: ${s.reviewed - s.corrected} sin correcciones y ${s.corrected} con correcciones.`}
+            description={`Evaluaste ${s.reviewed} casos hoy: ${s.reviewed - s.corrected} sin correcciones y ${s.corrected} con correcciones.`}
           />
           <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
-            <KpiCard label="Revisados hoy" value={s.reviewed} />
+            <KpiCard label="Evaluados hoy" value={s.reviewed} />
             <KpiCard label="Con correcciones" value={s.corrected} />
-            <KpiCard label="Tu tiempo de revisión" value={durationText(s.reviewSeconds)} hint={`para ${durationText(s.audioSeconds)} de audio`} />
+            <KpiCard label="Tu tiempo de evaluación" value={durationText(s.reviewSeconds)} hint={`para ${durationText(s.audioSeconds)} de audio`} />
           </div>
           <div className="flex gap-2">
             <Button variant="primary" onClick={() => router.push("/my-reviews")}>
-              Ver mis revisiones
+              Ver mis evaluaciones
             </Button>
             <Button
               onClick={async () => {

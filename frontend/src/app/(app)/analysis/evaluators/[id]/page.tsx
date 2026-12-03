@@ -62,7 +62,7 @@ export default function EvaluatorPage() {
 
               <KpiCards
                 items={[
-                  { label: "Llamadas revisadas", value: d.evaluated, hint: `en los últimos ${meta.periodDays} días` },
+                  { label: "Llamadas evaluadas", value: d.evaluated, hint: `en los últimos ${meta.periodDays} días` },
                   {
                     label: "Marca distinto que la IA",
                     value: mine == null ? "—" : dec(mine, 2),

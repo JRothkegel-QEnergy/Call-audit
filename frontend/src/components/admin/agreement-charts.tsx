@@ -69,7 +69,7 @@ export const PARTS: Record<Part, { name: string; support: string; style: React.C
   },
   undecided: {
     name: "Sin decisión de la IA",
-    support: "Pasan a revisión de un evaluador.",
+    support: "Pasan a un evaluador.",
     style: { background: "var(--undecided-bg)", boxShadow: "inset 0 0 0 1px var(--undecided-border)" },
     ink: "var(--ink-900)",
   },
@@ -166,7 +166,7 @@ export function VerificationLine({ version, a, scope }: { version: string; a: Ag
   if (v.reviewed === 0)
     return (
       <p className="m-0 text-[13px]">
-        Aún no se verifica a mano. <Link href={href}>Revisa las {int(v.calls)} llamadas ›</Link>
+        Aún no se verifica a mano. <Link href={href}>Calibra las {int(v.calls)} llamadas ›</Link>
       </p>
     );
   if (v.pending === 0)
@@ -178,7 +178,7 @@ export function VerificationLine({ version, a, scope }: { version: string; a: Ag
     );
   return (
     <p className="m-0 text-[13px]">
-      <b>Calibración del posible error del evaluador:</b> {int(v.confirmed)} confirmadas de {int(v.reviewed)} revisadas (
+      <b>Calibración del posible error del evaluador:</b> {int(v.confirmed)} confirmadas de {int(v.reviewed)} calibradas (
       {pct0(v.confirmed / v.reviewed)} %{v.ci95 ? `, margen ${pct0(v.ci95[0])}-${pct0(v.ci95[1])} %` : ""}) ·{" "}
       <Link href={href}>Ver llamadas ›</Link>
     </p>
@@ -288,7 +288,7 @@ export function AgreementMosaic({
             que corregir en el prompt o en el criterio; la meta es llevarlos cerca de cero.
             <br />
             <br />
-            Posible error del evaluador (según la IA de análisis): una IA revisó cada desacuerdo y concluyó que se equivocó el evaluador
+            Posible error del evaluador (según la IA de análisis): una IA analizó cada desacuerdo y concluyó que se equivocó el evaluador
             al llenar la planilla. Es su juicio y aún no está confirmado con el call center. Solo cuenta si todos sus criterios en
             desacuerdo apuntan a la planilla.
             <br />
@@ -575,7 +575,7 @@ export function DisagreementZoom({ a }: { a: Agreement }) {
           </p>
           {b.reviewer > 0 && (
             <p className="help m-0">
-              Posible error del evaluador: una IA revisó estos desacuerdos y cree que se equivocó el evaluador, no el prompt. Aún sin
+              Posible error del evaluador: una IA analizó estos desacuerdos y cree que se equivocó el evaluador, no el prompt. Aún sin
               confirmar.
             </p>
           )}
@@ -804,7 +804,7 @@ export function CauseAnalysisNotice({
         title={`¿Analizar la causa de ${int(ca.disagreements)} desacuerdos?`}
         description={
           <p className="m-0">
-            Una IA revisa cada desacuerdo de validación para separar los que parecen error del evaluador. Costo estimado:{" "}
+            Una IA analiza cada desacuerdo de validación para separar los que parecen error del evaluador. Costo estimado:{" "}
             {est ? usd(est.totalUsd) : "calculando…"}. Sus propuestas de regla no se usan.
           </p>
         }

@@ -82,7 +82,7 @@ export function AgentDetailView({ id }: { id: string }) {
               </div>
               <div className="card border-dashed shadow-none">
                 <div className="flex items-center gap-2">
-                  <b>Aún sin revisión humana</b>
+                  <b>Aún sin evaluación humana</b>
                   <SourceBadge source="ai" />
                 </div>
                 <p className="help">No cuentan en los indicadores.</p>

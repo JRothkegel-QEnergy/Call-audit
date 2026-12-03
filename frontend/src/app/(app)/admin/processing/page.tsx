@@ -541,7 +541,7 @@ function VolumeCards() {
       <KpiCard value={int(o.callsProcessed)} label={`Llamadas procesadas · ${int(o.minutesProcessed)} min · últimos 30 días`} />
       <KpiCard
         value={int(o.humanQueue)}
-        label={`En cola de revisión${o.humanQueue ? ` · la más antigua, ${String(o.oldestQueueHours).replace(".", ",")} h` : ""}`}
+        label={`En la cola de los evaluadores${o.humanQueue ? ` · la más antigua, ${String(o.oldestQueueHours).replace(".", ",")} h` : ""}`}
       />
     </div>
   );

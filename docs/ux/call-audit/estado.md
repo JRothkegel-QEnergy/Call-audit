@@ -88,6 +88,7 @@
 | 2026-10-23 | D-44 · Lo ven evaluador, supervisor y admin Qubico (solo lectura) | Johannes |
 | 2026-10-23 | D-45 · No se registra el acceso | Johannes |
 | 2026-10-23 | D-46 · Se guardan solo esos campos; reimportar solo la metadata de las llamadas actuales, sin IA | Johannes |
+| 2026-12-03 | Vocabulario: "revisar" deja de usarse para llamadas, casos y criterios en toda la app. Evaluador y supervisor: evaluar, evaluación, Mis evaluaciones. Supervisor 2: calibrar. Si puede confundirse con Qubyt: "evaluada por una persona" o "evaluación humana". "Revisión manual Qubico" pasa a "Evaluación manual Qubico". Se mantiene "revisar" para comprobar otra cosa (conexión, correo, SFTP) y en Seguros | Johannes ("Sí, en toda la app"); términos: diseñador |
 
 | 2026-11-02 | Cambio 14 (revisión rápida, `14-estado-worker.md`): propuesta de estado del worker y avance de la pasada para `qubico_admin`. Requiere backend nuevo (pasadas + latido en BD). Pendientes 5 decisiones | Diseñador; pedido de Johannes |
 | 2026-11-02 | Cambio 14 **aprobado** e implementable (Johannes: "Todas las recomendadas"); H-79 a H-86 sin objeción | Johannes |
