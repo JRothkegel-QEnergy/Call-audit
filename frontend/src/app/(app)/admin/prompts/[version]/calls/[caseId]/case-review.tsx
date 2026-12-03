@@ -313,7 +313,7 @@ function CaseReview({
 
       <section className="card mb-2.5 grid gap-1 text-sm">
         <p className="m-0">
-          <b>Llamada {cmp.callId}</b> · {call.callDate ? shortDateTime(call.callDate) : cmp.callDate ? shortDate(cmp.callDate) : "—"} · Ejecutivo{" "}
+          <b>Llamada {cmp.callId}</b> · {call.callDate ? shortDate(call.callDate) : cmp.callDate ? shortDate(cmp.callDate) : "—"} · Ejecutivo{" "}
           {call.agent.name} · {call.products.join(", ") || "sin seguro"} · {mmss(cmp.durationMs)} min
         </p>
         <TypificationLine t={call.typification} className="m-0 block" />

@@ -14,6 +14,7 @@ import type {
   FollowUpPromptPreview,
   PromptVersion,
   PromptVersionDetail,
+  ReportPreview,
   UserAccount,
 } from "../admin-types";
 import { ApiError } from "../admin-types";
@@ -33,6 +34,10 @@ type AdminApi = Pick<
   | "listCompanies"
   | "createCompany"
   | "renameCompany"
+  | "listReportDays"
+  | "getReportPreview"
+  | "generateReport"
+  | "downloadReport"
   | "setUserStatus"
   | "setAccountPermissions"
   | "resendInvite"
@@ -207,6 +212,28 @@ let currentUser: () => User | null = () => null;
 export function bindUser(fn: () => User | null) {
   currentUser = fn;
 }
+
+const reportDay = (date: string, calls: number, reviewed: number, rejected: number, uncertain: number): ReportPreview => ({
+  date, calls, reviewed, approved: calls - rejected - uncertain, rejected, uncertain, notEvaluated: 0, hasChanges: true, versions: [],
+});
+/** Reportes diarios de la empresa de la demo. */
+const reportDays: ReportPreview[] = [
+  reportDay("2026-10-22", 42, 12, 15, 3),
+  {
+    ...reportDay("2026-10-21", 40, 40, 13, 0),
+    versions: [{ id: "rep-1", version: 1, callCount: 40, createdAt: "2026-10-22T09:10:00", createdBy: "Admin Qubico (demo)" }],
+  },
+  {
+    ...reportDay("2026-10-20", 38, 38, 11, 0),
+    hasChanges: false,
+    versions: [{ id: "rep-0", version: 1, callCount: 38, createdAt: "2026-10-21T09:05:00", createdBy: "Admin Qubico (demo)" }],
+  },
+];
+const findReportDay = (companyId: string, date: string) => {
+  const day = companyId === DEMO_COMPANY.id ? reportDays.find((d) => d.date === date) : undefined;
+  if (!day) throw new ApiError("no_calls");
+  return day;
+};
 
 const wait = <T>(fn: () => T, ms = 220) => new Promise<T>((resolve, reject) => setTimeout(() => {
   try {
@@ -459,6 +486,27 @@ export const adminMock: AdminApi = {
       company.name = clean;
       for (const a of state.accounts) if (a.company?.id === id) a.company.name = clean;
     }),
+  listReportDays: (companyId) =>
+    wait(() =>
+      (companyId === DEMO_COMPANY.id ? reportDays : []).map((d) => ({
+        date: d.date,
+        calls: d.calls,
+        latestVersion: d.versions[0]?.version ?? null,
+        hasChanges: d.versions.length > 0 && d.hasChanges,
+      })),
+    ),
+  getReportPreview: (companyId, date) => wait(() => findReportDay(companyId, date)),
+  generateReport: (companyId, date) =>
+    wait(() => {
+      const day = findReportDay(companyId, date);
+      if (!day.hasChanges) throw new ApiError("no_changes");
+      const version = { id: `rep-${Date.now()}`, version: day.versions.length + 1, callCount: day.calls, createdAt: iso(), createdBy: currentUser()?.name ?? "?" };
+      day.versions.unshift(version);
+      day.hasChanges = false;
+      log("report_generated", `${date} v${version.version}`);
+      return version;
+    }),
+  downloadReport: () => wait(() => ({ blob: new Blob(["ID_LLAMADA;ESTADO_CALIDAD\r\n"], { type: "text/csv" }), filename: "reporte-demo.csv" })),
   setUserStatus: (id, status) =>
     wait(() => {
       const a = state.accounts.find((x) => x.id === id);

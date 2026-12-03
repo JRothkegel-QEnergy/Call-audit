@@ -1,6 +1,6 @@
 """Sesión, pauta y flujo del evaluador: cola, caso, revisión, escalamiento y notas."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -86,8 +86,12 @@ def queue_rows(
     engine_verdict: str | None,
     block_id: str | None,
     call_id: str | None = None,
+    call_date: date | None = None,
 ) -> list[dict]:
-    cases = session.scalars(select(Case).where(Case.status.in_(OPEN_STATUSES), companies.case_filter(user))).all()
+    query = select(Case).where(Case.status.in_(OPEN_STATUSES), companies.case_filter(user))
+    if call_date:
+        query = query.where(Case.call_date == call_date.isoformat())
+    cases = session.scalars(query).all()
     rows = []
     for case in cases:
         if case.assigned_evaluator_id and case.assigned_evaluator_id != user.id:
@@ -120,8 +124,9 @@ def list_queue(
     engineVerdict: str | None = None,
     blockId: str | None = None,
     callId: str | None = None,
+    callDate: date | None = None,
 ):  # noqa: N803
-    rows = queue_rows(session, user, rubric, agentId, engineVerdict, blockId, callId)
+    rows = queue_rows(session, user, rubric, agentId, engineVerdict, blockId, callId, callDate)
     reviewed = session.scalar(
         select(func.count())
         .select_from(Review)
@@ -130,7 +135,7 @@ def list_queue(
     # total = toda la cola, sin filtros (igual que el mock): el front muestra "n de total".
     total = (
         len(rows)
-        if not (agentId or engineVerdict or blockId or callId)
+        if not (agentId or engineVerdict or blockId or callId or callDate)
         else len(queue_rows(session, user, rubric, None, None, None))
     )
     return {"rows": rows, "total": total, "reviewedToday": reviewed or 0}
@@ -141,11 +146,13 @@ class QueueFiltersIn(BaseModel):
     engineVerdict: str | None = None  # noqa: N815
     blockId: str | None = None  # noqa: N815
     callId: str | None = None  # noqa: N815
+    callDate: date | None = None  # noqa: N815
 
 
 @router.post("/queue/next")
 def take_next_case(body: QueueFiltersIn, session: DbSession, user: CurrentUser, rubric: RubricDep):
-    for row in queue_rows(session, user, rubric, body.agentId, body.engineVerdict, body.blockId, body.callId):
+    rows = queue_rows(session, user, rubric, body.agentId, body.engineVerdict, body.blockId, body.callId, body.callDate)
+    for row in rows:
         if row["lockedBy"] in (None, {"id": user.id, "name": user.name}):
             case = get_case(session, row["id"], user)
             case.locked_by_id, case.status = user.id, "in_review"
@@ -277,6 +284,7 @@ def my_reviews(session: DbSession, user: CurrentUser):
             {
                 "caseId": r.case_id,
                 "callId": case.call_id,
+                "callDate": case.call_date,
                 "submittedAt": out.iso(r.submitted_at),
                 "status": case.status,
                 "myVerdict": r.final_verdict,
@@ -292,6 +300,7 @@ def my_reviews(session: DbSession, user: CurrentUser):
                 {
                     "caseId": a.case_id,
                     "callId": a.case.call_id,
+                    "callDate": a.case.call_date,
                     "submittedAt": out.iso(a.created_at),
                     "status": "escalated",
                     "myVerdict": None,

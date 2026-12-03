@@ -74,7 +74,7 @@ const scopeParams = (scope?: VerificationScope) =>
     : {};
 
 const filterQuery = (f?: QueueFilters) =>
-  query({ agentId: f?.agentId, engineVerdict: f?.engineVerdict, blockId: f?.blockId, callId: f?.callId });
+  query({ agentId: f?.agentId, engineVerdict: f?.engineVerdict, blockId: f?.blockId, callId: f?.callId, callDate: f?.callDate });
 
 export const httpApi: ApiClient = {
   login: (input) => {
@@ -181,6 +181,15 @@ export const httpApi: ApiClient = {
   listCompanies: () => get("/api/admin/companies"),
   createCompany: (name) => post("/api/admin/companies", { name }),
   renameCompany: (companyId, name) => request("PATCH", `/api/admin/companies/${encodeURIComponent(companyId)}`, { name }),
+  listReportDays: (companyId) => get(`/api/admin/companies/${encodeURIComponent(companyId)}/daily-reports`),
+  getReportPreview: (companyId, date) => get(`/api/admin/companies/${encodeURIComponent(companyId)}/daily-reports/${date}`),
+  generateReport: (companyId, date) => post(`/api/admin/companies/${encodeURIComponent(companyId)}/daily-reports/${date}`),
+  downloadReport: async (reportId) => {
+    const response = await fetch(`/api/admin/daily-reports/${encodeURIComponent(reportId)}/file`, { credentials: "same-origin" });
+    if (!response.ok) throw await apiError(response);
+    const filename = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? "reporte.csv";
+    return { blob: await response.blob(), filename };
+  },
   setUserStatus: (accountId, status) => post(`/api/admin/accounts/${encodeURIComponent(accountId)}/status`, { status }),
   setAccountPermissions: (accountId, permissions) =>
     post(`/api/admin/accounts/${encodeURIComponent(accountId)}/permissions`, { permissions }),

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { CallSearch } from "@/components/call-search";
+import { DayFilter, dayParam } from "@/components/day-filter";
 import { EmployeeCombobox } from "@/components/employee-combobox";
 import { useNavCounts } from "@/components/shell/nav-counts";
 import { CallVerdictBadge, StatusBadge } from "@/components/ui/badges";
@@ -13,7 +14,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { api } from "@/lib/api";
 import type { CallVerdict, QueueFilters } from "@/lib/api/types";
-import { minutesAgo, mmss, shortDateTime } from "@/lib/format";
+import { minutesAgo, mmss, shortDate } from "@/lib/format";
 import { useRubric } from "@/lib/rubric";
 import { useSession } from "@/lib/session";
 import { useAsync } from "@/lib/use-async";
@@ -32,6 +33,7 @@ export function QueueView() {
     engineVerdict: (params.get("verdict") as CallVerdict | "sample" | null) ?? undefined,
     blockId: params.get("block") ?? undefined,
     callId: params.get("call") ?? undefined,
+    callDate: dayParam(params.get("date")),
   };
   const rubric = useRubric();
   const agents = useAsync(() => api.listAgents(), []);
@@ -47,13 +49,16 @@ export function QueueView() {
 
   const clearAgent = () => setParam("agent", null);
 
+  // La llamada recuerda el día: «Volver» y la siguiente llamada lo conservan.
+  const callHref = (id: string) => `/calls/${id}${filters.callDate ? `?from=queue&date=${filters.callDate}` : ""}`;
+
   const clearCall = () => setParam("call", null);
 
   const takeNext = async () => {
     setTaking(true);
     try {
       const id = await api.takeNextCase(filters);
-      if (id) router.push(`/calls/${id}`);
+      if (id) router.push(callHref(id));
       else toast("No quedan casos pendientes con este filtro.");
     } catch {
       toast("No pudimos tomar el siguiente caso. Intenta de nuevo.");
@@ -67,7 +72,8 @@ export function QueueView() {
   const currentAgent = filters.agentId
     ? (agents.data?.find((a) => a.id === filters.agentId)?.name ?? "ejecutivo seleccionado")
     : null;
-  const hasFilters = !!(filters.agentId || filters.engineVerdict || filters.blockId || filters.callId);
+  const otherFilters = !!(filters.agentId || filters.engineVerdict || filters.blockId || filters.callId);
+  const hasFilters = otherFilters || !!filters.callDate;
 
   // Fin de jornada: la cola completa está vacía (no solo por los filtros).
   if (!readOnly && data && data.total === 0) return <EndOfDay />;
@@ -129,10 +135,7 @@ export function QueueView() {
             </option>
           ))}
         </select>
-        <select className="control" aria-label="Fechas" defaultValue="today">
-          <option value="today">Hoy</option>
-          <option value="7d">Últimos 7 días</option>
-        </select>
+        <DayFilter value={filters.callDate} onChange={(v) => setParam("date", v)} />
         {currentAgent && (
           <span className="chip">
             Ejecutivo: {currentAgent}
@@ -157,14 +160,18 @@ export function QueueView() {
       ) : !data ? (
         <LoadingState />
       ) : data.rows.length === 0 ? (
-        filters.agentId ? (
+        filters.callDate && !otherFilters ? (
+          <EmptyState title={`No quedan llamadas por evaluar del ${shortDate(filters.callDate)}.`}>
+            <Button onClick={() => setParam("date", null)}>Ver todos los días</Button>
+          </EmptyState>
+        ) : filters.agentId && !filters.callDate ? (
           <EmptyState title={`Terminaste los casos pendientes de ${currentAgent}.`} body="Puedes seguir con el resto de la cola.">
             <Button variant="primary" onClick={clearAgent}>
               Ver toda la cola
             </Button>
             <Button onClick={() => void queue.reload()}>Mantener filtro</Button>
           </EmptyState>
-        ) : filters.callId && !filters.engineVerdict && !filters.blockId ? (
+        ) : filters.callId && !filters.engineVerdict && !filters.blockId && !filters.callDate ? (
           <EmptyState
             title={`No hay casos pendientes con la llamada ${filters.callId}.`}
             body="Puede que ya esté revisada o que el ID no exista."
@@ -195,7 +202,7 @@ export function QueueView() {
           <tbody>
             {data.rows.map((r) => {
               const lockedByOther = !!r.lockedBy && r.lockedBy.id !== user?.id;
-              const open = () => router.push(`/calls/${r.id}`);
+              const open = () => router.push(callHref(r.id));
               return (
                 <tr
                   key={r.id}
@@ -206,7 +213,7 @@ export function QueueView() {
                     if (e.key === "Enter") open();
                   }}
                 >
-                  <td className="tabular">{shortDateTime(r.callDate)}</td>
+                  <td className="tabular">{shortDate(r.callDate)}</td>
                   <td className="tabular font-semibold">{r.callId}</td>
                   <td>{r.agent.name}</td>
                   <td>{r.products.join(", ")}</td>

@@ -1,0 +1,176 @@
+"""Reporte diario: CSV por empresa y día, versiones al recalibrar y acceso solo del admin Qubico."""
+
+import csv
+import io
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
+
+from call_audit import companies
+from call_audit.daily_report import safe
+from call_audit.persistence.models import Case, Company, DisagreementVerification, ModelRun, User
+from tests.conftest import login
+from tests.test_admin import admin  # noqa: F401
+
+DAY = "2026-10-01"
+
+
+@pytest.fixture
+def url(company: Company) -> str:
+    return f"/api/admin/companies/{company.id}/daily-reports"
+
+
+def rows_of(client: TestClient, report_id: str) -> dict[str, dict[str, str]]:
+    response = client.get(f"/api/admin/daily-reports/{report_id}/file")
+    assert response.status_code == 200
+    text = response.content.decode("utf-8-sig")
+    return {r["ID_LLAMADA"]: r for r in csv.DictReader(io.StringIO(text), delimiter=";")}
+
+
+def verify(db: sessionmaker[Session], user: User, call_id: str, criterion: int, correct: str) -> None:
+    with db() as session, session.begin():
+        case = session.scalar(select(Case).where(Case.call_id == call_id))
+        session.add(
+            DisagreementVerification(
+                case_id=case.id,
+                criterion_id=criterion,
+                outcome="ai_error",
+                correct=correct,
+                reviewer_fail_at=False,
+                ai_verdict_at="non_compliant",
+                version_at="9.9",
+                note="nota interna",
+                decided_by_id=user.id,
+            )
+        )
+
+
+def test_generates_without_reviews(client: TestClient, admin: User, url: str) -> None:  # noqa: F811
+    login(client, admin)
+    assert client.get(url).json() == [{"date": DAY, "calls": 3, "latestVersion": None, "hasChanges": False}]
+    before = client.get(f"{url}/{DAY}").json()
+    assert (before["calls"], before["reviewed"], before["approved"], before["rejected"]) == (3, 0, 1, 2)
+    assert before["hasChanges"] and before["versions"] == []
+
+    report = client.post(f"{url}/{DAY}")
+    assert report.status_code == 201 and report.json()["version"] == 1
+    rows = rows_of(client, report.json()["id"])
+    assert rows["1001"]["ESTADO_CALIDAD"] == "APROBADA"
+    assert rows["1002"]["ESTADO_CALIDAD"] == "RECHAZADA"
+    assert rows["1002"]["C30"] == "NO CUMPLE" and rows["1002"]["C08"] == "CUMPLE"
+    assert rows["1002"]["OBSERVACIONES"] == "C30: motivo 30"
+    assert rows["1002"]["EVALUADOR"] == "Qubyt"
+
+
+def test_recalibration_issues_a_new_version_and_keeps_the_old_one(
+    client: TestClient,
+    imported: sessionmaker[Session],
+    admin: User,  # noqa: F811
+    url: str,
+) -> None:
+    login(client, admin)
+    first = client.post(f"{url}/{DAY}").json()
+    assert not client.get(url).json()[0]["hasChanges"]
+    repeated = client.post(f"{url}/{DAY}")
+    assert repeated.status_code == 409 and repeated.json()["detail"] == "no_changes"
+
+    verify(imported, admin, "1002", 30, "compliant")
+    assert client.get(url).json()[0]["hasChanges"]
+    changed = client.get(f"{url}/{DAY}").json()
+    assert changed["hasChanges"] and changed["reviewed"] == 0  # un criterio calibrado no es una llamada revisada
+    second = client.post(f"{url}/{DAY}").json()
+    assert second["version"] == 2
+    old, new = rows_of(client, first["id"]), rows_of(client, second["id"])
+    assert old["1002"]["ESTADO_CALIDAD"] == "RECHAZADA"
+    assert new["1002"]["ESTADO_CALIDAD"] == "APROBADA" and new["1002"]["EVALUADOR"] == "Admin"
+    assert new["1002"]["OBSERVACIONES"] == ""
+    assert old.keys() == new.keys()
+    verify(imported, admin, "1001", 8, "non_compliant")
+    third = rows_of(client, client.post(f"{url}/{DAY}").json()["id"])
+    assert third["1001"]["C08"] == "NO CUMPLE" and "interna" not in third["1001"]["OBSERVACIONES"]
+    assert [v["version"] for v in client.get(f"{url}/{DAY}").json()["versions"]] == [3, 2, 1]
+    # Borrar una calibración también es un cambio.
+    with imported() as session, session.begin():
+        session.delete(session.scalar(select(DisagreementVerification)))
+    assert client.get(url).json()[0]["hasChanges"]
+
+
+def test_uses_the_evaluator_review(
+    client: TestClient,
+    imported: sessionmaker[Session],
+    users: dict[str, User],
+    admin: User,  # noqa: F811
+    url: str,
+) -> None:
+    with imported() as session:
+        case_id = session.scalar(select(Case.id).where(Case.call_id == "1001"))
+    login(client, users["evaluator"])
+    item = {"criterionId": 25, "action": "added", "verdict": "non_compliant", "comment": "Faltó un seguro"}
+    assert client.post(f"/api/cases/{case_id}/review", json={"items": [item]}).status_code == 204
+    client.post("/api/auth/logout")
+    login(client, admin)
+    row = rows_of(client, client.post(f"{url}/{DAY}").json()["id"])["1001"]
+    assert (row["ESTADO_CALIDAD"], row["EVALUADOR"], row["C25"]) == ("RECHAZADA", "Evaluadora", "NO CUMPLE")
+    assert row["OBSERVACIONES"] == "C25: Faltó un seguro"
+
+
+def test_trays_filter_by_call_day(client: TestClient, imported: sessionmaker[Session], users: dict[str, User]) -> None:
+    with imported() as session, session.begin():
+        case = session.scalar(select(Case).where(Case.call_id == "1001"))
+        case.call_date, case_id = "2026-10-02", case.id
+    login(client, users["evaluator"])
+    queue = client.get("/api/queue", params={"callDate": "2026-10-02"}).json()
+    assert [r["callId"] for r in queue["rows"]] == ["1001"] and queue["total"] == 3
+    assert client.post("/api/queue/next", json={"callDate": "2026-10-02"}).json() == {"caseId": case_id}
+    item = {"criterionId": 30, "action": "confirmed", "verdict": "compliant"}
+    assert client.post(f"/api/cases/{case_id}/review", json={"items": [item]}).status_code == 204
+    mine = client.get("/api/my-reviews").json()
+    assert [(r["callId"], r["callDate"]) for r in mine] == [("1001", "2026-10-02")]
+
+
+def test_failed_run_is_not_reported_as_compliant(
+    client: TestClient,
+    imported: sessionmaker[Session],
+    admin: User,  # noqa: F811
+    url: str,
+) -> None:
+    with imported() as session, session.begin():
+        run = session.scalar(select(ModelRun).join(Case).where(Case.call_id == "1001"))
+        run.error, run.findings, run.verdict = "timeout", [], "uncertain"
+    login(client, admin)
+    row = rows_of(client, client.post(f"{url}/{DAY}").json()["id"])["1001"]
+    assert (row["ESTADO_CALIDAD"], row["C30"], row["EVALUADOR"]) == ("SIN EVALUAR", "", "")
+    verify(imported, admin, "1001", 30, "compliant")
+    row = rows_of(client, client.post(f"{url}/{DAY}").json()["id"])["1001"]
+    assert (row["ESTADO_CALIDAD"], row["C30"]) == ("SIN EVALUAR", "CUMPLE")
+
+
+def test_days_and_companies_do_not_mix(
+    client: TestClient,
+    imported: sessionmaker[Session],
+    admin: User,  # noqa: F811
+    url: str,
+) -> None:
+    with imported() as session, session.begin():
+        other = companies.create(session, "Otra").id
+        session.scalar(select(Case).where(Case.call_id == "1001")).call_date = "2026-10-02"
+        session.scalar(select(Case).where(Case.call_id == "1002")).company_id = other
+    login(client, admin)
+    assert set(rows_of(client, client.post(f"{url}/{DAY}").json()["id"])) == {"1003"}
+    empty = client.post(f"{url}/2026-10-03")
+    assert empty.status_code == 409 and empty.json()["detail"] == "no_calls"
+
+
+def test_only_the_admin(client: TestClient, users: dict[str, User], url: str) -> None:
+    login(client, users["supervisor"])
+    assert client.get(url).status_code == 403
+    assert client.get(f"{url}/{DAY}").status_code == 403
+    assert client.post(f"{url}/{DAY}").status_code == 403
+    assert client.get("/api/admin/daily-reports/x/file").status_code == 403
+
+
+def test_text_is_safe_for_excel() -> None:
+    assert safe("=1+1") == "'=1+1"
+    assert safe("dos\nlíneas") == "dos líneas"

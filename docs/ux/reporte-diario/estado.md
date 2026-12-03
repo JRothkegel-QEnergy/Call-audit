@@ -1,0 +1,42 @@
+# Estado del proceso UX · Reporte diario
+
+- **Fase actual:** especificación (fases 3 a 7a) escrita en `07-especificacion.md`, esperando aprobación de Johannes. No programar antes.
+- **Rama:** `feature/daily-report`. Backend en curso; el front no ha empezado.
+- **Temas legales y anonimización:** fuera de este cambio por indicación de Johannes (sin `registro-legal.md`).
+
+## Alcance del proceso (aprobado)
+
+| Fase | Propuesta | Motivo |
+|---|---|---|
+| 0 Brief | Hecho | `00-brief.md` |
+| 1 Investigación, 2 Ideación | Omitir | Un solo actor interno y reglas ya acordadas en la reunión |
+| 3 AI, 4 Flujos, 5 Patrones, 6 UX writing, 7a Wireframe | Un solo documento, `07-especificacion.md`, con una sola aprobación | Igual que `docs/ux/admin-empresas` |
+| 7b/7c Prototipo y test | Reemplazar por una revisión en el navegador | Pantalla interna pequeña |
+| 8 Alta fidelidad | Omitir | Sin tokens ni componentes nuevos |
+
+## Respuestas de Johannes (2026-12-03, transmitidas por el agente principal)
+
+| Tema | Respuesta |
+|---|---|
+| Brief y proceso comprimido | Aprobados |
+| Bandeja | «Es la bandeja de audios por evaluar y evaluados por los evaluadores. Debe tener filtro diario.» |
+| Lista de reportes | «La lista del reporte siempre va a ser diaria. Debería tener un botón de generar reporte X día. La idea es que el reporte sea sobre llamadas hechas en el día X.» |
+| Aviso en la lista de días con cambios | Sin respuesta: se diseñó sin aviso |
+| Qué cuenta como revisada | Revisión enviada o marca de revisada en calibración |
+| Ubicación | Página propia en la barra del admin |
+
+## Decisiones pendientes
+
+| # | Tema | Recomendación |
+|---|---|---|
+| 1 | Qué bandejas llevan el filtro por día | A · Cola y Mis revisiones |
+| 2 | Avisar en la lista qué días cambiaron desde su última versión | A · sí (requiere backend) |
+| 3 | Aprobar la especificación para programar | A · aprobar |
+
+## Aprobaciones
+
+| Paso | Estado | Fecha |
+|---|---|---|
+| Fase 0 y alcance del proceso | Aprobado | 2026-12-03 |
+| Especificación | Pendiente | |
+| Implementación | Pendiente | |

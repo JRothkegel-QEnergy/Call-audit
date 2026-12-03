@@ -79,6 +79,9 @@ import type {
   PromptVersionDetail,
   UserAccount,
   Company,
+  ReportDay,
+  ReportPreview,
+  ReportVersion,
 } from "./admin-types";
 
 /**
@@ -192,6 +195,10 @@ export interface ApiClient extends AnalysisApi {
   listCompanies(): Promise<Company[]>;
   createCompany(name: string): Promise<Company>;
   renameCompany(companyId: string, name: string): Promise<void>;
+  listReportDays(companyId: string): Promise<ReportDay[]>;
+  getReportPreview(companyId: string, date: string): Promise<ReportPreview>;
+  generateReport(companyId: string, date: string): Promise<ReportVersion>;
+  downloadReport(reportId: string): Promise<{ blob: Blob; filename: string }>;
   setUserStatus(accountId: string, status: "active" | "deactivated"): Promise<void>;
   setAccountPermissions(accountId: string, permissions: Permission[]): Promise<void>;
   resendInvite(accountId: string): Promise<void>;
