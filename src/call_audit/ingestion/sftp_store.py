@@ -5,10 +5,13 @@
 import base64
 import contextlib
 import hashlib
+import io
 import os
 import stat
 from dataclasses import dataclass
 from pathlib import Path
+
+from call_audit.config import Settings
 
 OUTPUT_DIR = "output"
 
@@ -56,26 +59,60 @@ class LocalStore:
         pass
 
 
+def connect(host: str, port: int, user: str, password: str, host_key: str):
+    """Cliente SSH con la llave del servidor fijada."""
+    import paramiko
+
+    if not host_key:
+        raise RuntimeError("Falta SFTP_HOST_KEY: obténla con python -m call_audit.ingestion.pipeline --host-key")
+    key_type, key_b64 = host_key.split()[:2]
+    client = paramiko.SSHClient()
+    name = host if port == 22 else f"[{host}]:{port}"
+    client.get_host_keys().add(name, key_type, paramiko.PKey.from_type_string(key_type, base64.b64decode(key_b64)))
+    client.set_missing_host_key_policy(paramiko.RejectPolicy())
+    client.connect(
+        host, port=port, username=user, password=password, look_for_keys=False, allow_agent=False, timeout=30
+    )
+    return client
+
+
+def rename(sftp, old: str, new: str) -> None:
+    try:
+        sftp.posix_rename(old, new)
+    except OSError:  # servidores sin la extensión posix-rename
+        with contextlib.suppress(OSError):
+            sftp.remove(new)
+        sftp.rename(old, new)
+
+
+def upload_report(settings: Settings, name: str, data: bytes) -> None:
+    """Deja el reporte en la carpeta de reportes del SFTP. Sin SFTP_HOST (desarrollo), en la carpeta local."""
+    if not settings.sftp_host:
+        folder = settings.pipeline_local_dir / settings.sftp_reports_dir
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_bytes(data)
+        return
+    client = connect(
+        settings.sftp_host, settings.sftp_port, settings.sftp_user, settings.sftp_password, settings.sftp_host_key
+    )
+    try:
+        sftp = client.open_sftp()
+        sftp.get_channel().settimeout(60)  # si el servidor se cuelga, la petición no queda esperando para siempre
+        target = f"{settings.sftp_reports_dir}/{name}"
+        # Con nombre temporal: la empresa nunca ve un Excel a medias.
+        sftp.putfo(io.BytesIO(data), f"{target}.tmp")
+        rename(sftp, f"{target}.tmp", target)
+    finally:
+        client.close()
+
+
 class SftpStore:
     """Cuenta SFTP de S4P con usuario y contraseña. Los archivos se bajan a cache_dir solo cuando hacen falta, y el
     audio se borra del caché una vez que está en S3. La llave del servidor se fija con SFTP_HOST_KEY (se obtiene con
     `python -m call_audit.ingestion.pipeline --host-key`): sin ella no se conecta."""
 
     def __init__(self, host: str, port: int, user: str, password: str, host_key: str, remote_dir: str, cache_dir: Path):
-        import paramiko
-
-        if not host_key:
-            raise RuntimeError("Falta SFTP_HOST_KEY: obténla con python -m call_audit.ingestion.pipeline --host-key")
-        key_type, key_b64 = host_key.split()[:2]
-        self.client = paramiko.SSHClient()
-        name = host if port == 22 else f"[{host}]:{port}"
-        self.client.get_host_keys().add(
-            name, key_type, paramiko.PKey.from_type_string(key_type, base64.b64decode(key_b64))
-        )
-        self.client.set_missing_host_key_policy(paramiko.RejectPolicy())
-        self.client.connect(
-            host, port=port, username=user, password=password, look_for_keys=False, allow_agent=False, timeout=30
-        )
+        self.client = connect(host, port, user, password, host_key)
         self.sftp = self.client.open_sftp()
         self.dir = remote_dir.rstrip("/") or "."
         self.out = f"{self.dir}/{OUTPUT_DIR}"
@@ -116,19 +153,11 @@ class SftpStore:
         target, tmp = f"{self.out}/{stem}.json", f"{self.out}/{stem}.json.tmp"
         with self.sftp.open(tmp, "wb") as fh:
             fh.write(data)
-        self._rename(tmp, target)
+        rename(self.sftp, tmp, target)
 
     def archive(self, entry: Entry) -> None:
         """Mueve el audio a output/. Requiere escritura en la carpeta y que output/ esté en el mismo montaje."""
-        self._rename(f"{self.dir}/{entry.name}", f"{self.out}/{entry.name}")
-
-    def _rename(self, old: str, new: str) -> None:
-        try:
-            self.sftp.posix_rename(old, new)
-        except OSError:  # servidores sin la extensión posix-rename
-            with contextlib.suppress(OSError):
-                self.sftp.remove(new)
-            self.sftp.rename(old, new)
+        rename(self.sftp, f"{self.dir}/{entry.name}", f"{self.out}/{entry.name}")
 
     def close(self) -> None:
         self.client.close()

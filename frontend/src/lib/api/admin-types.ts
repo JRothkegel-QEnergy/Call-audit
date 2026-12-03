@@ -46,6 +46,11 @@ export interface ReportVersion {
   callCount: number;
   createdAt: string;
   createdBy: string;
+  fileName: string;
+  /** Es la última versión, no se ha subido y la empresa tiene SFTP. */
+  canUpload: boolean;
+  uploadedAt: string | null;
+  uploadedBy: string | null;
 }
 
 export interface ReportPreview {

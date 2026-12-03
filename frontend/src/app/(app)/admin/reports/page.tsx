@@ -1,8 +1,8 @@
 "use client";
 
-import { Download, TriangleAlert } from "lucide-react";
+import { Download, TriangleAlert, Upload } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { StatusBadge } from "@/components/ui/badges";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { AsyncView, EmptyState } from "@/components/ui/states";
 import { api } from "@/lib/api";
-import type { Company, ReportPreview } from "@/lib/api/admin-types";
+import type { Company, ReportPreview, ReportVersion } from "@/lib/api/admin-types";
 import { int, plural, shortDate, shortDateTime } from "@/lib/format";
 import { useAsync } from "@/lib/use-async";
 
@@ -169,7 +169,7 @@ function DayDialog({ company, date, onClose, onGenerated }: { company: Company; 
       }
     >
       <AsyncView state={preview} what="el reporte">
-        {(p) => <DaySummary data={p} />}
+        {(p) => <DaySummary data={p} company={company} onUploaded={() => preview.reload({ silent: true })} />}
       </AsyncView>
       {error && (
         <span className="field-error" role="alert">
@@ -180,7 +180,7 @@ function DayDialog({ company, date, onClose, onGenerated }: { company: Company; 
   );
 }
 
-function DaySummary({ data }: { data: ReportPreview }) {
+function DaySummary({ data, company, onUploaded }: { data: ReportPreview; company: Company; onUploaded: () => Promise<unknown> }) {
   const missing = data.calls - data.reviewed;
   const last = data.versions[0];
   const figures: [string, number, string?][] = [
@@ -221,21 +221,120 @@ function DaySummary({ data }: { data: ReportPreview }) {
             <h3 className="m-0 mb-1 text-sm font-semibold">Versiones</h3>
             <ul className="m-0 grid list-none gap-1 p-0">
               {data.versions.map((v) => (
-                <li key={v.id} className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="tabular">
-                    Versión {versionName(v.version)} · {shortDateTime(v.createdAt)} · {v.createdBy} · {calls(v.callCount)}
-                  </span>
-                  <Button size="sm" aria-label={`Descargar la versión ${versionName(v.version)}`} onClick={() => void download(v.id)}>
-                    <Download size={14} aria-hidden />
-                    Descargar
-                  </Button>
-                </li>
+                <VersionRow key={v.id} version={v} company={company} missing={missing} hasChanges={data.hasChanges} onUploaded={onUploaded} />
               ))}
             </ul>
           </section>
         </>
       )}
     </div>
+  );
+}
+
+interface VersionRowProps {
+  version: ReportVersion;
+  company: Company;
+  missing: number;
+  hasChanges: boolean;
+  onUploaded: () => Promise<unknown>;
+}
+
+/** Una versión, con su descarga y la subida al SFTP (§3.1). La confirmación va aquí mismo, no en otro diálogo. */
+function VersionRow({ version: v, company, missing, hasChanges, onUploaded }: VersionRowProps) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const uploadButton = useRef<HTMLButtonElement>(null);
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  const downloadButton = useRef<HTMLButtonElement>(null);
+  const name = versionName(v.version);
+
+  useEffect(() => {
+    if (confirming) cancelButton.current?.focus();
+  }, [confirming]);
+
+  const upload = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await api.uploadReport(v.id);
+      toast(`Subimos la versión ${name} al SFTP de ${company.name}.`);
+      await onUploaded();
+      setConfirming(false);
+      downloadButton.current?.focus();
+    } catch {
+      setFailed(true);
+    }
+    setBusy(false);
+  };
+
+  return (
+    <li className="grid gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="tabular">
+          Versión {name} · {shortDateTime(v.createdAt)} · {v.createdBy} · {calls(v.callCount)}
+          {v.uploadedAt && (
+            <span className="help block">
+              Subida al SFTP · {shortDateTime(v.uploadedAt)} · {v.uploadedBy}
+            </span>
+          )}
+        </span>
+        <span className="inline-flex gap-2">
+          {v.canUpload && (
+            <Button
+              ref={uploadButton}
+              size="sm"
+              aria-label={`Subir al SFTP la versión ${name}`}
+              aria-expanded={confirming}
+              disabled={confirming}
+              onClick={() => setConfirming(true)}
+            >
+              <Upload size={14} aria-hidden />
+              Subir al SFTP
+            </Button>
+          )}
+          <Button ref={downloadButton} size="sm" aria-label={`Descargar la versión ${name}`} onClick={() => void download(v.id)}>
+            <Download size={14} aria-hidden />
+            Descargar
+          </Button>
+        </span>
+      </div>
+      {confirming && (
+        <div className="banner banner-warn" role="group" aria-label={`Subir la versión ${name} al SFTP`}>
+          <TriangleAlert size={16} aria-hidden className="flex-none" />
+          <div className="grid gap-2">
+            <span>
+              {company.name} verá este archivo apenas se suba: <span className="break-all">{v.fileName}</span>
+              {missing > 0 && <span className="block">{missing === 1 ? "Falta 1 llamada" : `Faltan ${int(missing)} llamadas`} por revisar.</span>}
+              {hasChanges && <span className="block">Hay cambios desde esta versión.</span>}
+            </span>
+            <span className="flex flex-wrap gap-2">
+              <Button size="sm" variant="primary" loading={busy} onClick={() => void upload()}>
+                {busy ? "Subiendo…" : `Subir versión ${name}`}
+              </Button>
+              <Button
+                ref={cancelButton}
+                size="sm"
+                disabled={busy}
+                onClick={() => {
+                  setConfirming(false);
+                  setFailed(false);
+                  // El botón vuelve a estar activo en el siguiente render.
+                  requestAnimationFrame(() => uploadButton.current?.focus());
+                }}
+              >
+                Cancelar
+              </Button>
+            </span>
+            {failed && (
+              <span className="field-error" role="alert">
+                No pudimos subir el reporte al SFTP. Intenta de nuevo.
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+    </li>
   );
 }
 

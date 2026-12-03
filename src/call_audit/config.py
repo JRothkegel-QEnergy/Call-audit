@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     sftp_password: str = ""
     sftp_host_key: str = ""  # "ssh-ed25519 AAAA...": se obtiene con --host-key
     sftp_dir: str = "."  # carpeta de los audios en el servidor, relativa al inicio de la cuenta
+    sftp_reports_dir: str = "reports"  # carpeta de los reportes diarios, relativa al inicio de la cuenta
     # Empresa dueña de los audios de esta cuenta SFTP (nombre en `companies`; se crea si no existe). Vacío: sin empresa.
     sftp_company: str = "S4P"
     pipeline_local_dir: Path = ROOT.parent / "sftp"

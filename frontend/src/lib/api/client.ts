@@ -198,6 +198,8 @@ export interface ApiClient extends AnalysisApi {
   listReportDays(companyId: string): Promise<ReportDay[]>;
   getReportPreview(companyId: string, date: string): Promise<ReportPreview>;
   generateReport(companyId: string, date: string): Promise<ReportVersion>;
+  /** Sube el Excel al SFTP de la empresa, que lo ve de inmediato. */
+  uploadReport(reportId: string): Promise<ReportVersion>;
   downloadReport(reportId: string): Promise<{ blob: Blob; filename: string }>;
   setUserStatus(accountId: string, status: "active" | "deactivated"): Promise<void>;
   setAccountPermissions(accountId: string, permissions: Permission[]): Promise<void>;

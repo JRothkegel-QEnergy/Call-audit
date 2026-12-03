@@ -1,6 +1,6 @@
 # Estado del proceso UX · Reporte diario
 
-- **Fase actual:** especificación (fases 3 a 7a) escrita en `07-especificacion.md`, esperando aprobación de Johannes. No programar antes.
+- **Fase actual:** en producción (informado por el agente principal, 2026-12-03). Cambio menor en curso: Excel y subida al SFTP, §3.1 de `07-especificacion.md`, pedido por Johannes ese día.
 - **Rama:** `feature/daily-report`. Backend en curso; el front no ha empezado.
 - **Temas legales y anonimización:** fuera de este cambio por indicación de Johannes (sin `registro-legal.md`).
 

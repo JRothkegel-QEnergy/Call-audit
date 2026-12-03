@@ -592,8 +592,9 @@ class AnalysisReport(Base):
 
 
 class DailyReport(Base):
-    """Reporte de un día de llamadas para la empresa (reunión 2026-12-03). Cada versión guarda el CSV tal como se
-    emitió: si después se recalibra una llamada, se genera otra versión y la anterior no cambia."""
+    """Reporte de un día de llamadas para la empresa (reunión 2026-12-03). Cada versión guarda su contenido
+    tal como se emitió (CSV; el Excel se arma al bajarlo): si después se recalibra una llamada, se genera otra
+    versión y la anterior no cambia."""
 
     __tablename__ = "daily_reports"
     __table_args__ = (UniqueConstraint("company_id", "call_date", "version"),)
@@ -608,6 +609,10 @@ class DailyReport(Base):
     content: Mapped[str] = mapped_column(Text)
     created_by_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=now)
+    # Cuándo y quién lo subió al SFTP de la empresa; vacío si no se ha subido.
+    uploaded_at: Mapped[datetime | None] = mapped_column()
+    uploaded_by_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
 
     company: Mapped[Company] = relationship()
-    created_by: Mapped[User] = relationship()
+    created_by: Mapped[User] = relationship(foreign_keys=[created_by_id])
+    uploaded_by: Mapped[User | None] = relationship(foreign_keys=[uploaded_by_id])
