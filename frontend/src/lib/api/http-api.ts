@@ -100,6 +100,10 @@ export const httpApi: ApiClient = {
   escalateCase: (caseId, input) => post(`/api/cases/${encodeURIComponent(caseId)}/escalate`, input),
   listMyReviews: () => get("/api/my-reviews"),
 
+  listDailyCallDays: (page) => get(`/api/daily-calls?page=${page}`),
+  listDailyCalls: (date, search) => get(`/api/daily-calls/${encodeURIComponent(date)}?${search}`),
+  saveSupervisorReview: (caseId, input) => post(`/api/cases/${encodeURIComponent(caseId)}/supervisor-review`, input),
+
   addNote: (caseId, input) => post(`/api/cases/${encodeURIComponent(caseId)}/notes`, input),
   editNote: (noteId, text) => request("PATCH", `/api/notes/${encodeURIComponent(noteId)}`, { text }),
   getDayStats: () => get("/api/stats/day"),

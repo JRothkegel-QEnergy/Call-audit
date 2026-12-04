@@ -305,6 +305,22 @@ class Review(Base):
     evaluator: Mapped[User] = relationship()
 
 
+class SupervisorReview(Base):
+    """Evaluación del Supervisor 2 (docs/ux/llamadas-diarias). Va aparte: la del evaluador (Review) no se toca."""
+
+    __tablename__ = "supervisor_reviews"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"), unique=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    items: Mapped[list[Any]] = mapped_column(default=list)
+    bad_transcript_turns: Mapped[list[Any]] = mapped_column(default=list)
+    review_seconds: Mapped[int] = mapped_column(Integer, default=0)
+    submitted_at: Mapped[datetime] = mapped_column(default=now)
+
+    user: Mapped[User] = relationship()
+
+
 class Note(Base):
     __tablename__ = "notes"
 

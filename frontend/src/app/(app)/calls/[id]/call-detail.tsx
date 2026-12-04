@@ -18,20 +18,22 @@ import {
   type ItemWork,
   actionableOrder,
   buildReviewItems,
+  currentFindings,
   evidenceList,
   finalVerdictOf,
   findingFor,
   pendingUncertain,
 } from "@/components/call/work";
 import { useNavCounts } from "@/components/shell/nav-counts";
-import { CallVerdictBadge, StatusBadge } from "@/components/ui/badges";
+import { CallVerdictBadge, OutcomeBadge, StatusBadge } from "@/components/ui/badges";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { api, isRealMode } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { isAdminRole } from "@/lib/api/types";
-import type { CallVerdict, CaseDetail, Note, Rubric } from "@/lib/api/types";
+import { ApiError } from "@/lib/api/admin-types";
+import type { CallVerdict, CaseDetail, CurrentResult, Note, Rubric, Verdict } from "@/lib/api/types";
 import { durationText, shortDate } from "@/lib/format";
 import { usePreferences } from "@/lib/preferences";
 import { SHORTCUTS_ENABLED } from "@/lib/shortcuts";
@@ -72,6 +74,8 @@ export function CallDetail({ id }: { id: string }) {
   const params = useSearchParams();
   const loaded = useAsync(async () => {
     const [rubric, data] = await Promise.all([loadRubric(), api.getCase(id)]);
+    // El Supervisor 2 parte del resultado vigente, el mismo de la lista, y no del de Qubyt.
+    if (data.current) data.findings = currentFindings(rubric, data.findings, data.current);
     return { rubric, data };
   }, [id]);
 
@@ -84,6 +88,7 @@ export function CallDetail({ id }: { id: string }) {
       data={loaded.data.data}
       from={params.get("from") ?? undefined}
       day={dayParam(params.get("date"))}
+      dailyBack={params.get("back")?.startsWith("/daily-calls") ? params.get("back")! : undefined}
       startAtMs={params.get("t") ? Number(params.get("t")) : undefined}
       qualitySeries={params.get("serie")}
       analysisPattern={params.get("pattern")}
@@ -108,6 +113,7 @@ function CallWorkspace({
   data,
   from,
   day,
+  dailyBack,
   startAtMs,
   qualitySeries,
   analysisPattern,
@@ -119,6 +125,8 @@ function CallWorkspace({
   from?: string;
   /** Filtro por día de la bandeja de origen: la siguiente llamada y «Volver» lo conservan. */
   day?: string;
+  /** Supervisor 2: la lista del día de la que viene, con sus filtros. */
+  dailyBack?: string;
   startAtMs?: number;
   /** Abierta desde «Calidad de la IA» (Cambio 15): la corrida que se estaba mirando. */
   qualitySeries?: string | null;
@@ -136,6 +144,7 @@ function CallWorkspace({
 
   const mode: DetailMode = useMemo(() => {
     if (isAdminRole(role)) return "readonly";
+    if (role === "qubico_verifier") return "evaluator"; // en cualquier estado, sin tomar la llamada
     if (role === "supervisor") return data.status === "awaiting_approval" ? "supervisor" : "readonly";
     const lockedByOther = data.lockedBy && data.lockedBy.id !== user!.id;
     if (lockedByOther) return "readonly";
@@ -149,7 +158,7 @@ function CallWorkspace({
   // ---- Estado de la revisión ----
   const [work, setWork] = useState<Record<number, ItemWork>>(() => {
     // Si el evaluador edita una revisión ya enviada, se precarga lo que decidió.
-    if (mode !== "evaluator" || !data.review) return {};
+    if (mode !== "evaluator" || !data.review || data.current) return {};
     return Object.fromEntries(
       data.review.items
         .filter((i) => i.action === "confirmed" || i.action === "corrected")
@@ -162,7 +171,7 @@ function CallWorkspace({
     ) as Record<number, ItemWork>;
   });
   const [added, setAdded] = useState<AddedFinding[]>([]);
-  const [badTurns, setBadTurns] = useState<number[]>(data.review?.badTranscriptTurns ?? []);
+  const [badTurns, setBadTurns] = useState<number[]>((data.current ?? data.review)?.badTranscriptTurns ?? []);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const startedAt = useRef(0);
   useEffect(() => {
@@ -255,7 +264,9 @@ function CallWorkspace({
   const focusEvidence = focusId != null ? (evidenceList(findingFor(data.findings, focusId))[evidenceIdx] ?? null) : null;
   const markers = data.findings.filter((f) => f.verdict !== "compliant" && f.verdict !== "not_applicable");
   const fromQuality = isAdminRole(role) && !!qualitySeries;
-  const back = service
+  const back = data.current
+    ? ([dailyBack ?? `/daily-calls/${data.callDate}`, `Llamadas del ${shortDate(data.callDate)}`] as const)
+    : service
     ? ([service.back, "Calidad del servicio"] as const)
     : fromQuality
     ? (["/admin/stats?tab=quality", "Calidad de la IA"] as const)
@@ -286,14 +297,37 @@ function CallWorkspace({
     if (pending || saving || mode !== "evaluator") return;
     setSaving(true);
     try {
+      if (data.current) {
+        await api.saveSupervisorReview(data.id, {
+          items: buildReviewItems(rubric, data.findings, work, added),
+          badTranscriptTurns: badTurns,
+          reviewSeconds: secondsSince(startedAt.current),
+          seenDecisionAt: data.current.decidedAt,
+        });
+        toast("Evaluación guardada.");
+        router.push(back[0]);
+        return;
+      }
       await api.submitReview(data.id, {
         items: buildReviewItems(rubric, data.findings, work, added),
         badTranscriptTurns: badTurns,
         reviewSeconds: secondsSince(startedAt.current),
       });
       await goNext("Caso enviado a aprobación.");
-    } catch {
-      toast("No pudimos guardar el caso. Tus cambios siguen aquí.", { action: { label: "Reintentar", onClick: () => void save() } });
+    } catch (e) {
+      if (e instanceof ApiError && e.message === "newer_decision") {
+        toast(`${e.errors[0] || "Otra persona"} acaba de evaluar esta llamada. Recárgala para ver su decisión antes de guardar.`, {
+          action: { label: "Recargar", onClick: () => window.location.reload() },
+        });
+        return;
+      }
+      if (e instanceof ApiError && e.message === "supervisor_evaluated") {
+        toast("El supervisor ya evaluó esta llamada. Tu evaluación no se guardó.");
+        refresh();
+        router.push(day ? `/queue?date=${day}` : "/queue");
+        return;
+      }
+      toast(`No pudimos guardar ${data.current ? "la evaluación" : "el caso"}. Tus cambios siguen aquí.`, { action: { label: "Reintentar", onClick: () => void save() } });
     } finally {
       setSaving(false);
     }
@@ -408,11 +442,26 @@ function CallWorkspace({
             suggestedReasons: findingFor(data.findings, 18).suggestedReasons,
           }}
         />
-        <span className="text-[13px] text-muted-foreground">Decisión del motor</span>
-        <CallVerdictBadge verdict={data.engineVerdict} />
-        <StatusBadge tone={mode === "supervisor" ? "blue" : "neutral"} locked={mode === "readonly" && data.status === "in_review"}>
-          {mode === "supervisor" && data.review ? `Por aprobar · ${data.review.evaluatorName}` : statusText}
-        </StatusBadge>
+        {data.current ? (
+          <>
+            <span className="text-[13px] text-muted-foreground">Qubyt</span>
+            <OutcomeBadge verdict={outcomeOf(Object.values(data.current.qubyt))} />
+            {data.review && (
+              <>
+                <span className="text-[13px] text-muted-foreground">Evaluador {data.review.evaluatorName}</span>
+                <OutcomeBadge verdict={outcomeOf([data.review.finalVerdict])} />
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <span className="text-[13px] text-muted-foreground">Decisión del motor</span>
+            <CallVerdictBadge verdict={data.engineVerdict} />
+            <StatusBadge tone={mode === "supervisor" ? "blue" : "neutral"} locked={mode === "readonly" && data.status === "in_review"}>
+              {mode === "supervisor" && data.review ? `Por aprobar · ${data.review.evaluatorName}` : statusText}
+            </StatusBadge>
+          </>
+        )}
         <Button variant="ghost" className="ml-auto xl:hidden" onClick={() => setSheetDrawer(true)}>
           <PanelRight size={14} aria-hidden />
           Ficha del seguro
@@ -446,10 +495,14 @@ function CallWorkspace({
         />
       )}
 
-      <div className="banner my-2.5" role="note">
-        <Info size={14} aria-hidden />
-        <span>Hallazgos generados por IA, pendientes de evaluación humana. No constituyen una sanción.</span>
-      </div>
+      {data.current ? (
+        <SupervisorNotice current={data.current} lockedBy={data.lockedBy?.name} />
+      ) : (
+        <div className="banner my-2.5" role="note">
+          <Info size={14} aria-hidden />
+          <span>Hallazgos generados por Qubyt, pendientes de evaluación humana. No constituyen una sanción.</span>
+        </div>
+      )}
 
       {isAdminRole(role) && (
         <div className="banner mb-2.5" role="status">
@@ -473,6 +526,7 @@ function CallWorkspace({
         markers={markers}
         focusId={focusId}
         unavailable={audioUnavailable}
+        canEscalate={!data.current}
         onTogglePlay={() => setPlaying((p) => !p)}
         onSeek={setCurrentMs}
         onRate={setRate}
@@ -599,22 +653,25 @@ function CallWorkspace({
       {mode === "evaluator" && (
         <div className="sticky bottom-3 z-[6] mt-3 flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 shadow-md">
           <span className="flex flex-1 flex-wrap items-center gap-2.5" aria-live="polite">
-            Veredicto resultante <CallVerdictBadge verdict={resultVerdict} />
+            Veredicto resultante{" "}
+            {data.current && resultVerdict !== "uncertain" ? <OutcomeBadge verdict={resultVerdict} /> : <CallVerdictBadge verdict={resultVerdict} />}
             <span className="help">
               {pending ? `Te ${pending === 1 ? "queda 1 hallazgo dudoso" : `quedan ${pending} hallazgos dudosos`} por resolver.` : "Todo listo para guardar."}
             </span>
-            {savedAt && (
+            {savedAt && !data.current && (
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                 <Cloud size={14} aria-hidden />
                 Guardado · hace un momento
               </span>
             )}
           </span>
-          <Button onClick={() => setDialog("escalate")} shortcut="E">
-            Escalar
-          </Button>
+          {!data.current && (
+            <Button onClick={() => setDialog("escalate")} shortcut="E">
+              Escalar
+            </Button>
+          )}
           <Button variant="primary" onClick={() => void save()} disabled={!!pending} aria-disabled={!!pending} loading={saving} shortcut="↵">
-            Guardar y siguiente
+            {data.current ? "Guardar evaluación" : "Guardar y siguiente"}
           </Button>
         </div>
       )}
@@ -677,7 +734,7 @@ function CallWorkspace({
           await goNext("Caso escalado.");
         }}
       />
-      {data.review && (
+      {data.review && !data.current && (
         <ReopenDialog
           open={dialog === "reopen"}
           onOpenChange={(o) => setDialog(o ? "reopen" : null)}
@@ -707,6 +764,30 @@ function CallWorkspace({
         }}
       />
     </>
+  );
+}
+
+/** Aprobada o Rechazada como en el reporte: lo dudoso aprueba. Sin criterios, sin resultado. */
+const outcomeOf = (verdicts: Verdict[]) =>
+  verdicts.length === 0 ? null : verdicts.includes("non_compliant") ? "non_compliant" : "compliant";
+
+/** De quién es lo que ve el Supervisor 2 y qué pasa si guarda (docs/ux/llamadas-diarias §5). */
+function SupervisorNotice({ current, lockedBy }: { current: CurrentResult; lockedBy?: string }) {
+  const warning = lockedBy
+    ? `${lockedBy} está evaluando esta llamada. Si guardas antes, vale tu decisión.`
+    : current.verdict === null
+      ? "Qubyt no pudo evaluar esta llamada. Escúchala antes de guardar."
+      : null;
+  return (
+    <div className={cn("banner my-2.5", warning && "banner-warn")} role="note">
+      <Info size={14} aria-hidden />
+      <span>
+        {warning ??
+          (current.evaluated && current.decidedAt
+            ? `Evaluada por ${current.evaluatedBy} el ${shortDate(current.decidedAt)}. Si guardas cambios, vale tu decisión.`
+            : "Hallazgos de Qubyt. Todavía no la evalúa una persona.")}
+      </span>
+    </div>
   );
 }
 

@@ -28,6 +28,7 @@ from call_audit.persistence.models import (
     DisagreementVerification,
     ModelRun,
     Review,
+    SupervisorReview,
     User,
     VerificationAssignment,
 )
@@ -35,6 +36,7 @@ from call_audit.rubric import Rubric
 
 CHILE = ZoneInfo("America/Santiago")
 QUBYT = "Qubyt"
+SUPERVISOR = "qubico_verifier"  # rol «Supervisor 2»
 
 
 @dataclass
@@ -48,6 +50,14 @@ class CallResult:
     criteria: dict[int, str] = field(default_factory=dict)
     comments: dict[int, str] = field(default_factory=dict)
     minutes: dict[int, str] = field(default_factory=dict)  # dónde escuchar cada criterio (mm:ss)
+    qubyt: dict[int, str] = field(default_factory=dict)  # resultado antes de las decisiones humanas
+    history: dict[int, list[dict]] = field(default_factory=dict)  # quién cambió el criterio, en orden
+    decided_at: datetime | None = None  # última decisión humana
+    modified: bool = False  # el supervisor cambió algún criterio
+
+    @property
+    def rejected(self) -> list[int]:
+        return sorted(cid for cid, v in self.criteria.items() if v == "non_compliant")
 
 
 def rejected_criteria(run: ModelRun) -> set[int]:
@@ -65,6 +75,11 @@ def cut_transcript(run: ModelRun) -> bool:
     )
 
 
+def settled(verdict: str | None) -> str | None:
+    """Lo dudoso cumple: no hay una falta probada."""
+    return "compliant" if verdict in ("uncertain", "not_applicable") else verdict
+
+
 def resolve(
     case: Case,
     run: ModelRun | None,
@@ -72,6 +87,25 @@ def resolve(
     verifications: list[DisagreementVerification],
     assignment: VerificationAssignment | None,
     rubric: Rubric,
+    supervisor_review: SupervisorReview | None = None,
+) -> CallResult:
+    """Estado final de la llamada, y si el supervisor cambió algún criterio respecto de lo que habría sin él."""
+    result = combine(case, run, review, verifications, assignment, rubric, supervisor_review)
+    others = [v for v in verifications if v.decided_by.role != SUPERVISOR]
+    if supervisor_review is not None or len(others) < len(verifications):
+        before = combine(case, run, review, others, assignment, rubric, None)
+        result.modified = before.verdict is not None and before.rejected != result.rejected
+    return result
+
+
+def combine(
+    case: Case,
+    run: ModelRun | None,
+    review: Review | None,
+    verifications: list[DisagreementVerification],
+    assignment: VerificationAssignment | None,
+    rubric: Rubric,
+    supervisor_review: SupervisorReview | None,
 ) -> CallResult:
     """Estado final de la llamada, solo cumple o no cumple (Johannes, 2026-12-03): lo que Qubyt o una persona dejó
     dudoso cumple, porque no hay una falta probada. Entre decisiones humanas sobre un criterio manda la más reciente."""
@@ -90,31 +124,46 @@ def resolve(
                 minutes[f["criterionId"]] = f"{start // 60000:02d}:{start // 1000 % 60:02d}"
         criteria |= dict.fromkeys(rejected_criteria(run) & criteria.keys(), "non_compliant")
 
+    qubyt = dict(criteria)
     people: list[tuple[datetime, User]] = []
-    decisions: list[tuple[datetime, int, str, str]] = []
+    decisions: list[tuple[datetime, int, str, str, User, int | None]] = []
+    history: dict[int, list[dict]] = defaultdict(list)
+
+    def track(cid: int, verdict: str, user: User, comment: str = "", at_ms: int | None = None) -> None:
+        if settled(criteria.get(cid, "compliant")) != settled(verdict):
+            entry = {"role": user.role, "verdict": settled(verdict), "comment": comment, "atMs": at_ms}
+            history[cid].append(entry)
+
     if review is not None:
         at = aware(review.submitted_at)
         people.append((at, review.evaluator))
         for item in review.items:
             if item["action"] == "accepted_unchanged":
                 if item["verdict"] != "uncertain":  # aceptó lo que había: vale lo que dijo Qubyt
+                    track(item["criterionId"], item["verdict"], review.evaluator)
                     criteria[item["criterionId"]] = item["verdict"]
             else:
-                decisions.append((at, item["criterionId"], item["verdict"], item.get("comment") or ""))
+                decisions.append(decision(at, item, review.evaluator))
+    if supervisor_review is not None:
+        at = aware(supervisor_review.submitted_at)
+        people.append((at, supervisor_review.user))
+        # También lo que dejó igual: vale lo que vio en pantalla, aunque después cambie el resultado de Qubyt.
+        decisions += [decision(at, item, supervisor_review.user) for item in supervisor_review.items]
     for v in verifications:
         people.append((aware(v.decided_at), v.decided_by))
         if v.correct:
             # Sin la nota: es interna de la calibración y el reporte va a la empresa.
-            decisions.append((aware(v.decided_at), v.criterion_id, v.correct, ""))
+            decisions.append((aware(v.decided_at), v.criterion_id, v.correct, "", v.decided_by, None))
     if assignment is not None and assignment.reviewed_at and assignment.reviewed_by:
         people.append((aware(assignment.reviewed_at), assignment.reviewed_by))
-    for _, criterion_id, verdict, comment in sorted(decisions, key=lambda d: d[0]):
+    for _, criterion_id, verdict, comment, user, at_ms in sorted(decisions, key=lambda d: d[0]):
+        track(criterion_id, verdict, user, comment, at_ms)
         if comment or criteria.get(criterion_id) != verdict:
             comments[criterion_id] = comment
         criteria[criterion_id] = verdict
 
     criteria = {cid: "compliant" if v == "uncertain" else v for cid, v in criteria.items()}
-    if review is None and not evaluated:
+    if review is None and supervisor_review is None and not evaluated:
         verdict = None  # calibrar un criterio suelto no alcanza para aprobar una llamada sin evaluar
     else:
         verdict = "non_compliant" if "non_compliant" in criteria.values() else "compliant"
@@ -126,11 +175,18 @@ def resolve(
         evaluator=last[1].name if last else QUBYT if evaluated else "",
         evaluated_at=last[0] if last else aware(run.run_at) if evaluated else None,
         # Calibrar un criterio suelto no cuenta como llamada revisada.
-        reviewed=review is not None or bool(assignment and assignment.reviewed_at),
+        reviewed=review is not None or supervisor_review is not None or bool(assignment and assignment.reviewed_at),
         criteria=criteria,
         comments=comments,
         minutes=minutes,
+        qubyt=qubyt,
+        history=dict(history),
+        decided_at=last[0] if last else None,
     )
+
+
+def decision(at: datetime, item: dict, user: User) -> tuple[datetime, int, str, str, User, int | None]:
+    return at, item["criterionId"], item["verdict"], item.get("comment") or "", user, item.get("atMs")
 
 
 def day_results(session: Session, company_id: str, day: str, rubric: Rubric) -> list[CallResult]:
@@ -151,6 +207,9 @@ def day_results(session: Session, company_id: str, day: str, rubric: Rubric) -> 
         if run.is_current or run.case_id not in runs:
             runs[run.case_id] = run
     reviews = {r.case_id: r for r in session.scalars(select(Review).where(Review.case_id.in_(ids)))}
+    supervised = {
+        r.case_id: r for r in session.scalars(select(SupervisorReview).where(SupervisorReview.case_id.in_(ids)))
+    }
     assigned = {
         a.case_id: a
         for a in session.scalars(select(VerificationAssignment).where(VerificationAssignment.case_id.in_(ids)))
@@ -158,7 +217,24 @@ def day_results(session: Session, company_id: str, day: str, rubric: Rubric) -> 
     verified: dict[str, list[DisagreementVerification]] = defaultdict(list)
     for v in session.scalars(select(DisagreementVerification).where(DisagreementVerification.case_id.in_(ids))):
         verified[v.case_id].append(v)
-    return [resolve(c, runs.get(c.id), reviews.get(c.id), verified[c.id], assigned.get(c.id), rubric) for c in cases]
+    return [
+        resolve(c, runs.get(c.id), reviews.get(c.id), verified[c.id], assigned.get(c.id), rubric, supervised.get(c.id))
+        for c in cases
+    ]
+
+
+def case_result(session: Session, case: Case, rubric: Rubric) -> CallResult:
+    """El resultado de una sola llamada, con la misma regla del día."""
+    run = next((r for r in case.runs if r.is_current), case.runs[0] if case.runs else None)
+    return resolve(
+        case,
+        run,
+        session.scalar(select(Review).where(Review.case_id == case.id)),
+        list(session.scalars(select(DisagreementVerification).where(DisagreementVerification.case_id == case.id))),
+        session.scalar(select(VerificationAssignment).where(VerificationAssignment.case_id == case.id)),
+        rubric,
+        session.scalar(select(SupervisorReview).where(SupervisorReview.case_id == case.id)),
+    )
 
 
 def one_line(text: str) -> str:
@@ -285,6 +361,7 @@ def touched_days(session: Session, company_id: str, calls: dict[str, int], lates
     activity = [
         by_day(func.max(ModelRun.run_at), ModelRun),
         by_day(func.max(Review.submitted_at), Review),
+        by_day(func.max(SupervisorReview.submitted_at), SupervisorReview),
         by_day(func.max(DisagreementVerification.decided_at), DisagreementVerification),
         by_day(func.max(VerificationAssignment.reviewed_at), VerificationAssignment),
     ]

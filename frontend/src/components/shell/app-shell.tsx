@@ -31,7 +31,7 @@ const ALLOWED: Record<Role, string[]> = {
   qubico_admin: ["/admin", "/analysis", "/discrepancies", "/catalog", ...COMMON],
   qubico_viewer: ["/admin", "/analysis", ...COMMON],
   // Verificador (13-rol-verificador): solo la verificación; las rutas de la versión se filtran abajo.
-  qubico_verifier: ["/verification"],
+  qubico_verifier: ["/verification", "/daily-calls", ...COMMON],
 };
 
 /** El verificador entra a la pestaña Verificación de una versión, a sus listas y a la revisión del caso, nada más. */

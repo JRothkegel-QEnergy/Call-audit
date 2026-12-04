@@ -1,4 +1,4 @@
-import type { CorrectionReason, Evidence, Finding, ItemReview, Rubric, Verdict } from "@/lib/api/types";
+import type { CorrectionReason, CurrentResult, Evidence, Finding, ItemReview, Rubric, Verdict } from "@/lib/api/types";
 
 /** Decisión en curso del evaluador sobre un criterio (antes de guardar). */
 export interface ItemWork {
@@ -28,14 +28,29 @@ export function findingFor(findings: Finding[], criterionId: number): Finding {
   return findings.find((f) => f.criterionId === criterionId) ?? { criterionId, ...NO_FINDING };
 }
 
+/** Hallazgos con el resultado vigente, para que el Supervisor 2 parta de lo mismo que ve en la lista. */
+export function currentFindings(rubric: Rubric, findings: Finding[], current: CurrentResult): Finding[] {
+  return rubric.blocks
+    .flatMap((b) => b.criterionIds)
+    .map((id) => {
+      const f = findingFor(findings, id);
+      return {
+        ...f,
+        verdict: current.criteria[id] ?? f.verdict,
+        qubyt: current.qubyt[id] ?? f.verdict,
+        history: current.history[id],
+      };
+    });
+}
+
 /** Todas las citas del hallazgo, en orden: la principal y las adicionales. */
 export function evidenceList(f: Finding): Evidence[] {
   return f.evidence ? [f.evidence, ...(f.moreEvidence ?? [])] : [];
 }
 
-/** El criterio pide acción del evaluador: la IA lo marcó Incumple o Dudoso (O-02, D-18). */
+/** El criterio pide acción del evaluador: Qubyt lo marcó Incumple o Dudoso (O-02, D-18). */
 export function isActionable(f: Finding) {
-  return f.verdict === "non_compliant" || f.verdict === "uncertain";
+  return f.verdict === "non_compliant" || f.verdict === "uncertain" || f.qubyt === "non_compliant";
 }
 
 export function finalVerdictOf(f: Finding, work: ItemWork | undefined, added: AddedFinding[]): Verdict {

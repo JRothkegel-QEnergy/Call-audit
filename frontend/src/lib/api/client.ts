@@ -11,6 +11,8 @@ import type {
   CaseSummary,
   CorrectionReason,
   CriterionStats,
+  DailyCallDays,
+  DailyCalls,
   DiscrepancyClassification,
   DiscrepancyRow,
   EscalationReason,
@@ -120,6 +122,15 @@ export interface ApiClient extends AnalysisApi {
     input: { reason: EscalationReason; comment: string; criterionId: number | null; atMs: number },
   ): Promise<void>;
   listMyReviews(): Promise<MyReviewRow[]>;
+
+  // Supervisor 2: llamadas diarias (docs/ux/llamadas-diarias)
+  listDailyCallDays(page: number): Promise<DailyCallDays>;
+  /** `search`: filtros, orden y página tal como están en la URL. */
+  listDailyCalls(date: string, search: string): Promise<DailyCalls>;
+  saveSupervisorReview(
+    caseId: string,
+    input: { items: ItemReview[]; badTranscriptTurns: number[]; reviewSeconds: number; seenDecisionAt: string | null },
+  ): Promise<void>;
 
   // Notas por caso y por criterio (Cambio 09 §3.3)
   addNote(caseId: string, input: { scope: "case" | "finding"; criterionId: number | null; text: string }): Promise<Note>;

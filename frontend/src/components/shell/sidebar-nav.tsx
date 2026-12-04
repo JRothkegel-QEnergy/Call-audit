@@ -4,6 +4,9 @@ import {
   Activity,
   BarChart3,
   Building2,
+  CalendarDays,
+  ChevronDown,
+  ChevronRight,
   ClipboardCheck,
   ClipboardList,
   Cpu,
@@ -48,6 +51,12 @@ interface Item {
   exact?: boolean;
 }
 
+interface Module {
+  id: string;
+  title: string;
+  items: Item[];
+}
+
 export function SidebarNav({
   user,
   collapsed,
@@ -65,22 +74,39 @@ export function SidebarNav({
   const { counts } = useNavCounts();
   const [demoOpen, setDemoOpen] = useState(false);
 
+  // El Supervisor 2 tiene el menú en módulos desplegables (docs/ux/llamadas-diarias §2).
+  const modules: Module[] =
+    user.role !== "qubico_verifier"
+      ? []
+      : [
+          {
+            id: "calibration",
+            title: "Módulo de calibración",
+            items: [
+              // 18-verificador-bandeja-y-revisadas (W1 A): como el evaluador, la bandeja es el inicio.
+              {
+                label: "Por calibrar",
+                href: "/verification",
+                // 22, AE8: el mismo portapapeles sin y con check (pendiente / hecho).
+                icon: ClipboardList,
+                count: counts.verifierPending,
+                exact: true,
+                match: ["/admin/prompts/"],
+              },
+              { label: "Calibradas", href: "/verification/reviewed", icon: ClipboardCheck },
+              { label: "Resumen", href: "/verification/summary", icon: BarChart3 },
+            ],
+          },
+          {
+            id: "operation",
+            title: "Módulo de operación",
+            items: [{ label: "Llamadas diarias", href: "/daily-calls", icon: CalendarDays, match: ["/calls/"] }],
+          },
+        ];
+
   const items: Item[] =
     user.role === "qubico_verifier"
-      ? [
-          // 18-verificador-bandeja-y-revisadas (W1 A): como el evaluador, la bandeja es el inicio.
-          {
-            label: "Por calibrar",
-            href: "/verification",
-            // 22, AE8: el mismo portapapeles sin y con check (pendiente / hecho).
-            icon: ClipboardList,
-            count: counts.verifierPending,
-            exact: true,
-            match: ["/admin/prompts/"],
-          },
-          { label: "Calibradas", href: "/verification/reviewed", icon: ClipboardCheck },
-          { label: "Resumen", href: "/verification/summary", icon: BarChart3 },
-        ]
+      ? []
       : user.role === "qubico_viewer"
       ? [
           { label: "Estadísticas", href: "/admin/stats", icon: LineChart },
@@ -129,6 +155,15 @@ export function SidebarNav({
     return !it.exact && pathname.startsWith(it.href + "/");
   };
 
+  // Al entrar a una página se abre su módulo; los demás quedan como estaban.
+  const activeModule = modules.find((m) => m.items.some(isActive))?.id ?? null;
+  const [openModules, setOpenModules] = useState<Record<string, boolean>>({});
+  const [lastActive, setLastActive] = useState<string | null>(null);
+  if (activeModule !== lastActive) {
+    setLastActive(activeModule);
+    if (activeModule) setOpenModules((s) => ({ ...s, [activeModule]: true }));
+  }
+
   const initials = user.name
     .split(" ")
     .map((p) => p[0])
@@ -140,6 +175,32 @@ export function SidebarNav({
     "relative flex h-9 w-full items-center gap-2.5 rounded-md border-0 bg-transparent px-2.5 text-left font-medium text-neutral-800 no-underline hover:bg-muted",
     collapsed && "justify-center px-0",
   );
+
+  const renderItem = (it: Item) => {
+    const active = isActive(it);
+    const Icon = it.icon;
+    return (
+      <Link
+        key={it.href}
+        href={it.href}
+        aria-current={active ? "page" : undefined}
+        title={it.label}
+        className={cn(rowClass, active && "bg-accent font-semibold text-accent-foreground hover:bg-accent")}
+      >
+        {active && <span aria-hidden className="absolute -left-2.5 bottom-1.5 top-1.5 w-[3px] rounded-r-sm bg-primary" />}
+        <Icon size={18} aria-hidden />
+        {!collapsed && <span>{it.label}</span>}
+        {!!it.count &&
+          (collapsed ? (
+            <span aria-hidden className={cn("absolute right-3 top-1.5 h-2 w-2 rounded-full bg-primary", it.alert && "bg-red-700")} />
+          ) : (
+            <span className={cn("nav-badge", it.alert && "nav-badge-alert")} aria-label={`${it.count} pendientes`}>
+              {it.count}
+            </span>
+          ))}
+      </Link>
+    );
+  };
 
   return (
     <nav
@@ -157,35 +218,44 @@ export function SidebarNav({
         )}
       </div>
 
-      {/* 23-modulo-de-calibracion (AB1): título de sección sobre las vistas del calibrador. */}
-      {user.role === "qubico_verifier" && !collapsed && (
-        <p className="m-0 px-2.5 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Módulo de calibración</p>
-      )}
-      {items.map((it) => {
-        const active = isActive(it);
-        const Icon = it.icon;
+      {modules.map((m, i) => {
+        // Menú colapsado: sin acordeón, todos los íconos con una línea entre módulos.
+        if (collapsed)
+          return (
+            <div key={m.id} className={cn("grid gap-0.5", i > 0 && "mt-1 border-t border-border pt-1")}>
+              {m.items.map(renderItem)}
+            </div>
+          );
+        const open = !!openModules[m.id];
+        const count = m.items.reduce((n, it) => n + (it.count ?? 0), 0);
+        const Chevron = open ? ChevronDown : ChevronRight;
         return (
-          <Link
-            key={it.href}
-            href={it.href}
-            aria-current={active ? "page" : undefined}
-            title={it.label}
-            className={cn(rowClass, active && "bg-accent font-semibold text-accent-foreground hover:bg-accent")}
-          >
-            {active && <span aria-hidden className="absolute -left-2.5 bottom-1.5 top-1.5 w-[3px] rounded-r-sm bg-primary" />}
-            <Icon size={18} aria-hidden />
-            {!collapsed && <span>{it.label}</span>}
-            {!!it.count &&
-              (collapsed ? (
-                <span aria-hidden className={cn("absolute right-3 top-1.5 h-2 w-2 rounded-full bg-primary", it.alert && "bg-red-700")} />
-              ) : (
-                <span className={cn("nav-badge", it.alert && "nav-badge-alert")} aria-label={`${it.count} pendientes`}>
-                  {it.count}
+          <div key={m.id} className="grid gap-0.5">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={`module-${m.id}`}
+              onClick={() => setOpenModules((s) => ({ ...s, [m.id]: !open }))}
+              className={cn(
+                "flex h-9 w-full cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:bg-muted",
+                !open && m.id === activeModule && "text-foreground",
+              )}
+            >
+              <Chevron size={14} aria-hidden className="flex-none" />
+              {m.title}
+              {!open && count > 0 && (
+                <span className="nav-badge" aria-label={`${count} pendientes`}>
+                  {count}
                 </span>
-              ))}
-          </Link>
+              )}
+            </button>
+            <div id={`module-${m.id}`} hidden={!open}>
+              <div className="grid gap-0.5">{m.items.map(renderItem)}</div>
+            </div>
+          </div>
         );
       })}
+      {items.map(renderItem)}
 
       <div className="mt-auto grid gap-1 border-t border-border pt-3">
         {canToggle && (

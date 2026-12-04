@@ -6,12 +6,13 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
-from call_audit import companies
+from call_audit import companies, daily_calls, daily_report
 from call_audit.api import serializers as out
 from call_audit.api.deps import CurrentUser, DbSession, clear_session, optional_user, set_session, verify_password
 from call_audit.config import Settings, get_settings
-from call_audit.persistence.models import Agent, Alert, Case, Note, PromptVersion, Review, User
+from call_audit.persistence.models import Agent, Alert, Case, Note, PromptVersion, Review, SupervisorReview, User
 from call_audit.rubric import Rubric, load_rubric
 
 router = APIRouter(prefix="/api")
@@ -182,7 +183,14 @@ def case_detail(case_id: str, session: DbSession, user: CurrentUser, rubric: Rub
     review = session.scalar(select(Review).where(Review.case_id == case.id))
     notes = session.scalars(select(Note).where(Note.case_id == case.id).order_by(Note.created_at)).all()
     prompts = {p.version: p for p in session.scalars(select(PromptVersion)).all()}
-    return out.case_detail(case, rubric, user, review, list(notes), prompts)
+    detail = out.case_detail(case, rubric, user, review, list(notes), prompts)
+    if user.role == "qubico_verifier":
+        # Parte del resultado vigente de cada criterio, el mismo de Llamadas diarias. Nunca ve el modelo.
+        own = session.scalar(select(SupervisorReview).where(SupervisorReview.case_id == case.id))
+        turns = own.bad_transcript_turns if own else review.bad_transcript_turns if review else []
+        current = daily_calls.current(daily_report.case_result(session, case, rubric))
+        detail |= {"modelRuns": [], "current": current | {"badTranscriptTurns": turns}}
+    return detail
 
 
 class ItemReviewIn(BaseModel):
@@ -209,8 +217,12 @@ def final_verdict(items: list[ItemReviewIn]) -> CallVerdict:
 
 @router.post("/cases/{case_id}/review", status_code=204)
 def submit_review(case_id: str, body: ReviewIn, session: DbSession, user: CurrentUser, rubric: RubricDep) -> None:
+    if user.role == "qubico_verifier":
+        raise HTTPException(403, "El supervisor guarda su evaluación aparte")
     case = get_case(session, case_id, user)
     if case.status not in OPEN_STATUSES:
+        if session.scalar(select(SupervisorReview.id).where(SupervisorReview.case_id == case.id)):
+            raise HTTPException(409, "supervisor_evaluated")
         raise HTTPException(409, "El caso ya tiene una evaluación enviada")
     review = session.scalar(select(Review).where(Review.case_id == case.id)) or Review(case_id=case.id)
     review.evaluator_id = user.id
@@ -222,7 +234,12 @@ def submit_review(case_id: str, body: ReviewIn, session: DbSession, user: Curren
     review.approved_at = None
     session.add(review)
     case.status, case.locked_by_id = "awaiting_approval", None
-    for item in body.items:
+    alert_critical(session, case, body.items, user, rubric)
+    session.commit()
+
+
+def alert_critical(session: Session, case: Case, items: list[ItemReviewIn], user: User, rubric: Rubric) -> None:
+    for item in items:
         if (
             item.verdict == "non_compliant"
             and item.criterionId in rubric.criteria
@@ -238,7 +255,6 @@ def submit_review(case_id: str, body: ReviewIn, session: DbSession, user: Curren
                     raised_by_id=user.id,
                 )
             )
-    session.commit()
 
 
 class EscalateIn(BaseModel):
