@@ -179,6 +179,17 @@ def _gemini_upload(data: bytes, mime: str, name: str) -> str:
     return info["uri"]
 
 
+def _gemini_parts(raw: dict) -> list[dict]:
+    """Partes de la respuesta. Si Gemini no devolvió ninguna, el error dice el motivo (finishReason o blockReason)."""
+    candidate = (raw.get("candidates") or [{}])[0]
+    parts = (candidate.get("content") or {}).get("parts")
+    if not parts:
+        block = (raw.get("promptFeedback") or {}).get("blockReason")
+        reason = candidate.get("finishReason") or block or "sin motivo"
+        raise RuntimeError(f"Gemini respondió sin texto ({reason})")
+    return parts
+
+
 def _gemini(model: str, audio: Path) -> dict:
     name, data, mime = audio_upload(audio)
     if len(data) > GEMINI_INLINE_MAX_BYTES:
@@ -196,7 +207,7 @@ def _gemini(model: str, audio: Path) -> dict:
     )
     with urllib.request.urlopen(req, timeout=900) as resp:
         raw = json.load(resp)
-    text = "".join(p.get("text", "") for p in raw["candidates"][0]["content"]["parts"])
+    text = "".join(p.get("text", "") for p in _gemini_parts(raw))
     try:
         parsed = json.loads(text)
     except json.JSONDecodeError:
