@@ -134,9 +134,9 @@ export function RenunciationReasonsDialog({
                   {call.typification ? typificationLabel(call.typification, { short: true }) : "No informado en el lote"}
                 </p>
               </Section>
-              <Section title="Sugiere la IA">
+              <Section title="Sugiere Qubyt">
                 {call.verdict === "compliant" ? (
-                  <p className="m-0 text-[13px]">La IA considera que el motivo tipificado calza con lo que dijo el cliente.</p>
+                  <p className="m-0 text-[13px]">Qubyt considera que el motivo tipificado calza con lo que dijo el cliente.</p>
                 ) : suggested.length ? (
                   <ol className="m-0 grid list-decimal gap-1 pl-5 text-[13px]">
                     {suggested.map((s) => (
@@ -148,7 +148,7 @@ export function RenunciationReasonsDialog({
                     ))}
                   </ol>
                 ) : (
-                  <p className="help m-0">Esta corrida no trae sugerencias de la IA.</p>
+                  <p className="help m-0">Esta corrida no trae sugerencias de Qubyt.</p>
                 )}
               </Section>
             </>

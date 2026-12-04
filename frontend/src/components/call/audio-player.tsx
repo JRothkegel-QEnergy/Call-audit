@@ -23,6 +23,7 @@ export function AudioPlayer({
   markers,
   focusId,
   unavailable,
+  canEscalate = true,
   onTogglePlay,
   onSeek,
   onRate,
@@ -35,6 +36,7 @@ export function AudioPlayer({
   markers: Finding[];
   focusId: number | null;
   unavailable?: boolean;
+  canEscalate?: boolean;
   onTogglePlay: () => void;
   onSeek: (ms: number) => void;
   onRate: (rate: number) => void;
@@ -51,7 +53,11 @@ export function AudioPlayer({
       <div className="sticky top-0 z-[5] my-2.5 rounded-lg border border-border bg-card p-3 shadow-sm">
         <div className="error-state shadow-none" role="alert">
           <b className="block">No pudimos cargar el audio.</b>
-          <span className="help">Puedes evaluar con la transcripción o escalar el caso con la razón «Audio inaudible».</span>
+          <span className="help">
+            {canEscalate
+              ? "Puedes evaluar con la transcripción o escalar el caso con la razón «Audio inaudible»."
+              : "Puedes evaluar con la transcripción."}
+          </span>
         </div>
       </div>
     );

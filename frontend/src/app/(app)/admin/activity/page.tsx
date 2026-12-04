@@ -18,6 +18,7 @@ const ACTION_LABEL: Record<string, string> = {
   company_created: "Creó una empresa",
   company_renamed: "Renombró una empresa",
   account_company_changed: "Cambió la empresa de una cuenta",
+  call_evaluated: "Evaluó una llamada",
   report_generated: "Generó un reporte diario",
   report_downloaded: "Descargó un reporte diario",
   report_uploaded: "Subió un reporte diario al SFTP",

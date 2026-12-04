@@ -29,6 +29,19 @@ export function CallVerdictBadge({ verdict }: { verdict: CallVerdict }) {
   );
 }
 
+/** Resultado de la llamada para el Supervisor 2: Aprobada / Rechazada, como en el reporte diario. */
+export function OutcomeBadge({ verdict }: { verdict: "compliant" | "non_compliant" | null }) {
+  if (!verdict) return <StatusBadge>Sin resultado</StatusBadge>;
+  const rejected = verdict === "non_compliant";
+  const Icon = rejected ? X : Check;
+  return (
+    <span className={cn("ct", rejected ? "ct-fail" : "ct-pass")}>
+      <Icon size={14} aria-hidden />
+      {rejected ? "Rechazada" : "Aprobada"}
+    </span>
+  );
+}
+
 export function StatusBadge({
   children,
   tone = "neutral",

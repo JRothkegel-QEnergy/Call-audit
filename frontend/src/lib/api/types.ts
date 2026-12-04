@@ -107,6 +107,17 @@ export interface Finding {
   /** Criterio 18: motivos de renuncia que sí calzan con lo que dijo el cliente, del más al menos adecuado. */
   suggestedReasons?: SuggestedReason[];
   comment: string;
+  /** Solo para el Supervisor 2: `verdict` es el resultado vigente y esto, lo que dijo Qubyt y quién lo cambió. */
+  qubyt?: Verdict;
+  history?: CriterionChange[];
+}
+
+/** Una persona cambió el resultado del criterio. */
+export interface CriterionChange {
+  role: Role;
+  verdict: Verdict;
+  comment: string;
+  atMs: number | null;
 }
 
 export interface SuggestedReason {
@@ -305,6 +316,59 @@ export interface CaseDetail extends CaseSummary {
   externalComment: string | null;
   /** «Observacion Calidad» de la planilla: lo que anotó el evaluador de la corredora. Solo supervisor y admin. */
   externalQualityObservation: string | null;
+  /** Solo para el Supervisor 2 (docs/ux/llamadas-diarias §5): resultado vigente por criterio. */
+  current?: CurrentResult;
+}
+
+export interface CurrentResult {
+  /** null: Qubyt no pudo evaluarla y nadie la evaluó. */
+  verdict: "compliant" | "non_compliant" | null;
+  criteria: Record<number, Verdict>;
+  qubyt: Record<number, Verdict>;
+  history: Record<number, CriterionChange[]>;
+  evaluated: boolean;
+  evaluatedBy: string | null;
+  /** Última decisión de una persona: se devuelve al guardar para no pisar otra más nueva. */
+  decidedAt: string | null;
+  badTranscriptTurns: number[];
+}
+
+export interface DayTotals {
+  calls: number;
+  rejected: number;
+  approved: number;
+  noResult: number;
+  evaluated: number;
+  notEvaluated: number;
+}
+
+export interface DailyCallDays {
+  total: number;
+  pageSize: number;
+  rows: (DayTotals & { date: string })[];
+}
+
+export interface DailyCall {
+  caseId: string;
+  callId: string;
+  callDate: string;
+  typification: Typification | null;
+  verdict: "compliant" | "non_compliant" | null;
+  rejected: number[];
+  approved: number[];
+  evaluated: boolean;
+  evaluatedBy: string | null;
+  modified: boolean;
+}
+
+export interface DailyCalls {
+  date: string;
+  summary: DayTotals;
+  types: string[];
+  rejectedCriteria: number[];
+  total: number;
+  pageSize: number;
+  rows: DailyCall[];
 }
 
 export interface MyReviewRow {

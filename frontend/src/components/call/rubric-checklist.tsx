@@ -11,6 +11,7 @@ import {
   type Finding,
   type ItemReview,
   type Note,
+  type Role,
   type Rubric,
   type Typification,
   type Verdict,
@@ -129,6 +130,15 @@ export function RubricChecklist(props: Props) {
   );
 }
 
+/** Quién cambió el criterio, como lo ve el Supervisor 2. */
+const CHANGED_BY: Record<Role, string> = {
+  evaluator: "Evaluador",
+  supervisor: "Supervisor",
+  qubico_verifier: "Supervisor",
+  qubico_admin: "Qubico",
+  qubico_viewer: "Qubico",
+};
+
 function SupportLine({ verdict, atMs }: { verdict: Verdict; atMs: number | null }) {
   if (verdict === "non_compliant")
     return (
@@ -197,6 +207,18 @@ function FindingItem(props: Props & { criterionId: number }) {
       className={cn("border-t border-[var(--neutral-100)] px-3 py-2.5", focused && "bg-[var(--row-hover)] shadow-[inset_3px_0_0_var(--primary)]")}
     >
       {header}
+      {!!f.history?.length && (
+        <p className="m-0 mt-1.5 rounded-sm border border-neutral-300 bg-[var(--neutral-50)] px-2 py-0.5 text-xs">
+          Qubyt: {ITEM_VERDICT[f.qubyt ?? "compliant"].label}
+          {f.history.map((h, i) => (
+            <span key={i}>
+              {" "}→ {CHANGED_BY[h.role]}: {ITEM_VERDICT[h.verdict].label}
+              {h.atMs != null && ` · ${mmss(h.atMs)}`}
+              {h.comment && ` · ${h.comment}`}
+            </span>
+          ))}
+        </p>
+      )}
       {children}
       {notesFooter}
     </div>
@@ -224,7 +246,7 @@ function FindingItem(props: Props & { criterionId: number }) {
         <>
           {why}
           <div className="mb-1 mt-1.5 text-xs text-muted-foreground">
-            La IA propone: Cumple ·{" "}
+            Qubyt propone: Cumple ·{" "}
             <span title="Si no lo cambias, queda como aceptado sin cambios al guardar.">aceptado sin cambios al guardar</span> ·{" "}
             <a
               href="#"
@@ -277,17 +299,17 @@ function FindingItem(props: Props & { criterionId: number }) {
   const comment =
     f.verdict === "uncertain" ? (
       <details>
-        <summary className="help cursor-pointer">Ver comentario de la IA</summary>
+        <summary className="help cursor-pointer">Ver comentario de Qubyt</summary>
         <p className="my-1">{f.comment}</p>
       </details>
     ) : (
-      <p className="my-1 text-[13px]">IA: {f.comment}</p>
+      <p className="my-1 text-[13px]">Qubyt: {f.comment}</p>
     );
 
   const body = (
     <>
       <div className="mb-1 mt-1.5 text-xs text-muted-foreground">
-        La IA propone: {ITEM_VERDICT[f.verdict].label} · Confianza {Math.round(f.confidence * 100)} %
+        Qubyt propone: {ITEM_VERDICT[f.qubyt ?? f.verdict].label} · Confianza {Math.round(f.confidence * 100)} %
       </div>
       {f.verdict === "uncertain" ? (
         <>
@@ -313,7 +335,7 @@ function FindingItem(props: Props & { criterionId: number }) {
         {body}
         {(ai || props.externalItemVerdicts) && (
           <div className="mt-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-sm border border-neutral-300 bg-[var(--neutral-50)] px-2 py-0.5 text-xs">
-            IA: {ITEM_VERDICT[f.verdict].label}
+            Qubyt: {ITEM_VERDICT[f.verdict].label}
             {ai && (
               <>
                 {" "}→ Evaluador:{" "}
@@ -478,7 +500,7 @@ function AddFinding({ rubric, currentMs, onAdd }: { rubric: Rubric; currentMs: n
     <div className="p-3">
       <Button onClick={toggle} aria-expanded={open}>
         <Plus size={14} aria-hidden />
-        Agregar hallazgo que la IA no detectó
+        Agregar hallazgo que Qubyt no detectó
       </Button>
       {open && (
         <div className="mt-2 grid gap-2 rounded-md border border-border bg-[var(--neutral-50)] p-2.5">

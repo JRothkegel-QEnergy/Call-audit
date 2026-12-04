@@ -7,6 +7,10 @@ Cada componente tiene además su propio historial detallado:
 - Prompt de verificación de afirmaciones: historial al final de `docs/layer2-claims-prompt.md`.
 - Diseño del front: `docs/ux/call-audit/estado.md` (fases y cambios aprobados).
 
+## 2026-12-04
+
+- **Llamadas diarias para el Supervisor 2** (`docs/ux/llamadas-diarias/07-especificacion.md`; Johannes). Su menú queda en dos módulos desplegables: calibración y operación. Por día ve llamadas, rechazadas, aprobadas, % de rechazo, evaluadas y no evaluadas, con la misma regla del reporte diario; al entrar a una llamada la evalúa como el evaluador. Su decisión se guarda aparte (`supervisor_reviews`, migración `0016`), cierra la llamada y cuenta en el reporte. La del evaluador se conserva. En la pantalla de la llamada, «IA» pasa a decir «Qubyt».
+
 ## 2026-12-03
 
 - **Las llamadas dudosas pasan a cumple o no cumple** (`call_audit/doubts.py`; Johannes). Si falta la información del seguro, no cumple; lo demás (casi siempre errores de transcripción) cumple. Siguen dudosas las que no se pudieron evaluar (respuesta ilegible o transcripción cortada). Se aplica a las llamadas del pipeline que nadie ha empezado a evaluar, no a las corridas con que se mide el prompt. Las ya evaluadas: `python -m call_audit.doubts --apply`. Sin corridas de IA.

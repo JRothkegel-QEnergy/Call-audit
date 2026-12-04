@@ -389,6 +389,10 @@ export const mockApi: ApiClient = {
       st.alerts.unshift({ id: `al-${Date.now()}`, kind: "escalation", status: "new", caseId, callId: c.callId, criterionId: input.criterionId, atMs: input.atMs, reason: input.reason, comment: input.comment || null, raisedBy: st.user.name, createdAt: new Date().toISOString() });
       upsertMyReview({ caseId, callId: c.callId, callDate: c.callDate, submittedAt: new Date().toISOString(), status: "escalated", myVerdict: null, note: "Esperando respuesta del supervisor" });
     }),
+  // La demo no trae el perfil del Supervisor 2 con datos.
+  listDailyCallDays: () => Promise.reject(new Error("not_available")),
+  listDailyCalls: () => Promise.reject(new Error("not_available")),
+  saveSupervisorReview: () => Promise.reject(new Error("not_available")),
   listMyReviews: () =>
     delay(() => {
       const rows = [...load().myReviews];
