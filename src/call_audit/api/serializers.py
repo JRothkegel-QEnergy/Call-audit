@@ -228,7 +228,11 @@ def customer_out(case: Case) -> dict | None:
 def typification_out(case: Case) -> dict[str, Any] | None:
     """Qué tipificó el ejecutivo (09-info-llamada-y-tipificacion.md): gestión, motivo de renuncia y si el sistema la
     asumió porque el lote no la traía. None si la llamada no trae tipificación."""
-    items = (case.call_metadata or {}).get("typification") or []
+    return typification_data(case.call_metadata)
+
+
+def typification_data(metadata: dict[str, Any] | None) -> dict[str, Any] | None:
+    items = (metadata or {}).get("typification") or []
     if not items:
         return None
     t = items[0]
