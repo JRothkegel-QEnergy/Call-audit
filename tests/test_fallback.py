@@ -84,3 +84,22 @@ def test_asr_fallback_keeps_primary_name(asr, tmp_path: Path) -> None:
 def test_asr_without_fallback_reports_error(asr, tmp_path: Path) -> None:
     summary = asr.run_providers(tmp_path / "call_1.mp3", ["gemini_3.8-flash"], tmp_path / "out", log=lambda m: None)
     assert "402" in summary[0]["error"] and "fallback_provider" not in summary[0]
+
+
+@pytest.mark.parametrize(
+    ("raw", "reason"),
+    [
+        ({"candidates": [{"content": {"role": "model"}, "finishReason": "RECITATION"}]}, "RECITATION"),
+        ({"candidates": [{"finishReason": "SAFETY"}]}, "SAFETY"),
+        ({"promptFeedback": {"blockReason": "PROHIBITED_CONTENT"}}, "PROHIBITED_CONTENT"),
+        ({}, "sin motivo"),
+    ],
+)
+def test_gemini_empty_response_reports_reason(raw: dict, reason: str) -> None:
+    with pytest.raises(RuntimeError, match=reason):
+        pipeline.load_asr()._gemini_parts(raw)
+
+
+def test_gemini_parts_returns_text() -> None:
+    raw = {"candidates": [{"content": {"parts": [{"text": "{}"}]}, "finishReason": "STOP"}]}
+    assert pipeline.load_asr()._gemini_parts(raw) == [{"text": "{}"}]
