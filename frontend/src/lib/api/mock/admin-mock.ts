@@ -3,7 +3,12 @@
  * Datos 100 % sintéticos y en memoria; con NEXT_PUBLIC_API_MODE=http todo viene de routes_admin.py.
  */
 import type {
+  ActivationPreview,
   ActivityLogEntry,
+  DayEvaluation,
+  DayMetrics,
+  DayTestCall,
+  PromptTestDay,
   AdminStats,
   Company,
   AsrFailure,
@@ -55,6 +60,9 @@ type AdminApi = Pick<
   | "estimatePromptTest"
   | "startPromptTest"
   | "stopPromptTest"
+  | "listPromptDays"
+  | "getDayTestCalls"
+  | "getActivationPreview"
   | "estimateCauseAnalysis"
   | "startCauseAnalysis"
   | "getSegmentCalls"
@@ -169,7 +177,7 @@ interface Record_ {
   meta: PromptVersion;
   content: string;
   history: PromptVersionDetail["history"];
-  run: { status: "running" | "done" | "stopped"; startedAt: number; total: number; metrics: EvaluationMetrics | null; stoppedBy?: string } | null;
+  run: { status: "running" | "done" | "stopped"; startedAt: number; total: number; metrics: EvaluationMetrics | null; stoppedBy?: string; finishedAt?: string } | null;
 }
 
 const iso = (d = new Date()) => d.toISOString();
@@ -326,12 +334,98 @@ function settle(p: Record_) {
   if (!p.run || p.run.status !== "running") return;
   if (Date.now() - p.run.startedAt > p.run.total * 100) {
     p.run.status = "done";
+    p.run.finishedAt = iso();
     p.run.metrics = metrics(73, 2);
     p.meta.status = "tested";
     p.meta.testedAt = iso();
     p.history.push({ at: iso(), actor: "Sistema", action: `Terminó la prueba · ${p.run.total} llamadas` });
   }
 }
+
+// --- Prueba sobre un día de llamadas (docs/ux/admin-prompt-metrics/26), sintética -------------------------------------
+
+const DEMO_DAYS: PromptTestDay[] = [
+  { day: "2026-12-04", label: "4 de diciembre", calls: 209, reviewed: 7, versions: { "2.10": 209 }, testedOn: [] },
+  { day: "2026-12-03", label: "3 de diciembre", calls: 256, reviewed: 31, versions: { "2.10": 240, "2.9": 16 }, testedOn: [] },
+  { day: "2026-12-02", label: "2 de diciembre", calls: 242, reviewed: 58, versions: { "2.9": 242 }, testedOn: [] },
+];
+const DAY_PER_CALL = 0.006;
+type DayRun = { status: "running" | "done" | "stopped"; startedAt: number; day: PromptTestDay; stoppedBy?: string; finishedAt?: string };
+const dayRuns = new Map<string, DayRun>();
+/** Versiones activadas con «evaluar el día»: el día ya no tiene llamadas elegibles. */
+const appliedDays = new Set<string>();
+
+const dayMetrics = (n: number): DayMetrics => ({
+  kind: "day",
+  calls: n,
+  errors: 0,
+  verdicts: [
+    { verdict: "compliant", base: 85, next: 163 },
+    { verdict: "non_compliant", base: n - 88, next: n - 166 },
+    { verdict: "uncertain", base: 3, next: 3 },
+  ],
+  changed: 78,
+  toCompliant: 76,
+  toNonCompliant: 2,
+  criteriaOnly: 9,
+  byCriterion: [
+    { criterionId: 15, base: 84, next: 6 },
+    { criterionId: 2, base: 20, next: 22 },
+    { criterionId: 28, base: 14, next: 13 },
+    { criterionId: 13, base: 11, next: 11 },
+  ],
+  evaluator: { n: 7, baseMatch: 4, nextMatch: 6 },
+  costUsd: +(n * DAY_PER_CALL * 0.95).toFixed(4),
+  costPerCallUsd: DAY_PER_CALL * 0.95,
+  latencyMsAvg: 6200,
+});
+
+function dayEvaluationOf(version: string): DayEvaluation | null {
+  const r = dayRuns.get(version);
+  if (!r) return null;
+  const total = r.day.calls;
+  if (r.status === "running" && Date.now() - r.startedAt > total * 30) {
+    r.status = "done";
+    r.finishedAt = iso();
+    const p = find(version);
+    if (p.meta.status === "testing") Object.assign(p.meta, { status: "tested", testedAt: iso() });
+    p.history.push({ at: iso(), actor: "Sistema", action: `Terminó la prueba sobre el ${r.day.label} · ${total} llamadas` });
+  }
+  const done = r.status === "done" ? total : Math.min(total, Math.floor((Date.now() - r.startedAt) / 30));
+  return {
+    id: `day-${version}`,
+    purpose: "day",
+    day: r.day.day,
+    dayLabel: r.day.label,
+    status: r.status,
+    model: "gemini-demo",
+    total,
+    done,
+    estimatedCostUsd: +(total * DAY_PER_CALL).toFixed(4),
+    costUsd: +(done * DAY_PER_CALL * 0.95).toFixed(4),
+    requestedBy: "Admin Qubico (demo)",
+    stoppedBy: r.stoppedBy ?? null,
+    startedAt: iso(new Date(r.startedAt)),
+    finishedAt: r.finishedAt ?? null,
+    error: null,
+    metrics: r.status === "done" ? dayMetrics(total) : null,
+  };
+}
+
+const DEMO_DAY_CALLS: DayTestCall[] = Array.from({ length: 87 }, (_, i) => {
+  const change = i < 76 ? "to_compliant" : i < 78 ? "to_non_compliant" : "criteria";
+  return {
+    caseId: `case-day-${i}`,
+    callId: String(880100 + i),
+    agent: ["Ejecutivo Uno (demo)", "Ejecutiva Dos (demo)", "Ejecutivo Tres (demo)"][i % 3],
+    baseVerdict: change === "to_non_compliant" ? "compliant" : "non_compliant",
+    verdict: change === "to_compliant" ? "compliant" : "non_compliant",
+    change,
+    stopsFailing: change === "to_compliant" ? [15] : change === "criteria" ? [28] : [],
+    startsFailing: change === "to_non_compliant" ? [2] : change === "criteria" ? [13] : [],
+    app: i % 11 === 0 ? (change === "to_compliant" ? "compliant" : "non_compliant") : null,
+  };
+});
 
 function evaluationOf(p: Record_): PromptVersionDetail["evaluation"] {
   if (!p.run) return null;
@@ -348,7 +442,7 @@ function evaluationOf(p: Record_): PromptVersionDetail["evaluation"] {
     requestedBy: "Admin Qubico (demo)",
     stoppedBy: p.run.stoppedBy ?? null,
     startedAt: p.run.startedAt ? iso(new Date(p.run.startedAt)) : null,
-    finishedAt: p.run.status === "running" ? null : iso(),
+    finishedAt: p.run.status === "running" ? null : (p.run.finishedAt ?? "2026-10-22T08:00:00.000Z"),
     error: null,
     metrics: p.run.metrics,
   };
@@ -563,6 +657,9 @@ export const adminMock: AdminApi = {
         activeVersion: cur.meta.version,
         diff: cur === p ? null : { kind: "text", base: cur.content, next: p.content },
         evaluation: evaluationOf(p),
+        dayEvaluation: dayEvaluationOf(p.meta.version),
+        applyEvaluation: null,
+        testRunning: p.run?.status === "running" || dayRuns.get(p.meta.version)?.status === "running",
         activeMetrics: cur.run?.metrics ?? null,
         loop:
           p.meta.version === cur.meta.version
@@ -628,12 +725,67 @@ export const adminMock: AdminApi = {
     wait(() => {
       state.prompts = state.prompts.filter((p) => !(p.meta.version === version && p.meta.status === "draft"));
     }),
-  estimatePromptTest: (_version, model) =>
-    wait(() => ({ calls: 100, model: model ?? "gemini-demo", perCallUsd: model === "sonnet-demo" ? 0.019 : 0.0041, totalUsd: model === "sonnet-demo" ? 1.9 : 0.41, minutes: 0.2 })),
-  startPromptTest: (version) =>
+  estimatePromptTest: (_version, model, day) =>
+    wait(() => {
+      const d = day ? DEMO_DAYS.find((x) => x.day === day) : undefined;
+      if (d) return { calls: d.calls, model: "gemini-demo", perCallUsd: DAY_PER_CALL, totalUsd: +(d.calls * DAY_PER_CALL).toFixed(4), minutes: +(d.calls / 50).toFixed(1), day };
+      return { calls: 100, model: model ?? "gemini-demo", perCallUsd: model === "sonnet-demo" ? 0.019 : 0.0041, totalUsd: model === "sonnet-demo" ? 1.9 : 0.41, minutes: 0.2 };
+    }),
+  listPromptDays: (version) =>
+    wait(() => {
+      const r = dayRuns.get(version);
+      return DEMO_DAYS.map((d) => ({ ...d, testedOn: r?.status === "done" && r.day.day === d.day ? [r.finishedAt ?? iso()] : [] }));
+    }),
+  getDayTestCalls: (_version, change, page) =>
+    wait(() => {
+      const rows = DEMO_DAY_CALLS.filter((r) => change === "all" || r.change === change);
+      return { total: rows.length, page, pageSize: 25, rows: rows.slice((page - 1) * 25, page * 25) };
+    }),
+  getActivationPreview: (version) =>
+    wait((): ActivationPreview => {
+      const p = find(version);
+      const r = dayRuns.get(version);
+      const day = r?.status === "done" ? r.day : null;
+      const applied = appliedDays.has(version);
+      return {
+        referenceTested: p.run?.status === "done",
+        pipelineModel: "gemini-demo",
+        dayTest: day
+          ? {
+              id: `day-${version}`,
+              day: day.day,
+              label: day.label,
+              calls: day.calls,
+              model: "gemini-demo",
+              modelMatches: true,
+              baseVersions: day.versions,
+              eligible: applied ? 0 : day.calls - 8,
+              toCompliant: applied ? 0 : 73,
+              toNonCompliant: applied ? 0 : 2,
+              skipped: { reviewed: 8, changedSince: 0, error: 0 },
+              reportGenerated: true,
+              pipelineRunning: false,
+              missing: [
+                { day: day.day, label: day.label, calls: 12, sameDay: true, totalUsd: 0.072 },
+                { day: "2026-12-05", label: "5 de diciembre", calls: 180, sameDay: false, totalUsd: 1.08 },
+              ],
+              moreMissingDays: 0,
+            }
+          : null,
+      };
+    }),
+  startPromptTest: (version, _model, day) =>
     wait(() => {
       const p = find(version);
-      p.meta.status = "testing";
+      const d = day ? DEMO_DAYS.find((x) => x.day === day) : undefined;
+      if (d) {
+        if (p.meta.status === "draft" || p.meta.status === "test_failed") p.meta.status = "testing";
+        dayRuns.set(version, { status: "running", startedAt: Date.now(), day: d });
+        p.history.push({ at: iso(), actor: currentUser()?.name ?? "?", action: `Inició la prueba sobre el ${d.label} · ${d.calls} llamadas` });
+        log("prompt_day_tested", `Prompt v${version}`, `${d.label} · ${d.calls} llamadas`);
+        return;
+      }
+      if (p.meta.status === "draft" || p.meta.status === "test_failed") p.meta.status = "testing";
       p.run = { status: "running", startedAt: Date.now(), total: 100, metrics: null };
       p.history.push({ at: iso(), actor: currentUser()?.name ?? "?", action: "Inició la prueba (la versión queda inmutable)" });
       log("prompt_tested", `Prompt v${version}`, "100 llamadas");
@@ -659,11 +811,13 @@ export const adminMock: AdminApi = {
   stopPromptTest: (version) =>
     wait(() => {
       const p = find(version);
-      if (p.run) Object.assign(p.run, { status: "stopped", stoppedBy: currentUser()?.name });
-      p.meta.status = "test_failed";
+      const d = dayRuns.get(version);
+      if (d?.status === "running") Object.assign(d, { status: "stopped", stoppedBy: currentUser()?.name, finishedAt: iso() });
+      else if (p.run) Object.assign(p.run, { status: "stopped", stoppedBy: currentUser()?.name, finishedAt: iso() });
+      if (p.meta.status === "testing") p.meta.status = "test_failed";
       log("prompt_test_stopped", `Prompt v${version}`);
     }),
-  activatePromptVersion: (version, reason) =>
+  activatePromptVersion: (version, reason, opts) =>
     wait(() => {
       const p = find(version);
       const rollback = p.meta.status === "retired";
@@ -673,6 +827,12 @@ export const adminMock: AdminApi = {
       Object.assign(p.meta, { status: "active", activatedAt: iso(), activatedBy: currentUser()?.name ?? null, activationReason: reason, retiredAt: null });
       state.changedInApp = true;
       log(rollback ? "prompt_rolled_back" : "prompt_activated", `Prompt v${version}`, reason);
+      const d = dayRuns.get(version);
+      if (opts?.applyDay && d?.status === "done" && !appliedDays.has(version)) {
+        appliedDays.add(version);
+        p.history.push({ at: iso(), actor: currentUser()?.name ?? "?", action: `Evaluó con v${version} ${d.day.calls - 8} llamadas del ${d.day.label} (prueba sin costo nuevo). No cambió 8.` });
+        log("prompt_day_applied", `Prompt v${version}`, `${d.day.label} · ${d.day.calls - 8} llamadas`);
+      }
     }),
   exportPromptVersion: (version) => wait(() => new Blob([find(version).content], { type: "text/plain" })),
   getActivePrompt: () => wait(() => ({ version: active().meta.version, since: active().meta.activatedAt, changedInApp: state.changedInApp })),

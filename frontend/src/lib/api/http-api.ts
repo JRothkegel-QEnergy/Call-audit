@@ -208,10 +208,14 @@ export const httpApi: ApiClient = {
   createPromptFromFollowUp: (input) => post("/api/admin/prompts/from-follow-up", input),
   updatePromptDraft: (version, input) => request("PUT", `/api/admin/prompts/${encodeURIComponent(version)}`, input),
   discardPromptDraft: (version) => post(`/api/admin/prompts/${encodeURIComponent(version)}/discard`),
-  estimatePromptTest: (version, model) =>
-    get(`/api/admin/prompts/${encodeURIComponent(version)}/estimate${query({ model })}`),
-  startPromptTest: (version, model) =>
-    post(`/api/admin/prompts/${encodeURIComponent(version)}/evaluation`, { model, confirm: true }),
+  estimatePromptTest: (version, model, day) =>
+    get(`/api/admin/prompts/${encodeURIComponent(version)}/estimate${query({ model, day })}`),
+  startPromptTest: (version, model, day) =>
+    post(`/api/admin/prompts/${encodeURIComponent(version)}/evaluation`, { model, confirm: true, day }),
+  listPromptDays: (version) => get(`/api/admin/prompts/${encodeURIComponent(version)}/days`),
+  getDayTestCalls: (version, change, page) =>
+    get(`/api/admin/prompts/${encodeURIComponent(version)}/day-test/calls${query({ change, page: String(page) })}`),
+  getActivationPreview: (version) => get(`/api/admin/prompts/${encodeURIComponent(version)}/activation-preview`),
   stopPromptTest: (version) => post(`/api/admin/prompts/${encodeURIComponent(version)}/evaluation/stop`),
   estimateCauseAnalysis: (version, source) =>
     get(`/api/admin/prompts/${encodeURIComponent(version)}/cause-analysis/estimate${query({ source })}`),
@@ -250,7 +254,12 @@ export const httpApi: ApiClient = {
   setReviewed: (caseId, reviewed) => request("PUT", `/api/admin/assignments/${encodeURIComponent(caseId)}/reviewed`, { reviewed }),
   getFullRun: (version) => get(`/api/admin/prompts/${encodeURIComponent(version)}/full-run`),
   startFullRun: (version) => post(`/api/admin/prompts/${encodeURIComponent(version)}/full-run`),
-  activatePromptVersion: (version, reason) => post(`/api/admin/prompts/${encodeURIComponent(version)}/activate`, { reason }),
+  activatePromptVersion: (version, reason, opts) =>
+    post(`/api/admin/prompts/${encodeURIComponent(version)}/activate`, {
+      reason,
+      applyDay: opts?.applyDay ?? false,
+      applyMissing: opts?.applyMissing ?? [],
+    }),
   exportPromptVersion: async (version) => {
     const response = await fetch(`/api/admin/prompts/${encodeURIComponent(version)}/export`, { credentials: "same-origin" });
     if (!response.ok) throw await apiError(response);

@@ -123,9 +123,14 @@ class PromptEvaluation(Base):
     error: Mapped[str | None] = mapped_column(Text)
     # "test" (o None en las anteriores): la prueba de la versión en validación, la que se muestra y la cambia de
     # estado. "train": una pasada del loop de mejora sobre entrenamiento (docs/plan-loop-prompt.md), no la toca.
+    # "full": corrida completa para verificación. "day" y "apply": ver `day`.
     purpose: Mapped[str | None] = mapped_column(String(20))
     split: Mapped[str | None] = mapped_column(String(10))
     loop_id: Mapped[str | None] = mapped_column(String(32))
+    # "day": prueba sobre las llamadas diarias de `day` (AAAA-MM-DD), comparada con su evaluación vigente. "apply":
+    # evalúa al activar lo que no estaba en la prueba `source_evaluation_id` (docs/ux/admin-prompt-metrics/26).
+    day: Mapped[str | None] = mapped_column(String(10))
+    source_evaluation_id: Mapped[str | None] = mapped_column(String(32))
     created_at: Mapped[datetime] = mapped_column(default=now)
     started_at: Mapped[datetime | None] = mapped_column()
     finished_at: Mapped[datetime | None] = mapped_column()
