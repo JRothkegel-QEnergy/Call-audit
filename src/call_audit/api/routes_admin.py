@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, object_session
+from sqlalchemy.orm import Session, defer, object_session
 
 from call_audit import (
     accounts,
@@ -1165,9 +1165,7 @@ def full_run_results(session: Session, evaluation: PromptEvaluation, split: str 
     results = evaluation.results or []
     if split is None:
         return results
-    ids = [r["caseId"] for r in results]
-    cases = session.scalars(select(Case).where(Case.id.in_(ids))) if ids else []
-    keep = {c.id for c in cases if golden_split.split_of(c) == split}
+    keep = golden_split.ids_in_split(session, [r["caseId"] for r in results], split)
     return [r for r in results if r["caseId"] in keep]
 
 
@@ -1178,8 +1176,7 @@ def full_run_progress(session: Session, evaluation: PromptEvaluation, split: str
     if split is None:
         total = len(ids)
     else:
-        cases = session.scalars(select(Case).where(Case.id.in_(ids))) if ids else []
-        total = sum(1 for c in cases if golden_split.split_of(c) == split)
+        total = len(golden_split.ids_in_split(session, ids, split))
     return {"done": len(full_run_results(session, evaluation, split)), "total": total}
 
 
@@ -1221,7 +1218,16 @@ def admin_quality(session: DbSession, _: AdminReader):
 
     running = None
     full_running: dict | None = None
-    for ev in session.scalars(select(PromptEvaluation).order_by(PromptEvaluation.created_at)):
+    # Los resultados de cada prueba pesan varios MB ya cargados: se leen solo los de las que se muestran (la columna va
+    # diferida) y se sueltan al pasar a la siguiente: así no están todas en memoria a la vez (caída por memoria, 7-dic).
+    evaluations = session.scalars(
+        select(PromptEvaluation).options(defer(PromptEvaluation.results)).order_by(PromptEvaluation.created_at)
+    ).all()
+    previous = None
+    for ev in evaluations:
+        if previous is not None:
+            session.expire(previous, ["results"])
+        previous = ev
         if ev.status in ("queued", "running") and prompt_evaluation.is_test(ev):
             running = {"version": ev.version, "done": ev.done, "total": len(ev.case_ids)}
         if ev.purpose == "full" and ev.status in ("done", "queued", "running"):
@@ -1258,7 +1264,7 @@ def admin_quality(session: DbSession, _: AdminReader):
         block = with_verification(session, ev)
         if block is None:
             continue
-        latest = prompt_evaluation.latest(session, ev.version)
+        latest = prompt_evaluation.latest(session, ev.version, light=True)
         series.append(
             {
                 "id": f"test:{ev.id}",
