@@ -27,3 +27,14 @@
 |---|---|---|
 | Especificación y alcance del proceso | Aprobada | 2026-12-04 |
 | Implementación | Hecha; revisada en el navegador con datos sintéticos | 2026-12-04 |
+
+## Ajuste puntual · tipificación en tablas y detalle (2026-12-07)
+
+Pedido de Johannes: «no pongas asumida, y el problemas economicos apenas se lee». Revisión rápida del diseñador: aprobado con cambios.
+
+| # | Decisión |
+|---|---|
+| 1 | Se quita « (asumida)» del texto en lista, detalle y `title`. La tipificación asumida se ve igual que una informada (sin gris). Gris solo cuando falta el dato («no informado» / sin tipificación). |
+| 2 | En el detalle se mantiene el ícono de ayuda con nombre accesible; texto: «El lote no trae la gestión tipificada; se considera Retención.» |
+| 3 | Tablas (día, bandeja del verificador, llamadas del prompt en admin): sin truncado; la celda hace salto de línea (`whitespace-normal break-words`, `min-w-[12rem]`, sin `max-w`). Se quita el `title` porque el texto ya se ve completo. El motivo va en color normal, no atenuado. |
+| 4 | Sin cambios en flujos, AI ni glosario. |

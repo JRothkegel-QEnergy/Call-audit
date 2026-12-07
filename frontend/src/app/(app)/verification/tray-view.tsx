@@ -381,7 +381,7 @@ function TrayTable({ tray, version, data, me }: { tray: Tray; version: string; d
                   </td>
                   <td>{i.callDate ? shortDate(i.callDate) : "—"}</td>
                   {/* 23 §7 (AE25): la tipificación del ejecutivo, en una línea. */}
-                  <td className="max-w-[220px] truncate" title={typificationLabel(i.typification)}>
+                  <td className="min-w-[12rem] whitespace-normal break-words">
                     {typificationLabel(i.typification, { short: true })}
                   </td>
                   <td>
