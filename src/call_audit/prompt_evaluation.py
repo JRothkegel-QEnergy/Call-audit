@@ -19,7 +19,7 @@ from statistics import mean
 from typing import Any
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session, defer, sessionmaker
 
 from call_audit import golden_split
 from call_audit.config import ROOT, get_settings
@@ -60,11 +60,25 @@ def eval_split(session: Session) -> str | None:
     return golden_split.default_split(session, "val")
 
 
+# Columnas pesadas que nadie lee de las llamadas de calibración: la transcripción y el mensaje y la respuesta de la IA
+# pesan cientos de KB por llamada, y con las ~1.100 del golden set la API pasaba de 1 GB y el servidor (2 GB) se caía
+# por memoria (7-dic). Si algún código las lee igual, SQLAlchemy las trae en ese momento.
+CALIBRATION_DEFERRED = (
+    defer(Case.transcript),
+    defer(Case.product_sheets),
+    defer(Case.external_comment),
+    defer(ModelRun.user_prompt),
+    defer(ModelRun.raw_response),
+    defer(ModelRun.input_data),
+)
+
+
 def calibration_cases(session: Session, split: str | None = None) -> list[tuple[Case, ModelRun]]:
     rows = session.execute(
         select(Case, ModelRun)
         .join(ModelRun, ModelRun.case_id == Case.id)
         .where(Case.external_verdict.is_not(None), ModelRun.is_current.is_(True), ModelRun.user_prompt != "")
+        .options(*CALIBRATION_DEFERRED)
         .order_by(Case.call_date, Case.call_id)
     )
     return [(c, r) for c, r in rows if split is None or golden_split.split_of(c) == split]
@@ -225,9 +239,11 @@ def is_test(evaluation: PromptEvaluation) -> bool:
     return evaluation.purpose in (None, "test")
 
 
-def latest(session: Session, version: str) -> PromptEvaluation | None:
+def latest(session: Session, version: str, light: bool = False) -> PromptEvaluation | None:
+    """La última prueba de la versión. Con `light`, sin cargar sus resultados (se traen si alguien los lee)."""
     return session.scalar(
         select(PromptEvaluation)
+        .options(*([defer(PromptEvaluation.results)] if light else []))
         .where(
             PromptEvaluation.version == version,
             PromptEvaluation.purpose.is_(None) | (PromptEvaluation.purpose == "test"),
@@ -533,8 +549,10 @@ def current_metrics(session: Session) -> dict[str, Any] | None:
 def current_results(session: Session) -> list[dict[str, Any]]:
     """Resultados de la vigente en el set de prueba, con la forma de los de una prueba de versión."""
     results = []
-    for case, run in calibration_cases(session, eval_split(session)):
-        review = session.scalar(select(Review).where(Review.case_id == case.id))
+    cases = calibration_cases(session, eval_split(session))
+    ids = [case.id for case, _ in cases]
+    app = dict(session.execute(select(Review.case_id, Review.final_verdict).where(Review.case_id.in_(ids))).all())
+    for case, run in cases:
         evidence = [e for f in run.findings or [] for e in ([f["evidence"]] if f.get("evidence") else [])]
         results.append(
             {
@@ -544,7 +562,7 @@ def current_results(session: Session) -> list[dict[str, Any]]:
                 "externalFails": case.external_item_fails,
                 "split": golden_split.split_of(case),
                 "error": run.error,
-                "app": review.final_verdict if review else None,
+                "app": app.get(case.id),
                 "cost": run.cost_usd,
                 "latencyMs": run.latency_ms,
                 "failCriteria": [f["criterionId"] for f in run.findings or [] if f.get("verdict") == "non_compliant"],

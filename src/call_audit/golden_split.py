@@ -49,6 +49,14 @@ def split_of(case: Case) -> str | None:
     return value if value in SPLITS else None
 
 
+def ids_in_split(session: Session, ids: list[str], split: str) -> set[str]:
+    """Cuáles de `ids` caen en `split`. Lee solo id y metadata: la llamada completa trae la transcripción."""
+    if not ids:
+        return set()
+    rows = session.execute(select(Case.id, Case.call_metadata).where(Case.id.in_(ids)))
+    return {case_id for case_id, metadata in rows if (metadata or {}).get(KEY) == split}
+
+
 def default_split(session: Session, wanted: str) -> str | None:
     """`wanted` si ya hay llamadas asignadas; si no, None (todas), para que nada cambie antes de asignar."""
     for metadata in session.scalars(select(Case.call_metadata)):
