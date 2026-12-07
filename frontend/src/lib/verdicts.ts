@@ -2,9 +2,9 @@ import type { CallVerdict, CaseStatus, ReviewFlag, Role, Verdict } from "./api/t
 
 export type Tone = "fail" | "doubt" | "pass";
 
-/** Resultado por MOTIVO (D-20): Cumple / Incumple / Dudoso. `not_applicable` se muestra como Cumple. */
+/** Resultado por MOTIVO (D-20): Cumple / No cumple / Dudoso (D-109: misma palabra que la llamada). `not_applicable` se muestra como Cumple. */
 export const ITEM_VERDICT: Record<Verdict, { label: string; tone: Tone }> = {
-  non_compliant: { label: "Incumple", tone: "fail" },
+  non_compliant: { label: "No cumple", tone: "fail" },
   uncertain: { label: "Dudoso", tone: "doubt" },
   compliant: { label: "Cumple", tone: "pass" },
   not_applicable: { label: "Cumple", tone: "pass" },

@@ -9,6 +9,7 @@ Cada componente tiene además su propio historial detallado:
 
 ## 2026-12-07
 
+- **Botones «Cumple | No cumple» en cada criterio** (Johannes; `docs/ux/call-audit/estado.md`, D-108 a D-110). Ya no hay «Confirmar»: el botón que coincide con Qubyt confirma sin formulario y el otro corrige. «Incumple» pasa a «No cumple» en toda la app, la misma palabra que la llamada. El badge «No cumple» del criterio es un rojo un poco más oscuro (`--red-300`).
 - **La tipificación se lee completa** (Johannes: «no pongas asumida»; `docs/ux/llamadas-diarias/estado.md`). Ya no dice «(asumida)» cuando el lote no trae la gestión: se ve como Retención, igual que una informada, y solo el «?» del detalle explica que se considera Retención. En Llamadas diarias, la bandeja del Supervisor 2 y la lista de llamadas del admin el motivo de renuncia ya no se corta ni sale en gris; la celda hace salto de línea. El gris queda para el dato que falta.
 
 ## 2026-12-04

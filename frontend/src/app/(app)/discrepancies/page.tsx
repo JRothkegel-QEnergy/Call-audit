@@ -124,7 +124,7 @@ export default function DiscrepanciesPage() {
                       <th>IA</th>
                       <th>Planilla</th>
                       <th>Evaluador de la app</th>
-                      <th>Criterios de la IA que incumplen</th>
+                      <th>Criterios que la IA marcó No cumple</th>
                       {branch === "ai_only_fail" && <th>Clasificación</th>}
                       <th>Notas</th>
                     </tr>

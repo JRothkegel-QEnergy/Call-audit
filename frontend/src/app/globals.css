@@ -618,7 +618,7 @@
   }
   /* «No cumple» marcado en el veredicto de calibración: rojo pastel (23-modulo-de-calibracion). */
   .seg button.seg-fail[aria-checked="true"] {
-    background: var(--red-200);
+    background: var(--verdict-fail-bg);
     color: var(--red-800);
   }
 
