@@ -262,8 +262,8 @@ function CallsList({ version, data }: { version: string; data: SegmentCalls }) {
                   <td>
                     <span className={VERDICT_CLASS[i.reviewerVerdict]}>{VERDICT[i.reviewerVerdict]}</span>
                   </td>
-                  <td className="max-w-[14rem] truncate" title={typificationLabel(i.typification)}>
-                    <span className={!i.typification?.outcome || i.typification.assumed ? "text-muted-foreground" : undefined}>
+                  <td className="min-w-[12rem] whitespace-normal break-words">
+                    <span className={!i.typification?.outcome ? "text-muted-foreground" : undefined}>
                       {typificationLabel(i.typification, { short: true })}
                     </span>
                   </td>

@@ -7,6 +7,10 @@ Cada componente tiene además su propio historial detallado:
 - Prompt de verificación de afirmaciones: historial al final de `docs/layer2-claims-prompt.md`.
 - Diseño del front: `docs/ux/call-audit/estado.md` (fases y cambios aprobados).
 
+## 2026-12-07
+
+- **La tipificación se lee completa** (Johannes: «no pongas asumida»; `docs/ux/llamadas-diarias/estado.md`). Ya no dice «(asumida)» cuando el lote no trae la gestión: se ve como Retención, igual que una informada, y solo el «?» del detalle explica que se considera Retención. En Llamadas diarias, la bandeja del Supervisor 2 y la lista de llamadas del admin el motivo de renuncia ya no se corta ni sale en gris; la celda hace salto de línea. El gris queda para el dato que falta.
+
 ## 2026-12-04
 
 - **Llamadas diarias para el Supervisor 2** (`docs/ux/llamadas-diarias/07-especificacion.md`; Johannes). Su menú queda en dos módulos desplegables: calibración y operación. Por día ve llamadas, rechazadas, aprobadas, % de rechazo, evaluadas y no evaluadas, con la misma regla del reporte diario; al entrar a una llamada la evalúa como el evaluador. Su decisión se guarda aparte (`supervisor_reviews`, migración `0016`), cierra la llamada y cuenta en el reporte. La del evaluador se conserva. En la pantalla de la llamada, «IA» pasa a decir «Qubyt».

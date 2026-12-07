@@ -170,7 +170,7 @@ function DayTable({ data }: { data: DailyCalls }) {
                     <Link href={`/calls/${encodeURIComponent(c.caseId)}?back=${encodeURIComponent(here)}`}>{c.callId}</Link>
                   </td>
                   <td>{shortDate(c.callDate)}</td>
-                  <td className="max-w-[220px] truncate" title={typificationLabel(c.typification)}>
+                  <td className="min-w-[12rem] whitespace-normal break-words">
                     {typificationLabel(c.typification, { short: true })}
                   </td>
                   <td>
