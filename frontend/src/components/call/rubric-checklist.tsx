@@ -68,8 +68,8 @@ export function RubricChecklist(props: Props) {
         <b className="text-sm font-semibold">Pauta de calidad</b>
         <span
           className="grid h-[18px] w-[18px] cursor-help place-items-center rounded-full border border-input bg-card text-[11px] font-bold text-muted-foreground"
-          title="Cada criterio describe algo que no debe ocurrir. Incumple = ocurrió."
-          aria-label="Cada criterio describe algo que no debe ocurrir. Incumple = ocurrió."
+          title="Cada criterio describe algo que no debe ocurrir. No cumple = ocurrió."
+          aria-label="Cada criterio describe algo que no debe ocurrir. No cumple = ocurrió."
         >
           ?
         </span>
@@ -101,7 +101,7 @@ export function RubricChecklist(props: Props) {
               {open ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}
               {b.name}
               <small className="ml-auto flex gap-1.5 font-medium text-muted-foreground">
-                {nc > 0 && <span className="vt vt-fail">{nc} incumple</span>}
+                {nc > 0 && <span className="vt vt-fail">{nc} {nc === 1 ? "no cumple" : "no cumplen"}</span>}
                 {du > 0 && <span className="vt vt-doubt">{du === 1 ? "1 dudoso" : `${du} dudosos`}</span>}
                 {!nc && !du && "Todo cumple"}
               </small>
@@ -400,17 +400,29 @@ function FindingItem(props: Props & { criterionId: number }) {
     );
   }
 
-  const options: { key: ItemWork["choice"]; label: string; kbd?: string }[] = [
-    ...(f.verdict !== "uncertain" ? [{ key: "confirm" as const, label: "Confirmar", kbd: "C" }] : []),
-    ...(["compliant", "non_compliant"] as const).filter((v) => v !== f.verdict).map((v) => ({ key: v, label: ITEM_VERDICT[v].label })),
-  ];
+  // Siempre «Cumple | No cumple» (D-108). El que coincide con Qubyt confirma (sin formulario) y lleva el atajo C;
+  // el otro corrige. Con Dudoso los dos corrigen.
+  const qubyt = f.verdict === "not_applicable" ? "compliant" : f.verdict;
+  const options: { key: ItemWork["choice"]; label: string; kbd?: string; aria?: string }[] = (
+    ["compliant", "non_compliant"] as const
+  ).map((v) => {
+    const label = ITEM_VERDICT[v].label;
+    return v === qubyt ? { key: "confirm" as const, label, kbd: "C", aria: `${label}, igual que Qubyt` } : { key: v, label };
+  });
 
   return wrap(
     <>
       {body}
       <div className="seg mt-2" role="group" aria-label={`Decisión sobre el criterio ${id}`} id={`seg-${id}`}>
         {options.map((o) => (
-          <button key={o.key} type="button" data-choice={o.key} aria-pressed={w?.choice === o.key} onClick={() => props.onChoose(id, o.key)}>
+          <button
+            key={o.key}
+            type="button"
+            data-choice={o.key}
+            aria-label={o.aria}
+            aria-pressed={w?.choice === o.key}
+            onClick={() => props.onChoose(id, o.key)}
+          >
             {o.label}
             {o.kbd && <Kbd>{o.kbd}</Kbd>}
           </button>

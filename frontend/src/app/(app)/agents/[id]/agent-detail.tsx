@@ -67,7 +67,7 @@ export function AgentDetailView({ id }: { id: string }) {
                         <td>
                           <span className="vt vt-fail">
                             <X size={14} aria-hidden />
-                            Incumple
+                            No cumple
                           </span>{" "}
                           Criterio {c.criterionId}
                           <RenunciationReasonsButton criterionId={c.criterionId} />

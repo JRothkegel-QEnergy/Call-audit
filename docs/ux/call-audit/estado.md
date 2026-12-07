@@ -170,6 +170,10 @@
 | 2026-11-23 | D-105 · Logo del correo: `frontend/public/brand/qubyt-logo-email.png` (178×88, 2×; fondo blanco redondeado de 6 px) para que no se pierda si el cliente invierte colores | Johannes |
 | 2026-11-23 | D-106 · Las fechas de los correos van en hora de Chile (`America/Santiago`), no en la del servidor | Johannes |
 | 2026-11-23 | D-107 · Pie sin casilla de soporte: «Call Audit · Qubico / Este correo es automático; las respuestas no se leen.» | Johannes (sin respuesta a Q5; se aplica la opción sin casilla) |
+| 2026-12-07 | Cambio 24 (revisión rápida, sin archivo de fase): botones del criterio y etiqueta «No cumple». **Aprobado con cambios** por el diseñador; D-108 a D-110 | Diseñador; pedido de Johannes |
+| 2026-12-07 | D-108 · Botones del criterio siempre «Cumple \| No cumple», en ese orden, para todo criterio. El que coincide con Qubyt confirma (sin formulario, atajo C, aria-label «Cumple, igual que Qubyt»); el otro corrige (abre razón + comentario). Con Dudoso ambos corrigen. Se mantiene «Confirmado por ti» / «Corregido por ti: No cumple». Desaparece el botón «Confirmar» | Johannes |
+| 2026-12-07 | D-109 · Veredicto del criterio «Incumple» → «No cumple» en toda la app (ITEM_VERDICT, encabezados de la cola, title «No cumple = ocurrió», filtros, tablas, exportaciones). Reemplaza la etiqueta de D-20 (por motivo: Cumple / No cumple / Dudoso); criterio y llamada quedan con la misma palabra | Johannes |
+| 2026-12-07 | D-110 · Badge «No cumple» del criterio un poco más oscuro, tono intermedio: nuevo token `--red-300: #efaaa7`; `--verdict-fail-bg` y `--verdict-fail-border` → red-300, texto red-800 #7f2523 (5,01:1, AA). Aplica también al segmento seleccionado «No cumple». No se usa red-700 sólido: queda reservado para acciones destructivas y el chip IA Sí / Evaluador No | Diseñador (alternativa a la propuesta red-700 + blanco) |
 
 ## Preguntas abiertas
 

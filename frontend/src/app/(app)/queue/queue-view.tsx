@@ -192,7 +192,7 @@ export function QueueView() {
               <th>Ejecutivo</th>
               <th>Seguros</th>
               <th aria-sort="descending">Decisión del motor ↓</th>
-              <th>Incumple</th>
+              <th>No cumple</th>
               <th>Dudosos</th>
               <th>Duración</th>
               <th>En cola</th>

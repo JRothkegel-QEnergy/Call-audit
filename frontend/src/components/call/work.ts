@@ -48,7 +48,7 @@ export function evidenceList(f: Finding): Evidence[] {
   return f.evidence ? [f.evidence, ...(f.moreEvidence ?? [])] : [];
 }
 
-/** El criterio pide acción del evaluador: Qubyt lo marcó Incumple o Dudoso (O-02, D-18). */
+/** El criterio pide acción del evaluador: Qubyt lo marcó No cumple o Dudoso (O-02, D-18). */
 export function isActionable(f: Finding) {
   return f.verdict === "non_compliant" || f.verdict === "uncertain" || f.qubyt === "non_compliant";
 }

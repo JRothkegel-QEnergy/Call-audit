@@ -505,7 +505,7 @@ export interface DiscrepancyRow {
   clientVerdict: ExternalVerdict;
   appEvaluatorVerdict: CallVerdict | null;
   branch: DiscrepancyBranch;
-  /** Criterios que la IA marcó Incumple. */
+  /** Criterios que la IA marcó No cumple. */
   aiFailCriteria: number[];
   classification: DiscrepancyClassification | null;
   classifiedCriteria: number[];

@@ -38,6 +38,7 @@
 
   --red-800: #7f2523;
   --red-700: #a8322f;      /* Incumple (6.64:1 con blanco) */
+  --red-300: #efaaa7;      /* fondo «No cumple» del criterio (D-110; red-800 encima 5,01:1) */
   --red-200: #f8d3d2;
   --red-100: #fdeeee;
 
@@ -76,9 +77,9 @@
 
   /* ---------- Dominio: resultado por MOTIVO (D-20) ---------- */
   /* Incumple: rojo pastel con texto oscuro (21: sin colores fuertes en los badges; 7.9:1) */
-  --verdict-fail-bg: var(--red-200);
+  --verdict-fail-bg: var(--red-300);
   --verdict-fail-fg: var(--red-800);
-  --verdict-fail-border: var(--red-200);
+  --verdict-fail-border: var(--red-300);
   --verdict-fail-soft: var(--red-100);     /* fondo del ítem en foco */
   --verdict-doubt-bg: var(--amber-100);    /* Dudoso */
   --verdict-doubt-fg: var(--amber-800);
