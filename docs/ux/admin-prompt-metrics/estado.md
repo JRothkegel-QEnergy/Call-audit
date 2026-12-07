@@ -346,3 +346,22 @@
 | 2026-11-24 | AE25. Johannes: columna «Tipo de llamada» en Por calibrar y Calibradas. Aprobado: después de «Fecha llamada», texto de `TypificationLine` o «—», sin orden ni filtro, máximo ~220 px con `truncate` y el texto completo en `title` | Johannes (vía coordinador) / Diseñador |
 | 2026-11-24 | AE26. Johannes, textual: «agregar también filtro de evaluador». Aprobado: select «Nombre Evaluador» después de «Veredicto Evaluador», «Todos · {n}» + nombres alfabéticos con conteo + «Sin evaluador» si aplica; `?nombre_evaluador=` con la clave del evaluador; en el cliente solo si la bandeja no está paginada; entra en «Quitar filtros» | Johannes (vía coordinador) / Diseñador |
 | 2026-11-30 | AE27. Observación de calidad (Cambio 23 de `docs/ux/call-audit/23-observacion-calidad.md`, aprobado por Johannes: minutos clicables, tarjeta única, se muestra aunque no haya veredicto; título visible «Observación de calidad») también en la vista de llamada del calibrador (`case-review.tsx`). Aprobado: tarjeta `.client-note` (mismo componente `QualityObservation`, sin veredicto ni badge de fuente) **dentro** de la `<section>` de cabecera, entre la fila «Qubyt · Veredicto Evaluador · Evaluador» y «Comentario del evaluador», que no cambia. Sin observación → no hay tarjeta ni texto de vacío. En esta pantalla se dice «evaluador», no «evaluador». Detalle en `23` §AE27 | Johannes (vía coordinador) / Diseñador |
+
+---
+
+## Probar una versión sobre un día de llamadas y dejarlo evaluado al activar (pedido 2026-12-07)
+
+- **Estado:** Fase 0 aprobada el 2026-12-07 (AF1 B, AF2-AF5 A). Especificación (fases 4-7a) en `26-prueba-sobre-un-dia-especificacion.md` **aprobada el 2026-12-07**: lista para programar con los componentes existentes (sin Fase 8). Sin código aún.
+- **Origen (Johannes, textual):** «…esa prueba va a ser sobre la última corrida, para que así queden validados las llamadas con el último prompt, pero las llamadas de la última corrida.» Caso: lote del 4-dic con el medio de pago corrido, v3.3 (criterio 15).
+- **Tipo:** cambio sobre `docs/ux/call-audit/12` y `18` que altera el CUJ probar → activar; dos gates: Fase 0 (este) y flujo + pantallas + textos.
+- **Legal:** omitido por instrucción de Johannes.
+
+| Fecha | Decisión | Origen |
+|---|---|---|
+| 2026-12-07 | Se reusa esta carpeta (pestaña Prueba y pantalla de versión); IDs AF / P-AF / R-AF / H-AF | Diseñador |
+| 2026-12-07 | Reglas fijas propuestas (§4): solo se reusa una prueba hecha con `pipeline_model`; solo llamadas cuyo `ModelRun` vigente no cambió desde la prueba; el `ModelRun` nuevo lleva `v{n} automático` y pasa por `doubts.settle`; la prueba en el día congela la versión; nada se borra y queda en el historial; aviso de «Hay cambios» en el reporte diario | Diseñador |
+| 2026-12-07 | Riesgo R-AF1 levantado: si el medio de pago corrido es un error del Excel, la v3.3 tapa un problema de datos con el prompt; alternativa existente `pipeline --revalidate` con Excel corregido | Diseñador |
+| 2026-12-07 | **Fase 0 aprobada.** Johannes, textual: «AF1. B / AF2. A / AF3. A / AF4. A / AF5. A». Para activar basta cualquiera de las dos pruebas, con aviso sin bloqueo si falta la de referencia; selector de día; lo evaluado por personas no se toca; casillas AF4 desmarcadas con costo; casilla principal marcada | Johannes (vía coordinador) |
+| 2026-12-07 | R-AF1 cerrado: el Excel del 4-dic no vino corrido (solo la cuenta de cargo trajo códigos internos); se trata en el prompt v3.3 | Johannes (vía coordinador) |
+| 2026-12-07 | Especificación entregada (`26`): `purpose` `day` y `apply`, modelo fijo = `pipeline_model`, elegibilidad calculada al activar, `activation-preview`, promoción a `ModelRun` con `v{n} automático` + `doubts.settle`, control segmentado en la pestaña Prueba, textos y estados. Esperando aprobación para programar | Diseñador |
+| 2026-12-07 | **Especificación `26` aprobada.** Johannes, textual: «apruebo». Sin gates de diseño pendientes: se programa con los componentes existentes. Condiciones para el implementador: validar primero en el navegador con datos sintéticos y el doble de la IA (`26` §8, sin costo); la corrida real del 4-dic solo con OK de Johannes y el costo a la vista; tests mínimos de `26` §7.6 | Johannes (vía coordinador) |

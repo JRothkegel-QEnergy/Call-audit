@@ -634,6 +634,11 @@ export interface PromptVersionDetail {
   activeVersion: string;
   diff: PromptDiff | null;
   evaluation: PromptEvaluation | null;
+  /** Última prueba sobre un día de llamadas y última evaluación de lo que faltaba (docs/ux/admin-prompt-metrics/26). */
+  dayEvaluation?: DayEvaluation | null;
+  applyEvaluation?: DayEvaluation | null;
+  /** Hay una prueba de la versión en cola o corriendo, de cualquier tipo: no se puede probar otra ni activar. */
+  testRunning?: boolean;
   /** La vigente medida con sus corridas actuales sobre el mismo conjunto (sin gastar). */
   activeMetrics: EvaluationMetrics | null;
   /** Cadena del loop de mejora al que pertenece la versión (E4); null si no es de un loop. */
@@ -647,6 +652,95 @@ export interface PromptEstimate {
   perCallUsd: number | null;
   totalUsd: number | null;
   minutes: number | null;
+  /** Con prueba sobre un día: el día (AAAA-MM-DD). */
+  day?: string;
+}
+
+/** Un día de llamadas diarias que se puede probar (26 §4.1). */
+export interface PromptTestDay {
+  day: string;
+  /** «4 de diciembre». */
+  label: string;
+  calls: number;
+  /** Ya evaluadas o en evaluación por una persona: no cambian al activar. */
+  reviewed: number;
+  /** Versión del prompt de su evaluación vigente → cuántas llamadas. */
+  versions: Record<string, number>;
+  /** Cuándo se probó esta versión sobre ese día (ISO), si ya se probó. */
+  testedOn: string[];
+}
+
+export interface DayMetrics {
+  kind: "day";
+  calls: number;
+  errors: number;
+  verdicts: { verdict: "compliant" | "non_compliant" | "uncertain"; base: number; next: number }[];
+  changed: number;
+  toCompliant: number;
+  toNonCompliant: number;
+  /** Mismo veredicto, distintos criterios que fallan. */
+  criteriaOnly: number;
+  byCriterion: { criterionId: number; base: number; next: number }[];
+  /** Coincidencia con el veredicto de una persona en las llamadas que ya evaluó. */
+  evaluator: { n: number; baseMatch: number; nextMatch: number } | null;
+  costUsd: number;
+  costPerCallUsd: number;
+  latencyMsAvg: number;
+  /** Solo en la evaluación de lo que faltaba: cuántas quedaron con la versión. */
+  applied?: number;
+}
+
+/** Prueba sobre un día ("day") o evaluación al activar de lo que no estaba en ella ("apply"). */
+export interface DayEvaluation extends Omit<PromptEvaluation, "metrics"> {
+  purpose: "day" | "apply";
+  day: string | null;
+  dayLabel: string | null;
+  metrics: DayMetrics | null;
+}
+
+export type DayCallChange = "to_compliant" | "to_non_compliant" | "verdict" | "criteria";
+
+export interface DayTestCall {
+  caseId: string;
+  callId: string | null;
+  agent: string | null;
+  baseVerdict: string;
+  verdict: string;
+  change: DayCallChange;
+  stopsFailing: number[];
+  startsFailing: number[];
+  /** Veredicto de la persona que la evaluó, si alguien la evaluó. */
+  app: string | null;
+}
+
+export interface DayTestCalls {
+  total: number;
+  page: number;
+  pageSize: number;
+  rows: DayTestCall[];
+}
+
+/** Lo que pasaría al activar (26 §5.2), calculado al abrir el diálogo. */
+export interface ActivationPreview {
+  referenceTested: boolean;
+  pipelineModel: string;
+  dayTest: {
+    id: string;
+    day: string;
+    label: string;
+    calls: number;
+    model: string;
+    modelMatches: boolean;
+    baseVersions: Record<string, number>;
+    eligible: number;
+    toCompliant: number;
+    toNonCompliant: number;
+    skipped: { reviewed: number; changedSince: number; error: number };
+    reportGenerated: boolean;
+    pipelineRunning: boolean;
+    missing: { day: string; label: string; calls: number; sameDay: boolean; totalUsd: number | null }[];
+    moreMissingDays: number;
+  } | null;
 }
 
 export interface ModelOption {

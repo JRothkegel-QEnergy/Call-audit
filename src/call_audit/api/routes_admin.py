@@ -13,7 +13,7 @@ from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, defer, object_session
 
@@ -22,6 +22,7 @@ from call_audit import (
     agreement,
     assignments,
     companies,
+    day_test,
     discrepancy_runs,
     golden_split,
     prompt_evaluation,
@@ -47,7 +48,7 @@ from call_audit.persistence.models import (
     User,
     WorkerHeartbeat,
 )
-from call_audit.prompt_registry import PromptError
+from call_audit.prompt_registry import PromptError, add_history
 from call_audit.rubric import load_rubric
 
 router = APIRouter(prefix="/api")
@@ -411,6 +412,31 @@ def evaluation_out(evaluation: PromptEvaluation | None) -> dict | None:
     }
 
 
+def day_evaluation_out(evaluation: PromptEvaluation | None) -> dict | None:
+    """Prueba sobre un día o evaluación de lo que faltaba (docs/ux/admin-prompt-metrics/26): sin planilla, así que sus
+    métricas son las del cambio contra la evaluación vigente."""
+    if evaluation is None:
+        return None
+    return {
+        "id": evaluation.id,
+        "purpose": evaluation.purpose,
+        "day": evaluation.day,
+        "dayLabel": day_test.day_label(evaluation.day) if evaluation.day else None,
+        "status": evaluation.status,
+        "model": evaluation.model,
+        "total": len(evaluation.case_ids),
+        "done": evaluation.done,
+        "estimatedCostUsd": evaluation.estimated_cost_usd,
+        "costUsd": evaluation.cost_usd,
+        "requestedBy": evaluation.requested_by.name if evaluation.requested_by else None,
+        "stoppedBy": evaluation.stopped_by.name if evaluation.stopped_by else None,
+        "startedAt": iso(evaluation.started_at),
+        "finishedAt": iso(evaluation.finished_at),
+        "error": evaluation.error,
+        "metrics": evaluation.metrics,
+    }
+
+
 def evaluation_metrics(evaluation: PromptEvaluation) -> dict | None:
     """Métricas guardadas, con las de la planilla por motivo recalculadas desde los resultados (sin gastar), para
     que las pruebas antiguas también muestren FP/FN con sus conteos."""
@@ -576,6 +602,9 @@ def prompt_detail(version: str, session: DbSession, _: AdminReader):
         "activeVersion": current.version,
         "diff": None if current.version == row.version else prompt_registry.diff(current, row),
         "evaluation": evaluation_out(evaluation),
+        "dayEvaluation": day_evaluation_out(day_test.latest_day(session, version)),
+        "applyEvaluation": day_evaluation_out(day_test.latest_apply(session, version)),
+        "testRunning": day_test.running(session, version) is not None,
         # La vigente medida con sus corridas actuales sobre el mismo conjunto (sin gastar).
         "activeMetrics": prompt_evaluation.current_metrics(session),
         "loop": prompt_loop.for_version(session, version),
@@ -904,14 +933,24 @@ def discard_prompt(version: str, session: DbSession, user: Admin) -> None:
 
 
 @router.get("/admin/prompts/{version}/estimate")
-def estimate_prompt(version: str, session: DbSession, _: AdminReader, model: str | None = None):
+def estimate_prompt(version: str, session: DbSession, _: AdminReader, model: str | None = None, day: str | None = None):
     row = get_prompt(session, version)
+    if day:
+        return day_test.estimate_day(session, day)
     return prompt_evaluation.estimate(session, model or row.model)
+
+
+@router.get("/admin/prompts/{version}/days")
+def prompt_days(version: str, session: DbSession, _: AdminReader):
+    """Días con llamadas diarias que se pueden probar (§4.1). No gasta."""
+    get_prompt(session, version)
+    return day_test.days(session, version)
 
 
 class EvaluationIn(BaseModel):
     model: str | None = None
     confirm: bool = False
+    day: str | None = None  # AAAA-MM-DD: prueba sobre ese día de llamadas, con el modelo del pipeline
 
 
 @router.post("/admin/prompts/{version}/evaluation")
@@ -919,6 +958,21 @@ def start_evaluation(version: str, body: EvaluationIn, session: DbSession, user:
     if not body.confirm:
         raise HTTPException(422, "confirm_required")
     row = get_prompt(session, version)
+    if body.day:
+        try:
+            day_evaluation = day_test.start_day(session, row, user, body.day)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        accounts.log(
+            session,
+            user,
+            "prompt_day_tested",
+            f"Prompt v{version}",
+            f"{day_test.day_label(body.day)} · {len(day_evaluation.case_ids)} llamadas"
+            f" · estimado {day_evaluation.estimated_cost_usd or 0:.4f} USD",
+        )
+        session.commit()
+        return day_evaluation_out(day_evaluation)
     try:
         evaluation = prompt_evaluation.start(session, row, user, body.model)
     except ValueError as exc:
@@ -936,7 +990,9 @@ def start_evaluation(version: str, body: EvaluationIn, session: DbSession, user:
 
 @router.post("/admin/prompts/{version}/evaluation/stop", status_code=204)
 def stop_evaluation(version: str, session: DbSession, user: Admin) -> None:
-    evaluation = prompt_evaluation.latest(session, version)
+    get_prompt(session, version)
+    # La que esté en cola o corriendo, de cualquier tipo; si no hay, la última contra la referencia (responde 409).
+    evaluation = day_test.running(session, version) or prompt_evaluation.latest(session, version)
     if evaluation is None:
         raise HTTPException(404, "not_found")
     try:
@@ -947,13 +1003,39 @@ def stop_evaluation(version: str, session: DbSession, user: Admin) -> None:
     session.commit()
 
 
+@router.get("/admin/prompts/{version}/day-test/calls")
+def day_test_calls(version: str, session: DbSession, _: AdminReader, change: str = "all", page: int = 1):
+    """Llamadas que cambian en la última prueba sobre un día terminada (§4.4), 25 por página."""
+    get_prompt(session, version)
+    evaluation = day_test.latest_day(session, version, done=True)
+    if evaluation is None:
+        raise HTTPException(404, "not_tested")
+    rows = day_test.call_rows(session, evaluation, change)
+    size = 25
+    return {"total": len(rows), "page": page, "pageSize": size, "rows": rows[(page - 1) * size : page * size]}
+
+
+@router.get("/admin/prompts/{version}/activation-preview")
+def activation_preview(version: str, session: DbSession, _: AdminReader):
+    """Qué pasa al activar (§5.2): se calcula al abrir el diálogo. No gasta."""
+    get_prompt(session, version)
+    return day_test.activation_preview(session, version)
+
+
 class ActivateIn(BaseModel):
     reason: str
+    # Dejar evaluadas con la versión las llamadas de su última prueba sobre un día (AF5) y evaluar también las de
+    # estos días que no estaban en la prueba (AF4).
+    apply_day: bool = Field(False, alias="applyDay")
+    apply_missing: list[str] = Field(default_factory=list, alias="applyMissing")
 
 
 @router.post("/admin/prompts/{version}/activate", status_code=204)
 def activate_prompt(version: str, body: ActivateIn, session: DbSession, user: Admin) -> None:
     row = get_prompt(session, version)
+    day_evaluation = day_test.latest_day(session, version, done=True)
+    if (body.apply_day or body.apply_missing) and day_test.running(session, version) is not None:
+        raise HTTPException(409, "test_running")
     try:
         rollback = prompt_registry.activate(session, row, actor=user, reason=body.reason)
     except PromptError as exc:
@@ -961,6 +1043,30 @@ def activate_prompt(version: str, body: ActivateIn, session: DbSession, user: Ad
     accounts.log(
         session, user, "prompt_rolled_back" if rollback else "prompt_activated", f"Prompt v{version}", body.reason
     )
+    usable = day_evaluation is not None and day_evaluation.model == get_settings().pipeline_model
+    if body.apply_day and usable:
+        # En la misma transacción que la activación (§2.5).
+        reasons = day_test.promote(session, day_evaluation, None)
+        applied = sum(r == "applied" for r in reasons.values())
+        kept = len(reasons) - applied
+        label = day_test.day_label(day_evaluation.day)
+        add_history(
+            row,
+            user.name,
+            f"Evaluó con v{version} {applied} llamadas del {label} (prueba sin costo nuevo)"
+            + (f". No cambió {kept}." if kept else "."),
+        )
+        accounts.log(session, user, "prompt_day_applied", f"Prompt v{version}", f"{label} · {applied} llamadas")
+    if body.apply_missing and usable:
+        apply = day_test.start_apply(session, row, user, day_evaluation, body.apply_missing)
+        if apply is not None:
+            accounts.log(
+                session,
+                user,
+                "prompt_apply_started",
+                f"Prompt v{version}",
+                f"{len(apply.case_ids)} llamadas · estimado {apply.estimated_cost_usd or 0:.4f} USD",
+            )
     session.commit()
 
 

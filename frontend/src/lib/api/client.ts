@@ -77,6 +77,10 @@ import type {
   PipelineRun,
   ProcessingStatus,
   PromptEstimate,
+  PromptTestDay,
+  DayCallChange,
+  DayTestCalls,
+  ActivationPreview,
   PromptVersion,
   PromptVersionDetail,
   UserAccount,
@@ -243,8 +247,12 @@ export interface ApiClient extends AnalysisApi {
     input: { content: string; model: string; changelog: string; rationale: string | null },
   ): Promise<void>;
   discardPromptDraft(version: string): Promise<void>;
-  estimatePromptTest(version: string, model?: string): Promise<PromptEstimate>;
-  startPromptTest(version: string, model?: string): Promise<void>;
+  /** Con `day` (AAAA-MM-DD): la prueba sobre ese día de llamadas, con el modelo del pipeline (26 §4.1). */
+  estimatePromptTest(version: string, model?: string, day?: string): Promise<PromptEstimate>;
+  startPromptTest(version: string, model?: string, day?: string): Promise<void>;
+  listPromptDays(version: string): Promise<PromptTestDay[]>;
+  getDayTestCalls(version: string, change: DayCallChange | "all", page: number): Promise<DayTestCalls>;
+  getActivationPreview(version: string): Promise<ActivationPreview>;
   stopPromptTest(version: string): Promise<void>;
   /** Mosaico (E1): costo estimado y lanzamiento del análisis de causa de la prueba de la versión. */
   estimateCauseAnalysis(version: string, source?: VerificationSource): Promise<CauseEstimate>;
@@ -290,7 +298,9 @@ export interface ApiClient extends AnalysisApi {
   setReviewed(caseId: string, reviewed: boolean): Promise<CaseAssignment>;
   getFullRun(version: string): Promise<FullRunStatus>;
   startFullRun(version: string): Promise<FullRun>;
-  activatePromptVersion(version: string, reason: string): Promise<void>;
+  /** `applyDay`: deja evaluadas con la versión las llamadas de su prueba sobre un día; `applyMissing`: días cuyas
+   * llamadas fuera de la prueba se evalúan también (26 §5.2). */
+  activatePromptVersion(version: string, reason: string, opts?: { applyDay?: boolean; applyMissing?: string[] }): Promise<void>;
   /** «Descargar para el repo»: el zip con prompt.yaml, system.txt, lock y la entrada del CHANGELOG. */
   exportPromptVersion(version: string): Promise<Blob>;
   getActivePrompt(): Promise<{ version: string; since: string | null; changedInApp: boolean }>;

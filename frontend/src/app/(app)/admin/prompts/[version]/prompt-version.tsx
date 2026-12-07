@@ -1,7 +1,7 @@
 "use client";
 
 import { RenunciationReasonsButton } from "@/components/call/renunciation-reasons";
-import { AlertTriangle, Check, ChevronLeft, Download, FlaskConical, Square, X } from "lucide-react";
+import { Check, ChevronLeft, Download, FlaskConical, Square, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,12 +14,11 @@ import { PromptForm } from "@/components/admin/prompt-form";
 import { PromptReader } from "@/components/admin/prompt-reader";
 import { PromptStatusBadge } from "@/components/admin/prompt-status";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
 import { MetricHelp } from "@/components/ui/metric-help";
 import { AsyncView } from "@/components/ui/states";
 import { api } from "@/lib/api";
-import type { CriterionScores, EvaluationMetrics, PromptEvaluation, PromptVersionDetail, ReferenceMetrics } from "@/lib/api/admin-types";
-import { ApiError } from "@/lib/api/admin-types";
+import type { CriterionScores, DayEvaluation, EvaluationMetrics, PromptEvaluation, PromptVersionDetail, ReferenceMetrics } from "@/lib/api/admin-types";
+import { ActivateDialog, DayTestView, TestDialog, type TestMode } from "./day-test";
 import { cn } from "@/lib/cn";
 import { pct, shortDateTime } from "@/lib/format";
 import { useRubric } from "@/lib/rubric";
@@ -39,14 +38,19 @@ export function PromptVersionView({ version }: { version: string }) {
   // Sin tab elegida: «Leer» en la vigente (no tiene diferencias que mostrar) y «Diferencias» en las demás.
   const asked = search.get("tab");
   const [tab, setTab] = useState<Tab | null>(asked === "test" || asked === "read" ? asked : null);
-  // «Crear borrador y probar» (Cambio 18) llega con ?test=1 y abre el diálogo de costo de la prueba.
+  // «Crear borrador y probar» (Cambio 18) llega con ?test=1 y abre el diálogo con «Contra la referencia».
   const [testOpen, setTestOpen] = useState(search.get("test") === "1");
+  const [testMode, setTestMode] = useState<TestMode | null>(search.get("test") === "1" ? "reference" : null);
   const [activateOpen, setActivateOpen] = useState(false);
 
-  // La prueba corre en el worker: se consulta su avance mientras está en cola o corriendo.
+  // Las pruebas corren en el worker: se consulta su avance mientras alguna está en cola o corriendo.
+  const d = data.data?.detail;
+  const busy = (s?: string) => s === "queued" || s === "running";
   const running =
-    ["queued", "running"].includes(data.data?.detail.evaluation?.status ?? "") ||
-    data.data?.detail.evaluation?.metrics?.agreement?.causeAnalysis.status === "running";
+    busy(d?.evaluation?.status) ||
+    busy(d?.dayEvaluation?.status) ||
+    busy(d?.applyEvaluation?.status) ||
+    d?.evaluation?.metrics?.agreement?.causeAnalysis.status === "running";
   const { reload } = data;
   useEffect(() => {
     if (!running) return;
@@ -66,7 +70,14 @@ export function PromptVersionView({ version }: { version: string }) {
           const isActive = meta.status === "active";
           const previous = isActive ? all.find((v) => v.status === "retired") : undefined;
           const canActivate = meta.status === "tested" || meta.status === "retired";
-          const canTest = meta.status === "draft" || meta.status === "test_failed";
+          // Una versión probada o retirada también se puede probar: suma la otra prueba u otro día (26 §2.2).
+          const canTest = ["draft", "test_failed", "tested", "retired"].includes(meta.status);
+          const testRunning = detail.testRunning ?? running;
+          const referenceDone = detail.evaluation?.status === "done";
+          const openTest = (mode?: TestMode) => {
+            setTestMode(mode ?? testMode ?? (referenceDone ? "day" : "reference"));
+            setTestOpen(true);
+          };
           const shown: Tab = tab ?? (meta.version === detail.activeVersion ? "read" : "diff");
           return (
             <>
@@ -102,15 +113,27 @@ export function PromptVersionView({ version }: { version: string }) {
                         </Button>
                       )}
                       {canTest && (
-                        <Button variant="primary" onClick={() => setTestOpen(true)}>
+                        <Button variant={canActivate ? "default" : "primary"} disabled={testRunning} onClick={() => openTest()}>
                           <FlaskConical size={14} aria-hidden />
-                          {meta.status === "test_failed" ? "Reintentar la prueba" : "Probar contra la referencia"}
+                          {meta.status === "test_failed" ? "Reintentar la prueba" : "Probar…"}
                         </Button>
                       )}
                       {canActivate && (
-                        <Button variant="primary" onClick={() => setActivateOpen(true)}>
-                          {meta.status === "retired" ? `Volver a v${meta.version}` : `Activar v${meta.version}`}
-                        </Button>
+                        <>
+                          <Button
+                            variant="primary"
+                            disabled={testRunning}
+                            aria-describedby={testRunning ? "activate-wait" : undefined}
+                            onClick={() => setActivateOpen(true)}
+                          >
+                            {meta.status === "retired" ? `Volver a v${meta.version}` : `Activar v${meta.version}`}
+                          </Button>
+                          {testRunning && (
+                            <span id="activate-wait" className="help">
+                              Espera a que termine la prueba para activar.
+                            </span>
+                          )}
+                        </>
                       )}
                       {isActive && previous && (
                         <Button onClick={() => router.push(`/admin/prompts/${encodeURIComponent(previous.version)}`)}>
@@ -136,7 +159,7 @@ export function PromptVersionView({ version }: { version: string }) {
                 </div>
               )}
 
-              <EvaluationBanner detail={detail} onStop={() => void reload({ silent: true })} onRetry={() => setTestOpen(true)} />
+              <EvaluationBanner detail={detail} onStop={() => void reload({ silent: true })} onRetry={() => openTest()} />
 
               <div className="tabs" role="tablist">
                 {(
@@ -169,7 +192,9 @@ export function PromptVersionView({ version }: { version: string }) {
                   <p className="help">Esta es la versión vigente. Abre otra versión para compararla contra esta.</p>
                 ))}
 
-              {shown === "test" && <TestTab detail={detail} onReload={() => void reload({ silent: true })} />}
+              {shown === "test" && (
+                <TestArea detail={detail} initialView={search.get("view") === "day" ? "day" : null} onReload={() => void reload({ silent: true })} />
+              )}
 
               {shown === "history" && (
                 <table className="tbl">
@@ -239,6 +264,7 @@ export function PromptVersionView({ version }: { version: string }) {
                 onOpenChange={setTestOpen}
                 version={meta.version}
                 model={meta.model}
+                initialMode={testMode ?? (referenceDone ? "day" : "reference")}
                 onStarted={() => {
                   setTestOpen(false);
                   setTab("test");
@@ -249,10 +275,14 @@ export function PromptVersionView({ version }: { version: string }) {
                 open={activateOpen}
                 onOpenChange={setActivateOpen}
                 detail={detail}
-                onDone={() => {
+                onDone={(message) => {
                   setActivateOpen(false);
-                  toast(`Prompt v${meta.version} vigente para los lotes que lleguen desde ahora.`);
+                  toast(message);
                   void reload({ silent: true });
+                }}
+                onTestReference={() => {
+                  setActivateOpen(false);
+                  openTest("reference");
                 }}
               />
             </>
@@ -263,15 +293,35 @@ export function PromptVersionView({ version }: { version: string }) {
   );
 }
 
+type AnyEvaluation = { kind: "reference"; ev: PromptEvaluation } | { kind: "day" | "apply"; ev: DayEvaluation };
+
+/** La prueba que importa ahora: la que corre (de cualquier tipo) o, si no, la última que terminó (26 §4.2). */
+function currentEvaluation(detail: PromptVersionDetail): AnyEvaluation | null {
+  const all: AnyEvaluation[] = [
+    ...(detail.evaluation ? [{ kind: "reference" as const, ev: detail.evaluation }] : []),
+    ...(detail.dayEvaluation ? [{ kind: "day" as const, ev: detail.dayEvaluation }] : []),
+    ...(detail.applyEvaluation ? [{ kind: "apply" as const, ev: detail.applyEvaluation }] : []),
+  ];
+  const live = all.find((x) => x.ev.status === "queued" || x.ev.status === "running");
+  if (live) return live;
+  const at = (x: AnyEvaluation) => x.ev.finishedAt ?? x.ev.startedAt ?? "";
+  return all.sort((a, b) => at(b).localeCompare(at(a)))[0] ?? null;
+}
+
 function EvaluationBanner({ detail, onStop, onRetry }: { detail: PromptVersionDetail; onStop: () => void; onRetry: () => void }) {
-  const ev = detail.evaluation;
-  if (!ev) return null;
+  const cur = currentEvaluation(detail);
+  if (!cur) return null;
+  const { ev, kind } = cur;
   const v = detail.meta.version;
+  const dayLabel = kind !== "reference" ? (cur.ev as DayEvaluation).dayLabel : null;
+  const what = kind === "reference" ? "contra la referencia" : `sobre el ${dayLabel}`;
   if (ev.status === "queued" || ev.status === "running")
     return (
       <div className="banner mb-3" role="status" aria-live="polite">
         <span>
-          Probando v{v} · {ev.done} de {ev.total} llamadas · {usd(ev.costUsd)}
+          {kind === "apply"
+            ? `Evaluando con v${v} las ${ev.total} llamadas que faltaban del ${dayLabel} · ${ev.done} de ${ev.total} · ${usd(ev.costUsd)}`
+            : `Probando v${v} ${what} · ${ev.done} de ${ev.total} llamadas · ${usd(ev.costUsd)}`}
           {ev.status === "queued" && " · esperando al worker"}
         </span>
         <Button
@@ -279,12 +329,12 @@ function EvaluationBanner({ detail, onStop, onRetry }: { detail: PromptVersionDe
           className="ml-auto"
           onClick={async () => {
             await api.stopPromptTest(v);
-            toast("Prueba detenida.");
+            toast(kind === "apply" ? "Evaluación detenida." : "Prueba detenida.");
             onStop();
           }}
         >
           <Square size={12} aria-hidden />
-          Detener prueba
+          {kind === "apply" ? "Detener" : "Detener prueba"}
         </Button>
       </div>
     );
@@ -292,22 +342,71 @@ function EvaluationBanner({ detail, onStop, onRetry }: { detail: PromptVersionDe
     return (
       <div className="banner mb-3" style={{ borderLeftColor: "var(--amber-600)" }}>
         <span>
-          Prueba detenida{ev.stoppedBy ? ` por ${ev.stoppedBy}` : ""} en {ev.done} de {ev.total} llamadas. Costo: {usd(ev.costUsd)}.
+          {kind === "apply" ? "Evaluación detenida" : `Prueba ${what} detenida`}
+          {ev.stoppedBy ? ` por ${ev.stoppedBy}` : ""} en {ev.done} de {ev.total} llamadas. Costo: {usd(ev.costUsd)}.
         </span>
-        <Button size="sm" className="ml-auto" onClick={onRetry}>
-          Reintentar
-        </Button>
+        {kind !== "apply" && (
+          <Button size="sm" className="ml-auto" onClick={onRetry}>
+            Reintentar
+          </Button>
+        )}
       </div>
     );
   if (ev.status === "failed")
     return (
       <div className="error-state mb-3" role="alert">
-        <b>La prueba falló.</b> <span className="help">{ev.error}</span>
+        <b>{kind === "apply" ? "La evaluación falló." : `La prueba ${what} falló.`}</b> <span className="help">{ev.error}</span>
       </div>
     );
+  if (kind === "apply") {
+    const applied = (cur.ev as DayEvaluation).metrics?.applied ?? 0;
+    const kept = ev.total - applied;
+    return (
+      <div className="banner mb-3">
+        Listo: {applied} de {ev.total} llamadas quedaron evaluadas con v{v}.
+        {kept > 0 && ` ${kept} no cambiaron porque una persona empezó a evaluarlas o tuvieron error.`} Costo real: {usd(ev.costUsd)}
+      </div>
+    );
+  }
   return (
     <div className="banner mb-3">
-      Prueba terminada · {ev.total} llamadas · Costo real: {usd(ev.costUsd)}
+      {kind === "reference" ? "Prueba contra la referencia terminada" : `Prueba sobre el ${dayLabel} terminada`} · {ev.total} llamadas ·
+      Costo real: {usd(ev.costUsd)}
+    </div>
+  );
+}
+
+/** Pestaña «Prueba»: la vista contra la referencia, la del día, o las dos con un control segmentado (26 §4.3). */
+function TestArea({ detail, initialView, onReload }: { detail: PromptVersionDetail; initialView: "day" | null; onReload: () => void }) {
+  const day = detail.dayEvaluation?.status === "done" ? detail.dayEvaluation : null;
+  const same = detail.meta.version === detail.activeVersion;
+  const reference = detail.evaluation != null || same;
+  const latestDay = day && (!detail.evaluation?.finishedAt || (day.finishedAt ?? "") > detail.evaluation.finishedAt);
+  // Sin elección, la última prueba que terminó (§4.3).
+  const [picked, setView] = useState<"reference" | "day" | null>(initialView);
+  const view = picked ?? (latestDay ? "day" : "reference");
+  if (!day) {
+    const dayRunning = detail.dayEvaluation?.status === "queued" || detail.dayEvaluation?.status === "running";
+    if (dayRunning && !detail.evaluation && !same) return <p className="help">La prueba aún no termina.</p>;
+    return <TestTab detail={detail} onReload={onReload} />;
+  }
+  if (!reference) return <DayTestView detail={detail} evaluation={day} />;
+  return (
+    <div className="grid gap-3">
+      <div className="tabs" role="radiogroup" aria-label="Vista de la prueba">
+        {(
+          [
+            ["reference", "Contra la referencia"],
+            ["day", `Sobre el ${day.dayLabel}`],
+          ] as const
+        ).map(([k, label]) => (
+          <label key={k} className="tab cursor-pointer has-[:focus-visible]:outline" data-state={view === k ? "active" : undefined}>
+            <input type="radio" name="test-view" className="sr-only" checked={view === k} onChange={() => setView(k)} />
+            {label}
+          </label>
+        ))}
+      </div>
+      {view === "day" ? <DayTestView detail={detail} evaluation={day} /> : <TestTab detail={detail} onReload={onReload} />}
     </div>
   );
 }
@@ -323,7 +422,7 @@ function TestTab({ detail, onReload }: { detail: PromptVersionDetail; onReload: 
   if (!mine && !same)
     return (
       <p className="help">
-        {ev ? "La prueba aún no termina." : "Aún no se prueba. Usa «Probar contra la referencia»: la versión queda inmutable desde ese momento."}
+        {ev ? "La prueba aún no termina." : "Aún no se prueba. Usa «Probar…»: la versión queda inmutable desde ese momento."}
       </p>
     );
   const shown = same ? base : mine;
@@ -696,166 +795,5 @@ function CriterionErrors({
         </tbody>
       </table>
     </div>
-  );
-}
-
-function TestDialog({
-  open,
-  onOpenChange,
-  version,
-  model,
-  onStarted,
-}: {
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  version: string;
-  model: string;
-  onStarted: () => void;
-}) {
-  const estimate = useAsync(async () => (open ? api.estimatePromptTest(version, model || undefined) : null), [open, version, model]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const e = estimate.data;
-  const cost = e?.totalUsd != null ? usd(e.totalUsd, 2) : null;
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={`¿Probar v${version} contra la referencia?`}
-      footer={
-        <>
-          <Button
-            variant="primary"
-            loading={busy}
-            disabled={!e || e.calls === 0}
-            onClick={async () => {
-              setBusy(true);
-              setError(null);
-              try {
-                await api.startPromptTest(version, model || undefined);
-                onStarted();
-              } catch (err) {
-                const code = err instanceof Error ? err.message : "";
-                setError(code === "no_calibration" ? "No hay llamadas con planilla de calidad para probar." : "No pudimos iniciar la prueba. Intenta de nuevo.");
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            {cost ? `Correr prueba · ${cost}` : "Correr sin estimación"}
-          </Button>
-          <Button onClick={() => onOpenChange(false)}>Cancelar</Button>
-        </>
-      }
-    >
-      {!e ? (
-        <div className="skel" />
-      ) : e.calls === 0 ? (
-        <p className="m-0">No hay llamadas con planilla de calidad para probar.</p>
-      ) : (
-        <div className="grid gap-2">
-          <p className="m-0">
-            Se correrá el modelo <b>{e.model}</b> sobre <b>{e.calls} llamadas</b> que traen la planilla de calidad.
-          </p>
-          {cost ? (
-            <p className="m-0">
-              <b>Costo estimado: {cost}</b> ({usd(e.perCallUsd ?? 0)} por llamada, según las últimas corridas de este modelo).
-            </p>
-          ) : (
-            <p className="m-0">No hay costo registrado para este modelo; no podemos estimarlo.</p>
-          )}
-          {e.minutes != null && <p className="m-0">Tiempo estimado: {String(e.minutes).replace(".", ",")} min. Puedes detener la prueba en cualquier momento.</p>}
-          <p className="help m-0">La prueba no cambia resultados ni crea casos en la cola.</p>
-        </div>
-      )}
-      {error && (
-        <span className="field-error" role="alert">
-          {error}
-        </span>
-      )}
-    </Dialog>
-  );
-}
-
-function ActivateDialog({
-  open,
-  onOpenChange,
-  detail,
-  onDone,
-}: {
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  detail: PromptVersionDetail;
-  onDone: () => void;
-}) {
-  const [reason, setReason] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const v = detail.meta.version;
-  const rollback = detail.meta.status === "retired";
-  const a = refOf(detail.activeMetrics, "client")?.matchRate;
-  const b = refOf(detail.evaluation?.metrics, "client")?.matchRate;
-  const worse = a != null && b != null && b < a;
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={rollback ? `¿Volver al prompt v${v}?` : `¿Activar el prompt v${v}?`}
-      description={
-        <p className="m-0">
-          {rollback
-            ? `v${detail.activeVersion} queda retirada. Se aplica a los lotes que lleguen desde ahora.`
-            : `Reemplaza a v${detail.activeVersion} para los lotes que lleguen desde ahora. Las llamadas ya procesadas no cambian.`}
-        </p>
-      }
-      footer={
-        <>
-          <Button
-            variant="primary"
-            loading={busy}
-            onClick={async () => {
-              if (!reason.trim()) return setError("Escribe la razón de la activación.");
-              setBusy(true);
-              setError(null);
-              try {
-                await api.activatePromptVersion(v, reason.trim());
-                setReason("");
-                onDone();
-              } catch (err) {
-                setError(err instanceof ApiError && err.errors.length ? err.errors[0] : "No pudimos activar la versión. Intenta de nuevo.");
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            {rollback ? `Volver a v${v}` : `Activar v${v}`}
-          </Button>
-          <Button onClick={() => onOpenChange(false)}>Cancelar</Button>
-        </>
-      }
-    >
-      {a != null && b != null && (
-        <div className="summary-box">
-          <span>
-            v{detail.activeVersion} → v{v} · Coincidencia con la planilla: {pct(a)} → {pct(b)}
-          </span>
-        </div>
-      )}
-      {worse && (
-        <div className="flex items-start gap-1.5 rounded-sm border border-[var(--amber-600)] bg-[var(--amber-100)] px-2 py-1.5 text-[13px] text-amber-800" role="alert">
-          <AlertTriangle size={14} aria-hidden className="mt-0.5 flex-none" />
-          Esta versión baja la coincidencia con la planilla de {pct(a!)} a {pct(b!)}.
-        </div>
-      )}
-      <label className="field">
-        {rollback ? "Razón (obligatorio)" : "Razón de la activación (obligatorio)"}
-        <textarea autoFocus className="control" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
-      </label>
-      {error && (
-        <span className="field-error" role="alert">
-          {error}
-        </span>
-      )}
-    </Dialog>
   );
 }

@@ -85,7 +85,10 @@ def calibration_cases(session: Session, split: str | None = None) -> list[tuple[
 
 
 def estimate(session: Session, model: str) -> dict[str, Any]:
-    n = len(calibration_cases(session, eval_split(session)))
+    return cost_estimate(session, model, len(calibration_cases(session, eval_split(session))))
+
+
+def cost_estimate(session: Session, model: str, n: int) -> dict[str, Any]:
     recent = select(ModelRun.cost_usd, ModelRun.latency_ms).where(ModelRun.model == model, ModelRun.cost_usd > 0)
     rows = list(session.execute(recent.order_by(ModelRun.run_at.desc()).limit(200)))
     per_call = round(mean(r.cost_usd for r in rows), 6) if rows else None
@@ -102,8 +105,13 @@ def estimate(session: Session, model: str) -> dict[str, Any]:
 def start(
     session: Session, row: PromptVersion, actor: User, model: str | None = None, loop_id: str | None = None
 ) -> PromptEvaluation:
-    if row.status not in ("draft", "test_failed"):
+    from call_audit import day_test
+
+    # Una versión ya probada (o retirada) también se puede probar contra la referencia: suma la otra prueba (§2.2).
+    if row.status not in ("draft", "test_failed", "tested", "retired"):
         raise ValueError("invalid_state")
+    if day_test.running(session, row.version) is not None:
+        raise ValueError("test_running")
     model = model or row.model
     split = eval_split(session)
     cases = calibration_cases(session, split)
@@ -122,7 +130,8 @@ def start(
         loop_id=loop_id,
     )
     session.add(evaluation)
-    row.status = "testing"
+    if row.status in ("draft", "test_failed"):
+        row.status = "testing"
     row.model = model
     where = f" · set {split} del golden set, {len(cases)} llamadas" if split else ""
     add_history(row, actor.name, f"Inició la prueba contra la referencia (la versión queda inmutable){where}")
@@ -239,6 +248,16 @@ def is_test(evaluation: PromptEvaluation) -> bool:
     return evaluation.purpose in (None, "test")
 
 
+def moves_state(evaluation: PromptEvaluation) -> bool:
+    """Las pruebas que llevan la versión de borrador a probada: contra la referencia o sobre un día (AF1 B)."""
+    return evaluation.purpose in (None, "test", "day")
+
+
+def keeps_response(evaluation: PromptEvaluation) -> bool:
+    """Guarda la respuesta completa y la evaluación con que se compara: sirve para dejarla vigente al activar."""
+    return evaluation.purpose in ("day", "apply")
+
+
 def latest(session: Session, version: str, light: bool = False) -> PromptEvaluation | None:
     """La última prueba de la versión. Con `light`, sin cargar sus resultados (se traen si alguien los lee)."""
     return session.scalar(
@@ -257,8 +276,9 @@ def stop(session: Session, evaluation: PromptEvaluation, actor: User) -> None:
         raise ValueError("not_running")
     evaluation.status, evaluation.stopped_by_id, evaluation.finished_at = "stopped", actor.id, now()
     row = session.get(PromptVersion, evaluation.version)
-    if row is not None and is_test(evaluation):
-        row.status = "test_failed"
+    if row is not None and moves_state(evaluation):
+        if row.status == "testing":
+            row.status = "test_failed"
         add_history(row, actor.name, f"Detuvo la prueba en {evaluation.done} de {len(evaluation.case_ids)} llamadas")
 
 
@@ -278,9 +298,10 @@ def retry_errors(session: Session, evaluation: PromptEvaluation) -> int:
     evaluation.results, evaluation.done = keep, len(keep)
     evaluation.cost_usd = round(sum(r["cost"] for r in keep), 6)
     evaluation.status, evaluation.error, evaluation.finished_at, evaluation.metrics = "queued", None, None, None
-    if is_test(evaluation):
+    if moves_state(evaluation):
         row = session.get(PromptVersion, evaluation.version)
-        row.status = "testing"
+        if row.status == "test_failed":
+            row.status = "testing"
         add_history(row, "Sistema", f"Reintenta {pending} llamadas que terminaron con error")
     return pending
 
@@ -319,8 +340,9 @@ def typification(run: ModelRun) -> str:
     return ""
 
 
-def score(case: Case, run: ModelRun, text: str) -> dict[str, Any]:
-    """Veredicto de una respuesta con la misma regla del bench (real_calls.verdict)."""
+def score(case: Case, run: ModelRun, text: str, keep: bool = False) -> dict[str, Any]:
+    """Veredicto de una respuesta con la misma regla del bench (real_calls.verdict). Con `keep`, también la respuesta
+    completa y la regla aplicada, para poder dejarla vigente (prueba sobre un día)."""
     import real_calls
     import run as bench
 
@@ -336,7 +358,7 @@ def score(case: Case, run: ModelRun, text: str) -> dict[str, Any]:
     )
     transcript = run.user_prompt.split("## Transcripción", 1)[-1]
     quotes = [e.get("cita", "") for c in audit.get("criterios", []) for e in c.get("evidencia", []) if e.get("cita")]
-    return {
+    scored = {
         "verdict": VERDICTS[verdict],
         "failCriteria": sorted(bad),
         "uncertainCriteria": sorted(unsure),
@@ -346,6 +368,17 @@ def score(case: Case, run: ModelRun, text: str) -> dict[str, Any]:
         # los necesita para leer qué vio la IA (docs/plan-loop-prompt.md). Texto enmascarado, el que vio el modelo.
         "findings": import_bench.findings_from(audit, transcript, holds or [], rubric),
     }
+    if not keep:
+        return scored
+    from call_audit import day_test
+
+    minor_only = real_calls.minor_only(bad, set(rubric.minor))
+    scored |= {
+        "raw": audit,
+        "minorOnly": minor_only,
+        "appliedRule": import_bench.applied_rule(verdict, bad, unsure, minor_only),
+    }
+    return day_test.settled_result(scored, rubric)
 
 
 def process_pending(factory: sessionmaker[Session], caller: ModelCaller | None = None) -> int:
@@ -362,9 +395,10 @@ def process_pending(factory: sessionmaker[Session], caller: ModelCaller | None =
             with factory() as session, session.begin():
                 evaluation = session.get(PromptEvaluation, evaluation_id)
                 evaluation.status, evaluation.error, evaluation.finished_at = "failed", str(exc)[:500], now()
-                if is_test(evaluation):
+                if moves_state(evaluation):
                     row = session.get(PromptVersion, evaluation.version)
-                    row.status = "test_failed"
+                    if row.status == "testing":
+                        row.status = "test_failed"
                     add_history(row, "Sistema", "La prueba falló")
     return len(pending)
 
@@ -379,6 +413,7 @@ def run_evaluation(factory: sessionmaker[Session], evaluation_id: str, caller: M
             list(evaluation.case_ids),
             {r["caseId"] for r in evaluation.results},
         )
+        keep, purpose = keeps_response(evaluation), evaluation.purpose
 
     todo = [cid for cid in case_ids if cid not in done_ids]
     workers = max(1, get_settings().prompt_eval_workers)
@@ -397,11 +432,15 @@ def run_evaluation(factory: sessionmaker[Session], evaluation_id: str, caller: M
         if item is None:
             return None
         case, run, app = item
+        from call_audit import day_test
+
+        base = day_test.base_of(run) if keep else {}
         try:
             text, cost, latency = caller(model, system, run.user_prompt)
-            scored = score(case, run, text)
+            scored = score(case, run, text, keep=keep)
         except Exception as exc:  # noqa: BLE001 - una llamada con error no frena la prueba
             return {
+                **base,
                 "caseId": case.id,
                 "verdict": "uncertain",
                 "error": str(exc)[:200],
@@ -417,6 +456,7 @@ def run_evaluation(factory: sessionmaker[Session], evaluation_id: str, caller: M
                 "unvalidatedQuotes": 0,
             }
         return {
+            **base,
             "caseId": case.id,
             "external": case.external_verdict,
             "externalFails": case.external_item_fails,
@@ -437,6 +477,8 @@ def run_evaluation(factory: sessionmaker[Session], evaluation_id: str, caller: M
                 evaluation.results = [*evaluation.results, *results]
                 evaluation.done = len(evaluation.results)
                 evaluation.cost_usd = round(sum(r["cost"] for r in evaluation.results), 6)
+                if purpose == "apply":
+                    apply_batch(session, evaluation, [r["caseId"] for r in results])
         if out_of_credits(results):
             # process_pending la marca fallida; `retry_errors` después reencola solo lo que falta.
             raise RuntimeError("El proveedor del modelo rechazó las llamadas por falta de saldo (402)")
@@ -471,13 +513,55 @@ def run_evaluation(factory: sessionmaker[Session], evaluation_id: str, caller: M
         evaluation = session.get(PromptEvaluation, evaluation_id)
         if evaluation.status == "stopped":
             return
-        evaluation.metrics = metrics(evaluation.results)
+        evaluation.metrics = day_metrics_of(evaluation) if keep else metrics(evaluation.results)
         evaluation.status, evaluation.finished_at = "done", now()
-        if not is_test(evaluation):
-            return
         row = session.get(PromptVersion, evaluation.version)
-        row.status, row.tested_at = "tested", now()
-        add_history(row, "Sistema", f"Terminó la prueba · {evaluation.done} llamadas · {evaluation.cost_usd:.4f} USD")
+        if purpose == "apply":
+            applied = evaluation.metrics["applied"]
+            add_history(
+                row,
+                "Sistema",
+                f"Evaluó con v{row.version} {applied} de {evaluation.done} llamadas que no estaban en la prueba"
+                f" · {evaluation.cost_usd:.4f} USD",
+            )
+            return
+        if not moves_state(evaluation):
+            return
+        if row.status == "testing":
+            row.status = "tested"
+        row.tested_at = now()
+        what = f"Terminó la prueba sobre el {day_label(evaluation.day)}" if purpose == "day" else "Terminó la prueba"
+        add_history(row, "Sistema", f"{what} · {evaluation.done} llamadas · {evaluation.cost_usd:.4f} USD")
+
+
+def day_label(day: str | None) -> str:
+    from call_audit import day_test
+
+    return day_test.day_label(day) if day else "día"
+
+
+def apply_batch(session: Session, evaluation: PromptEvaluation, case_ids: list[str]) -> None:
+    """Un lote de la evaluación de lo que faltaba (AF4): se deja vigente con las reglas de la activación (§2.3), solo
+    si la versión sigue siendo la vigente. Cada resultado guarda qué pasó (`applied`)."""
+    from call_audit import day_test
+
+    row = session.get(PromptVersion, evaluation.version)
+    if row is None or row.status != "active":
+        reasons = dict.fromkeys(case_ids, "notActive")
+    else:
+        reasons = day_test.promote(session, evaluation, case_ids)
+    evaluation.results = [
+        r | {"applied": reasons[r["caseId"]]} if r["caseId"] in reasons else r for r in evaluation.results
+    ]
+
+
+def day_metrics_of(evaluation: PromptEvaluation) -> dict[str, Any]:
+    from call_audit import day_test
+
+    out = day_test.day_metrics(evaluation.results)
+    if evaluation.purpose == "apply":
+        out["applied"] = sum(r.get("applied") == "applied" for r in evaluation.results)
+    return out
 
 
 # --- Métricas ----------------------------------------------------------------------------------------------------
