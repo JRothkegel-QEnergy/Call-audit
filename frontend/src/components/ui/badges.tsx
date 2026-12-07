@@ -35,7 +35,7 @@ export function OutcomeBadge({ verdict }: { verdict: "compliant" | "non_complian
   const rejected = verdict === "non_compliant";
   const Icon = rejected ? X : Check;
   return (
-    <span className={cn("ct", rejected ? "ct-fail" : "ct-pass")}>
+    <span className={cn("ct", rejected ? "ct-fail" : "ct-approved")}>
       <Icon size={14} aria-hidden />
       {rejected ? "Rechazada" : "Aprobada"}
     </span>

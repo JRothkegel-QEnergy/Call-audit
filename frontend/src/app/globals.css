@@ -390,6 +390,13 @@
     color: var(--call-pass-fg);
     border-color: var(--call-pass-border);
   }
+  /* «Aprobada» del Supervisor 2 y del reporte diario: azul (docs/ux/llamadas-diarias/estado.md). Borde blue-600 para
+     que no se pierda sobre la fila en hover, que es blue-100. «Cumple» sigue gris. */
+  .ct-approved {
+    background: var(--blue-100);
+    color: var(--blue-900);
+    border-color: var(--blue-600);
+  }
   .st {
     display: inline-flex;
     align-items: center;
