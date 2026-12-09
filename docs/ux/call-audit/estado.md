@@ -174,12 +174,20 @@
 | 2026-12-07 | D-108 · Botones del criterio siempre «Cumple \| No cumple», en ese orden, para todo criterio. El que coincide con Qubyt confirma (sin formulario, atajo C, aria-label «Cumple, igual que Qubyt»); el otro corrige (abre razón + comentario). Con Dudoso ambos corrigen. Se mantiene «Confirmado por ti» / «Corregido por ti: No cumple». Desaparece el botón «Confirmar» | Johannes |
 | 2026-12-07 | D-109 · Veredicto del criterio «Incumple» → «No cumple» en toda la app (ITEM_VERDICT, encabezados de la cola, title «No cumple = ocurrió», filtros, tablas, exportaciones). Reemplaza la etiqueta de D-20 (por motivo: Cumple / No cumple / Dudoso); criterio y llamada quedan con la misma palabra | Johannes |
 | 2026-12-07 | D-110 · Badge «No cumple» del criterio un poco más oscuro, tono intermedio: nuevo token `--red-300: #efaaa7`; `--verdict-fail-bg` y `--verdict-fail-border` → red-300, texto red-800 #7f2523 (5,01:1, AA). Aplica también al segmento seleccionado «No cumple». No se usa red-700 sólido: queda reservado para acciones destructivas y el chip IA Sí / Evaluador No | Diseñador (alternativa a la propuesta red-700 + blanco) |
+| 2026-12-02 | Cambio 25 (revisión rápida, `25-razonamiento-evaluador.md`): juicio de Qubyt sobre el razonamiento del evaluador (`evaluatorReasoning`, prompt de discrepancias v1.4.0) en Patrones, observaciones, detalle del patrón y Seguimiento; solo `qubico_admin` (restricción de Johannes). **Pendiente de aprobación** (Q1–Q5); supuestos H-164 a H-169; R-25.1 a R-25.3; decisiones desde D-115 al aprobar (D-111 a D-114 ya tomadas). Registro Legal omitido por instrucción de Johannes | Diseñador; pedido de Johannes |
+| 2026-12-02 | D-111 · Cambio 25: textos de los estados del razonamiento del evaluador: `yes` «Observación correcta», `partly` «Observación en parte mal aplicada», `no` «Observación incorrecta» (reemplazan «Se sostiene / en parte / no se sostiene»). Abierto: posible cuarto estado en el prompt v1.4.1 para «la observación no habla de este motivo», sin nombre aún. Q1–Q5 siguen pendientes | Johannes (vía coordinador) |
+| 2026-12-02 | D-112 · Cambio 25: cuarto estado «Observación no detallada para este criterio»: reemplaza a «Observación incorrecta» cuando `holds = "no"` y la mayoría de los desacuerdos del grupo son fp (Qubyt no cumple, evaluador cumple); se deriva sin IA (R-25.4). Cierra el estado abierto de §1.1 | Johannes (vía coordinador) |
+| 2026-12-02 | D-113 · Nunca «IA incumple / IA cumple / IA dudosa». Marcas por caso: «Qubyt cumple / Qubyt no cumple / Qubyt dudoso» y «Evaluador cumple / Evaluador no cumple», en cualquier columna de desacuerdo o marca del detalle del patrón (R-25.5) | Johannes (vía coordinador) |
+| 2026-12-02 | D-114 · Cambio 25 (diseñador, coherente con D-112 y D-113): tono del cuarto estado `neutral` con borde punteado; filtro `undetailed` entre «en parte» y «correcta»; columnas «Qubyt» y «Evaluador» con el sujeto repetido en cada celda; leyenda de `CaseMix` y badge `DIRECTION` con las mismas marcas; «Revisión manual» sin prefijo | Diseñador |
 
 ## Preguntas abiertas
 
-Ninguna bloqueante.
+- Cambio 25: Q1–Q5 de `25-razonamiento-evaluador.md` §9 (bloquean la UI del razonamiento del evaluador).
 
 ## Pendientes no bloqueantes
+
+- D-113 fuera del Cambio 25: «IA dudosa» sigue en `/discrepancies` del supervisor (`app/(app)/discrepancies/page.tsx`); revisar esa vista con las marcas «Qubyt …» / «Evaluador …».
+- Cambio 25: el informe Markdown del backend (`EVALUATOR_HOLDS_LABEL`) debe usar los textos de D-111/D-112 y la regla R-25.4.
 
 - Cambio 21: verificación visual en el navegador (login animado, sidebar, invitación, heatmap, Calidad de la IA, Calidad del servicio, mosaico de acuerdo). En Safari el webm con alfa no se reproduce; queda el poster estático.
 - Cambio 21: correo de invitación (`src/call_audit/notify/email.py`) sigue con logo Qubico y colores viejos; propuesta en `21-marca-qubyt.md` §8, absorbida por el Cambio 22. No borrar `frontend/public/brand/qubico-logo.png` mientras el correo lo use.

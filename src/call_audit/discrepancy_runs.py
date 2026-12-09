@@ -322,7 +322,16 @@ def patterns_from(result: dict, rows_c: list[dict], cid: int, weight: float) -> 
     out = []
     items = [(from_prompt(p), False) for p in result.get("patterns", [])]
     items += [
-        ({"title": o.get("text", ""), "cases": o.get("cases", []), "explanation": "", "quotes": []}, True)
+        (
+            {
+                "title": o.get("text", ""),
+                "cases": o.get("cases", []),
+                "explanation": "",
+                "quotes": [],
+                **({"evaluator_reasoning": o["evaluator_reasoning"]} if o.get("evaluator_reasoning") else {}),
+            },
+            True,
+        )
         for o in result.get("observations", [])
     ]
     for p, observation in items:
@@ -520,7 +529,26 @@ def ai_fields(data: dict) -> dict:
         "sideEffects": text_or_none(data.get("side_effects")),
         "expectedFix": [str(c) for c in fix] if isinstance(fix, list) else None,
         "tentative": tentative if isinstance(tentative, bool) else None,
+        # Prompt v1.4+. Solo el admin Qubico: ver without_admin_only.
+        "evaluatorReasoning": analysis.evaluator_reasoning(data),
     }
+
+
+# Campos del análisis que solo ve el admin Qubico, ni siquiera la cuenta de solo lectura (Johannes, 2026-12-02).
+ADMIN_ONLY_FIELDS = ("evaluatorReasoning",)
+
+
+def without_admin_only(value: Any) -> Any:
+    """Copia de una respuesta del análisis sin los campos de ADMIN_ONLY_FIELDS, a cualquier profundidad."""
+    if isinstance(value, dict):
+        return {k: without_admin_only(v) for k, v in value.items() if k not in ADMIN_ONLY_FIELDS}
+    if isinstance(value, list):
+        return [without_admin_only(v) for v in value]
+    return value
+
+
+def for_role(value: Any, role: str) -> Any:
+    return value if role == "qubico_admin" else without_admin_only(value)
 
 
 def kind_counts(cases: list[dict]) -> dict[str, int]:

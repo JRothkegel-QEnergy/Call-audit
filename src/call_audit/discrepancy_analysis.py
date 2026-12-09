@@ -15,6 +15,7 @@ Con --dry-run solo deja los pedidos en disco y estima tokens y costo, sin llamar
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import tomllib
@@ -25,7 +26,9 @@ from typing import Any
 from call_audit.ingestion.import_bench import bench, real_calls
 
 ROOT = Path(__file__).resolve().parents[2]
-PROMPT_VERSION = "1.3.0"
+# v1.4.0: la observación de calidad del evaluador entra en cada caso y la IA juzga su razonamiento en
+# evaluator_reasoning, un campo que solo ve el admin Qubico.
+PROMPT_VERSION = "1.4.0"
 PROMPT_DIR = ROOT / "prompts" / "discrepancy_analysis"
 # Sonnet 5.5 por la API de Anthropic (Johannes, 2026-11-05): el modelo del piloto y de la corrida completa.
 DEFAULT_MODEL = "claude-sonnet-5-5"
@@ -53,6 +56,9 @@ KIND_LABEL = {
 # cambia: es una estimación, el costo real sale del uso que devuelve el proveedor.
 CHARS_PER_TOKEN = 2.1
 EXPECTED_OUTPUT_TOKENS = 3000
+# La pasada que junta muchas tandas devuelve todos los casos del motivo: con 12 tandas superó los 16.000 tokens de
+# salida por defecto (motivo 18, 2026-12-02).
+MERGE_MAX_TOKENS = 48_000
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -91,6 +97,10 @@ def render_case(r: dict, transcript: list[dict] | None) -> str:
     for q in r["ai_quotes"]:
         lines.append(f"Cita de la IA [{mmss(q['startMs'])}]: «{q['quote']}»")
     lines.append(f"Comentario del evaluador: {r['excel_comment'] or '(sin comentario)'}")
+    lines.append(
+        "Observación de calidad del evaluador (de toda la llamada): "
+        f"{r.get('excel_observation') or '(sin observación)'}"
+    )
     manual = []
     if r.get("manual_item"):
         manual.append(f"en este motivo dijo {r['manual_item']['verdict']} ({r['manual_item']['action']})")
@@ -234,6 +244,7 @@ def validate_quotes(analysis: dict, sent: list[dict], transcripts: dict[str, lis
     for r in sent:
         turns = transcripts.get(r["call_id"]) or r["transcript_excerpt"]
         texts = [t["text"] for t in turns] + [r["ai_comment"] or "", r["excel_comment"] or ""]
+        texts.append(r.get("excel_observation") or "")
         texts += [q["quote"] for q in r["ai_quotes"]] + r.get("manual_notes", [])
         sources[r["call_id"]] = sources.get(r["call_id"], "") + " " + " ".join(texts)
     missing = 0
@@ -242,6 +253,27 @@ def validate_quotes(analysis: dict, sent: list[dict], transcripts: dict[str, lis
             q["validated"] = real_calls.quote_found(q.get("text", ""), sources.get(str(q.get("call_id")), ""))
             missing += not q["validated"]
     return missing
+
+
+EVALUATOR_HOLDS = ("yes", "partly", "no")
+# Nombres para leer (Johannes, 2026-12-02): el código del prompt queda en inglés.
+EVALUATOR_HOLDS_LABEL = {
+    "yes": "Observación correcta",
+    "partly": "Observación en parte mal aplicada",
+    "no": "Observación incorrecta",
+}
+
+
+def evaluator_reasoning(item: dict) -> dict | None:
+    """Juicio sobre el razonamiento del evaluador según sus observaciones de calidad (prompt v1.4+). Solo para el admin
+    Qubico: no va en el título ni en la explicación, que también ve el verificador. Sin dato o mal formado = None."""
+    value = item.get("evaluator_reasoning")
+    if not isinstance(value, dict) or value.get("holds") not in EVALUATOR_HOLDS:
+        return None
+    text = value.get("text")
+    if not isinstance(text, str) or not text.strip():
+        return None
+    return {"holds": value["holds"], "text": text.strip()}
 
 
 def criterion_counts(rows: list[dict], n_calls: int) -> dict:
@@ -287,13 +319,22 @@ def write_report(out: Path, results: list[dict], model: str) -> None:
                 lines.append(f"- **Debería corregir:** {', '.join(p['expected_fix'])}")
             if p.get("side_effects"):
                 lines.append(f"- **Efectos laterales:** {p['side_effects']}")
+            reasoning = evaluator_reasoning(p)
+            if reasoning:
+                label = EVALUATOR_HOLDS_LABEL[reasoning["holds"]]
+                lines.append(f"- **{label}:** {reasoning['text']}")
             for q in p.get("quotes", []):
                 mark = "" if q.get("validated") else " ⚠ cita no encontrada"
                 lines.append(f"  - {q.get('call_id')}: «{q.get('text')}»{mark}")
             lines.append("")
         if a.get("observations"):
             lines += ["**Observaciones:**", ""]
-            lines += [f"- {', '.join(o.get('cases', []))}: {o.get('text')}" for o in a["observations"]]
+            for o in a["observations"]:
+                reasoning = evaluator_reasoning(o)
+                extra = ""
+                if reasoning:
+                    extra = f" · {EVALUATOR_HOLDS_LABEL[reasoning['holds']]}: {reasoning['text']}"
+                lines.append(f"- {', '.join(o.get('cases', []))}: {o.get('text')}{extra}")
             lines.append("")
         if a.get("unexplained_cases"):
             lines += [f"**Sin explicar:** {', '.join(a['unexplained_cases'])}", ""]
@@ -344,20 +385,48 @@ def main() -> None:
             continue
         usage: dict[str, int] = Counter()
         latency = 0
-        partials = []
+        text, returned_model = "", cfg["name"]
+
+        def ask(prompt: str, user: str, cid: int = cid, usage: Counter = usage, max_tokens: int | None = None) -> dict:
+            """Un pedido; si el JSON no se puede leer, reintenta una vez, como el análisis de la app."""
+            nonlocal text, returned_model, latency
+            call_cfg = {**cfg, "max_tokens": max_tokens} if max_tokens else cfg
+            for attempt in range(2):
+                text, returned_model, used, ms = bench.call_with_retries(call_cfg, f"c{cid}", prompt, user)
+                usage.update({k: v for k, v in used.items() if isinstance(v, int)})
+                latency += ms
+                try:
+                    return parse_response(text)
+                except ValueError:
+                    if attempt:
+                        raise
+            raise AssertionError("unreachable")
+
+        def batch(i: int, user: str, cid: int = cid) -> dict:
+            """Una tanda. Se guarda al llegar y se reusa si el pedido no cambió: si falla la pasada que junta las
+            tandas, reintentar el motivo no vuelve a pagarlas."""
+            part = out / f"c{cid}.{i}.part.json"
+            key = hashlib.sha256((system + user).encode("utf-8")).hexdigest()
+            if part.exists():
+                saved = json.loads(part.read_text(encoding="utf-8"))
+                if saved.get("key") == key:
+                    return saved["result"]
+            result = ask(system, user)
+            part.write_text(json.dumps({"key": key, "result": result}, ensure_ascii=False), encoding="utf-8")
+            return result
+
         try:
-            for user, _ in requests:
-                text, returned_model, used, ms = bench.call_with_retries(cfg, f"c{cid}", system, user)
-                usage.update({k: v for k, v in used.items() if isinstance(v, int)})
-                latency += ms
-                partials.append(parse_response(text))
-            if len(partials) > 1:
-                user = merge_request(cid, of_criterion[0], counts, partials)
-                text, returned_model, used, ms = bench.call_with_retries(cfg, f"c{cid}", merge_system, user)
-                usage.update({k: v for k, v in used.items() if isinstance(v, int)})
-                latency += ms
-            analysis = parse_response(text)
-        except ValueError as exc:
+            partials = [batch(i, user) for i, (user, _) in enumerate(requests, 1)]
+            analysis = (
+                partials[0]
+                if len(partials) == 1
+                else ask(
+                    merge_system,
+                    merge_request(cid, of_criterion[0], counts, partials),
+                    max_tokens=MERGE_MAX_TOKENS,
+                )
+            )
+        except (ValueError, RuntimeError) as exc:
             # Un motivo que falla no corta los demás: queda la respuesta cruda para revisarla.
             (out / f"c{cid}.error.txt").write_text(text, encoding="utf-8")
             cost = bench.cost_usd(cfg, dict(usage)) or 0
@@ -392,7 +461,7 @@ def main() -> None:
             "meta": json.loads(path.with_suffix(".meta.json").read_text(encoding="utf-8")),
         }
         for path in out.glob("c*.json")
-        if not path.name.endswith(".meta.json")
+        if re.fullmatch(r"c\d+\.json", path.name)  # sin .meta.json ni las tandas (.part.json)
     ]
     results.sort(key=lambda r: -disagreements[r["meta"]["criterion_id"]])
     write_report(out, results, cfg["name"])

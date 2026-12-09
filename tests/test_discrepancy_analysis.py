@@ -94,3 +94,22 @@ def test_validate_quotes_against_what_the_model_received() -> None:
     }
     assert analysis.validate_quotes(result, sent, TRANSCRIPTS) == 1
     assert [q["validated"] for q in result["patterns"][0]["quotes"]] == [True, True, False]
+
+
+def test_case_carries_the_evaluator_quality_observation() -> None:
+    """La «Observacion Calidad» del evaluador va en cada caso y se puede citar (prompt v1.4.0)."""
+    with_obs = row("1001", "fp") | {"excel_observation": "5:17 no indica medio de pago"}
+    assert "Observación de calidad del evaluador (de toda la llamada): 5:17 no indica medio de pago" in (
+        analysis.render_case(with_obs, None)
+    )
+    assert "(sin observación)" in analysis.render_case(row("2001", "fn"), None)
+    result = {"patterns": [{"quotes": [{"call_id": "1001", "text": "no indica medio de pago"}]}]}
+    assert analysis.validate_quotes(result, [with_obs], {}) == 0
+
+
+def test_evaluator_reasoning_only_when_well_formed() -> None:
+    ok = {"evaluator_reasoning": {"holds": "no", "text": " Exige el medio de pago, que la pauta no pide. "}}
+    assert analysis.evaluator_reasoning(ok) == {"holds": "no", "text": "Exige el medio de pago, que la pauta no pide."}
+    for bad in ({}, {"evaluator_reasoning": None}, {"evaluator_reasoning": {"holds": "quizás", "text": "x"}}):
+        assert analysis.evaluator_reasoning(bad) is None
+    assert analysis.evaluator_reasoning({"evaluator_reasoning": {"holds": "yes", "text": "  "}}) is None
