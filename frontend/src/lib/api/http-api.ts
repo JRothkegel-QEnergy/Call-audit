@@ -259,6 +259,7 @@ export const httpApi: ApiClient = {
       reason,
       applyDay: opts?.applyDay ?? false,
       applyMissing: opts?.applyMissing ?? [],
+      withoutTest: opts?.withoutTest ?? false,
     }),
   exportPromptVersion: async (version) => {
     const response = await fetch(`/api/admin/prompts/${encodeURIComponent(version)}/export`, { credentials: "same-origin" });

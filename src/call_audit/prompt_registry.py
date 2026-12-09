@@ -225,13 +225,24 @@ def update_draft(
     add_history(row, author.name, "Editó el borrador")
 
 
-def activate(session: Session, row: PromptVersion, *, actor: User, reason: str) -> bool:
-    """Activa una versión probada, o vuelve a una retirada que fue probada. Devuelve True si fue volver atrás."""
+def activate(session: Session, row: PromptVersion, *, actor: User, reason: str, without_test: bool = False) -> bool:
+    """Activa una versión probada, o vuelve a una retirada que fue probada o activada sin probar.
+
+    Con `without_test` un admin activa un borrador (o una prueba fallida) sin probarlo (27-activar-sin-prueba.md).
+    Devuelve True si fue volver atrás.
+    """
     rollback = row.status == "retired"
-    if not (row.status == "tested" or (rollback and (row.tested_at or row.source in ("repo", "bench")))):
-        raise PromptError(["Solo se activan versiones probadas."])
-    if not reason.strip():
-        raise PromptError(["Escribe el motivo de la activación."])
+    if without_test:
+        if row.status not in ("draft", "test_failed"):
+            raise PromptError(["Solo se activa sin probar un borrador o una versión con error de prueba."])
+        if not reason.strip():
+            raise PromptError(["Escribe por qué la activas sin probar."])
+    else:
+        was_used = row.tested_at or row.source in ("repo", "bench") or row.activated_without_test
+        if not (row.status == "tested" or (rollback and was_used)):
+            raise PromptError(["Solo se activan versiones probadas."])
+        if not reason.strip():
+            raise PromptError(["Escribe el motivo de la activación."])
     current = active(session)
     if current is not None and current.version != row.version:
         current.status = "retired"
@@ -239,7 +250,11 @@ def activate(session: Session, row: PromptVersion, *, actor: User, reason: str) 
         add_history(current, actor.name, f"Retirada al activar v{row.version}")
     row.status, row.activated_at, row.activated_by_id = "active", now(), actor.id
     row.activation_reason, row.retired_at = reason.strip(), None
-    add_history(row, actor.name, "Volvió a esta versión" if rollback else "Activó la versión")
+    if without_test:
+        row.activated_without_test = True
+        add_history(row, actor.name, f"Activó la versión sin probar · Motivo: {reason.strip()}")
+    else:
+        add_history(row, actor.name, "Volvió a esta versión" if rollback else "Activó la versión")
     return rollback
 
 

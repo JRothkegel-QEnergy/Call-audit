@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AdminHeader } from "@/components/admin/admin-header";
-import { PromptStatusBadge } from "@/components/admin/prompt-status";
+import { isUntested, PromptStatusBadge } from "@/components/admin/prompt-status";
 import { Button } from "@/components/ui/button";
 import { AsyncView } from "@/components/ui/states";
 import { api } from "@/lib/api";
@@ -53,7 +53,9 @@ export default function PromptVersionsPage() {
                   <tr key={v.version} className="clickable" tabIndex={0} onClick={open} onKeyDown={(e) => e.key === "Enter" && open()}>
                     <td className="tabular font-semibold">v{v.version}</td>
                     <td>
-                      <PromptStatusBadge status={v.status} />
+                      <span className="inline-flex flex-wrap gap-1">
+                        <PromptStatusBadge status={v.status} untested={isUntested(v)} />
+                      </span>
                     </td>
                     <td>{SOURCE[v.source]}</td>
                     <td>{v.model || "—"}</td>

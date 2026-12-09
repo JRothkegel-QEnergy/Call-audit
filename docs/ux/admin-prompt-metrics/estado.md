@@ -365,3 +365,17 @@
 | 2026-12-07 | R-AF1 cerrado: el Excel del 4-dic no vino corrido (solo la cuenta de cargo trajo códigos internos); se trata en el prompt v3.3 | Johannes (vía coordinador) |
 | 2026-12-07 | Especificación entregada (`26`): `purpose` `day` y `apply`, modelo fijo = `pipeline_model`, elegibilidad calculada al activar, `activation-preview`, promoción a `ModelRun` con `v{n} automático` + `doubts.settle`, control segmentado en la pestaña Prueba, textos y estados. Esperando aprobación para programar | Diseñador |
 | 2026-12-07 | **Especificación `26` aprobada.** Johannes, textual: «apruebo». Sin gates de diseño pendientes: se programa con los componentes existentes. Condiciones para el implementador: validar primero en el navegador con datos sintéticos y el doble de la IA (`26` §8, sin costo); la corrida real del 4-dic solo con OK de Johannes y el costo a la vista; tests mínimos de `26` §7.6 | Johannes (vía coordinador) |
+
+---
+
+## Activar una versión del prompt sin probar (pedido 2026-12-09)
+
+- **Estado:** AG1-AG5 **aprobadas** (todas A) el 2026-12-09. Especificación en `27-activar-sin-prueba.md`: lista para programar con los componentes existentes (sin Fase 8). Sin gates de diseño pendientes.
+- **Origen:** Johannes (vía coordinador) quiere activar v3.4 (2 reglas: criterio 6 monto asegurado como observación por pedido de S4P; TCR como OTRO) sin la prueba de USD 8-10. Ya decidido: no se prueba.
+- **Legal:** omitido por instrucción de Johannes.
+
+| Fecha | Decisión | Origen |
+|---|---|---|
+| 2026-12-09 | Ya decidido: se permite activar sin probar, saltando la regla de `prompt_registry.activate()` | Johannes (vía coordinador) |
+| 2026-12-09 | Propuesta `27`: botón secundario «Activar sin probar…» (solo Admin, `draft`/`test_failed`), diálogo con aviso ámbar + reglas que cambian + motivo obligatorio, historial «Activó la versión sin probar · Motivo», bitácora `prompt_activated_untested`, columna `activated_without_test`, etiqueta «Sin probar» hasta tener una prueba, sin efecto en reportes ni «Hay cambios». Esperando AG1-AG5 | Diseñador |
+| 2026-12-09 | **AG1-AG5 aprobadas, todas A.** Johannes, textual: «Apruebo todas A». Botón secundario en la cabecera; desde Borrador y Error de prueba; aviso + reglas + motivo obligatorio sin casilla extra; etiqueta «Sin probar» hasta tener una prueba terminada; se puede volver a ella si se retira y probarla vigente contra la referencia (opcional, con costo a la vista). El código lo hace el coordinador | Johannes (vía coordinador) |

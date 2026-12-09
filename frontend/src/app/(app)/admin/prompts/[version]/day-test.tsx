@@ -652,3 +652,136 @@ export function ActivateDialog({
     </Dialog>
   );
 }
+
+// --- ¿Activar v{n} sin probar? (27-activar-sin-prueba.md §3) ------------------------------------------------------------
+
+const MAX_RULES = 7;
+
+export function UntestedActivateDialog({
+  open,
+  onOpenChange,
+  detail,
+  onDone,
+  onShowDiff,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  detail: PromptVersionDetail;
+  onDone: (message: string) => void;
+  onShowDiff: () => void;
+}) {
+  const v = detail.meta.version;
+  const current = detail.activeVersion;
+  const preview = useAsync(async () => (open ? api.getActivationPreview(v) : null), [open, v]);
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const ids = useId();
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setError(null);
+  }
+  const rules = detail.diff?.kind === "rules" ? detail.diff.rules : null;
+  const empty = !reason.trim();
+  const pipelineRunning = preview.data?.dayTest?.pipelineRunning ?? false;
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`¿Activar v${v} sin probar?`}
+      description={<p className="m-0">Reemplaza a v{current} para los lotes que lleguen desde ahora.</p>}
+      footer={
+        <>
+          <Button
+            variant="primary"
+            loading={busy}
+            disabled={empty}
+            aria-describedby={empty ? `${ids}-needs-reason` : undefined}
+            onClick={async () => {
+              if (!reason.trim()) return setError("Escribe por qué la activas sin probar.");
+              setBusy(true);
+              setError(null);
+              try {
+                await api.activatePromptVersion(v, reason.trim(), { withoutTest: true });
+                setReason("");
+                onDone(`Prompt v${v} vigente, sin probar. Los lotes nuevos se evalúan con ella.`);
+              } catch (err) {
+                if (err instanceof ApiError && err.message === "test_running")
+                  setError(`Hay una prueba de v${v} en curso: espera a que termine para activar.`);
+                else if (err instanceof ApiError && err.errors.length) setError(err.errors[0]);
+                else setError("No pudimos activar la versión. Intenta de nuevo.");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Activar v{v} sin probar
+          </Button>
+          <Button onClick={() => onOpenChange(false)}>Cancelar</Button>
+        </>
+      }
+    >
+      <div
+        className="flex items-start gap-1.5 rounded-sm border border-[var(--amber-600)] bg-[var(--amber-100)] px-2 py-1.5 text-[13px] text-amber-800"
+        role="note"
+      >
+        <AlertTriangle size={14} aria-hidden className="mt-0.5 flex-none" />
+        <span>
+          v{v} no tiene ninguna prueba: no sabemos cómo evalúa frente a la planilla de la corredora ni frente a v{current}. Los lotes
+          nuevos se evaluarán con ella apenas la actives.
+        </span>
+      </div>
+
+      <div className="grid gap-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="m-0 font-semibold">
+            {rules
+              ? `Cambia ${rules.length} ${rules.length === 1 ? "regla" : "reglas"} respecto de v${current}`
+              : "Cambia el system prompt completo (sin detalle por regla)."}
+          </p>
+          <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-[13px] underline" onClick={onShowDiff}>
+            Ver diferencias
+          </button>
+        </div>
+        {rules && rules.length > 0 && (
+          <ul className="help m-0 pl-4">
+            {rules.slice(0, MAX_RULES).map((r) => (
+              <li key={r.id}>{r.title}</li>
+            ))}
+            {rules.length > MAX_RULES && <li>y {rules.length - MAX_RULES} más</li>}
+          </ul>
+        )}
+      </div>
+
+      <p className="m-0">Las llamadas ya evaluadas no cambian.</p>
+      {pipelineRunning && (
+        <p className="help m-0">
+          Hay una pasada del pipeline en curso con v{current}: esas llamadas quedarán con v{current}.
+        </p>
+      )}
+
+      <label className="field">
+        Por qué la activas sin probar (obligatorio)
+        <textarea
+          className="control"
+          rows={2}
+          autoFocus
+          placeholder="Ej.: cambio acotado a 2 reglas pedido por S4P; se prueba después si hace falta."
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+      </label>
+      {empty && (
+        <span id={`${ids}-needs-reason`} className="help">
+          Escribe el motivo para activar.
+        </span>
+      )}
+      {error && (
+        <span className="field-error" role="alert">
+          {error}
+        </span>
+      )}
+    </Dialog>
+  );
+}

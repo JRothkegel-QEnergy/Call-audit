@@ -30,6 +30,7 @@ const ACTION_LABEL: Record<string, string> = {
   prompt_test_stopped: "Detuvo la prueba de un prompt",
   prompt_activated: "Activó una versión del prompt",
   prompt_rolled_back: "Volvió a una versión del prompt",
+  prompt_activated_untested: "Activó una versión del prompt sin probar",
   agent_search: "Buscó o filtró por ejecutivo",
   pii_exported: "Exportó con datos personales",
   "catalog.edit": "Editó un seguro",
