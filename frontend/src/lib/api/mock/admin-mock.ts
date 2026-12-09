@@ -194,6 +194,7 @@ const meta = (version: string, status: PromptVersion["status"], changelog: strin
   activatedBy: null,
   activatedAt: null,
   activationReason: null,
+  activatedWithoutTest: false,
   retiredAt: null,
   ...extra,
 });
@@ -821,12 +822,23 @@ export const adminMock: AdminApi = {
     wait(() => {
       const p = find(version);
       const rollback = p.meta.status === "retired";
-      if (!reason.trim()) throw new ApiError("invalid_prompt", ["Escribe la razón de la activación."]);
+      const untested = opts?.withoutTest ?? false;
+      if (untested && !["draft", "test_failed"].includes(p.meta.status))
+        throw new ApiError("invalid_prompt", ["Solo se activa sin probar un borrador o una versión con error de prueba."]);
+      if (!reason.trim())
+        throw new ApiError("invalid_prompt", [untested ? "Escribe por qué la activas sin probar." : "Escribe la razón de la activación."]);
       const cur = active();
-      if (cur !== p) Object.assign(cur.meta, { status: "retired", retiredAt: iso() });
+      if (cur !== p) {
+        Object.assign(cur.meta, { status: "retired", retiredAt: iso() });
+        cur.history.push({ at: iso(), actor: currentUser()?.name ?? "?", action: `Retirada al activar v${version}` });
+      }
       Object.assign(p.meta, { status: "active", activatedAt: iso(), activatedBy: currentUser()?.name ?? null, activationReason: reason, retiredAt: null });
+      if (untested) {
+        p.meta.activatedWithoutTest = true;
+        p.history.push({ at: iso(), actor: currentUser()?.name ?? "?", action: `Activó la versión sin probar · Motivo: ${reason.trim()}` });
+      }
       state.changedInApp = true;
-      log(rollback ? "prompt_rolled_back" : "prompt_activated", `Prompt v${version}`, reason);
+      log(untested ? "prompt_activated_untested" : rollback ? "prompt_rolled_back" : "prompt_activated", `Prompt v${version}`, reason);
       const d = dayRuns.get(version);
       if (opts?.applyDay && d?.status === "done" && !appliedDays.has(version)) {
         appliedDays.add(version);

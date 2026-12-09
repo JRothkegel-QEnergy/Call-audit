@@ -592,6 +592,8 @@ export interface PromptVersion {
   activatedBy: string | null;
   activatedAt: string | null;
   activationReason: string | null;
+  /** Un admin la activó sin probar (27-activar-sin-prueba.md). */
+  activatedWithoutTest?: boolean;
   retiredAt: string | null;
   evaluation?: PromptEvaluation | null;
 }

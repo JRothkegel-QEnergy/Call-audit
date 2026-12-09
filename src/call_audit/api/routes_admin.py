@@ -388,6 +388,7 @@ def prompt_out(row: PromptVersion) -> dict:
         "activatedBy": row.activated_by.name if row.activated_by else None,
         "activatedAt": iso(row.activated_at),
         "activationReason": row.activation_reason,
+        "activatedWithoutTest": row.activated_without_test,
         "retiredAt": iso(row.retired_at),
     }
 
@@ -1028,21 +1029,28 @@ class ActivateIn(BaseModel):
     # estos días que no estaban en la prueba (AF4).
     apply_day: bool = Field(False, alias="applyDay")
     apply_missing: list[str] = Field(default_factory=list, alias="applyMissing")
+    # Activar sin probar (27-activar-sin-prueba.md): solo borrador o error de prueba, sin reusar días.
+    without_test: bool = Field(False, alias="withoutTest")
 
 
 @router.post("/admin/prompts/{version}/activate", status_code=204)
 def activate_prompt(version: str, body: ActivateIn, session: DbSession, user: Admin) -> None:
     row = get_prompt(session, version)
     day_evaluation = day_test.latest_day(session, version, done=True)
-    if (body.apply_day or body.apply_missing) and day_test.running(session, version) is not None:
+    if body.without_test and (body.apply_day or body.apply_missing):
+        raise HTTPException(400, "without_test_no_apply")
+    if (body.without_test or body.apply_day or body.apply_missing) and day_test.running(session, version) is not None:
         raise HTTPException(409, "test_running")
     try:
-        rollback = prompt_registry.activate(session, row, actor=user, reason=body.reason)
+        rollback = prompt_registry.activate(
+            session, row, actor=user, reason=body.reason, without_test=body.without_test
+        )
     except PromptError as exc:
         raise bad_prompt(exc) from exc
-    accounts.log(
-        session, user, "prompt_rolled_back" if rollback else "prompt_activated", f"Prompt v{version}", body.reason
+    action = (
+        "prompt_activated_untested" if body.without_test else "prompt_rolled_back" if rollback else "prompt_activated"
     )
+    accounts.log(session, user, action, f"Prompt v{version}", body.reason)
     usable = day_evaluation is not None and day_evaluation.model == get_settings().pipeline_model
     if body.apply_day and usable:
         # En la misma transacción que la activación (§2.5).

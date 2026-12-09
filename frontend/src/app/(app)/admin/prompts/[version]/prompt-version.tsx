@@ -12,16 +12,17 @@ import { QualityHeader } from "@/components/admin/quality-header";
 import { PromptDiff } from "@/components/admin/prompt-diff";
 import { PromptForm } from "@/components/admin/prompt-form";
 import { PromptReader } from "@/components/admin/prompt-reader";
-import { PromptStatusBadge } from "@/components/admin/prompt-status";
+import { isUntested, PromptStatusBadge } from "@/components/admin/prompt-status";
 import { Button } from "@/components/ui/button";
 import { MetricHelp } from "@/components/ui/metric-help";
 import { AsyncView } from "@/components/ui/states";
 import { api } from "@/lib/api";
 import type { CriterionScores, DayEvaluation, EvaluationMetrics, PromptEvaluation, PromptVersionDetail, ReferenceMetrics } from "@/lib/api/admin-types";
-import { ActivateDialog, DayTestView, TestDialog, type TestMode } from "./day-test";
+import { ActivateDialog, DayTestView, TestDialog, UntestedActivateDialog, type TestMode } from "./day-test";
 import { cn } from "@/lib/cn";
 import { pct, shortDateTime } from "@/lib/format";
 import { useRubric } from "@/lib/rubric";
+import { useSession } from "@/lib/session";
 import { useAsync } from "@/lib/use-async";
 
 type Tab = "read" | "diff" | "test" | "history" | "edit";
@@ -42,6 +43,8 @@ export function PromptVersionView({ version }: { version: string }) {
   const [testOpen, setTestOpen] = useState(search.get("test") === "1");
   const [testMode, setTestMode] = useState<TestMode | null>(search.get("test") === "1" ? "reference" : null);
   const [activateOpen, setActivateOpen] = useState(false);
+  const [untestedOpen, setUntestedOpen] = useState(false);
+  const isAdmin = useSession().user?.role === "qubico_admin";
 
   // Las pruebas corren en el worker: se consulta su avance mientras alguna está en cola o corriendo.
   const d = data.data?.detail;
@@ -70,8 +73,13 @@ export function PromptVersionView({ version }: { version: string }) {
           const isActive = meta.status === "active";
           const previous = isActive ? all.find((v) => v.status === "retired") : undefined;
           const canActivate = meta.status === "tested" || meta.status === "retired";
-          // Una versión probada o retirada también se puede probar: suma la otra prueba u otro día (26 §2.2).
-          const canTest = ["draft", "test_failed", "tested", "retired"].includes(meta.status);
+          const untested = isUntested(meta);
+          // Una versión probada o retirada también se puede probar: suma la otra prueba u otro día (26 §2.2). La
+          // vigente que se activó sin probar, solo contra la referencia (27 AG5).
+          const testActiveUntested = isActive && untested;
+          const canTest = ["draft", "test_failed", "tested", "retired"].includes(meta.status) || testActiveUntested;
+          // Activar sin probar: solo el admin, desde borrador o error de prueba (27 AG1, AG2).
+          const canActivateUntested = isAdmin && (meta.status === "draft" || meta.status === "test_failed");
           const testRunning = detail.testRunning ?? running;
           const referenceDone = detail.evaluation?.status === "done";
           const openTest = (mode?: TestMode) => {
@@ -113,10 +121,30 @@ export function PromptVersionView({ version }: { version: string }) {
                         </Button>
                       )}
                       {canTest && (
-                        <Button variant={canActivate ? "default" : "primary"} disabled={testRunning} onClick={() => openTest()}>
+                        <Button
+                          variant={canActivate || isActive ? "default" : "primary"}
+                          disabled={testRunning}
+                          onClick={() => openTest(testActiveUntested ? "reference" : undefined)}
+                        >
                           <FlaskConical size={14} aria-hidden />
                           {meta.status === "test_failed" ? "Reintentar la prueba" : "Probar…"}
                         </Button>
+                      )}
+                      {canActivateUntested && (
+                        <>
+                          <Button
+                            disabled={testRunning}
+                            aria-describedby={testRunning ? "activate-untested-wait" : undefined}
+                            onClick={() => setUntestedOpen(true)}
+                          >
+                            Activar sin probar…
+                          </Button>
+                          {testRunning && (
+                            <span id="activate-untested-wait" className="help">
+                              Espera a que termine la prueba para activar.
+                            </span>
+                          )}
+                        </>
                       )}
                       {canActivate && (
                         <>
@@ -145,11 +173,13 @@ export function PromptVersionView({ version }: { version: string }) {
                 />
               </div>
               <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
-                <PromptStatusBadge status={meta.status} />
+                <PromptStatusBadge status={meta.status} untested={untested} />
                 <span className="text-muted-foreground">
                   {meta.model || "sin modelo"} · creada por {meta.createdBy}
                   {meta.createdAt ? ` el ${shortDateTime(meta.createdAt)}` : ""}
-                  {meta.activatedAt ? ` · activada el ${shortDateTime(meta.activatedAt)}` : ""}
+                  {meta.activatedAt
+                    ? ` · activada${meta.activatedWithoutTest ? " sin probar" : ""} el ${shortDateTime(meta.activatedAt)}`
+                    : ""}
                 </span>
                 {meta.rationale && <span className="text-muted-foreground">· Por qué: {meta.rationale}</span>}
               </div>
@@ -283,6 +313,20 @@ export function PromptVersionView({ version }: { version: string }) {
                 onTestReference={() => {
                   setActivateOpen(false);
                   openTest("reference");
+                }}
+              />
+              <UntestedActivateDialog
+                open={untestedOpen}
+                onOpenChange={setUntestedOpen}
+                detail={detail}
+                onDone={(message) => {
+                  setUntestedOpen(false);
+                  toast(message);
+                  void reload({ silent: true });
+                }}
+                onShowDiff={() => {
+                  setUntestedOpen(false);
+                  setTab("diff");
                 }}
               />
             </>

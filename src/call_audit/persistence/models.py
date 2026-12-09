@@ -97,6 +97,9 @@ class PromptVersion(Base):
     activated_by_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     activated_at: Mapped[datetime | None] = mapped_column()
     activation_reason: Mapped[str | None] = mapped_column(Text)
+    # Activada sin prueba (docs/ux/admin-prompt-metrics/27-activar-sin-prueba.md): no se deduce de tested_at vacío,
+    # porque las versiones repo/bench tampoco lo tienen.
+    activated_without_test: Mapped[bool] = mapped_column(default=False)
     retired_at: Mapped[datetime | None] = mapped_column()
 
     created_by: Mapped[User | None] = relationship(foreign_keys=[created_by_id])

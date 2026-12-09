@@ -108,7 +108,9 @@ def start(
     from call_audit import day_test
 
     # Una versión ya probada (o retirada) también se puede probar contra la referencia: suma la otra prueba (§2.2).
-    if row.status not in ("draft", "test_failed", "tested", "retired"):
+    # La vigente que se activó sin probar también (27-activar-sin-prueba.md, AG5).
+    untested_active = row.status == "active" and row.activated_without_test
+    if row.status not in ("draft", "test_failed", "tested", "retired") and not untested_active:
         raise ValueError("invalid_state")
     if day_test.running(session, row.version) is not None:
         raise ValueError("test_running")
@@ -132,7 +134,8 @@ def start(
     session.add(evaluation)
     if row.status in ("draft", "test_failed"):
         row.status = "testing"
-    row.model = model
+    if not untested_active:  # la vigente conserva su modelo: lo usa el pipeline
+        row.model = model
     where = f" · set {split} del golden set, {len(cases)} llamadas" if split else ""
     add_history(row, actor.name, f"Inició la prueba contra la referencia (la versión queda inmutable){where}")
     session.flush()

@@ -299,8 +299,12 @@ export interface ApiClient extends AnalysisApi {
   getFullRun(version: string): Promise<FullRunStatus>;
   startFullRun(version: string): Promise<FullRun>;
   /** `applyDay`: deja evaluadas con la versión las llamadas de su prueba sobre un día; `applyMissing`: días cuyas
-   * llamadas fuera de la prueba se evalúan también (26 §5.2). */
-  activatePromptVersion(version: string, reason: string, opts?: { applyDay?: boolean; applyMissing?: string[] }): Promise<void>;
+   * llamadas fuera de la prueba se evalúan también (26 §5.2); `withoutTest`: activa un borrador sin probarlo (27). */
+  activatePromptVersion(
+    version: string,
+    reason: string,
+    opts?: { applyDay?: boolean; applyMissing?: string[]; withoutTest?: boolean },
+  ): Promise<void>;
   /** «Descargar para el repo»: el zip con prompt.yaml, system.txt, lock y la entrada del CHANGELOG. */
   exportPromptVersion(version: string): Promise<Blob>;
   getActivePrompt(): Promise<{ version: string; since: string | null; changedInApp: boolean }>;
