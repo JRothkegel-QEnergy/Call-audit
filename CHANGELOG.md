@@ -15,6 +15,7 @@ Cada componente tiene además su propio historial detallado:
 
 ## 2026-12-04
 
+- **Una respuesta mal escrita de Qubyt ya no deja la llamada sin evaluar** (llamada 373928: un campo sin comillas). La app corrige los campos sin comillas y, si la respuesta sigue sin poder leerse, el pipeline la pide una sola vez más; ese segundo intento se paga y suma al costo de la llamada.
 - **Llamadas diarias para el Supervisor 2** (`docs/ux/llamadas-diarias/07-especificacion.md`; Johannes). Su menú queda en dos módulos desplegables: calibración y operación. Por día ve llamadas, rechazadas, aprobadas, % de rechazo, evaluadas y no evaluadas, con la misma regla del reporte diario; al entrar a una llamada la evalúa como el evaluador. Su decisión se guarda aparte (`supervisor_reviews`, migración `0016`), cierra la llamada y cuenta en el reporte. La del evaluador se conserva. En la pantalla de la llamada, «IA» pasa a decir «Qubyt».
 
 ## 2026-12-03

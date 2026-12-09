@@ -59,10 +59,18 @@ def _from_simulated_tool_call(text: str) -> dict | None:
     return obj
 
 
+def _quote_keys(text: str) -> str:
+    """Pone las comillas que faltan en los nombres de campo ({a: 1} → {"a": 1}). Lo que va entre comillas no se toca."""
+    import re
+
+    pattern = r'"(?:\\.|[^"\\])*"|([{,]\s*)([A-Za-z_]\w*)(\s*:)'
+    return re.sub(pattern, lambda m: f'{m[1]}"{m[2]}"{m[3]}' if m[2] else m[0], text, flags=re.S)
+
+
 def extract_audit(text: str) -> dict:
     """Saca la auditoría de la respuesta de una IA. Tolera bloques ```json, texto alrededor, modelos que
-    repiten el esquema antes de responder, escapes inválidos (\\$) y la llamada a la herramienta escrita como texto:
-    devuelve el primer objeto que trae "criterios" como lista."""
+    repiten el esquema antes de responder, escapes inválidos (\\$), campos sin comillas y la llamada a la herramienta
+    escrita como texto: devuelve el primer objeto que trae "criterios" como lista."""
     import re
 
     simulated = _from_simulated_tool_call(text)
@@ -71,6 +79,14 @@ def extract_audit(text: str) -> dict:
     text = re.sub(r"```(?:json)?", "", text)
     # Escapes que JSON no admite (Haiku escribe "\$17.237"): se deja el carácter sin la barra.
     text = re.sub(r'\\([^"\\/bfnrtu])', r"\1", text)
+    # Gemini a veces deja un campo sin comillas (llamada 373928): se corrige solo si la respuesta no se pudo leer.
+    audit = _find_audit(text) or _find_audit(_quote_keys(text))
+    if audit is None:
+        raise ValueError("la respuesta no trae una auditoría con 'criterios' (¿devolvió el esquema?)")
+    return audit
+
+
+def _find_audit(text: str) -> dict | None:
     decoder = json.JSONDecoder()
     candidates, pos = [], text.find("{")
     while pos != -1:
@@ -85,7 +101,15 @@ def extract_audit(text: str) -> dict:
     for obj in candidates:
         if isinstance(obj.get("criterios"), list):
             return obj
-    raise ValueError("la respuesta no trae una auditoría con 'criterios' (¿devolvió el esquema?)")
+    return None
+
+
+def readable(text: str) -> bool:
+    try:
+        extract_audit(text)
+    except ValueError:
+        return False
+    return True
 
 
 def load_dotenv(path: Path) -> None:
@@ -259,6 +283,19 @@ def call_with_retries(cfg: dict, stem: str, system: str, user: str) -> tuple[str
             raise
 
 
+def ask_again(cfg: dict, stem: str, system: str, user: str, first: tuple) -> tuple[str, str, dict, int]:
+    """La respuesta no se pudo leer: se pide una sola vez más. El uso suma los dos intentos, porque ambos se pagan. Si
+    el segundo falla, queda el primero."""
+    print(f"   {stem}: respuesta ilegible, se pide de nuevo")
+    try:
+        text, returned_model, usage, latency_ms = call_with_retries(cfg, stem, system, user)
+    except Exception as exc:  # noqa: BLE001 - queda la primera respuesta, que se importa como ilegible
+        print(f"   {stem}: el segundo intento falló ({type(exc).__name__})")
+        return first
+    total = {k: first[2].get(k, 0) + usage.get(k, 0) for k in first[2].keys() | usage.keys()}
+    return text, returned_model, total, latency_ms
+
+
 def run_one(cfg: dict, stem: str, system: str, force: bool) -> str:
     out_dir = RESULTS_DIR / cfg["name"]
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -287,6 +324,10 @@ def run_one(cfg: dict, stem: str, system: str, force: bool) -> str:
             error_path.write_text(f"{cfg['name']}: {error}\n{backup['name']}: {backup_error}\n", encoding="utf-8")
             return f"ERROR {error[:100]} · respaldo: {backup_error[:100]}"
         used = backup
+    # Solo en el pipeline de la app: el bench mide también qué tan seguido un modelo responde mal.
+    if USE_FALLBACK and not readable(text):
+        first = (text, returned_model, usage, latency_ms)
+        text, returned_model, usage, latency_ms = ask_again(used, stem, system, user, first)
     error_path.unlink(missing_ok=True)
     result.write_text(text, encoding="utf-8")
     # El resultado queda en la carpeta del modelo principal (así lo encuentran el pipeline e import_bench);
