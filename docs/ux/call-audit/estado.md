@@ -174,6 +174,7 @@
 | 2026-12-07 | D-108 · Botones del criterio siempre «Cumple \| No cumple», en ese orden, para todo criterio. El que coincide con Qubyt confirma (sin formulario, atajo C, aria-label «Cumple, igual que Qubyt»); el otro corrige (abre razón + comentario). Con Dudoso ambos corrigen. Se mantiene «Confirmado por ti» / «Corregido por ti: No cumple». Desaparece el botón «Confirmar» | Johannes |
 | 2026-12-07 | D-109 · Veredicto del criterio «Incumple» → «No cumple» en toda la app (ITEM_VERDICT, encabezados de la cola, title «No cumple = ocurrió», filtros, tablas, exportaciones). Reemplaza la etiqueta de D-20 (por motivo: Cumple / No cumple / Dudoso); criterio y llamada quedan con la misma palabra | Johannes |
 | 2026-12-07 | D-110 · Badge «No cumple» del criterio un poco más oscuro, tono intermedio: nuevo token `--red-300: #efaaa7`; `--verdict-fail-bg` y `--verdict-fail-border` → red-300, texto red-800 #7f2523 (5,01:1, AA). Aplica también al segmento seleccionado «No cumple». No se usa red-700 sólido: queda reservado para acciones destructivas y el chip IA Sí / Evaluador No | Diseñador (alternativa a la propuesta red-700 + blanco) |
+| 2026-12-03 | Cambio 26 (revisión rápida, `26-filtro-criterio-cola.md`): filtro por criterio en la Cola. Ya estaba en la arquitectura aprobada (Fase 3); **implementable** | Diseñador; pedido de Johannes |
 
 ## Preguntas abiertas
 

@@ -37,7 +37,7 @@ import type { CallVerdict, CaseDetail, CurrentResult, Note, Rubric, Verdict } fr
 import { durationText, shortDate } from "@/lib/format";
 import { usePreferences } from "@/lib/preferences";
 import { SHORTCUTS_ENABLED } from "@/lib/shortcuts";
-import { loadRubric } from "@/lib/rubric";
+import { criterionParam, loadRubric } from "@/lib/rubric";
 import { useSession } from "@/lib/session";
 import { AnalysisBanner } from "@/components/admin/quality-banner";
 import { RenunciationReasonsButton } from "@/components/call/renunciation-reasons";
@@ -89,6 +89,7 @@ export function CallDetail({ id }: { id: string }) {
       from={params.get("from") ?? undefined}
       day={dayParam(params.get("date"))}
       dailyBack={params.get("back")?.startsWith("/daily-calls") ? params.get("back")! : undefined}
+      queueCriterion={params.get("from") === "queue" ? criterionParam(params.get("criterion")) : undefined}
       startAtMs={params.get("t") ? Number(params.get("t")) : undefined}
       qualitySeries={params.get("serie")}
       analysisPattern={params.get("pattern")}
@@ -114,6 +115,7 @@ function CallWorkspace({
   from,
   day,
   dailyBack,
+  queueCriterion,
   startAtMs,
   qualitySeries,
   analysisPattern,
@@ -127,6 +129,8 @@ function CallWorkspace({
   day?: string;
   /** Supervisor 2: la lista del día de la que viene, con sus filtros. */
   dailyBack?: string;
+  /** Filtro por criterio de la Cola: se conserva igual que el día. */
+  queueCriterion?: number;
   startAtMs?: number;
   /** Abierta desde «Calidad de la IA» (Cambio 15): la corrida que se estaba mirando. */
   qualitySeries?: string | null;
@@ -274,15 +278,21 @@ function CallWorkspace({
       ? ([`/admin/discrepancies/patterns/${encodeURIComponent(analysisPattern!)}`, "el patrón"] as const)
       : (BACK[from ?? ""] ?? (isAdminRole(role) ? BACK.discrepancies : role === "supervisor" ? BACK.reviews : BACK.queue));
 
+  // Filtros de la bandeja de origen que se conservan al volver y al pasar a la siguiente llamada.
+  const keptParams = new URLSearchParams();
+  if (day) keptParams.set("date", day);
+  if (queueCriterion) keptParams.set("criterion", String(queueCriterion));
+  const kept = keptParams.toString();
+
   // ---- Acciones del evaluador ----
   const goNext = async (message: string) => {
-    const queue = day ? `/queue?date=${day}` : "/queue";
+    const queue = `/queue${kept ? `?${kept}` : ""}`;
     try {
-      const next = await api.takeNextCase(day ? { callDate: day } : undefined);
+      const next = await api.takeNextCase({ callDate: day, criterionId: queueCriterion });
       refresh();
       if (next) {
         toast(`${message} Abriendo el siguiente.`);
-        router.push(`/calls/${next}?from=queue${day ? `&date=${day}` : ""}`);
+        router.push(`/calls/${next}?from=queue${kept ? `&${kept}` : ""}`);
       } else {
         toast(message);
         router.push(queue);
@@ -424,7 +434,7 @@ function CallWorkspace({
     <>
       <div className="flex flex-wrap items-center gap-3">
         {/* Desde Calidad de la IA se vuelve con el historial: así se conservan corridas, filtros y scroll (§7.1). */}
-        <Button variant="ghost" onClick={() => ((fromQuality || fromAnalysis) && window.history.length > 1 ? router.back() : router.push(day && (from === "queue" || from === "my-reviews") ? `${back[0]}?date=${day}` : back[0]))}>
+        <Button variant="ghost" onClick={() => ((fromQuality || fromAnalysis) && window.history.length > 1 ? router.back() : router.push(kept && (from === "queue" || from === "my-reviews") ? `${back[0]}?${kept}` : back[0]))}>
           <ChevronLeft size={14} aria-hidden />
           {fromAnalysis ? "Volver al patrón" : `Volver a ${back[1]}`}
         </Button>

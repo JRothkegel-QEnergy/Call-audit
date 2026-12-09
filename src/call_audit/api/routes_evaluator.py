@@ -88,6 +88,7 @@ def queue_rows(
     block_id: str | None,
     call_id: str | None = None,
     call_date: date | None = None,
+    criterion_id: int | None = None,
 ) -> list[dict]:
     query = select(Case).where(Case.status.in_(OPEN_STATUSES), companies.case_filter(user))
     if call_date:
@@ -104,10 +105,18 @@ def queue_rows(
             continue
         if engine_verdict and engine_verdict != "sample" and row["engineVerdict"] != engine_verdict:
             continue
-        if block_id:
+        if block_id or criterion_id:
             run = out.current_run(case)
+            # `not_applicable` no calza: en pantalla se muestra como Cumple (D-20).
+            to_review = {
+                f["criterionId"]
+                for f in (run.findings if run else [])
+                if f["verdict"] in ("non_compliant", "uncertain")
+            }
             block = {c for b in rubric.blocks if b.id == block_id for c in b.criteria}
-            if not run or not any(f["criterionId"] in block and f["verdict"] != "compliant" for f in run.findings):
+            if block_id and not to_review & block:
+                continue
+            if criterion_id and criterion_id not in to_review:
                 continue
         rows.append(row)
     # Lo más grave primero: críticos, más motivos incumplidos, dudosos; a igualdad, los más antiguos.
@@ -126,8 +135,9 @@ def list_queue(
     blockId: str | None = None,
     callId: str | None = None,
     callDate: date | None = None,
+    criterionId: int | None = None,
 ):  # noqa: N803
-    rows = queue_rows(session, user, rubric, agentId, engineVerdict, blockId, callId, callDate)
+    rows = queue_rows(session, user, rubric, agentId, engineVerdict, blockId, callId, callDate, criterionId)
     reviewed = session.scalar(
         select(func.count())
         .select_from(Review)
@@ -136,7 +146,7 @@ def list_queue(
     # total = toda la cola, sin filtros (igual que el mock): el front muestra "n de total".
     total = (
         len(rows)
-        if not (agentId or engineVerdict or blockId or callId or callDate)
+        if not (agentId or engineVerdict or blockId or callId or callDate or criterionId)
         else len(queue_rows(session, user, rubric, None, None, None))
     )
     return {"rows": rows, "total": total, "reviewedToday": reviewed or 0}
@@ -148,11 +158,22 @@ class QueueFiltersIn(BaseModel):
     blockId: str | None = None  # noqa: N815
     callId: str | None = None  # noqa: N815
     callDate: date | None = None  # noqa: N815
+    criterionId: int | None = None  # noqa: N815
 
 
 @router.post("/queue/next")
 def take_next_case(body: QueueFiltersIn, session: DbSession, user: CurrentUser, rubric: RubricDep):
-    rows = queue_rows(session, user, rubric, body.agentId, body.engineVerdict, body.blockId, body.callId, body.callDate)
+    rows = queue_rows(
+        session,
+        user,
+        rubric,
+        body.agentId,
+        body.engineVerdict,
+        body.blockId,
+        body.callId,
+        body.callDate,
+        body.criterionId,
+    )
     for row in rows:
         if row["lockedBy"] in (None, {"id": user.id, "name": user.name}):
             case = get_case(session, row["id"], user)

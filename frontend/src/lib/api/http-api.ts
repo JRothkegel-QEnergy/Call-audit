@@ -74,7 +74,7 @@ const scopeParams = (scope?: VerificationScope) =>
     : {};
 
 const filterQuery = (f?: QueueFilters) =>
-  query({ agentId: f?.agentId, engineVerdict: f?.engineVerdict, blockId: f?.blockId, callId: f?.callId, callDate: f?.callDate });
+  query({ agentId: f?.agentId, engineVerdict: f?.engineVerdict, blockId: f?.blockId, callId: f?.callId, callDate: f?.callDate, criterionId: f?.criterionId?.toString() });
 
 export const httpApi: ApiClient = {
   login: (input) => {

@@ -215,10 +215,12 @@ function matches(c: CaseDetail, f?: QueueFilters) {
   if (f.callDate && !c.callDate.startsWith(f.callDate)) return false;
   if (f.engineVerdict === "sample" && !c.sampleCompliant) return false;
   if (f.engineVerdict && f.engineVerdict !== "sample" && (f.engineVerdict === "compliant" ? !c.sampleCompliant && c.engineVerdict !== "compliant" : c.sampleCompliant || c.engineVerdict !== f.engineVerdict)) return false;
+  const toReview = c.findings.filter((x) => x.verdict === "non_compliant" || x.verdict === "uncertain").map((x) => x.criterionId);
   if (f.blockId) {
     const ids = RUBRIC.blocks.find((b) => b.id === f.blockId)?.criterionIds ?? [];
-    if (!c.findings.some((x) => ids.includes(x.criterionId) && x.verdict !== "compliant")) return false;
+    if (!toReview.some((id) => ids.includes(id))) return false;
   }
+  if (f.criterionId && !toReview.includes(f.criterionId)) return false;
   return true;
 }
 
