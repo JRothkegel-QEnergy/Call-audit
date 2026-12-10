@@ -2,7 +2,7 @@
 
 En producción. El 2026-12-03 Johannes pidió el reporte en Excel y la opción de subirlo al SFTP (§3.1). Dos partes independientes: **reportes diarios** del administrador (§1 a §3) y **filtro por día** en las bandejas del evaluador (§4).
 
-Requisitos R-01 a R-06 en `00-brief.md`. Se agrega **R-07**: filtrar por fecha de la llamada las llamadas por evaluar y las evaluadas. "Día" es siempre la fecha de la llamada. Se agrega también **R-08**: subir el reporte al SFTP de la empresa. Reemplaza lo que el brief dejaba fuera (envío por SFTP) y su mención al CSV.
+Requisitos R-01 a R-06 en `00-brief.md`. Se agrega **R-07**: filtrar por fecha de la llamada las llamadas por evaluar y las evaluadas. "Día" es siempre la fecha de la llamada. Se agrega también **R-08**: subir el reporte al SFTP de la empresa, y **R-09** (2026-12-10): rechazos por criterio del resumen de llamadas del día (§3.2). Reemplaza lo que el brief dejaba fuera (envío por SFTP) y su mención al CSV.
 
 ## 1. Navegación
 
@@ -107,6 +107,58 @@ Subida al SFTP · 02 dic · 18:45 · Ana Pérez
 | Subiendo | Botón "Subiendo…" con `loading`; Cancelar desactivado |
 | Subido | Toast "Subimos la versión {n} al SFTP de {empresa}." Bajo la versión queda "Subida al SFTP · {fecha y hora} · {persona}" |
 | Error | "No pudimos subir el reporte al SFTP. Intenta de nuevo." La confirmación sigue abierta |
+
+### 3.2 Rechazos por criterio (R-09) · aprobado por Johannes 2026-12-10
+
+Pedido de Johannes (2026-12-10): por cada corrida, el % de rechazos por criterio y cuántos de esos rechazos son **únicos** (la llamada no tiene otro criterio en NO CUMPLE). **R-09:** ver, sobre el resumen de llamadas del día (los mismos datos de la pestaña Resumen), cuántas llamadas incumplen cada criterio, su % y cuántas lo tienen como único incumplimiento.
+
+```
+Reporte del 01 oct · S4P
+
+[ Resumen ] [ Rechazos por criterio ]
+
+39 de 120 llamadas evaluadas fueron rechazadas (33 %).
+22 tienen un solo criterio incumplido.
+
+Criterio                                   Rechazos      %   Único motivo
+C05 · Informa el monto a devolver...             18   15 %             9
+C12 · Ofrece alternativas de retención...        11    9 %             4
+C02 · Valida la identidad del cliente...          6    5 %             0
+...
+Los otros 28 criterios no tienen rechazos.
+
+[Generar versión 03]  [Cerrar]          <- el pie del diálogo no cambia
+```
+
+**Ubicación.** Pestañas dentro del diálogo del día (§3): **Resumen** (lo que existe hoy, sin cambios) y **Rechazos por criterio**. Se abre siempre en Resumen. Clases `.tabs` / `.tab` existentes, como en Evaluadores.
+
+**Corrida = resumen de llamadas del día** (Johannes, 2026-12-10). La pestaña usa el estado actual del día, los mismos datos que Resumen (`day_results`, en vivo). Sin selector y sin leer las versiones guardadas. Si hay cambios desde la última versión, las cifras pueden no coincidir con ese Excel.
+
+**Tabla** (`.tbl`, cifras con `tabular`, alineadas a la derecha):
+
+| Columna | Contenido |
+|---|---|
+| Criterio | `C05 · {descripción de la rúbrica}`, máx. 2 líneas (`line-clamp`); el texto completo queda en el DOM para lectores de pantalla y en `title` |
+| Rechazos | Llamadas con ese criterio en NO CUMPLE |
+| % | Rechazos / llamadas evaluadas del día (no cuentan las sin evaluar). Entero; "<1 %" si es mayor que 0 y menor que 1 |
+| Único motivo | Llamadas de esas en que es el único criterio en NO CUMPLE |
+
+- Orden: Rechazos de mayor a menor; empate, por número de criterio. Sin ordenar por columna.
+- Solo criterios con al menos un rechazo. Debajo: "Los otros {n} criterios no tienen rechazos." (singular: "El otro criterio no tiene rechazos.").
+- Los % no suman 100: una llamada puede tener varios criterios. Ayuda bajo la tabla: "Una llamada rechazada puede incumplir varios criterios."
+- Encabezado de resumen: "{r} de {e} llamadas evaluadas fueron rechazadas ({p} %)." y "{u} tienen un solo criterio incumplido." (singular: "1 tiene…").
+- Si quedan llamadas sin evaluación de una persona, se repite el aviso del Resumen: "Falta que una persona evalúe {n} llamadas. Mientras tanto, estas cifras usan la evaluación de Qubyt."
+
+| Estado | Texto |
+|---|---|
+| Cargando / error | `AsyncView what="los rechazos"` |
+| Sin rechazos | "Ninguna llamada fue rechazada este día." |
+| Sin llamadas evaluadas | "Todavía no hay llamadas evaluadas este día." |
+| Criterio que ya no está en la rúbrica | Se muestra solo `C34` |
+
+**Accesibilidad.** `role="tablist"` con botones `role="tab"`, `aria-selected`, `aria-controls`; flechas izquierda/derecha cambian de pestaña. Tabla con `<caption class="sr-only">` "Rechazos por criterio del {día}".
+
+**Para implementar.** Sin migración y sin IA. Un endpoint, p. ej. `GET …/daily-reports/{date}/criteria` (o los mismos datos dentro del preview), que devuelve `{evaluated, rejected, onlyOne, rows: [{criterionId, description, rejected, only}]}`. Se calcula con `day_results` → `CallResult.rejected`, sobre las llamadas con veredicto. Agregarlo al modo demo (`lib/api/mock`). Fuera de alcance: descargarlo y llevarlo al Excel.
 
 ### Registro de actividad (R-06)
 

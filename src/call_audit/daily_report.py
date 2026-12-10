@@ -375,6 +375,24 @@ def touched_days(session: Session, company_id: str, calls: dict[str, int], lates
     }
 
 
+def criteria_rejections(results: list[CallResult], rubric: Rubric) -> list[dict]:
+    """Por criterio, cuántas llamadas evaluadas lo incumplen y en cuántas es el único incumplido (§3.2 de
+    docs/ux/reporte-diario/07-especificacion.md). Las sin evaluar no cuentan, igual que en el Excel."""
+    rejected: Counter[int] = Counter()
+    only: Counter[int] = Counter()
+    for r in results:
+        if r.verdict is None:
+            continue
+        failed = r.rejected
+        rejected.update(failed)
+        if len(failed) == 1:
+            only[failed[0]] += 1
+    return [
+        {"criterionId": cid, "description": c.description, "rejected": rejected[cid], "only": only[cid]}
+        for cid, c in sorted(rubric.criteria.items())
+    ]
+
+
 def preview(session: Session, company_id: str, day: str, rubric: Rubric) -> dict:
     """Qué saldría si se genera ahora: se revisa antes de emitir."""
     results = day_results(session, company_id, day, rubric)
@@ -386,6 +404,7 @@ def preview(session: Session, company_id: str, day: str, rubric: Rubric) -> dict
         "approved": count["compliant"],
         "rejected": count["non_compliant"],
         "notEvaluated": count[None],
+        "criteria": criteria_rejections(results, rubric),
         "hasChanges": any(r.verdict for r in results) and (not issued or issued[0].content != to_csv(results, rubric)),
         "versions": issued,
     }

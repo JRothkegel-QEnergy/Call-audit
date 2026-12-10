@@ -169,7 +169,7 @@ function DayDialog({ company, date, onClose, onGenerated }: { company: Company; 
       }
     >
       <AsyncView state={preview} what="el reporte">
-        {(p) => <DaySummary data={p} company={company} onUploaded={() => preview.reload({ silent: true })} />}
+        {(p) => <DayTabs data={p} company={company} onUploaded={() => preview.reload({ silent: true })} />}
       </AsyncView>
       {error && (
         <span className="field-error" role="alert">
@@ -177,6 +177,141 @@ function DayDialog({ company, date, onClose, onGenerated }: { company: Company; 
         </span>
       )}
     </Dialog>
+  );
+}
+
+const TABS = [
+  ["summary", "Resumen"],
+  ["criteria", "Rechazos por criterio"],
+] as const;
+type Tab = (typeof TABS)[number][0];
+
+/** Pestañas del diálogo del día (§3.2): siempre abre en Resumen. */
+function DayTabs({ data, company, onUploaded }: { data: ReportPreview; company: Company; onUploaded: () => Promise<unknown> }) {
+  const [tab, setTab] = useState<Tab>("summary");
+  const refs = useRef<Record<Tab, HTMLButtonElement | null>>({ summary: null, criteria: null });
+  const move = (step: number) => {
+    const i = TABS.findIndex(([k]) => k === tab);
+    const next = TABS[(i + step + TABS.length) % TABS.length][0];
+    setTab(next);
+    refs.current[next]?.focus();
+  };
+  return (
+    <>
+      <div
+        className="tabs"
+        role="tablist"
+        aria-label="Vistas del reporte"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            move(e.key === "ArrowRight" ? 1 : -1);
+          }
+        }}
+      >
+        {TABS.map(([k, label]) => (
+          <button
+            key={k}
+            ref={(el) => {
+              refs.current[k] = el;
+            }}
+            id={`report-tab-${k}`}
+            type="button"
+            role="tab"
+            className="tab"
+            aria-selected={tab === k}
+            aria-controls={`report-panel-${k}`}
+            tabIndex={tab === k ? 0 : -1}
+            onClick={() => setTab(k)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div id={`report-panel-${tab}`} role="tabpanel" aria-labelledby={`report-tab-${tab}`}>
+        {tab === "summary" ? (
+          <DaySummary data={data} company={company} onUploaded={onUploaded} />
+        ) : (
+          <CriteriaRejections data={data} />
+        )}
+      </div>
+    </>
+  );
+}
+
+/** Entero; «<1 %» si hay algo pero no alcanza al 1 %. */
+const share = (part: number, total: number) => {
+  const value = (part / total) * 100;
+  return value > 0 && value < 1 ? "<1 %" : `${Math.round(value)} %`;
+};
+
+/** Rechazos por criterio del día (§3.2), con los mismos datos del Resumen. */
+function CriteriaRejections({ data }: { data: ReportPreview }) {
+  const evaluated = data.approved + data.rejected;
+  const missing = data.calls - data.reviewed;
+  if (evaluated === 0) return <EmptyState title="Todavía no hay llamadas evaluadas este día." />;
+  if (data.rejected === 0) return <EmptyState title="Ninguna llamada fue rechazada este día." />;
+  const rows = data.criteria
+    .filter((c) => c.rejected > 0)
+    .sort((a, b) => b.rejected - a.rejected || a.criterionId - b.criterionId);
+  const rest = data.criteria.length - rows.length;
+  const onlyOne = data.criteria.reduce((sum, c) => sum + c.only, 0);
+  return (
+    <div className="grid gap-3">
+      <p className="m-0">
+        {int(data.rejected)} de {int(evaluated)} {evaluated === 1 ? "llamada evaluada" : "llamadas evaluadas"}{" "}
+        {data.rejected === 1 ? "fue rechazada" : "fueron rechazadas"} ({share(data.rejected, evaluated)}).
+        <span className="block">
+          {int(onlyOne)} {onlyOne === 1 ? "tiene" : "tienen"} un solo criterio incumplido.
+        </span>
+      </p>
+      {missing > 0 && (
+        <div className="banner banner-warn">
+          <TriangleAlert size={16} aria-hidden className="flex-none" />
+          <span>
+            Falta que una persona evalúe {calls(missing)}. Mientras tanto, estas cifras usan la evaluación de Qubyt.
+          </span>
+        </div>
+      )}
+      <div className="overflow-x-auto">
+        <table className="tbl">
+          <caption className="sr-only">Rechazos por criterio del {shortDate(data.date)}</caption>
+          <thead>
+            <tr>
+              <th>Criterio</th>
+              <th className="text-right">Rechazos</th>
+              <th className="text-right">%</th>
+              <th className="text-right">Único motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((c) => {
+              const label = `C${String(c.criterionId).padStart(2, "0")}${c.description ? ` · ${c.description}` : ""}`;
+              return (
+                <tr key={c.criterionId}>
+                  <td className="whitespace-normal">
+                    <span className="line-clamp-2" title={label}>
+                      {label}
+                    </span>
+                  </td>
+                  <td className="tabular text-right">{int(c.rejected)}</td>
+                  <td className="tabular text-right">{share(c.rejected, evaluated)}</td>
+                  <td className="tabular text-right">{int(c.only)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="help m-0">
+        {rest > 0 && (
+          <span className="block">
+            {rest === 1 ? "El otro criterio no tiene rechazos." : `Los otros ${rest} criterios no tienen rechazos.`}
+          </span>
+        )}
+        Una llamada rechazada puede incumplir varios criterios.
+      </p>
+    </div>
   );
 }
 
