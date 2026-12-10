@@ -21,6 +21,11 @@ services:
       api:
         condition: service_healthy
     restart: unless-stopped
+    # El EC2 es un t3.small (2 GB). Sin tope, el worker llegó a 1,5 GB y el servidor entero quedó sin memoria
+    # (caída del 2026-12-10). Con el tope, si se pasa lo mata Docker y se reinicia solo; la API y el front siguen.
+    # Va junto con PIPELINE_ASR_WORKERS, PIPELINE_LLM_WORKERS y PROMPT_EVAL_WORKERS bajos en .env.
+    mem_limit: 900m
+    memswap_limit: 900m
 
   front:
     image: ${FRONT_IMAGE:?Falta FRONT_IMAGE}

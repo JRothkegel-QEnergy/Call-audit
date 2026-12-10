@@ -19,7 +19,7 @@ from typing import Any
 
 import yaml
 from sqlalchemy import delete, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer, joinedload
 
 from call_audit.analysis.compute import ALL, DATA_EXPLAINED, Call, Config, criteria_rows, filtered
 from call_audit.config import ROOT, get_settings
@@ -110,8 +110,18 @@ def to_call(case: Case, run: ModelRun, review: Review | None = None, evaluator: 
 
 def current_calls(session: Session, period_days: int) -> tuple[list[Call], dict[str, str]]:
     """Llamadas con corrida vigente sin error dentro del periodo (contado hacia atrás desde la llamada más nueva)."""
+    # Sin las columnas pesadas que la foto no usa: con ~2.500 llamadas, cargarlas llevaba el worker sobre 900 MB y
+    # lo mataba al final de cada pasada (caída del 2026-12-10). El ejecutivo viene en la misma consulta.
     pairs = session.execute(
-        select(Case, ModelRun).join(ModelRun, (ModelRun.case_id == Case.id) & ModelRun.is_current)
+        select(Case, ModelRun)
+        .join(ModelRun, (ModelRun.case_id == Case.id) & ModelRun.is_current)
+        .options(
+            defer(Case.transcript),
+            defer(ModelRun.input_data),
+            defer(ModelRun.user_prompt),
+            defer(ModelRun.raw_response),
+            joinedload(Case.agent),
+        )
     ).all()
     pairs = [(c, r) for c, r in pairs if not r.error and r.findings]
     if not pairs:
