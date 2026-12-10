@@ -37,6 +37,20 @@ En Reportes diarios no se usa "revisar" ni sus derivados: se dice "evaluada por 
 | 2 | Avisar en la lista qué días cambiaron desde su última versión | A · sí (requiere backend) |
 | 3 | Aprobar la especificación para programar | A · aprobar |
 
+## Cambio menor 2026-12-10 · Rechazos por criterio (§3.2, R-09)
+
+Pedido de Johannes: por corrida, % de rechazos por criterio y cuántos son únicos de la llamada. Proceso comprimido: sin fases nuevas; un anexo (§3.2 de `07-especificacion.md`) con una sola aprobación y revisión en el navegador al implementar. Sin temas legales (por indicación de Johannes).
+
+**Respuesta de Johannes (2026-12-10):** «Corrida hace referencia al resumen de llamadas de ese día. El resto solo A». §3.2 aprobado con ese cambio; implementación en curso.
+
+| # | Decisión | Resultado |
+|---|---|---|
+| 1 | Ubicación | A · pestaña "Rechazos por criterio" dentro del diálogo del día |
+| 2 | Qué es "corrida" | Resumen de llamadas del día (estado actual, mismos datos que Resumen); sin selector de versión |
+| 3 | Base del % | A · sobre llamadas evaluadas de la corrida (no sobre rechazadas) |
+| 4 | Criterios sin rechazos | A · ocultarlos con una línea "Los otros n criterios no tienen rechazos." |
+| 5 | Aprobar §3.2 para programar | A · aprobar |
+
 ## Aprobaciones
 
 | Paso | Estado | Fecha |
@@ -44,3 +58,4 @@ En Reportes diarios no se usa "revisar" ni sus derivados: se dice "evaluada por 
 | Fase 0 y alcance del proceso | Aprobado | 2026-12-03 |
 | Especificación | Pendiente | |
 | Implementación | Pendiente | |
+| §3.2 Rechazos por criterio | Aprobado (con cambio en decisión 2); implementación en curso | 2026-12-10 |

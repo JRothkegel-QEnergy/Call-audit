@@ -60,8 +60,19 @@ export interface ReportPreview {
   approved: number;
   rejected: number;
   notEvaluated: number;
+  /** Por criterio de la rúbrica, sobre las llamadas evaluadas del día (§3.2). */
+  criteria: CriterionRejections[];
   hasChanges: boolean;
   versions: ReportVersion[];
+}
+
+export interface CriterionRejections {
+  criterionId: number;
+  description: string;
+  /** Llamadas con el criterio en NO CUMPLE. */
+  rejected: number;
+  /** De esas, en cuántas es el único criterio en NO CUMPLE. */
+  only: number;
 }
 
 export type PromptVersionStatus = "draft" | "testing" | "test_failed" | "tested" | "active" | "retired";

@@ -12,6 +12,7 @@ import type {
   AdminStats,
   Company,
   AsrFailure,
+  CriterionRejections,
   EvaluationMetrics,
   InviteInfo,
   PipelineRun,
@@ -26,6 +27,7 @@ import type {
 import { ApiError } from "../admin-types";
 import type { ApiClient } from "../client";
 import type { Role, User } from "../types";
+import { RUBRIC } from "./data";
 import { acceptedPromptRules, includeProposals } from "./discrepancy-mock";
 import { mockAiQuality } from "./quality-mock";
 
@@ -224,8 +226,18 @@ export function bindUser(fn: () => User | null) {
   currentUser = fn;
 }
 
+/** Rechazos por criterio de la demo: reparte los rechazos del día en unos pocos criterios, siempre igual. */
+const demoCriteria = (rejected: number): CriterionRejections[] => {
+  const spread: Record<number, [number, number]> = { 30: [0.5, 0.3], 7: [0.3, 0.1], 25: [0.25, 0.1], 12: [0.15, 0], 2: [0.05, 0] };
+  return Object.values(RUBRIC.criteria)
+    .sort((a, b) => a.id - b.id)
+    .map((c) => {
+      const [share, alone] = spread[c.id] ?? [0, 0];
+      return { criterionId: c.id, description: c.name, rejected: Math.round(rejected * share), only: Math.round(rejected * alone) };
+    });
+};
 const reportDay = (date: string, calls: number, reviewed: number, rejected: number): ReportPreview => ({
-  date, calls, reviewed, approved: calls - rejected, rejected, notEvaluated: 0, hasChanges: true, versions: [],
+  date, calls, reviewed, approved: calls - rejected, rejected, notEvaluated: 0, criteria: demoCriteria(rejected), hasChanges: true, versions: [],
 });
 const reportVersion = (date: string, id: string, version: number, callCount: number, createdAt: string, createdBy: string): ReportVersion => ({
   id, version, callCount, createdAt, createdBy, fileName: `report_${date}_v${version}.xlsx`,

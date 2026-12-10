@@ -290,3 +290,27 @@ def test_only_two_states(
     assert "1003" not in rows  # no se puede decir que cumple: queda fuera hasta que se evalúe
     states = {v for r in rows.values() for k, v in r.items() if k[1:].isdigit()}
     assert states == {"CUMPLE", "NO CUMPLE"}
+
+
+def test_rejections_by_criterion(
+    client: TestClient,
+    imported: sessionmaker[Session],
+    admin: User,  # noqa: F811
+    url: str,
+) -> None:
+    set_run(imported, "1001", "compliant", "", {"criterionId": 8, "verdict": "compliant", "comment": ""})
+    set_run(imported, "1002", "non_compliant", "Rechaza: incumple 7 y 30", {"criterionId": 7, "verdict": "uncertain"})
+    set_run(imported, "1003", "non_compliant", "Rechaza: incumple 30", {"criterionId": 30, "verdict": "non_compliant"})
+    login(client, admin)
+    data = client.get(f"{url}/{DAY}").json()
+    rows = {r["criterionId"]: r for r in data["criteria"]}
+    assert len(rows) == 33 and rows[30]["description"]
+    assert (rows[30]["rejected"], rows[30]["only"]) == (2, 1)  # en 1002 también incumple el 7
+    assert (rows[7]["rejected"], rows[7]["only"]) == (1, 0)
+    assert sum(r["rejected"] for r in data["criteria"]) == 3
+
+    # Una llamada sin evaluar no cuenta.
+    cut = {"criterionId": 6, "verdict": "uncertain", "comment": "Transcripción cortada a los 01:14"}
+    set_run(imported, "1003", "uncertain", "Dudosa: indeterminado 6", cut)
+    rows = {r["criterionId"]: r for r in client.get(f"{url}/{DAY}").json()["criteria"]}
+    assert (rows[30]["rejected"], rows[30]["only"]) == (1, 0)
