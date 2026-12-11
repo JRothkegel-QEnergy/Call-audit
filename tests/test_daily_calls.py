@@ -5,11 +5,17 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from call_audit import companies
+from call_audit import companies, daily_calls
 from call_audit.persistence.models import Case, Company, ModelRun, Review, SupervisorReview, User
 from tests.conftest import PASSWORD, login
 from tests.test_admin import admin  # noqa: F401
 from tests.test_daily_report import DAY, verify
+
+
+@pytest.fixture(autouse=True)
+def from_the_test_day(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Las llamadas de prueba son de antes del corte de diciembre."""
+    monkeypatch.setattr(daily_calls, "FIRST_DAY", DAY)
 
 
 @pytest.fixture
@@ -186,3 +192,13 @@ def test_only_their_company_and_role(client: TestClient, imported, users: dict[s
         session.get(Case, case).company_id = companies.create(session, "Otra").id
     assert set(rows(client)) == {"1001", "1003"}
     assert client.post(f"/api/cases/{case}/supervisor-review", json={"items": []}).status_code == 404
+
+
+def test_calls_before_the_first_day_are_hidden(
+    client: TestClient, imported, boss: User, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Las llamadas anteriores a diciembre fueron de calibración: el Supervisor 2 no las ve."""
+    monkeypatch.setattr(daily_calls, "FIRST_DAY", "2026-12-01")
+    login(client, boss)
+    assert client.get("/api/daily-calls").json()["total"] == 0
+    assert rows(client) == {}

@@ -13,6 +13,8 @@ from call_audit.daily_report import QUBYT, CallResult, day_results
 from call_audit.persistence.models import Case
 from call_audit.rubric import Rubric
 
+# Las llamadas anteriores fueron solo de calibración: el Supervisor 2 ve desde diciembre (Johannes, 2026-12-11).
+FIRST_DAY = "2026-12-01"
 DAYS_PER_PAGE = 30
 CALLS_PER_PAGE = 50
 SORTS = {
@@ -38,7 +40,7 @@ def summary(results: list[CallResult]) -> dict[str, int]:
 
 def days(session: Session, company_id: str, rubric: Rubric, page: int) -> dict[str, Any]:
     """Días con llamadas, del más reciente al más antiguo. Solo se calculan los de la página."""
-    dates = select(Case.call_date).where(Case.company_id == company_id).distinct()
+    dates = select(Case.call_date).where(Case.company_id == company_id, Case.call_date >= FIRST_DAY).distinct()
     total = session.scalar(select(func.count()).select_from(dates.subquery())) or 0
     shown = session.scalars(
         dates.order_by(Case.call_date.desc()).limit(DAYS_PER_PAGE).offset((page - 1) * DAYS_PER_PAGE)
@@ -77,7 +79,7 @@ def day_calls(
     desc: bool = False,
     page: int = 1,
 ) -> dict[str, Any]:
-    results = day_results(session, company_id, day, rubric)
+    results = day_results(session, company_id, day, rubric) if day >= FIRST_DAY else []
     info = {
         call_id: (case_id, typification_data(metadata))
         for case_id, call_id, metadata in session.execute(
