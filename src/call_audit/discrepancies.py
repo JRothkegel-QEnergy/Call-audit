@@ -254,6 +254,8 @@ def build(
             "ai_call_verdict": run.verdict,
             "excel_call_verdict": case.external_verdict,
             "excel_comment": case.external_comment,
+            # «Observacion Calidad» del evaluador (Cambio 23): es de la llamada, no de un motivo.
+            "excel_observation": (case.call_metadata or {}).get("quality_observation"),
             "excel_fails": sorted(excel_fails),
             "ai_fails": sorted(c for c, f in findings.items() if f["verdict"] == FAIL),
             "manual_call_verdict": manual["call_verdict"],

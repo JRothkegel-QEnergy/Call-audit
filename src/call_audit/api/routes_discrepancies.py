@@ -20,7 +20,7 @@ def get_pattern(session: DbSession, pattern_id: str) -> DiscrepancyPattern:
 
 
 @router.get("")
-def overview(session: DbSession, _: AdminReader, analysis: str | None = None):
+def overview(session: DbSession, user: AdminReader, analysis: str | None = None):
     try:
         out = discrepancy_runs.overview(session, analysis)
     except LookupError as exc:
@@ -50,7 +50,7 @@ def overview(session: DbSession, _: AdminReader, analysis: str | None = None):
                 "layer1Cases": sum(c["fp"] + c["fn"] for c in out["criteria"] if c["criterionId"] == 1),
                 "sameSource": True,
             }
-    return {**out, "quality": quality}
+    return discrepancy_runs.for_role({**out, "quality": quality}, user.role)
 
 
 class AnalysisIn(BaseModel):
@@ -110,9 +110,9 @@ def analyses(session: DbSession, _: AdminReader):
 
 
 @router.get("/patterns/{pattern_id}")
-def pattern(pattern_id: str, session: DbSession, _: AdminReader):
+def pattern(pattern_id: str, session: DbSession, user: AdminReader):
     try:
-        return discrepancy_runs.pattern_detail(session, pattern_id)
+        return discrepancy_runs.for_role(discrepancy_runs.pattern_detail(session, pattern_id), user.role)
     except LookupError as exc:
         raise HTTPException(404, "not_found") from exc
 
@@ -184,5 +184,5 @@ def follow_up(pattern_id: str, body: FollowUpIn, session: DbSession, user: Admin
 
 
 @router.get("/follow-up")
-def follow_up_list(session: DbSession, _: AdminReader):
-    return discrepancy_runs.follow_up(session)
+def follow_up_list(session: DbSession, user: AdminReader):
+    return discrepancy_runs.for_role(discrepancy_runs.follow_up(session), user.role)

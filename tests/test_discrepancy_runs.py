@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from call_audit import discrepancy_runs
+from call_audit import companies, discrepancy_runs
 from call_audit.persistence.models import Case, Review, User
 from tests.conftest import PASSWORD, login
 
@@ -366,3 +366,46 @@ def test_prompt_auditor_values_are_stored_as_evaluator():
     assert out["cause"] == "evaluator" and out["who_is_right"] == "evaluador"
     assert out["proposal"] == {"type": "calibrate_evaluator", "text": "x"}
     assert raw["cause"] == "auditor"
+
+
+def test_evaluator_reasoning_only_for_qubico_admin(
+    client: TestClient, admin: User, imported: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """El juicio sobre la observación de calidad del evaluador lo ve solo el admin Qubico, no la cuenta de lectura
+    (Johannes, 2026-12-02), y nunca llega a la vista de verificación (título y explicación)."""
+    login(client, admin)
+    reasoning = {"holds": "no", "text": "Exige el medio de pago en el cierre, que la pauta no pide."}
+    pattern = PATTERN["patterns"][0] | {"evaluator_reasoning": reasoning}
+    observation = PATTERN["observations"][0] | {"evaluator_reasoning": {"holds": "yes", "text": "Se sostiene."}}
+    monkeypatch.setitem(PATTERN, "patterns", [pattern])
+    monkeypatch.setitem(PATTERN, "observations", [observation])
+    data = run(client, imported, FakeModel())
+    out, obs = data["patterns"]
+    assert out["evaluatorReasoning"] == reasoning
+    assert obs["evaluatorReasoning"] == {"holds": "yes", "text": "Se sostiene."}
+    detail = client.get(f"/api/admin/discrepancies/patterns/{out['id']}").json()
+    assert detail["evaluatorReasoning"] == reasoning
+
+    viewer = User(
+        email="lectura@qubico-ejemplo.cl",
+        name="Lectura",
+        role="qubico_viewer",
+        permissions=[],
+        password_hash=PasswordHasher().hash(PASSWORD),
+    )
+    with imported() as session, session.begin():
+        viewer.company_id = companies.by_name(session, "S4P").id  # la cuenta de lectura necesita empresa
+        session.add(viewer)
+    login(client, viewer)
+    seen = client.get("/api/admin/discrepancies")
+    assert seen.status_code == 200
+    assert "evaluatorReasoning" not in seen.text and "medio de pago" not in seen.text
+    detail = client.get(f"/api/admin/discrepancies/patterns/{out['id']}")
+    assert detail.status_code == 200 and "evaluatorReasoning" not in detail.text
+    assert "evaluatorReasoning" not in client.get("/api/admin/discrepancies/follow-up").text
+
+
+def test_without_admin_only_strips_at_any_depth() -> None:
+    value = {"a": [{"evaluatorReasoning": {"holds": "no"}, "title": "t"}], "evaluatorReasoning": None}
+    assert discrepancy_runs.without_admin_only(value) == {"a": [{"title": "t"}]}
+    assert discrepancy_runs.for_role(value, "qubico_admin") is value
