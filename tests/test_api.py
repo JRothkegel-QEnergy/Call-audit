@@ -1,9 +1,11 @@
 import pytest
 from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from call_audit.persistence.models import User
+from call_audit.persistence.models import Case, User
+from call_audit.rubric import Rubric
 from tests.conftest import PASSWORD, login
 
 
@@ -45,6 +47,31 @@ def test_queue_puts_rejections_first(client: TestClient, users: dict[str, User])
     assert filtered["total"] == 3
     by_call = client.get("/api/queue", params={"callId": rows[0]["callId"]}).json()
     assert [r["callId"] for r in by_call["rows"]] == [rows[0]["callId"]]
+
+
+def test_queue_filters_by_criterion(client: TestClient, users: dict[str, User]) -> None:
+    login(client, users["evaluator"])
+    # 1001 tiene el criterio 30 en Cumple: solo calza la que lo incumple.
+    queue = client.get("/api/queue", params={"criterionId": 30}).json()
+    assert [r["callId"] for r in queue["rows"]] == ["1002"] and queue["total"] == 3
+    next_id = client.post("/api/queue/next", json={"criterionId": 30}).json()["caseId"]
+    assert next_id == queue["rows"][0]["id"]
+    # Sin resultados, el total sigue siendo el de toda la cola (no es «Fin de jornada»).
+    empty = client.get("/api/queue", params={"criterionId": 8}).json()
+    assert empty["rows"] == [] and empty["total"] == 3
+
+
+def test_queue_block_ignores_not_applicable(
+    client: TestClient, imported: sessionmaker[Session], users: dict[str, User], rubric: Rubric
+) -> None:
+    block = next(b.id for b in rubric.blocks if 30 in b.criteria)
+    with imported() as session, session.begin():
+        run = session.scalar(select(Case).where(Case.call_id == "1001")).runs[0]
+        run.findings = [{**f, "verdict": "not_applicable"} for f in run.findings]
+        assert 30 in {f["criterionId"] for f in run.findings}
+    login(client, users["evaluator"])
+    calls = [r["callId"] for r in client.get("/api/queue", params={"blockId": block}).json()["rows"]]
+    assert "1002" in calls and "1001" not in calls
 
 
 def test_agent_name_is_shown_as_first_and_last_name() -> None:

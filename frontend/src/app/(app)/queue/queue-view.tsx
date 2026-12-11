@@ -15,7 +15,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { api } from "@/lib/api";
 import type { CallVerdict, QueueFilters } from "@/lib/api/types";
 import { minutesAgo, mmss, shortDate } from "@/lib/format";
-import { useRubric } from "@/lib/rubric";
+import { criterionParam, useRubric } from "@/lib/rubric";
 import { useSession } from "@/lib/session";
 import { useAsync } from "@/lib/use-async";
 import { caseStatusLabel } from "@/lib/verdicts";
@@ -34,23 +34,44 @@ export function QueueView() {
     blockId: params.get("block") ?? undefined,
     callId: params.get("call") ?? undefined,
     callDate: dayParam(params.get("date")),
+    criterionId: criterionParam(params.get("criterion")),
   };
   const rubric = useRubric();
   const agents = useAsync(() => api.listAgents(), []);
   const queue = useAsync(() => api.listQueue(filters), [params.toString()]);
   const [taking, setTaking] = useState(false);
 
-  const setParam = (key: string, value: string | null) => {
+  const setParams = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params.toString());
-    if (value) next.set(key, value);
-    else next.delete(key);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
     router.replace(`/queue${next.size ? `?${next}` : ""}`);
+  };
+  const setParam = (key: string, value: string | null) => setParams({ [key]: value });
+
+  const block = rubric?.blocks.find((b) => b.id === filters.blockId);
+  const criteria = Object.values(rubric?.criteria ?? {})
+    .filter((c) => !block || block.criterionIds.includes(c.id))
+    .sort((a, b) => a.id - b.id);
+
+  // Un criterio que no es del bloque nuevo se quita: juntos no tendrían sentido.
+  const setBlock = (id: string | null) => {
+    const ids = rubric?.blocks.find((b) => b.id === id)?.criterionIds;
+    const keep = !ids || !filters.criterionId || ids.includes(filters.criterionId);
+    setParams(keep ? { block: id } : { block: id, criterion: null });
   };
 
   const clearAgent = () => setParam("agent", null);
 
-  // La llamada recuerda el día: «Volver» y la siguiente llamada lo conservan.
-  const callHref = (id: string) => `/calls/${id}${filters.callDate ? `?from=queue&date=${filters.callDate}` : ""}`;
+  // La llamada recuerda el día y el criterio: «Volver» y la siguiente llamada los conservan.
+  const callHref = (id: string) => {
+    const kept = new URLSearchParams();
+    if (filters.callDate) kept.set("date", filters.callDate);
+    if (filters.criterionId) kept.set("criterion", String(filters.criterionId));
+    return `/calls/${id}${kept.size ? `?from=queue&${kept}` : ""}`;
+  };
 
   const clearCall = () => setParam("call", null);
 
@@ -72,8 +93,10 @@ export function QueueView() {
   const currentAgent = filters.agentId
     ? (agents.data?.find((a) => a.id === filters.agentId)?.name ?? "ejecutivo seleccionado")
     : null;
-  const otherFilters = !!(filters.agentId || filters.engineVerdict || filters.blockId || filters.callId);
+  const otherFilters = !!(filters.agentId || filters.engineVerdict || filters.blockId || filters.callId || filters.criterionId);
   const hasFilters = otherFilters || !!filters.callDate;
+  const onlyCriterion =
+    !!filters.criterionId && !filters.agentId && !filters.engineVerdict && !filters.callId && !filters.callDate;
 
   // Fin de jornada: la cola completa está vacía (no solo por los filtros).
   if (!readOnly && data && data.total === 0) return <EndOfDay />;
@@ -126,12 +149,26 @@ export function QueueView() {
           className="control"
           aria-label="Bloque"
           value={filters.blockId ?? ""}
-          onChange={(e) => setParam("block", e.target.value || null)}
+          onChange={(e) => setBlock(e.target.value || null)}
         >
           <option value="">Bloque: todos</option>
           {(rubric?.blocks ?? []).map((b) => (
             <option key={b.id} value={b.id}>
               {b.name}
+            </option>
+          ))}
+        </select>
+        <select
+          className="control max-w-[320px]"
+          aria-label="Criterio"
+          aria-describedby={filters.criterionId ? "criterion-help" : undefined}
+          value={filters.criterionId ?? ""}
+          onChange={(e) => setParam("criterion", e.target.value || null)}
+        >
+          <option value="">Criterio: todos</option>
+          {criteria.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.id} · {c.name}
             </option>
           ))}
         </select>
@@ -153,7 +190,12 @@ export function QueueView() {
           </span>
         )}
       </div>
-      <p className="help -mt-1 mb-3">Las búsquedas por ejecutivo quedan registradas.</p>
+      <p className="help -mt-1 mb-3">
+        {filters.criterionId && (
+          <span id="criterion-help">Llamadas con No cumple o Dudoso en el criterio {filters.criterionId}. </span>
+        )}
+        Las búsquedas por ejecutivo quedan registradas.
+      </p>
 
       {queue.status === "error" ? (
         <ErrorState what="la cola" onRetry={() => void queue.reload()} />
@@ -164,14 +206,18 @@ export function QueueView() {
           <EmptyState title={`No quedan llamadas por evaluar del ${shortDate(filters.callDate)}.`}>
             <Button onClick={() => setParam("date", null)}>Ver todos los días</Button>
           </EmptyState>
-        ) : filters.agentId && !filters.callDate ? (
+        ) : onlyCriterion ? (
+          <EmptyState title={`No quedan llamadas por evaluar con No cumple o Dudoso en el criterio ${filters.criterionId}.`}>
+            <Button onClick={() => setParams({ criterion: null, block: null })}>Ver todos los criterios</Button>
+          </EmptyState>
+        ) : filters.agentId && !filters.callDate && !filters.criterionId ? (
           <EmptyState title={`Terminaste los casos pendientes de ${currentAgent}.`} body="Puedes seguir con el resto de la cola.">
             <Button variant="primary" onClick={clearAgent}>
               Ver toda la cola
             </Button>
             <Button onClick={() => void queue.reload()}>Mantener filtro</Button>
           </EmptyState>
-        ) : filters.callId && !filters.engineVerdict && !filters.blockId && !filters.callDate ? (
+        ) : filters.callId && !filters.engineVerdict && !filters.blockId && !filters.callDate && !filters.criterionId ? (
           <EmptyState
             title={`No hay casos pendientes con la llamada ${filters.callId}.`}
             body="Puede que una persona ya la haya evaluado o que el ID no exista."

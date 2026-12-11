@@ -520,4 +520,6 @@ export interface QueueFilters {
   callId?: string;
   /** Fecha de la llamada (AAAA-MM-DD). */
   callDate?: string;
+  /** Llamadas con este criterio en No cumple o Dudoso. */
+  criterionId?: number;
 }
