@@ -242,10 +242,22 @@ def one_line(text: str) -> str:
 
 
 def note(result: CallResult, cid: int) -> str:
-    """«C30 (02:15): comentario». Sin cita en el audio se dice, salvo que el comentario ya traiga el minuto."""
-    comment = result.comments.get(cid, "")
-    minute = result.minutes.get(cid) or ("" if re.search(r"\d:\d\d", comment) else "sin minuto")
-    return f"C{cid:02d}" + (f" ({minute})" if minute else "") + (f": {comment}" if comment else "")
+    """«Comentario (min 02:15).», escrito como lo dejaría una persona (Johannes, 2026-12-11): sin el código del
+    criterio, que ya está en su columna, y sin «sin minuto». Sin comentario no hay nada que decir."""
+    comment = one_line(result.comments.get(cid, "")).rstrip(" .;,")
+    if not comment:
+        return ""
+    minute = result.minutes.get(cid)
+    if minute and minute not in comment:
+        comment += f" (min {minute})"
+    end = "" if comment[-1] in "?!" else "."
+    return comment[0].upper() + comment[1:] + end
+
+
+def observations(result: CallResult, order: list[int]) -> str:
+    """Las notas de los criterios que no cumplen, como un párrafo corrido y sin repetir la misma frase."""
+    notes = [note(result, cid) for cid in order if result.criteria.get(cid) == "non_compliant"]
+    return " ".join(dict.fromkeys(n for n in notes if n))
 
 
 def to_csv(results: list[CallResult], rubric: Rubric) -> str:
@@ -262,7 +274,6 @@ def to_csv(results: list[CallResult], rubric: Rubric) -> str:
     for r in results:
         if r.verdict is None:
             continue
-        notes = [note(r, cid) for cid in order if r.criteria.get(cid) == "non_compliant"]
         writer.writerow(
             [
                 one_line(r.call_id),
@@ -272,7 +283,7 @@ def to_csv(results: list[CallResult], rubric: Rubric) -> str:
                 one_line(r.evaluator),
             ]
             + ["NO CUMPLE" if r.criteria.get(cid) == "non_compliant" else "CUMPLE" for cid in order]
-            + [one_line(" | ".join(notes))]
+            + [observations(r, order)]
         )
     return buffer.getvalue()
 

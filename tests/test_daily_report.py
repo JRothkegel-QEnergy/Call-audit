@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from call_audit import companies
 from call_audit.api import routes_reports
 from call_audit.config import get_settings
-from call_audit.daily_report import to_xlsx
+from call_audit.daily_report import CallResult, observations, to_xlsx
 from call_audit.ingestion import sftp_store
 from call_audit.persistence.models import Case, Company, DailyReport, DisagreementVerification, ModelRun, User
 from tests.conftest import login
@@ -65,7 +65,7 @@ def test_generates_without_reviews(client: TestClient, admin: User, url: str) ->
     assert rows["1001"]["ESTADO_CALIDAD"] == "APROBADA"
     assert rows["1002"]["ESTADO_CALIDAD"] == "RECHAZADA"
     assert rows["1002"]["C30"] == "NO CUMPLE" and rows["1002"]["C08"] == "CUMPLE"
-    assert rows["1002"]["OBSERVACIONES"] == "C30 (00:04): motivo 30"
+    assert rows["1002"]["OBSERVACIONES"] == "Motivo 30 (min 00:04)."
     assert rows["1002"]["EVALUADOR"] == "Qubyt"
 
 
@@ -118,7 +118,7 @@ def test_uses_the_evaluator_review(
     login(client, admin)
     row = rows_of(client, client.post(f"{url}/{DAY}").json()["id"])["1001"]
     assert (row["ESTADO_CALIDAD"], row["EVALUADOR"], row["C25"]) == ("RECHAZADA", "Evaluadora", "NO CUMPLE")
-    assert row["OBSERVACIONES"] == "C25 (sin minuto): Faltó un seguro"
+    assert row["OBSERVACIONES"] == "Faltó un seguro."
 
 
 def test_trays_filter_by_call_day(client: TestClient, imported: sessionmaker[Session], users: dict[str, User]) -> None:
@@ -285,7 +285,7 @@ def test_only_two_states(
     login(client, admin)
     rows = rows_of(client, client.post(f"{url}/{DAY}").json()["id"])
     assert (rows["1001"]["ESTADO_CALIDAD"], rows["1001"]["C07"]) == ("RECHAZADA", "NO CUMPLE")
-    assert rows["1001"]["OBSERVACIONES"] == "C07 (sin minuto): Derivó mal"
+    assert rows["1001"]["OBSERVACIONES"] == "Derivó mal."
     assert (rows["1002"]["ESTADO_CALIDAD"], rows["1002"]["C06"]) == ("APROBADA", "CUMPLE")
     assert "1003" not in rows  # no se puede decir que cumple: queda fuera hasta que se evalúe
     states = {v for r in rows.values() for k, v in r.items() if k[1:].isdigit()}
@@ -314,3 +314,18 @@ def test_rejections_by_criterion(
     set_run(imported, "1003", "uncertain", "Dudosa: indeterminado 6", cut)
     rows = {r["criterionId"]: r for r in client.get(f"{url}/{DAY}").json()["criteria"]}
     assert (rows[30]["rejected"], rows[30]["only"]) == (1, 0)
+
+
+def test_observations_read_like_a_person_wrote_them() -> None:
+    result = CallResult(
+        call_id="1",
+        recording="",
+        verdict="non_compliant",
+        evaluator="",
+        evaluated_at=None,
+        reviewed=False,
+        criteria={7: "non_compliant", 9: "compliant", 25: "non_compliant", 30: "non_compliant", 31: "non_compliant"},
+        comments={7: "derivó mal.", 9: "no va", 25: "Derivó mal", 30: "Cortó a los 01:10", 31: ""},
+        minutes={7: "02:15", 30: "01:10"},
+    )
+    assert observations(result, [7, 9, 25, 30, 31]) == "Derivó mal (min 02:15). Derivó mal. Cortó a los 01:10."
