@@ -83,6 +83,7 @@ worker (EC2, cada 15 min) ──SFTP──> baja lo nuevo ──> Gemini ASR ─
   En el servidor (EC2 `sftp-s4p`, sa-east-1, Ubuntu), `qubico` está enjaulado en `/sftp/qubico` y ve la carpeta de S4P (`/sftp/s4p/upload`) por un montaje `bind,ro`. Para que el pipeline pueda escribir `output/` y mover ahí los audios procesados, `/etc/fstab` tiene encima un `bind` de escritura solo de `Retenciones A Evaluar` (2026-10-21; respaldos en `/etc/fstab.bak-*`), y esa carpeta tiene `770` (grupo `sftpusers`):
   ```
   /sftp/s4p/upload/Retenciones A Evaluar /sftp/qubico/s4p/Retenciones A Evaluar none bind 0 0
+  /sftp/s4p/upload/reports /sftp/qubico/s4p/reports none bind 0 0   # reportes diarios, 2026-12-04 (también con 770)
   ```
   La llave del servidor se fija para que el worker no le entregue la contraseña a un servidor impostor.
   Las grabaciones que ya estaban en la app se movieron sin gastar con `--adopt ../transcripts/asr_bench`: usa la transcripción del bench para su `.json`. Si S4P la cambia, el worker deja de conectarse hasta actualizarla. `--list` muestra qué ve en la carpeta sin procesar nada.
